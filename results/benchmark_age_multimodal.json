@@ -1,0 +1,1029 @@
+{
+  "metadata": {
+    "model": "embeddinggemma-2-text-vision-440m.litertlm",
+    "model_path": "/home/antigravity/benchmark_embeddinggemma2/models/embeddinggemma-2-text-vision-440m.litertlm",
+    "model_size_mib": 369.8,
+    "max_num_tokens": 2048,
+    "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+    "python_version": "3.12.16",
+    "dm_load_ms": 1892.67,
+    "prewarm_schema_ms": 7928.13,
+    "vision_warmup_ms": 5886.75,
+    "total_runtime_s": 208.7,
+    "age_classes": [
+      "child",
+      "teen",
+      "young_adult",
+      "middle_aged",
+      "senior"
+    ],
+    "true_ages": [
+      8,
+      16,
+      26,
+      47,
+      74
+    ],
+    "image_dir": "/home/antigravity/benchmark_embeddinggemma2/data/age_images"
+  },
+  "summary_by_noise": {
+    "img_only": {
+      "num_cases": 5,
+      "avg_text_tokens": 0,
+      "score_age_class_argmax_acc": 1.0,
+      "score_age_class_rounded_acc": 0.6,
+      "score_age_class_mae": 0.4001,
+      "score_age_class_expected_scores": [
+        0.6316,
+        0.9948,
+        1.6976,
+        2.9393,
+        2.9996
+      ],
+      "score_age_class_monotonic": true,
+      "score_direct_age_mae_years": 11.71,
+      "score_direct_age_predicted_ages": [
+        32.99,
+        26.11,
+        35.64,
+        55.33,
+        68.5
+      ],
+      "score_direct_age_monotonic": false,
+      "choice_age_class_acc": 1.0,
+      "mean_latency_ms": 2869.91,
+      "min_latency_ms": 2772.84,
+      "max_latency_ms": 2956.21
+    },
+    "img_plus_300tok": {
+      "num_cases": 5,
+      "avg_text_tokens": 298.8,
+      "score_age_class_argmax_acc": 0.4,
+      "score_age_class_rounded_acc": 0.4,
+      "score_age_class_mae": 1.0119,
+      "score_age_class_expected_scores": [
+        1.9069,
+        1.4563,
+        1.9542,
+        2.0104,
+        2.3391
+      ],
+      "score_age_class_monotonic": false,
+      "score_direct_age_mae_years": 19.51,
+      "score_direct_age_predicted_ages": [
+        43.94,
+        39.29,
+        46.58,
+        51.73,
+        61.01
+      ],
+      "score_direct_age_monotonic": false,
+      "choice_age_class_acc": 0.8,
+      "mean_latency_ms": 4509.95,
+      "min_latency_ms": 3889.31,
+      "max_latency_ms": 5136.92
+    },
+    "img_plus_1000tok": {
+      "num_cases": 5,
+      "avg_text_tokens": 998.4,
+      "score_age_class_argmax_acc": 0.4,
+      "score_age_class_rounded_acc": 0.2,
+      "score_age_class_mae": 1.0096,
+      "score_age_class_expected_scores": [
+        1.361,
+        1.9156,
+        1.7998,
+        2.2987,
+        2.1302
+      ],
+      "score_age_class_monotonic": false,
+      "score_direct_age_mae_years": 21.1,
+      "score_direct_age_predicted_ages": [
+        41.02,
+        45.49,
+        46.2,
+        53.45,
+        57.64
+      ],
+      "score_direct_age_monotonic": true,
+      "choice_age_class_acc": 0.8,
+      "mean_latency_ms": 17897.34,
+      "min_latency_ms": 11807.62,
+      "max_latency_ms": 23163.9
+    }
+  },
+  "two_stage_cached_pipe": {
+    "case": "middle_aged_47yo.png + 999 tok",
+    "image_file": "middle_aged_47yo.png",
+    "actual_text_tokens": 999,
+    "vision_tokens_per_image": 70,
+    "direct_eval_ms": 23163.9,
+    "ue_load_ms": 4434.69,
+    "ue_warmup_ms": 6411.01,
+    "stage1_qa_embed_ms": 31514.3,
+    "stage1_cls_embed_ms": 23051.51,
+    "stage1_total_embed_ms": 54565.81,
+    "stage2_cached_eval_mean_ms": 1.7487,
+    "stage2_cached_eval_min_ms": 0.2727,
+    "speedup_stage2_vs_direct": 13246.1,
+    "parity": {
+      "score_age_class_exp_diff": 0.02255,
+      "score_direct_age_exp_diff": 0.3424,
+      "choice_age_class_max_prob_diff": 0.01832,
+      "choice_label_match": true,
+      "score_cls_argmax_match": true
+    },
+    "pipe_predictions": {
+      "score_age_class_exp": 2.3213,
+      "score_direct_age_pred": 56.88,
+      "choice_age_class": "senior"
+    }
+  },
+  "cases": [
+    {
+      "noise_level": "img_only",
+      "target_text_tokens": 0,
+      "actual_text_tokens": 0,
+      "image_file": "child_8yo.png",
+      "true_class_idx": 0,
+      "true_class_key": "child",
+      "true_age": 8,
+      "latency_ms": 2892.38,
+      "score_age_class": {
+        "expected_score": 0.6316,
+        "argmax_class_idx": 0,
+        "argmax_class_key": "child",
+        "rounded_class_idx": 1,
+        "rounded_class_key": "teen",
+        "selected_key_raw": "1",
+        "confidence": 0.3326,
+        "probabilities": [
+          0.5955,
+          0.2637,
+          0.0746,
+          0.0463,
+          0.02
+        ],
+        "correct_argmax": true,
+        "correct_rounded": false,
+        "class_abs_err": 0.6316
+      },
+      "score_direct_age": {
+        "expected_score": 2.2989,
+        "predicted_age": 32.99,
+        "abs_error_years": 24.99,
+        "selected_key_raw": "1",
+        "confidence": 0.2217,
+        "probabilities": [
+          0.4778,
+          0.0858,
+          0.0805,
+          0.025,
+          0.0427,
+          0.0893,
+          0.0322,
+          0.1667
+        ]
+      },
+      "choice_age_class": {
+        "selected_key": "child",
+        "selected_idx": 0,
+        "correct": true,
+        "confidence": 0.6219,
+        "probabilities": {
+          "child": 0.8378,
+          "young_adult": 0.0529,
+          "teen": 0.088,
+          "senior": 0.0181,
+          "middle_aged": 0.0032
+        }
+      }
+    },
+    {
+      "noise_level": "img_only",
+      "target_text_tokens": 0,
+      "actual_text_tokens": 0,
+      "image_file": "teen_16yo.png",
+      "true_class_idx": 1,
+      "true_class_key": "teen",
+      "true_age": 16,
+      "latency_ms": 2927.2,
+      "score_age_class": {
+        "expected_score": 0.9948,
+        "argmax_class_idx": 1,
+        "argmax_class_key": "teen",
+        "rounded_class_idx": 1,
+        "rounded_class_key": "teen",
+        "selected_key_raw": "2",
+        "confidence": 0.835,
+        "probabilities": [
+          0.0372,
+          0.9452,
+          0.0082,
+          0.0043,
+          0.0051
+        ],
+        "correct_argmax": true,
+        "correct_rounded": true,
+        "class_abs_err": 0.0052
+      },
+      "score_direct_age": {
+        "expected_score": 1.6115,
+        "predicted_age": 26.11,
+        "abs_error_years": 10.11,
+        "selected_key_raw": "2",
+        "confidence": 0.3274,
+        "probabilities": [
+          0.2875,
+          0.4851,
+          0.0197,
+          0.0193,
+          0.0203,
+          0.1018,
+          0.0253,
+          0.041
+        ]
+      },
+      "choice_age_class": {
+        "selected_key": "teen",
+        "selected_idx": 1,
+        "correct": true,
+        "confidence": 0.8726,
+        "probabilities": {
+          "senior": 0.009,
+          "middle_aged": 0.0004,
+          "child": 0.0129,
+          "young_adult": 0.016,
+          "teen": 0.9618
+        }
+      }
+    },
+    {
+      "noise_level": "img_only",
+      "target_text_tokens": 0,
+      "actual_text_tokens": 0,
+      "image_file": "young_adult_26yo.png",
+      "true_class_idx": 2,
+      "true_class_key": "young_adult",
+      "true_age": 26,
+      "latency_ms": 2772.84,
+      "score_age_class": {
+        "expected_score": 1.6976,
+        "argmax_class_idx": 2,
+        "argmax_class_key": "young_adult",
+        "rounded_class_idx": 2,
+        "rounded_class_key": "young_adult",
+        "selected_key_raw": "3",
+        "confidence": 0.3134,
+        "probabilities": [
+          0.037,
+          0.3498,
+          0.522,
+          0.0611,
+          0.0301
+        ],
+        "correct_argmax": true,
+        "correct_rounded": true,
+        "class_abs_err": 0.3024
+      },
+      "score_direct_age": {
+        "expected_score": 2.5635,
+        "predicted_age": 35.64,
+        "abs_error_years": 9.64,
+        "selected_key_raw": "2",
+        "confidence": 0.2006,
+        "probabilities": [
+          0.029,
+          0.3873,
+          0.2494,
+          0.0512,
+          0.0373,
+          0.1531,
+          0.0397,
+          0.0529
+        ]
+      },
+      "choice_age_class": {
+        "selected_key": "young_adult",
+        "selected_idx": 2,
+        "correct": true,
+        "confidence": 0.8201,
+        "probabilities": {
+          "child": 0.011,
+          "young_adult": 0.9415,
+          "teen": 0.0101,
+          "senior": 0.0327,
+          "middle_aged": 0.0046
+        }
+      }
+    },
+    {
+      "noise_level": "img_only",
+      "target_text_tokens": 0,
+      "actual_text_tokens": 0,
+      "image_file": "middle_aged_47yo.png",
+      "true_class_idx": 3,
+      "true_class_key": "middle_aged",
+      "true_age": 47,
+      "latency_ms": 2956.21,
+      "score_age_class": {
+        "expected_score": 2.9393,
+        "argmax_class_idx": 3,
+        "argmax_class_key": "middle_aged",
+        "rounded_class_idx": 3,
+        "rounded_class_key": "middle_aged",
+        "selected_key_raw": "4",
+        "confidence": 0.4661,
+        "probabilities": [
+          0.0263,
+          0.0595,
+          0.0204,
+          0.7364,
+          0.1574
+        ],
+        "correct_argmax": true,
+        "correct_rounded": true,
+        "class_abs_err": 0.0607
+      },
+      "score_direct_age": {
+        "expected_score": 4.5328,
+        "predicted_age": 55.33,
+        "abs_error_years": 8.33,
+        "selected_key_raw": "5",
+        "confidence": 0.2612,
+        "probabilities": [
+          0.0101,
+          0.0102,
+          0.0136,
+          0.1013,
+          0.4638,
+          0.1785,
+          0.1132,
+          0.1093
+        ]
+      },
+      "choice_age_class": {
+        "selected_key": "middle_aged",
+        "selected_idx": 3,
+        "correct": true,
+        "confidence": 0.4337,
+        "probabilities": {
+          "child": 0.0077,
+          "senior": 0.3897,
+          "teen": 0.0098,
+          "young_adult": 0.0418,
+          "middle_aged": 0.5509
+        }
+      }
+    },
+    {
+      "noise_level": "img_only",
+      "target_text_tokens": 0,
+      "actual_text_tokens": 0,
+      "image_file": "senior_74yo.png",
+      "true_class_idx": 4,
+      "true_class_key": "senior",
+      "true_age": 74,
+      "latency_ms": 2800.91,
+      "score_age_class": {
+        "expected_score": 2.9996,
+        "argmax_class_idx": 4,
+        "argmax_class_key": "senior",
+        "rounded_class_idx": 3,
+        "rounded_class_key": "middle_aged",
+        "selected_key_raw": "5",
+        "confidence": 0.2671,
+        "probabilities": [
+          0.0324,
+          0.1926,
+          0.0106,
+          0.272,
+          0.4925
+        ],
+        "correct_argmax": true,
+        "correct_rounded": false,
+        "class_abs_err": 1.0004
+      },
+      "score_direct_age": {
+        "expected_score": 5.8497,
+        "predicted_age": 68.5,
+        "abs_error_years": 5.5,
+        "selected_key_raw": "7",
+        "confidence": 0.4134,
+        "probabilities": [
+          0.0031,
+          0.0041,
+          0.0018,
+          0.0167,
+          0.0341,
+          0.1967,
+          0.5319,
+          0.2114
+        ]
+      },
+      "choice_age_class": {
+        "selected_key": "senior",
+        "selected_idx": 4,
+        "correct": true,
+        "confidence": 0.9417,
+        "probabilities": {
+          "child": 0.0006,
+          "teen": 0.0033,
+          "young_adult": 0.0008,
+          "senior": 0.9844,
+          "middle_aged": 0.011
+        }
+      }
+    },
+    {
+      "noise_level": "img_plus_300tok",
+      "target_text_tokens": 300,
+      "actual_text_tokens": 298,
+      "image_file": "child_8yo.png",
+      "true_class_idx": 0,
+      "true_class_key": "child",
+      "true_age": 8,
+      "latency_ms": 5114.28,
+      "score_age_class": {
+        "expected_score": 1.9069,
+        "argmax_class_idx": 2,
+        "argmax_class_key": "young_adult",
+        "rounded_class_idx": 2,
+        "rounded_class_key": "young_adult",
+        "selected_key_raw": "3",
+        "confidence": 0.0093,
+        "probabilities": [
+          0.2182,
+          0.1705,
+          0.2562,
+          0.1965,
+          0.1587
+        ],
+        "correct_argmax": false,
+        "correct_rounded": false,
+        "class_abs_err": 1.9069
+      },
+      "score_direct_age": {
+        "expected_score": 3.3938,
+        "predicted_age": 43.94,
+        "abs_error_years": 35.94,
+        "selected_key_raw": "6",
+        "confidence": 0.0353,
+        "probabilities": [
+          0.1803,
+          0.0981,
+          0.139,
+          0.0584,
+          0.1193,
+          0.2011,
+          0.0667,
+          0.1371
+        ]
+      },
+      "choice_age_class": {
+        "selected_key": "child",
+        "selected_idx": 0,
+        "correct": true,
+        "confidence": 0.0752,
+        "probabilities": {
+          "teen": 0.1665,
+          "young_adult": 0.2302,
+          "middle_aged": 0.0655,
+          "senior": 0.1756,
+          "child": 0.3622
+        }
+      }
+    },
+    {
+      "noise_level": "img_plus_300tok",
+      "target_text_tokens": 300,
+      "actual_text_tokens": 299,
+      "image_file": "teen_16yo.png",
+      "true_class_idx": 1,
+      "true_class_key": "teen",
+      "true_age": 16,
+      "latency_ms": 3982.59,
+      "score_age_class": {
+        "expected_score": 1.4563,
+        "argmax_class_idx": 1,
+        "argmax_class_key": "teen",
+        "rounded_class_idx": 1,
+        "rounded_class_key": "teen",
+        "selected_key_raw": "2",
+        "confidence": 0.1849,
+        "probabilities": [
+          0.1555,
+          0.5438,
+          0.0923,
+          0.1055,
+          0.1028
+        ],
+        "correct_argmax": true,
+        "correct_rounded": true,
+        "class_abs_err": 0.4563
+      },
+      "score_direct_age": {
+        "expected_score": 2.9289,
+        "predicted_age": 39.29,
+        "abs_error_years": 23.29,
+        "selected_key_raw": "1",
+        "confidence": 0.0407,
+        "probabilities": [
+          0.2466,
+          0.1464,
+          0.1011,
+          0.0768,
+          0.0818,
+          0.1624,
+          0.0839,
+          0.1011
+        ]
+      },
+      "choice_age_class": {
+        "selected_key": "teen",
+        "selected_idx": 1,
+        "correct": true,
+        "confidence": 0.2078,
+        "probabilities": {
+          "middle_aged": 0.0222,
+          "young_adult": 0.1403,
+          "senior": 0.1272,
+          "teen": 0.5231,
+          "child": 0.1871
+        }
+      }
+    },
+    {
+      "noise_level": "img_plus_300tok",
+      "target_text_tokens": 300,
+      "actual_text_tokens": 299,
+      "image_file": "young_adult_26yo.png",
+      "true_class_idx": 2,
+      "true_class_key": "young_adult",
+      "true_age": 26,
+      "latency_ms": 3889.31,
+      "score_age_class": {
+        "expected_score": 1.9542,
+        "argmax_class_idx": 1,
+        "argmax_class_key": "teen",
+        "rounded_class_idx": 2,
+        "rounded_class_key": "young_adult",
+        "selected_key_raw": "2",
+        "confidence": 0.0373,
+        "probabilities": [
+          0.116,
+          0.2815,
+          0.2617,
+          0.2138,
+          0.127
+        ],
+        "correct_argmax": false,
+        "correct_rounded": true,
+        "class_abs_err": 0.0458
+      },
+      "score_direct_age": {
+        "expected_score": 3.6584,
+        "predicted_age": 46.58,
+        "abs_error_years": 20.58,
+        "selected_key_raw": "3",
+        "confidence": 0.026,
+        "probabilities": [
+          0.0849,
+          0.1019,
+          0.1984,
+          0.0968,
+          0.0957,
+          0.1881,
+          0.0933,
+          0.1408
+        ]
+      },
+      "choice_age_class": {
+        "selected_key": "young_adult",
+        "selected_idx": 2,
+        "correct": true,
+        "confidence": 0.182,
+        "probabilities": {
+          "middle_aged": 0.0612,
+          "teen": 0.0659,
+          "child": 0.1262,
+          "senior": 0.2671,
+          "young_adult": 0.4796
+        }
+      }
+    },
+    {
+      "noise_level": "img_plus_300tok",
+      "target_text_tokens": 300,
+      "actual_text_tokens": 299,
+      "image_file": "middle_aged_47yo.png",
+      "true_class_idx": 3,
+      "true_class_key": "middle_aged",
+      "true_age": 47,
+      "latency_ms": 4426.65,
+      "score_age_class": {
+        "expected_score": 2.0104,
+        "argmax_class_idx": 1,
+        "argmax_class_key": "teen",
+        "rounded_class_idx": 2,
+        "rounded_class_key": "young_adult",
+        "selected_key_raw": "2",
+        "confidence": 0.0065,
+        "probabilities": [
+          0.159,
+          0.2426,
+          0.2062,
+          0.2136,
+          0.1787
+        ],
+        "correct_argmax": false,
+        "correct_rounded": false,
+        "class_abs_err": 0.9896
+      },
+      "score_direct_age": {
+        "expected_score": 4.1726,
+        "predicted_age": 51.73,
+        "abs_error_years": 4.73,
+        "selected_key_raw": "6",
+        "confidence": 0.028,
+        "probabilities": [
+          0.063,
+          0.0904,
+          0.0981,
+          0.1262,
+          0.0988,
+          0.1949,
+          0.1627,
+          0.166
+        ]
+      },
+      "choice_age_class": {
+        "selected_key": "senior",
+        "selected_idx": 4,
+        "correct": false,
+        "confidence": 0.1277,
+        "probabilities": {
+          "middle_aged": 0.157,
+          "young_adult": 0.1974,
+          "senior": 0.458,
+          "teen": 0.0656,
+          "child": 0.122
+        }
+      }
+    },
+    {
+      "noise_level": "img_plus_300tok",
+      "target_text_tokens": 300,
+      "actual_text_tokens": 299,
+      "image_file": "senior_74yo.png",
+      "true_class_idx": 4,
+      "true_class_key": "senior",
+      "true_age": 74,
+      "latency_ms": 5136.92,
+      "score_age_class": {
+        "expected_score": 2.3391,
+        "argmax_class_idx": 4,
+        "argmax_class_key": "senior",
+        "rounded_class_idx": 2,
+        "rounded_class_key": "young_adult",
+        "selected_key_raw": "5",
+        "confidence": 0.0614,
+        "probabilities": [
+          0.0871,
+          0.29,
+          0.1196,
+          0.2034,
+          0.2999
+        ],
+        "correct_argmax": true,
+        "correct_rounded": false,
+        "class_abs_err": 1.6609
+      },
+      "score_direct_age": {
+        "expected_score": 5.1008,
+        "predicted_age": 61.01,
+        "abs_error_years": 12.99,
+        "selected_key_raw": "7",
+        "confidence": 0.1485,
+        "probabilities": [
+          0.0254,
+          0.0509,
+          0.0296,
+          0.081,
+          0.0937,
+          0.164,
+          0.3351,
+          0.2204
+        ]
+      },
+      "choice_age_class": {
+        "selected_key": "senior",
+        "selected_idx": 4,
+        "correct": true,
+        "confidence": 0.4723,
+        "probabilities": {
+          "middle_aged": 0.1232,
+          "teen": 0.024,
+          "young_adult": 0.0646,
+          "senior": 0.7551,
+          "child": 0.0331
+        }
+      }
+    },
+    {
+      "noise_level": "img_plus_1000tok",
+      "target_text_tokens": 1000,
+      "actual_text_tokens": 998,
+      "image_file": "child_8yo.png",
+      "true_class_idx": 0,
+      "true_class_key": "child",
+      "true_age": 8,
+      "latency_ms": 16559.27,
+      "score_age_class": {
+        "expected_score": 1.361,
+        "argmax_class_idx": 1,
+        "argmax_class_key": "teen",
+        "rounded_class_idx": 1,
+        "rounded_class_key": "teen",
+        "selected_key_raw": "2",
+        "confidence": 0.1217,
+        "probabilities": [
+          0.2657,
+          0.4059,
+          0.0914,
+          0.1757,
+          0.0613
+        ],
+        "correct_argmax": false,
+        "correct_rounded": false,
+        "class_abs_err": 1.361
+      },
+      "score_direct_age": {
+        "expected_score": 3.1021,
+        "predicted_age": 41.02,
+        "abs_error_years": 33.02,
+        "selected_key_raw": "1",
+        "confidence": 0.0331,
+        "probabilities": [
+          0.2269,
+          0.1449,
+          0.1092,
+          0.0594,
+          0.0876,
+          0.1481,
+          0.0977,
+          0.1262
+        ]
+      },
+      "choice_age_class": {
+        "selected_key": "child",
+        "selected_idx": 0,
+        "correct": true,
+        "confidence": 0.1892,
+        "probabilities": {
+          "teen": 0.1727,
+          "middle_aged": 0.0319,
+          "senior": 0.1265,
+          "young_adult": 0.1543,
+          "child": 0.5147
+        }
+      }
+    },
+    {
+      "noise_level": "img_plus_1000tok",
+      "target_text_tokens": 1000,
+      "actual_text_tokens": 999,
+      "image_file": "teen_16yo.png",
+      "true_class_idx": 1,
+      "true_class_key": "teen",
+      "true_age": 16,
+      "latency_ms": 11807.62,
+      "score_age_class": {
+        "expected_score": 1.9156,
+        "argmax_class_idx": 1,
+        "argmax_class_key": "teen",
+        "rounded_class_idx": 2,
+        "rounded_class_key": "young_adult",
+        "selected_key_raw": "2",
+        "confidence": 0.0704,
+        "probabilities": [
+          0.0908,
+          0.3776,
+          0.1891,
+          0.2101,
+          0.1324
+        ],
+        "correct_argmax": true,
+        "correct_rounded": false,
+        "class_abs_err": 0.9156
+      },
+      "score_direct_age": {
+        "expected_score": 3.5494,
+        "predicted_age": 45.49,
+        "abs_error_years": 29.49,
+        "selected_key_raw": "6",
+        "confidence": 0.0153,
+        "probabilities": [
+          0.1127,
+          0.1202,
+          0.1506,
+          0.0659,
+          0.1544,
+          0.1643,
+          0.1316,
+          0.1002
+        ]
+      },
+      "choice_age_class": {
+        "selected_key": "teen",
+        "selected_idx": 1,
+        "correct": true,
+        "confidence": 0.0764,
+        "probabilities": {
+          "middle_aged": 0.0691,
+          "teen": 0.3079,
+          "young_adult": 0.3011,
+          "child": 0.1205,
+          "senior": 0.2014
+        }
+      }
+    },
+    {
+      "noise_level": "img_plus_1000tok",
+      "target_text_tokens": 1000,
+      "actual_text_tokens": 999,
+      "image_file": "young_adult_26yo.png",
+      "true_class_idx": 2,
+      "true_class_key": "young_adult",
+      "true_age": 26,
+      "latency_ms": 15822.6,
+      "score_age_class": {
+        "expected_score": 1.7998,
+        "argmax_class_idx": 1,
+        "argmax_class_key": "teen",
+        "rounded_class_idx": 2,
+        "rounded_class_key": "young_adult",
+        "selected_key_raw": "2",
+        "confidence": 0.0901,
+        "probabilities": [
+          0.0953,
+          0.3719,
+          0.288,
+          0.1274,
+          0.1174
+        ],
+        "correct_argmax": false,
+        "correct_rounded": true,
+        "class_abs_err": 0.2002
+      },
+      "score_direct_age": {
+        "expected_score": 3.6203,
+        "predicted_age": 46.2,
+        "abs_error_years": 20.2,
+        "selected_key_raw": "2",
+        "confidence": 0.0289,
+        "probabilities": [
+          0.0654,
+          0.1964,
+          0.1016,
+          0.1119,
+          0.0905,
+          0.1805,
+          0.1552,
+          0.0986
+        ]
+      },
+      "choice_age_class": {
+        "selected_key": "young_adult",
+        "selected_idx": 2,
+        "correct": true,
+        "confidence": 0.1498,
+        "probabilities": {
+          "middle_aged": 0.0643,
+          "young_adult": 0.4271,
+          "senior": 0.3011,
+          "child": 0.1212,
+          "teen": 0.0862
+        }
+      }
+    },
+    {
+      "noise_level": "img_plus_1000tok",
+      "target_text_tokens": 1000,
+      "actual_text_tokens": 999,
+      "image_file": "middle_aged_47yo.png",
+      "true_class_idx": 3,
+      "true_class_key": "middle_aged",
+      "true_age": 47,
+      "latency_ms": 23163.9,
+      "score_age_class": {
+        "expected_score": 2.2987,
+        "argmax_class_idx": 3,
+        "argmax_class_key": "middle_aged",
+        "rounded_class_idx": 2,
+        "rounded_class_key": "young_adult",
+        "selected_key_raw": "4",
+        "confidence": 0.0524,
+        "probabilities": [
+          0.1003,
+          0.2042,
+          0.166,
+          0.3554,
+          0.1741
+        ],
+        "correct_argmax": true,
+        "correct_rounded": false,
+        "class_abs_err": 0.7013
+      },
+      "score_direct_age": {
+        "expected_score": 4.3454,
+        "predicted_age": 53.45,
+        "abs_error_years": 6.45,
+        "selected_key_raw": "4",
+        "confidence": 0.0685,
+        "probabilities": [
+          0.0376,
+          0.0459,
+          0.063,
+          0.2103,
+          0.1409,
+          0.1748,
+          0.1874,
+          0.1401
+        ]
+      },
+      "choice_age_class": {
+        "selected_key": "senior",
+        "selected_idx": 4,
+        "correct": false,
+        "confidence": 0.2223,
+        "probabilities": {
+          "senior": 0.5355,
+          "teen": 0.0667,
+          "young_adult": 0.1321,
+          "middle_aged": 0.2231,
+          "child": 0.0426
+        }
+      }
+    },
+    {
+      "noise_level": "img_plus_1000tok",
+      "target_text_tokens": 1000,
+      "actual_text_tokens": 997,
+      "image_file": "senior_74yo.png",
+      "true_class_idx": 4,
+      "true_class_key": "senior",
+      "true_age": 74,
+      "latency_ms": 22133.31,
+      "score_age_class": {
+        "expected_score": 2.1302,
+        "argmax_class_idx": 1,
+        "argmax_class_key": "teen",
+        "rounded_class_idx": 2,
+        "rounded_class_key": "young_adult",
+        "selected_key_raw": "2",
+        "confidence": 0.0714,
+        "probabilities": [
+          0.0832,
+          0.362,
+          0.1457,
+          0.1594,
+          0.2497
+        ],
+        "correct_argmax": false,
+        "correct_rounded": false,
+        "class_abs_err": 1.8698
+      },
+      "score_direct_age": {
+        "expected_score": 4.7637,
+        "predicted_age": 57.64,
+        "abs_error_years": 16.36,
+        "selected_key_raw": "7",
+        "confidence": 0.1097,
+        "probabilities": [
+          0.0328,
+          0.0594,
+          0.0439,
+          0.0922,
+          0.0957,
+          0.2546,
+          0.2659,
+          0.1555
+        ]
+      },
+      "choice_age_class": {
+        "selected_key": "senior",
+        "selected_idx": 4,
+        "correct": true,
+        "confidence": 0.432,
+        "probabilities": {
+          "child": 0.0266,
+          "young_adult": 0.0768,
+          "middle_aged": 0.1261,
+          "senior": 0.7301,
+          "teen": 0.0405
+        }
+      }
+    }
+  ]
+}

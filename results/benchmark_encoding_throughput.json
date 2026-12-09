@@ -1,0 +1,160 @@
+{
+  "hardware": {
+    "cpu_cores": 2,
+    "accelerator": "CPU XNNPACK (Intel Xeon @ 2.30GHz)"
+  },
+  "text_chunk_sweep_270m": [
+    {
+      "chunk_tokens": 64,
+      "avg_words": 47,
+      "mean_ms": 377.87,
+      "median_ms": 363.23,
+      "tokens_per_sec": 169.4,
+      "words_per_sec": 124.4,
+      "chunks_per_sec": 2.65
+    },
+    {
+      "chunk_tokens": 110,
+      "avg_words": 78.2,
+      "mean_ms": 371.22,
+      "median_ms": 363.95,
+      "tokens_per_sec": 296.3,
+      "words_per_sec": 210.7,
+      "chunks_per_sec": 2.69
+    },
+    {
+      "chunk_tokens": 128,
+      "avg_words": 91.6,
+      "mean_ms": 729.99,
+      "median_ms": 726.68,
+      "tokens_per_sec": 175.3,
+      "words_per_sec": 125.5,
+      "chunks_per_sec": 1.37
+    },
+    {
+      "chunk_tokens": 235,
+      "avg_words": 169.8,
+      "mean_ms": 725.58,
+      "median_ms": 721.26,
+      "tokens_per_sec": 323.9,
+      "words_per_sec": 234.0,
+      "chunks_per_sec": 1.38
+    },
+    {
+      "chunk_tokens": 256,
+      "avg_words": 186,
+      "mean_ms": 1319.69,
+      "median_ms": 1444.55,
+      "tokens_per_sec": 194.0,
+      "words_per_sec": 140.9,
+      "chunks_per_sec": 0.76
+    },
+    {
+      "chunk_tokens": 480,
+      "avg_words": 346.3,
+      "mean_ms": 1482.88,
+      "median_ms": 1472.29,
+      "tokens_per_sec": 323.7,
+      "words_per_sec": 233.6,
+      "chunks_per_sec": 0.67
+    },
+    {
+      "chunk_tokens": 512,
+      "avg_words": 367,
+      "mean_ms": 3235.45,
+      "median_ms": 3371.97,
+      "tokens_per_sec": 158.2,
+      "words_per_sec": 113.4,
+      "chunks_per_sec": 0.31
+    },
+    {
+      "chunk_tokens": 980,
+      "avg_words": 703,
+      "mean_ms": 3577.56,
+      "median_ms": 3576.58,
+      "tokens_per_sec": 273.9,
+      "words_per_sec": 196.5,
+      "chunks_per_sec": 0.28
+    }
+  ],
+  "text_8k_doc_270m": [
+    {
+      "chunk_tokens": 110,
+      "num_chunks": 73,
+      "total_8k_tokens_s": 26.86,
+      "effective_tokens_per_sec": 297.8,
+      "effective_words_per_sec": 228.2,
+      "est_8k_words_total_s": 35.05
+    },
+    {
+      "chunk_tokens": 235,
+      "num_chunks": 35,
+      "total_8k_tokens_s": 25.19,
+      "effective_tokens_per_sec": 317.6,
+      "effective_words_per_sec": 243.4,
+      "est_8k_words_total_s": 32.87
+    },
+    {
+      "chunk_tokens": 480,
+      "num_chunks": 17,
+      "total_8k_tokens_s": 25.16,
+      "effective_tokens_per_sec": 318.0,
+      "effective_words_per_sec": 243.7,
+      "est_8k_words_total_s": 32.83
+    },
+    {
+      "chunk_tokens": 960,
+      "num_chunks": 9,
+      "total_8k_tokens_s": 30.34,
+      "effective_tokens_per_sec": 263.6,
+      "effective_words_per_sec": 202.1,
+      "est_8k_words_total_s": 39.59
+    }
+  ],
+  "image_vision_tokens_sweep_440m": [
+    {
+      "vision_tokens_per_image": 70,
+      "cold_first_ms": 4191.5,
+      "warm_mean_ms": 2788.7,
+      "warm_median_ms": 2767.2,
+      "images_per_sec": 0.359
+    },
+    {
+      "vision_tokens_per_image": 140,
+      "cold_first_ms": 6862.3,
+      "warm_mean_ms": 5784.8,
+      "warm_median_ms": 5775.5,
+      "images_per_sec": 0.173
+    },
+    {
+      "vision_tokens_per_image": 280,
+      "error": "ERROR: [third_party/odml/litert_lm/runtime/core/embedding_engine_impl.cc:1300]\n\u2514 ERROR: [third_party/odml/litert_lm/runtime/core/embedding_engine_impl.cc:580]\n\u2514 ERROR: [third_party/odml/litert_lm/runtime/core/embedding_engine_impl.cc:292]\n\u2514 Requested target capacity (280) exceeds maximum available signature length (140)."
+    }
+  ],
+  "image_resolution_sweep_440m_vt70": [
+    {
+      "resolution": "224x224",
+      "jpeg_kb": 10.8,
+      "warm_mean_ms": 2799.5,
+      "images_per_sec": 0.357
+    },
+    {
+      "resolution": "512x320",
+      "jpeg_kb": 27.7,
+      "warm_mean_ms": 2751.7,
+      "images_per_sec": 0.363
+    },
+    {
+      "resolution": "1024x768",
+      "jpeg_kb": 76.5,
+      "warm_mean_ms": 2797.1,
+      "images_per_sec": 0.358
+    },
+    {
+      "resolution": "1920x1080",
+      "jpeg_kb": 149.5,
+      "warm_mean_ms": 2800.5,
+      "images_per_sec": 0.357
+    }
+  ]
+}

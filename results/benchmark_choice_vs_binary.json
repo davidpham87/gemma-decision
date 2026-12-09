@@ -1,0 +1,514 @@
+{
+  "conditions": {
+    "clean": {
+      "choice_5way_acc": "5/5 (100%)",
+      "choice_lat_ms": 375.1,
+      "bool_5x_zs_argmax_acc": "5/5 (100%)",
+      "bool_5x_zs_exact_set_acc": "3/5 (60%)",
+      "bool_5x_zs_lat_ms": 761.6,
+      "bool_5x_fit_argmax_acc": "5/5 (100%)",
+      "bool_5x_fit_exact_set_acc": "0/5 (0%)",
+      "bool_5x_fit_lat_ms": 373.3,
+      "per_class": {
+        "child": {
+          "choice_pred": "child",
+          "choice_p": 0.965,
+          "bool_zs_top": "child",
+          "bool_zs_trues": [
+            "child"
+          ],
+          "bool_zs_probs": {
+            "child": 0.852,
+            "teen": 0.38,
+            "young_adult": 0.472,
+            "middle_aged": 0.247,
+            "senior": 0.283
+          },
+          "bool_fit_top": "child",
+          "bool_fit_trues": [],
+          "bool_fit_probs": {
+            "child": 0.329,
+            "teen": 0.279,
+            "young_adult": 0.261,
+            "middle_aged": 0.26,
+            "senior": 0.27
+          }
+        },
+        "teen": {
+          "choice_pred": "teen",
+          "choice_p": 0.907,
+          "bool_zs_top": "teen",
+          "bool_zs_trues": [
+            "child",
+            "teen",
+            "young_adult"
+          ],
+          "bool_zs_probs": {
+            "child": 0.503,
+            "teen": 0.853,
+            "young_adult": 0.698,
+            "middle_aged": 0.243,
+            "senior": 0.325
+          },
+          "bool_fit_top": "teen",
+          "bool_fit_trues": [],
+          "bool_fit_probs": {
+            "child": 0.292,
+            "teen": 0.323,
+            "young_adult": 0.279,
+            "middle_aged": 0.264,
+            "senior": 0.269
+          }
+        },
+        "young_adult": {
+          "choice_pred": "young_adult",
+          "choice_p": 0.973,
+          "bool_zs_top": "young_adult",
+          "bool_zs_trues": [
+            "young_adult"
+          ],
+          "bool_zs_probs": {
+            "child": 0.42,
+            "teen": 0.459,
+            "young_adult": 0.902,
+            "middle_aged": 0.338,
+            "senior": 0.262
+          },
+          "bool_fit_top": "young_adult",
+          "bool_fit_trues": [],
+          "bool_fit_probs": {
+            "child": 0.277,
+            "teen": 0.284,
+            "young_adult": 0.316,
+            "middle_aged": 0.289,
+            "senior": 0.274
+          }
+        },
+        "middle_aged": {
+          "choice_pred": "middle_aged",
+          "choice_p": 0.414,
+          "bool_zs_top": "middle_aged",
+          "bool_zs_trues": [
+            "young_adult",
+            "middle_aged",
+            "senior"
+          ],
+          "bool_zs_probs": {
+            "child": 0.314,
+            "teen": 0.382,
+            "young_adult": 0.629,
+            "middle_aged": 0.692,
+            "senior": 0.534
+          },
+          "bool_fit_top": "middle_aged",
+          "bool_fit_trues": [],
+          "bool_fit_probs": {
+            "child": 0.274,
+            "teen": 0.261,
+            "young_adult": 0.281,
+            "middle_aged": 0.317,
+            "senior": 0.293
+          }
+        },
+        "senior": {
+          "choice_pred": "senior",
+          "choice_p": 0.891,
+          "bool_zs_top": "senior",
+          "bool_zs_trues": [
+            "senior"
+          ],
+          "bool_zs_probs": {
+            "child": 0.324,
+            "teen": 0.282,
+            "young_adult": 0.446,
+            "middle_aged": 0.409,
+            "senior": 0.787
+          },
+          "bool_fit_top": "senior",
+          "bool_fit_trues": [],
+          "bool_fit_probs": {
+            "child": 0.276,
+            "teen": 0.264,
+            "young_adult": 0.27,
+            "middle_aged": 0.295,
+            "senior": 0.32
+          }
+        }
+      }
+    },
+    "300_tok": {
+      "choice_5way_acc": "4/5 (80%)",
+      "choice_lat_ms": 1662.2,
+      "bool_5x_zs_argmax_acc": "2/5 (40%)",
+      "bool_5x_zs_exact_set_acc": "0/5 (0%)",
+      "bool_5x_zs_lat_ms": 2942.8,
+      "bool_5x_fit_argmax_acc": "5/5 (100%)",
+      "bool_5x_fit_exact_set_acc": "0/5 (0%)",
+      "bool_5x_fit_lat_ms": 1513.9,
+      "per_class": {
+        "child": {
+          "choice_pred": "child",
+          "choice_p": 0.559,
+          "bool_zs_top": "child",
+          "bool_zs_trues": [],
+          "bool_zs_probs": {
+            "child": 0.064,
+            "teen": 0.026,
+            "young_adult": 0.05,
+            "middle_aged": 0.022,
+            "senior": 0.018
+          },
+          "bool_fit_top": "child",
+          "bool_fit_trues": [],
+          "bool_fit_probs": {
+            "child": 0.275,
+            "teen": 0.259,
+            "young_adult": 0.259,
+            "middle_aged": 0.256,
+            "senior": 0.255
+          }
+        },
+        "teen": {
+          "choice_pred": "teen",
+          "choice_p": 0.406,
+          "bool_zs_top": "young_adult",
+          "bool_zs_trues": [],
+          "bool_zs_probs": {
+            "child": 0.041,
+            "teen": 0.039,
+            "young_adult": 0.064,
+            "middle_aged": 0.023,
+            "senior": 0.018
+          },
+          "bool_fit_top": "teen",
+          "bool_fit_trues": [],
+          "bool_fit_probs": {
+            "child": 0.261,
+            "teen": 0.262,
+            "young_adult": 0.261,
+            "middle_aged": 0.255,
+            "senior": 0.254
+          }
+        },
+        "young_adult": {
+          "choice_pred": "young_adult",
+          "choice_p": 0.346,
+          "bool_zs_top": "young_adult",
+          "bool_zs_trues": [],
+          "bool_zs_probs": {
+            "child": 0.032,
+            "teen": 0.023,
+            "young_adult": 0.062,
+            "middle_aged": 0.021,
+            "senior": 0.015
+          },
+          "bool_fit_top": "young_adult",
+          "bool_fit_trues": [],
+          "bool_fit_probs": {
+            "child": 0.265,
+            "teen": 0.261,
+            "young_adult": 0.271,
+            "middle_aged": 0.263,
+            "senior": 0.26
+          }
+        },
+        "middle_aged": {
+          "choice_pred": "young_adult",
+          "choice_p": 0.256,
+          "bool_zs_top": "young_adult",
+          "bool_zs_trues": [],
+          "bool_zs_probs": {
+            "child": 0.034,
+            "teen": 0.023,
+            "young_adult": 0.06,
+            "middle_aged": 0.031,
+            "senior": 0.022
+          },
+          "bool_fit_top": "middle_aged",
+          "bool_fit_trues": [],
+          "bool_fit_probs": {
+            "child": 0.262,
+            "teen": 0.256,
+            "young_adult": 0.268,
+            "middle_aged": 0.272,
+            "senior": 0.268
+          }
+        },
+        "senior": {
+          "choice_pred": "senior",
+          "choice_p": 0.294,
+          "bool_zs_top": "young_adult",
+          "bool_zs_trues": [],
+          "bool_zs_probs": {
+            "child": 0.028,
+            "teen": 0.019,
+            "young_adult": 0.043,
+            "middle_aged": 0.025,
+            "senior": 0.027
+          },
+          "bool_fit_top": "senior",
+          "bool_fit_trues": [],
+          "bool_fit_probs": {
+            "child": 0.259,
+            "teen": 0.253,
+            "young_adult": 0.258,
+            "middle_aged": 0.261,
+            "senior": 0.265
+          }
+        }
+      }
+    },
+    "800_tok": {
+      "choice_5way_acc": "4/5 (80%)",
+      "choice_lat_ms": 3697.7,
+      "bool_5x_zs_argmax_acc": "2/5 (40%)",
+      "bool_5x_zs_exact_set_acc": "0/5 (0%)",
+      "bool_5x_zs_lat_ms": 6991.4,
+      "bool_5x_fit_argmax_acc": "2/5 (40%)",
+      "bool_5x_fit_exact_set_acc": "0/5 (0%)",
+      "bool_5x_fit_lat_ms": 3496.4,
+      "per_class": {
+        "child": {
+          "choice_pred": "child",
+          "choice_p": 0.456,
+          "bool_zs_top": "child",
+          "bool_zs_trues": [],
+          "bool_zs_probs": {
+            "child": 0.052,
+            "teen": 0.019,
+            "young_adult": 0.036,
+            "middle_aged": 0.013,
+            "senior": 0.013
+          },
+          "bool_fit_top": "child",
+          "bool_fit_trues": [],
+          "bool_fit_probs": {
+            "child": 0.268,
+            "teen": 0.259,
+            "young_adult": 0.263,
+            "middle_aged": 0.256,
+            "senior": 0.252
+          }
+        },
+        "teen": {
+          "choice_pred": "teen",
+          "choice_p": 0.491,
+          "bool_zs_top": "young_adult",
+          "bool_zs_trues": [],
+          "bool_zs_probs": {
+            "child": 0.032,
+            "teen": 0.038,
+            "young_adult": 0.054,
+            "middle_aged": 0.014,
+            "senior": 0.015
+          },
+          "bool_fit_top": "young_adult",
+          "bool_fit_trues": [],
+          "bool_fit_probs": {
+            "child": 0.257,
+            "teen": 0.265,
+            "young_adult": 0.265,
+            "middle_aged": 0.256,
+            "senior": 0.25
+          }
+        },
+        "young_adult": {
+          "choice_pred": "young_adult",
+          "choice_p": 0.45,
+          "bool_zs_top": "young_adult",
+          "bool_zs_trues": [],
+          "bool_zs_probs": {
+            "child": 0.027,
+            "teen": 0.022,
+            "young_adult": 0.058,
+            "middle_aged": 0.014,
+            "senior": 0.013
+          },
+          "bool_fit_top": "young_adult",
+          "bool_fit_trues": [],
+          "bool_fit_probs": {
+            "child": 0.256,
+            "teen": 0.261,
+            "young_adult": 0.274,
+            "middle_aged": 0.26,
+            "senior": 0.253
+          }
+        },
+        "middle_aged": {
+          "choice_pred": "young_adult",
+          "choice_p": 0.318,
+          "bool_zs_top": "young_adult",
+          "bool_zs_trues": [],
+          "bool_zs_probs": {
+            "child": 0.026,
+            "teen": 0.019,
+            "young_adult": 0.049,
+            "middle_aged": 0.02,
+            "senior": 0.018
+          },
+          "bool_fit_top": "young_adult",
+          "bool_fit_trues": [],
+          "bool_fit_probs": {
+            "child": 0.256,
+            "teen": 0.256,
+            "young_adult": 0.269,
+            "middle_aged": 0.266,
+            "senior": 0.259
+          }
+        },
+        "senior": {
+          "choice_pred": "senior",
+          "choice_p": 0.293,
+          "bool_zs_top": "young_adult",
+          "bool_zs_trues": [],
+          "bool_zs_probs": {
+            "child": 0.022,
+            "teen": 0.017,
+            "young_adult": 0.038,
+            "middle_aged": 0.018,
+            "senior": 0.032
+          },
+          "bool_fit_top": "middle_aged",
+          "bool_fit_trues": [],
+          "bool_fit_probs": {
+            "child": 0.254,
+            "teen": 0.254,
+            "young_adult": 0.261,
+            "middle_aged": 0.263,
+            "senior": 0.263
+          }
+        }
+      }
+    },
+    "1500_tok": {
+      "choice_5way_acc": "4/5 (80%)",
+      "choice_lat_ms": 10076.8,
+      "bool_5x_zs_argmax_acc": "2/5 (40%)",
+      "bool_5x_zs_exact_set_acc": "0/5 (0%)",
+      "bool_5x_zs_lat_ms": 18818.1,
+      "bool_5x_fit_argmax_acc": "3/5 (60%)",
+      "bool_5x_fit_exact_set_acc": "0/5 (0%)",
+      "bool_5x_fit_lat_ms": 9371.5,
+      "per_class": {
+        "child": {
+          "choice_pred": "child",
+          "choice_p": 0.429,
+          "bool_zs_top": "child",
+          "bool_zs_trues": [],
+          "bool_zs_probs": {
+            "child": 0.068,
+            "teen": 0.035,
+            "young_adult": 0.058,
+            "middle_aged": 0.03,
+            "senior": 0.028
+          },
+          "bool_fit_top": "child",
+          "bool_fit_trues": [],
+          "bool_fit_probs": {
+            "child": 0.267,
+            "teen": 0.253,
+            "young_adult": 0.259,
+            "middle_aged": 0.257,
+            "senior": 0.252
+          }
+        },
+        "teen": {
+          "choice_pred": "teen",
+          "choice_p": 0.478,
+          "bool_zs_top": "young_adult",
+          "bool_zs_trues": [],
+          "bool_zs_probs": {
+            "child": 0.05,
+            "teen": 0.062,
+            "young_adult": 0.084,
+            "middle_aged": 0.031,
+            "senior": 0.03
+          },
+          "bool_fit_top": "young_adult",
+          "bool_fit_trues": [],
+          "bool_fit_probs": {
+            "child": 0.256,
+            "teen": 0.26,
+            "young_adult": 0.262,
+            "middle_aged": 0.255,
+            "senior": 0.251
+          }
+        },
+        "young_adult": {
+          "choice_pred": "young_adult",
+          "choice_p": 0.374,
+          "bool_zs_top": "young_adult",
+          "bool_zs_trues": [],
+          "bool_zs_probs": {
+            "child": 0.037,
+            "teen": 0.032,
+            "young_adult": 0.07,
+            "middle_aged": 0.027,
+            "senior": 0.024
+          },
+          "bool_fit_top": "young_adult",
+          "bool_fit_trues": [],
+          "bool_fit_probs": {
+            "child": 0.253,
+            "teen": 0.251,
+            "young_adult": 0.267,
+            "middle_aged": 0.26,
+            "senior": 0.252
+          }
+        },
+        "middle_aged": {
+          "choice_pred": "young_adult",
+          "choice_p": 0.278,
+          "bool_zs_top": "young_adult",
+          "bool_zs_trues": [],
+          "bool_zs_probs": {
+            "child": 0.039,
+            "teen": 0.032,
+            "young_adult": 0.068,
+            "middle_aged": 0.037,
+            "senior": 0.03
+          },
+          "bool_fit_top": "middle_aged",
+          "bool_fit_trues": [],
+          "bool_fit_probs": {
+            "child": 0.253,
+            "teen": 0.249,
+            "young_adult": 0.263,
+            "middle_aged": 0.265,
+            "senior": 0.257
+          }
+        },
+        "senior": {
+          "choice_pred": "senior",
+          "choice_p": 0.353,
+          "bool_zs_top": "young_adult",
+          "bool_zs_trues": [],
+          "bool_zs_probs": {
+            "child": 0.035,
+            "teen": 0.029,
+            "young_adult": 0.056,
+            "middle_aged": 0.033,
+            "senior": 0.044
+          },
+          "bool_fit_top": "middle_aged",
+          "bool_fit_trues": [],
+          "bool_fit_probs": {
+            "child": 0.252,
+            "teen": 0.248,
+            "young_adult": 0.259,
+            "middle_aged": 0.264,
+            "senior": 0.263
+          }
+        }
+      }
+    }
+  },
+  "abstention_no_age_300tok": {
+    "choice_forced_pred": "teen",
+    "choice_p": 0.24,
+    "bool_zs_trues": [],
+    "bool_zs_max_p": 0.037,
+    "bool_fit_trues": [],
+    "bool_fit_max_p": 0.256
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "direct_256d_error": "Precomputed context embedding dimension (256) does not match model embedding dimension (768).",
+  "results": [
+    {
+      "dim": 768,
+      "dtype": "fp32",
+      "bytes_per_vec": 3072,
+      "compression": 1.0,
+      "native_zs_acc": 66.67,
+      "native_zs_f1": 0.6462,
+      "native_zs_us_per_doc": 155.1,
+      "native_fit_acc": 80.83,
+      "native_fit_f1": 0.8057,
+      "native_fit_us_per_doc": 168.1
+    },
+    {
+      "dim": 768,
+      "dtype": "int8",
+      "bytes_per_vec": 772,
+      "compression": 4.0,
+      "native_zs_acc": 65.83,
+      "native_zs_f1": 0.6382,
+      "native_zs_us_per_doc": 156.9,
+      "native_fit_acc": 80.83,
+      "native_fit_f1": 0.8057,
+      "native_fit_us_per_doc": 170.7
+    },
+    {
+      "dim": 512,
+      "dtype": "fp32",
+      "bytes_per_vec": 2048,
+      "compression": 1.5,
+      "native_zs_acc": 65.0,
+      "native_zs_f1": 0.6345,
+      "native_zs_us_per_doc": 176.8,
+      "native_fit_acc": 78.33,
+      "native_fit_f1": 0.7795,
+      "native_fit_us_per_doc": 156.6
+    },
+    {
+      "dim": 512,
+      "dtype": "int8",
+      "bytes_per_vec": 516,
+      "compression": 6.0,
+      "native_zs_acc": 65.0,
+      "native_zs_f1": 0.6345,
+      "native_zs_us_per_doc": 155.5,
+      "native_fit_acc": 78.33,
+      "native_fit_f1": 0.7795,
+      "native_fit_us_per_doc": 179.1
+    },
+    {
+      "dim": 256,
+      "dtype": "fp32",
+      "bytes_per_vec": 1024,
+      "compression": 3.0,
+      "native_zs_acc": 69.17,
+      "native_zs_f1": 0.6872,
+      "native_zs_us_per_doc": 131.7,
+      "native_fit_acc": 78.33,
+      "native_fit_f1": 0.779,
+      "native_fit_us_per_doc": 180.5
+    },
+    {
+      "dim": 256,
+      "dtype": "int8",
+      "bytes_per_vec": 260,
+      "compression": 11.8,
+      "native_zs_acc": 68.33,
+      "native_zs_f1": 0.6801,
+      "native_zs_us_per_doc": 152.1,
+      "native_fit_acc": 78.33,
+      "native_fit_f1": 0.7799,
+      "native_fit_us_per_doc": 173.4
+    },
+    {
+      "dim": 128,
+      "dtype": "fp32",
+      "bytes_per_vec": 512,
+      "compression": 6.0,
+      "native_zs_acc": 44.17,
+      "native_zs_f1": 0.3987,
+      "native_zs_us_per_doc": 130.9,
+      "native_fit_acc": 66.67,
+      "native_fit_f1": 0.6447,
+      "native_fit_us_per_doc": 165.8
+    },
+    {
+      "dim": 128,
+      "dtype": "int8",
+      "bytes_per_vec": 132,
+      "compression": 23.3,
+      "native_zs_acc": 44.17,
+      "native_zs_f1": 0.3982,
+      "native_zs_us_per_doc": 146.7,
+      "native_fit_acc": 66.67,
+      "native_fit_f1": 0.6447,
+      "native_fit_us_per_doc": 148.8
+    },
+    {
+      "dim": 64,
+      "dtype": "fp32",
+      "bytes_per_vec": 256,
+      "compression": 12.0,
+      "native_zs_acc": 34.17,
+      "native_zs_f1": 0.2497,
+      "native_zs_us_per_doc": 138.0,
+      "native_fit_acc": 51.67,
+      "native_fit_f1": 0.4901,
+      "native_fit_us_per_doc": 162.8
+    },
+    {
+      "dim": 64,
+      "dtype": "int8",
+      "bytes_per_vec": 68,
+      "compression": 45.2,
+      "native_zs_acc": 34.17,
+      "native_zs_f1": 0.2497,
+      "native_zs_us_per_doc": 153.1,
+      "native_fit_acc": 51.67,
+      "native_fit_f1": 0.4881,
+      "native_fit_us_per_doc": 170.2
+    }
+  ]
+}

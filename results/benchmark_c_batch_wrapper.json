@@ -1,0 +1,40 @@
+{
+  "single_head_120docs_us_per_doc": {
+    "python_ctypes_mediapipe_c": 168.84,
+    "c_loop_mediapipe_c": 37.32,
+    "c_fixed_schema_batch": 5.1,
+    "exact_parity_with_native": "120/120"
+  },
+  "scale_10k_x_40q_ms": {
+    "C fixed-schema (768d fp32)": {
+      "total_ms": 954.39,
+      "mq_per_sec": 0.42,
+      "agree_pct": 100.0
+    },
+    "NumPy BLAS GEMM (768d fp32, B=1024)": {
+      "total_ms": 29.63,
+      "mq_per_sec": 13.5,
+      "agree_pct": 100.0
+    },
+    "C fixed-schema (256d fp32)": {
+      "total_ms": 292.02,
+      "mq_per_sec": 1.37,
+      "agree_pct": 100.0
+    },
+    "NumPy BLAS GEMM (256d fp32, B=1024)": {
+      "total_ms": 20.83,
+      "mq_per_sec": 19.21,
+      "agree_pct": 100.0
+    },
+    "C fixed-schema (256d int8, 0-copy)": {
+      "total_ms": 315.7,
+      "mq_per_sec": 1.27,
+      "agree_pct": 100.0
+    },
+    "NumPy BLAS GEMM (256d int8, B=1024)": {
+      "total_ms": 20.68,
+      "mq_per_sec": 19.35,
+      "agree_pct": 100.0
+    }
+  }
+}

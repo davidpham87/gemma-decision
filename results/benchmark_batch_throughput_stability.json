@@ -1,0 +1,228 @@
+{
+  "native_raw_text_batch_12docs": {
+    "seq_ms": 3507.72,
+    "batch_ms": 3612.1,
+    "speedup": 0.971,
+    "label_agree": "12/12",
+    "max_prob_diff": 0.0
+  },
+  "native_c_wrapper_us_per_doc": 194.17,
+  "batched_numpy_120docs_stability": [
+    {
+      "batch_size": 1,
+      "us_per_doc": 25.224,
+      "speedup_vs_native_c": 7.7,
+      "acc_pct": 80.83,
+      "agree_with_native_c": "120/120",
+      "agree_with_b1": "120/120",
+      "max_prob_diff_vs_native_c": 5.960464477539063e-08,
+      "max_prob_diff_vs_b1": 0.0
+    },
+    {
+      "batch_size": 8,
+      "us_per_doc": 3.836,
+      "speedup_vs_native_c": 50.6,
+      "acc_pct": 80.83,
+      "agree_with_native_c": "120/120",
+      "agree_with_b1": "120/120",
+      "max_prob_diff_vs_native_c": 5.960464477539063e-08,
+      "max_prob_diff_vs_b1": 8.940696716308594e-08
+    },
+    {
+      "batch_size": 32,
+      "us_per_doc": 1.442,
+      "speedup_vs_native_c": 134.7,
+      "acc_pct": 80.83,
+      "agree_with_native_c": "120/120",
+      "agree_with_b1": "120/120",
+      "max_prob_diff_vs_native_c": 5.960464477539063e-08,
+      "max_prob_diff_vs_b1": 8.940696716308594e-08
+    },
+    {
+      "batch_size": 120,
+      "us_per_doc": 0.815,
+      "speedup_vs_native_c": 238.1,
+      "acc_pct": 80.83,
+      "agree_with_native_c": "120/120",
+      "agree_with_b1": "120/120",
+      "max_prob_diff_vs_native_c": 5.960464477539063e-08,
+      "max_prob_diff_vs_b1": 8.940696716308594e-08
+    }
+  ],
+  "mrl_batch_stability": [
+    {
+      "dim": 768,
+      "dtype": "int8",
+      "acc_pct": 80.83,
+      "agree_with_768d_native": "120/120",
+      "b1_vs_b120_stable": "120/120",
+      "max_b1_vs_b120_prob_diff": 5.960464477539063e-08
+    },
+    {
+      "dim": 512,
+      "dtype": "int8",
+      "acc_pct": 78.33,
+      "agree_with_768d_native": "114/120",
+      "b1_vs_b120_stable": "120/120",
+      "max_b1_vs_b120_prob_diff": 5.960464477539063e-08
+    },
+    {
+      "dim": 256,
+      "dtype": "fp32",
+      "acc_pct": 78.33,
+      "agree_with_768d_native": "110/120",
+      "b1_vs_b120_stable": "120/120",
+      "max_b1_vs_b120_prob_diff": 8.940696716308594e-08
+    },
+    {
+      "dim": 256,
+      "dtype": "int8",
+      "acc_pct": 78.33,
+      "agree_with_768d_native": "112/120",
+      "b1_vs_b120_stable": "120/120",
+      "max_b1_vs_b120_prob_diff": 5.960464477539063e-08
+    },
+    {
+      "dim": 128,
+      "dtype": "int8",
+      "acc_pct": 66.67,
+      "agree_with_768d_native": "92/120",
+      "b1_vs_b120_stable": "120/120",
+      "max_b1_vs_b120_prob_diff": 4.470348358154297e-08
+    }
+  ],
+  "large_scale_10k_x_40q": {
+    "768d_fp32": [
+      {
+        "batch_size": 1,
+        "total_ms": 223.38,
+        "us_per_doc_40q": 22.34,
+        "millions_q_per_sec": 1.79,
+        "label_stability_vs_b1_pct": 100.0
+      },
+      {
+        "batch_size": 16,
+        "total_ms": 48.6,
+        "us_per_doc_40q": 4.86,
+        "millions_q_per_sec": 8.23,
+        "label_stability_vs_b1_pct": 100.0
+      },
+      {
+        "batch_size": 64,
+        "total_ms": 33.17,
+        "us_per_doc_40q": 3.32,
+        "millions_q_per_sec": 12.06,
+        "label_stability_vs_b1_pct": 100.0
+      },
+      {
+        "batch_size": 256,
+        "total_ms": 31.66,
+        "us_per_doc_40q": 3.17,
+        "millions_q_per_sec": 12.63,
+        "label_stability_vs_b1_pct": 100.0
+      },
+      {
+        "batch_size": 1024,
+        "total_ms": 27.72,
+        "us_per_doc_40q": 2.77,
+        "millions_q_per_sec": 14.43,
+        "label_stability_vs_b1_pct": 100.0
+      },
+      {
+        "batch_size": 10000,
+        "total_ms": 37.84,
+        "us_per_doc_40q": 3.78,
+        "millions_q_per_sec": 10.57,
+        "label_stability_vs_b1_pct": 100.0
+      }
+    ],
+    "256d_fp32": [
+      {
+        "batch_size": 1,
+        "total_ms": 141.66,
+        "us_per_doc_40q": 14.17,
+        "millions_q_per_sec": 2.82,
+        "label_stability_vs_b1_pct": 100.0
+      },
+      {
+        "batch_size": 16,
+        "total_ms": 26.57,
+        "us_per_doc_40q": 2.66,
+        "millions_q_per_sec": 15.06,
+        "label_stability_vs_b1_pct": 100.0
+      },
+      {
+        "batch_size": 64,
+        "total_ms": 16.76,
+        "us_per_doc_40q": 1.68,
+        "millions_q_per_sec": 23.86,
+        "label_stability_vs_b1_pct": 100.0
+      },
+      {
+        "batch_size": 256,
+        "total_ms": 14.34,
+        "us_per_doc_40q": 1.43,
+        "millions_q_per_sec": 27.9,
+        "label_stability_vs_b1_pct": 100.0
+      },
+      {
+        "batch_size": 1024,
+        "total_ms": 14.3,
+        "us_per_doc_40q": 1.43,
+        "millions_q_per_sec": 27.97,
+        "label_stability_vs_b1_pct": 100.0
+      },
+      {
+        "batch_size": 10000,
+        "total_ms": 14.39,
+        "us_per_doc_40q": 1.44,
+        "millions_q_per_sec": 27.8,
+        "label_stability_vs_b1_pct": 100.0
+      }
+    ],
+    "256d_int8": [
+      {
+        "batch_size": 1,
+        "total_ms": 174.7,
+        "us_per_doc_40q": 17.47,
+        "millions_q_per_sec": 2.29,
+        "label_stability_vs_b1_pct": 100.0
+      },
+      {
+        "batch_size": 16,
+        "total_ms": 32.74,
+        "us_per_doc_40q": 3.27,
+        "millions_q_per_sec": 12.22,
+        "label_stability_vs_b1_pct": 100.0
+      },
+      {
+        "batch_size": 64,
+        "total_ms": 19.97,
+        "us_per_doc_40q": 2.0,
+        "millions_q_per_sec": 20.03,
+        "label_stability_vs_b1_pct": 100.0
+      },
+      {
+        "batch_size": 256,
+        "total_ms": 17.35,
+        "us_per_doc_40q": 1.74,
+        "millions_q_per_sec": 23.05,
+        "label_stability_vs_b1_pct": 100.0
+      },
+      {
+        "batch_size": 1024,
+        "total_ms": 16.38,
+        "us_per_doc_40q": 1.64,
+        "millions_q_per_sec": 24.42,
+        "label_stability_vs_b1_pct": 100.0
+      },
+      {
+        "batch_size": 10000,
+        "total_ms": 33.05,
+        "us_per_doc_40q": 3.3,
+        "millions_q_per_sec": 12.1,
+        "label_stability_vs_b1_pct": 100.0
+      }
+    ]
+  }
+}

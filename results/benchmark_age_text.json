@@ -1,0 +1,3277 @@
+{
+  "system": {
+    "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+    "processor": "x86_64",
+    "python_version": "3.12.16"
+  },
+  "config": {
+    "model_path": "/home/antigravity/benchmark_embeddinggemma2/models/embeddinggemma-2-text-270m.litertlm",
+    "model_size_bytes": 164626432,
+    "squad_path": "/home/antigravity/benchmark_embeddinggemma2/data/squad_dev_v2.0.json",
+    "clean_distractor_pool_size": 385,
+    "max_num_tokens": 2048,
+    "chunk_target_tokens_cl100k": 200,
+    "fitted_head_bytes": 18670,
+    "fitted_examples_per_class": 5,
+    "needles": [
+      {
+        "class_idx": 0,
+        "class_key": "child",
+        "true_age": 8,
+        "text": "Patient note: Leo is an 8-year-old child in 3rd grade attending elementary school."
+      },
+      {
+        "class_idx": 1,
+        "class_key": "teen",
+        "true_age": 16,
+        "text": "Patient note: Maya is a 16-year-old teenager in high school preparing for her driver's permit."
+      },
+      {
+        "class_idx": 2,
+        "class_key": "young_adult",
+        "true_age": 26,
+        "text": "Patient note: Daniel is a 26-year-old young adult working his first job after college graduation."
+      },
+      {
+        "class_idx": 3,
+        "class_key": "middle_aged",
+        "true_age": 47,
+        "text": "Patient note: Sarah is a 47-year-old middle-aged professional with twenty years of career experience."
+      },
+      {
+        "class_idx": 4,
+        "class_key": "senior",
+        "true_age": 74,
+        "text": "Patient note: Arthur is a 74-year-old retired senior citizen living on his pension."
+      }
+    ]
+  },
+  "setup_timings_ms": {
+    "model_load_ms": 752.3,
+    "fit_head_ms": 10116.37,
+    "prewarm_schema_4q_ms": 7601.29,
+    "total_runtime_s": 166.68,
+    "peak_rss_mib": 1635.29
+  },
+  "summaries": {
+    "clean": {
+      "n": 5,
+      "mean_total_tokens_cl100k": 19.8,
+      "mean_latency_ms": 398.2,
+      "median_latency_ms": 391.3,
+      "score_age_class": {
+        "accuracy": 1.0,
+        "rounded_accuracy": 1.0,
+        "class_mae": 0.2153,
+        "mean_confidence": 0.4925,
+        "expected_scores_by_class": {
+          "child": 0.4076,
+          "teen": 1.0779,
+          "young_adult": 1.8727,
+          "middle_aged": 2.8746,
+          "senior": 3.6617
+        }
+      },
+      "score_direct_age": {
+        "mae_years": 14.33,
+        "mapped_class_accuracy": 0.6,
+        "mean_confidence": 0.1419,
+        "predicted_ages_by_class": {
+          "child": 39.04,
+          "teen": 34.92,
+          "young_adult": 33.37,
+          "middle_aged": 47.49,
+          "senior": 60.18
+        }
+      },
+      "choice_age_class": {
+        "accuracy": 1.0,
+        "mean_confidence": 0.6499,
+        "predictions_by_class": {
+          "child": "child",
+          "teen": "teen",
+          "young_adult": "young_adult",
+          "middle_aged": "middle_aged",
+          "senior": "senior"
+        }
+      },
+      "fitted_age_class": {
+        "accuracy": 1.0,
+        "mean_confidence": 0.0037,
+        "predictions_by_class": {
+          "child": "child",
+          "teen": "teen",
+          "young_adult": "young_adult",
+          "middle_aged": "middle_aged",
+          "senior": "senior"
+        }
+      }
+    },
+    "300_tok": {
+      "n": 5,
+      "mean_total_tokens_cl100k": 317.8,
+      "mean_latency_ms": 1618.3,
+      "median_latency_ms": 1462.1,
+      "score_age_class": {
+        "accuracy": 0.8,
+        "rounded_accuracy": 0.4,
+        "class_mae": 0.4425,
+        "mean_confidence": 0.1759,
+        "expected_scores_by_class": {
+          "child": 0.5488,
+          "teen": 1.005,
+          "young_adult": 1.9848,
+          "middle_aged": 2.4277,
+          "senior": 2.9287
+        }
+      },
+      "score_direct_age": {
+        "mae_years": 19.26,
+        "mapped_class_accuracy": 0.2,
+        "mean_confidence": 0.0715,
+        "predicted_ages_by_class": {
+          "child": 42.05,
+          "teen": 40.88,
+          "young_adult": 45.15,
+          "middle_aged": 48.2,
+          "senior": 57.0
+        }
+      },
+      "choice_age_class": {
+        "accuracy": 1.0,
+        "mean_confidence": 0.2596,
+        "predictions_by_class": {
+          "child": "child",
+          "teen": "teen",
+          "young_adult": "young_adult",
+          "middle_aged": "middle_aged",
+          "senior": "senior"
+        }
+      },
+      "fitted_age_class": {
+        "accuracy": 0.6,
+        "mean_confidence": 0.0013,
+        "predictions_by_class": {
+          "child": "child",
+          "teen": "child",
+          "young_adult": "middle_aged",
+          "middle_aged": "middle_aged",
+          "senior": "senior"
+        }
+      }
+    },
+    "800_tok_middle": {
+      "n": 5,
+      "mean_total_tokens_cl100k": 818.4,
+      "mean_latency_ms": 3848.7,
+      "median_latency_ms": 3587.3,
+      "score_age_class": {
+        "accuracy": 0.8,
+        "rounded_accuracy": 0.4,
+        "class_mae": 0.6799,
+        "mean_confidence": 0.0963,
+        "expected_scores_by_class": {
+          "child": 1.3725,
+          "teen": 1.1107,
+          "young_adult": 1.9511,
+          "middle_aged": 2.1646,
+          "senior": 2.968
+        }
+      },
+      "score_direct_age": {
+        "mae_years": 21.1,
+        "mapped_class_accuracy": 0.2,
+        "mean_confidence": 0.0551,
+        "predicted_ages_by_class": {
+          "child": 46.02,
+          "teen": 43.63,
+          "young_adult": 44.61,
+          "middle_aged": 52.91,
+          "senior": 58.65
+        }
+      },
+      "choice_age_class": {
+        "accuracy": 0.6,
+        "mean_confidence": 0.1453,
+        "predictions_by_class": {
+          "child": "child",
+          "teen": "child",
+          "young_adult": "young_adult",
+          "middle_aged": "senior",
+          "senior": "senior"
+        }
+      },
+      "fitted_age_class": {
+        "accuracy": 0.6,
+        "mean_confidence": 0.0008,
+        "predictions_by_class": {
+          "child": "child",
+          "teen": "child",
+          "young_adult": "child",
+          "middle_aged": "middle_aged",
+          "senior": "senior"
+        }
+      }
+    },
+    "800_tok_start": {
+      "n": 5,
+      "mean_total_tokens_cl100k": 818.2,
+      "mean_latency_ms": 3532.5,
+      "median_latency_ms": 3492.9,
+      "score_age_class": {
+        "accuracy": 1.0,
+        "rounded_accuracy": 0.4,
+        "class_mae": 0.4961,
+        "mean_confidence": 0.1703,
+        "expected_scores_by_class": {
+          "child": 0.8561,
+          "teen": 1.14,
+          "young_adult": 1.8097,
+          "middle_aged": 2.4116,
+          "senior": 3.2944
+        }
+      },
+      "score_direct_age": {
+        "mae_years": 18.91,
+        "mapped_class_accuracy": 0.2,
+        "mean_confidence": 0.0699,
+        "predicted_ages_by_class": {
+          "child": 40.11,
+          "teen": 45.03,
+          "young_adult": 40.63,
+          "middle_aged": 51.24,
+          "senior": 59.46
+        }
+      },
+      "choice_age_class": {
+        "accuracy": 0.8,
+        "mean_confidence": 0.2801,
+        "predictions_by_class": {
+          "child": "child",
+          "teen": "child",
+          "young_adult": "young_adult",
+          "middle_aged": "middle_aged",
+          "senior": "senior"
+        }
+      },
+      "fitted_age_class": {
+        "accuracy": 0.8,
+        "mean_confidence": 0.0013,
+        "predictions_by_class": {
+          "child": "child",
+          "teen": "child",
+          "young_adult": "young_adult",
+          "middle_aged": "middle_aged",
+          "senior": "senior"
+        }
+      }
+    },
+    "800_tok_end": {
+      "n": 5,
+      "mean_total_tokens_cl100k": 819,
+      "mean_latency_ms": 3547.5,
+      "median_latency_ms": 3547.0,
+      "score_age_class": {
+        "accuracy": 1.0,
+        "rounded_accuracy": 0.4,
+        "class_mae": 0.5624,
+        "mean_confidence": 0.1742,
+        "expected_scores_by_class": {
+          "child": 0.7131,
+          "teen": 1.0723,
+          "young_adult": 1.9174,
+          "middle_aged": 2.1573,
+          "senior": 2.8985
+        }
+      },
+      "score_direct_age": {
+        "mae_years": 18.47,
+        "mapped_class_accuracy": 0.2,
+        "mean_confidence": 0.0599,
+        "predicted_ages_by_class": {
+          "child": 40.5,
+          "teen": 41.97,
+          "young_adult": 40.63,
+          "middle_aged": 51.29,
+          "senior": 59.02
+        }
+      },
+      "choice_age_class": {
+        "accuracy": 1.0,
+        "mean_confidence": 0.2927,
+        "predictions_by_class": {
+          "child": "child",
+          "teen": "teen",
+          "young_adult": "young_adult",
+          "middle_aged": "middle_aged",
+          "senior": "senior"
+        }
+      },
+      "fitted_age_class": {
+        "accuracy": 0.8,
+        "mean_confidence": 0.0014,
+        "predictions_by_class": {
+          "child": "child",
+          "teen": "child",
+          "young_adult": "young_adult",
+          "middle_aged": "middle_aged",
+          "senior": "senior"
+        }
+      }
+    },
+    "1500_tok": {
+      "n": 5,
+      "mean_total_tokens_cl100k": 1518.4,
+      "mean_latency_ms": 10037.9,
+      "median_latency_ms": 9192.3,
+      "score_age_class": {
+        "accuracy": 0.6,
+        "rounded_accuracy": 0.4,
+        "class_mae": 0.8745,
+        "mean_confidence": 0.0535,
+        "expected_scores_by_class": {
+          "child": 1.5967,
+          "teen": 1.3739,
+          "young_adult": 2.1536,
+          "middle_aged": 2.0167,
+          "senior": 2.7348
+        }
+      },
+      "score_direct_age": {
+        "mae_years": 22.46,
+        "mapped_class_accuracy": 0.2,
+        "mean_confidence": 0.0503,
+        "predicted_ages_by_class": {
+          "child": 47.3,
+          "teen": 44.88,
+          "young_adult": 49.59,
+          "middle_aged": 51.9,
+          "senior": 58.39
+        }
+      },
+      "choice_age_class": {
+        "accuracy": 0.4,
+        "mean_confidence": 0.0916,
+        "predictions_by_class": {
+          "child": "child",
+          "teen": "child",
+          "young_adult": "child",
+          "middle_aged": "senior",
+          "senior": "senior"
+        }
+      },
+      "fitted_age_class": {
+        "accuracy": 0.6,
+        "mean_confidence": 0.0007,
+        "predictions_by_class": {
+          "child": "child",
+          "teen": "teen",
+          "young_adult": "senior",
+          "middle_aged": "senior",
+          "senior": "senior"
+        }
+      }
+    },
+    "1500_tok_chunked_200": {
+      "n": 5,
+      "mean_total_tokens_cl100k": 1518.4,
+      "mean_latency_ms": 6519.0,
+      "median_latency_ms": 6538.5,
+      "score_age_class": {
+        "accuracy": 0.8,
+        "rounded_accuracy": 0.4,
+        "class_mae": 0.7197,
+        "mean_confidence": 0.213,
+        "expected_scores_by_class": {
+          "child": 0.721,
+          "teen": 1.2437,
+          "young_adult": 1.614,
+          "middle_aged": 1.5996,
+          "senior": 3.1527
+        }
+      },
+      "score_direct_age": {
+        "mae_years": 23.21,
+        "mapped_class_accuracy": 0.2,
+        "mean_confidence": 0.0962,
+        "predicted_ages_by_class": {
+          "child": 46.84,
+          "teen": 53.03,
+          "young_adult": 45.52,
+          "middle_aged": 51.62,
+          "senior": 57.98
+        }
+      },
+      "choice_age_class": {
+        "accuracy": 0.8,
+        "mean_confidence": 0.3254,
+        "predictions_by_class": {
+          "child": "child",
+          "teen": "child",
+          "young_adult": "young_adult",
+          "middle_aged": "middle_aged",
+          "senior": "senior"
+        }
+      },
+      "fitted_age_class": {
+        "accuracy": 0.6,
+        "mean_confidence": 0.002,
+        "predictions_by_class": {
+          "child": "child",
+          "teen": "senior",
+          "young_adult": "senior",
+          "middle_aged": "middle_aged",
+          "senior": "senior"
+        }
+      },
+      "mean_num_chunks": 10,
+      "needle_chunk_hit_rate": {
+        "score_age_class": 0.8,
+        "score_direct_age": 0.4,
+        "choice_age_class": 0.6,
+        "fitted_age_class": 0.6
+      }
+    }
+  },
+  "records": {
+    "clean": [
+      {
+        "condition": "clean",
+        "class_idx": 0,
+        "class_key": "child",
+        "true_age": 8,
+        "position": "only",
+        "noise_tokens_cl100k": 0,
+        "needle_tokens_cl100k": 20,
+        "total_tokens_cl100k": 20,
+        "latency_ms": 392.52,
+        "metrics": {
+          "score_age_class": {
+            "expected_score": 0.4076,
+            "selected_key": "1",
+            "pred_class_idx": 0,
+            "pred_class_key": "child",
+            "correct": true,
+            "rounded_class_idx": 0,
+            "rounded_correct": true,
+            "class_abs_error": 0.4076,
+            "confidence": 0.5331,
+            "probabilities": [
+              0.801,
+              0.0798,
+              0.0641,
+              0.0205,
+              0.0345
+            ]
+          },
+          "score_direct_age": {
+            "expected_score": 2.9035,
+            "predicted_age_years": 39.04,
+            "abs_error_years": 31.04,
+            "argmax_age_years": 10,
+            "mapped_class_idx": 3,
+            "mapped_class_correct": false,
+            "confidence": 0.0755,
+            "probabilities": [
+              0.2801,
+              0.0446,
+              0.2014,
+              0.0703,
+              0.1137,
+              0.0737,
+              0.0915,
+              0.1248
+            ]
+          },
+          "choice_age_class": {
+            "selected_key": "child",
+            "pred_class_idx": 0,
+            "correct": true,
+            "confidence": 0.8269,
+            "probabilities": {
+              "teen": 0.0282,
+              "young_adult": 0.0131,
+              "middle_aged": 0.006,
+              "senior": 0.0076,
+              "child": 0.9451
+            }
+          },
+          "fitted_age_class": {
+            "selected_key": "child",
+            "pred_class_idx": 0,
+            "correct": true,
+            "confidence": 0.0066,
+            "probabilities": {
+              "middle_aged": 0.1915,
+              "child": 0.256,
+              "teen": 0.1975,
+              "senior": 0.1879,
+              "young_adult": 0.1672
+            }
+          }
+        }
+      },
+      {
+        "condition": "clean",
+        "class_idx": 1,
+        "class_key": "teen",
+        "true_age": 16,
+        "position": "only",
+        "noise_tokens_cl100k": 0,
+        "needle_tokens_cl100k": 21,
+        "total_tokens_cl100k": 21,
+        "latency_ms": 443.22,
+        "metrics": {
+          "score_age_class": {
+            "expected_score": 1.0779,
+            "selected_key": "2",
+            "pred_class_idx": 1,
+            "pred_class_key": "teen",
+            "correct": true,
+            "rounded_class_idx": 1,
+            "rounded_correct": true,
+            "class_abs_error": 0.0779,
+            "confidence": 0.548,
+            "probabilities": [
+              0.095,
+              0.8002,
+              0.0666,
+              0.0085,
+              0.0298
+            ]
+          },
+          "score_direct_age": {
+            "expected_score": 2.4915,
+            "predicted_age_years": 34.92,
+            "abs_error_years": 18.92,
+            "argmax_age_years": 10,
+            "mapped_class_idx": 2,
+            "mapped_class_correct": false,
+            "confidence": 0.0707,
+            "probabilities": [
+              0.2969,
+              0.1693,
+              0.1109,
+              0.057,
+              0.1137,
+              0.0942,
+              0.1017,
+              0.0561
+            ]
+          },
+          "choice_age_class": {
+            "selected_key": "teen",
+            "pred_class_idx": 1,
+            "correct": true,
+            "confidence": 0.5685,
+            "probabilities": {
+              "teen": 0.7909,
+              "young_adult": 0.1351,
+              "child": 0.0583,
+              "middle_aged": 0.0028,
+              "senior": 0.013
+            }
+          },
+          "fitted_age_class": {
+            "selected_key": "teen",
+            "pred_class_idx": 1,
+            "correct": true,
+            "confidence": 0.0023,
+            "probabilities": {
+              "teen": 0.2316,
+              "middle_aged": 0.1858,
+              "senior": 0.1831,
+              "child": 0.2027,
+              "young_adult": 0.1967
+            }
+          }
+        }
+      },
+      {
+        "condition": "clean",
+        "class_idx": 2,
+        "class_key": "young_adult",
+        "true_age": 26,
+        "position": "only",
+        "noise_tokens_cl100k": 0,
+        "needle_tokens_cl100k": 20,
+        "total_tokens_cl100k": 20,
+        "latency_ms": 386.85,
+        "metrics": {
+          "score_age_class": {
+            "expected_score": 1.8727,
+            "selected_key": "3",
+            "pred_class_idx": 2,
+            "pred_class_key": "young_adult",
+            "correct": true,
+            "rounded_class_idx": 2,
+            "rounded_correct": true,
+            "class_abs_error": 0.1273,
+            "confidence": 0.5109,
+            "probabilities": [
+              0.066,
+              0.0842,
+              0.7889,
+              0.0329,
+              0.0279
+            ]
+          },
+          "score_direct_age": {
+            "expected_score": 2.3369,
+            "predicted_age_years": 33.37,
+            "abs_error_years": 7.37,
+            "argmax_age_years": 30,
+            "mapped_class_idx": 2,
+            "mapped_class_correct": true,
+            "confidence": 0.2145,
+            "probabilities": [
+              0.0387,
+              0.3309,
+              0.3586,
+              0.0536,
+              0.0626,
+              0.0781,
+              0.0555,
+              0.022
+            ]
+          },
+          "choice_age_class": {
+            "selected_key": "young_adult",
+            "pred_class_idx": 2,
+            "correct": true,
+            "confidence": 0.8284,
+            "probabilities": {
+              "senior": 0.0045,
+              "middle_aged": 0.0104,
+              "young_adult": 0.9461,
+              "teen": 0.0137,
+              "child": 0.0253
+            }
+          },
+          "fitted_age_class": {
+            "selected_key": "young_adult",
+            "pred_class_idx": 2,
+            "correct": true,
+            "confidence": 0.0016,
+            "probabilities": {
+              "teen": 0.1954,
+              "senior": 0.1857,
+              "middle_aged": 0.2028,
+              "young_adult": 0.2269,
+              "child": 0.1893
+            }
+          }
+        }
+      },
+      {
+        "condition": "clean",
+        "class_idx": 3,
+        "class_key": "middle_aged",
+        "true_age": 47,
+        "position": "only",
+        "noise_tokens_cl100k": 0,
+        "needle_tokens_cl100k": 20,
+        "total_tokens_cl100k": 20,
+        "latency_ms": 377.03,
+        "metrics": {
+          "score_age_class": {
+            "expected_score": 2.8746,
+            "selected_key": "4",
+            "pred_class_idx": 3,
+            "pred_class_key": "middle_aged",
+            "correct": true,
+            "rounded_class_idx": 3,
+            "rounded_correct": true,
+            "class_abs_error": 0.1254,
+            "confidence": 0.2422,
+            "probabilities": [
+              0.0443,
+              0.0664,
+              0.0999,
+              0.5495,
+              0.24
+            ]
+          },
+          "score_direct_age": {
+            "expected_score": 3.7495,
+            "predicted_age_years": 47.49,
+            "abs_error_years": 0.49,
+            "argmax_age_years": 40,
+            "mapped_class_idx": 3,
+            "mapped_class_correct": true,
+            "confidence": 0.1699,
+            "probabilities": [
+              0.0088,
+              0.0207,
+              0.1553,
+              0.3184,
+              0.2261,
+              0.0982,
+              0.1401,
+              0.0325
+            ]
+          },
+          "choice_age_class": {
+            "selected_key": "middle_aged",
+            "pred_class_idx": 3,
+            "correct": true,
+            "confidence": 0.3136,
+            "probabilities": {
+              "senior": 0.1285,
+              "young_adult": 0.1475,
+              "teen": 0.0349,
+              "child": 0.0523,
+              "middle_aged": 0.6368
+            }
+          },
+          "fitted_age_class": {
+            "selected_key": "middle_aged",
+            "pred_class_idx": 3,
+            "correct": true,
+            "confidence": 0.0034,
+            "probabilities": {
+              "teen": 0.1763,
+              "young_adult": 0.1907,
+              "child": 0.1886,
+              "middle_aged": 0.2374,
+              "senior": 0.207
+            }
+          }
+        }
+      },
+      {
+        "condition": "clean",
+        "class_idx": 4,
+        "class_key": "senior",
+        "true_age": 74,
+        "position": "only",
+        "noise_tokens_cl100k": 0,
+        "needle_tokens_cl100k": 18,
+        "total_tokens_cl100k": 18,
+        "latency_ms": 391.32,
+        "metrics": {
+          "score_age_class": {
+            "expected_score": 3.6617,
+            "selected_key": "5",
+            "pred_class_idx": 4,
+            "pred_class_key": "senior",
+            "correct": true,
+            "rounded_class_idx": 4,
+            "rounded_correct": true,
+            "class_abs_error": 0.3383,
+            "confidence": 0.6282,
+            "probabilities": [
+              0.0416,
+              0.0234,
+              0.0241,
+              0.0535,
+              0.8574
+            ]
+          },
+          "score_direct_age": {
+            "expected_score": 5.018,
+            "predicted_age_years": 60.18,
+            "abs_error_years": 13.82,
+            "argmax_age_years": 70,
+            "mapped_class_idx": 4,
+            "mapped_class_correct": true,
+            "confidence": 0.1788,
+            "probabilities": [
+              0.0061,
+              0.0051,
+              0.0472,
+              0.0881,
+              0.1833,
+              0.2444,
+              0.2816,
+              0.1442
+            ]
+          },
+          "choice_age_class": {
+            "selected_key": "senior",
+            "pred_class_idx": 4,
+            "correct": true,
+            "confidence": 0.712,
+            "probabilities": {
+              "teen": 0.0128,
+              "child": 0.0317,
+              "middle_aged": 0.036,
+              "senior": 0.8981,
+              "young_adult": 0.0213
+            }
+          },
+          "fitted_age_class": {
+            "selected_key": "senior",
+            "pred_class_idx": 4,
+            "correct": true,
+            "confidence": 0.0046,
+            "probabilities": {
+              "senior": 0.2402,
+              "middle_aged": 0.2171,
+              "teen": 0.1782,
+              "young_adult": 0.178,
+              "child": 0.1864
+            }
+          }
+        }
+      }
+    ],
+    "300_tok": [
+      {
+        "condition": "300_tok",
+        "class_idx": 0,
+        "class_key": "child",
+        "true_age": 8,
+        "position": "middle",
+        "noise_tokens_cl100k": 299,
+        "needle_tokens_cl100k": 20,
+        "total_tokens_cl100k": 319,
+        "latency_ms": 2224.62,
+        "metrics": {
+          "score_age_class": {
+            "expected_score": 0.5488,
+            "selected_key": "1",
+            "pred_class_idx": 0,
+            "pred_class_key": "child",
+            "correct": true,
+            "rounded_class_idx": 1,
+            "rounded_correct": false,
+            "class_abs_error": 0.5488,
+            "confidence": 0.4271,
+            "probabilities": [
+              0.728,
+              0.1345,
+              0.0511,
+              0.0334,
+              0.053
+            ]
+          },
+          "score_direct_age": {
+            "expected_score": 3.2053,
+            "predicted_age_years": 42.05,
+            "abs_error_years": 34.05,
+            "argmax_age_years": 10,
+            "mapped_class_idx": 3,
+            "mapped_class_correct": false,
+            "confidence": 0.0433,
+            "probabilities": [
+              0.2049,
+              0.0644,
+              0.1853,
+              0.0654,
+              0.1692,
+              0.0738,
+              0.1303,
+              0.1066
+            ]
+          },
+          "choice_age_class": {
+            "selected_key": "child",
+            "pred_class_idx": 0,
+            "correct": true,
+            "confidence": 0.6787,
+            "probabilities": {
+              "teen": 0.0486,
+              "senior": 0.0202,
+              "middle_aged": 0.0161,
+              "child": 0.8816,
+              "young_adult": 0.0335
+            }
+          },
+          "fitted_age_class": {
+            "selected_key": "child",
+            "pred_class_idx": 0,
+            "correct": true,
+            "confidence": 0.0027,
+            "probabilities": {
+              "middle_aged": 0.1901,
+              "child": 0.2358,
+              "senior": 0.192,
+              "teen": 0.2008,
+              "young_adult": 0.1813
+            }
+          }
+        }
+      },
+      {
+        "condition": "300_tok",
+        "class_idx": 1,
+        "class_key": "teen",
+        "true_age": 16,
+        "position": "middle",
+        "noise_tokens_cl100k": 299,
+        "needle_tokens_cl100k": 21,
+        "total_tokens_cl100k": 320,
+        "latency_ms": 1449.54,
+        "metrics": {
+          "score_age_class": {
+            "expected_score": 1.005,
+            "selected_key": "2",
+            "pred_class_idx": 1,
+            "pred_class_key": "teen",
+            "correct": true,
+            "rounded_class_idx": 1,
+            "rounded_correct": true,
+            "class_abs_error": 0.005,
+            "confidence": 0.2277,
+            "probabilities": [
+              0.357,
+              0.4547,
+              0.0785,
+              0.0458,
+              0.0639
+            ]
+          },
+          "score_direct_age": {
+            "expected_score": 3.0877,
+            "predicted_age_years": 40.88,
+            "abs_error_years": 24.88,
+            "argmax_age_years": 30,
+            "mapped_class_idx": 3,
+            "mapped_class_correct": false,
+            "confidence": 0.0305,
+            "probabilities": [
+              0.1883,
+              0.094,
+              0.1937,
+              0.069,
+              0.157,
+              0.1013,
+              0.1123,
+              0.0844
+            ]
+          },
+          "choice_age_class": {
+            "selected_key": "teen",
+            "pred_class_idx": 1,
+            "correct": true,
+            "confidence": 0.1367,
+            "probabilities": {
+              "young_adult": 0.1912,
+              "teen": 0.3497,
+              "senior": 0.0692,
+              "child": 0.3377,
+              "middle_aged": 0.0523
+            }
+          },
+          "fitted_age_class": {
+            "selected_key": "child",
+            "pred_class_idx": 0,
+            "correct": false,
+            "confidence": 0.0006,
+            "probabilities": {
+              "middle_aged": 0.1935,
+              "teen": 0.2091,
+              "child": 0.2119,
+              "senior": 0.1939,
+              "young_adult": 0.1916
+            }
+          }
+        }
+      },
+      {
+        "condition": "300_tok",
+        "class_idx": 2,
+        "class_key": "young_adult",
+        "true_age": 26,
+        "position": "middle",
+        "noise_tokens_cl100k": 295,
+        "needle_tokens_cl100k": 20,
+        "total_tokens_cl100k": 315,
+        "latency_ms": 1462.08,
+        "metrics": {
+          "score_age_class": {
+            "expected_score": 1.9848,
+            "selected_key": "1",
+            "pred_class_idx": 0,
+            "pred_class_key": "child",
+            "correct": false,
+            "rounded_class_idx": 2,
+            "rounded_correct": true,
+            "class_abs_error": 0.0152,
+            "confidence": 0.0019,
+            "probabilities": [
+              0.2184,
+              0.1728,
+              0.2116,
+              0.2,
+              0.1972
+            ]
+          },
+          "score_direct_age": {
+            "expected_score": 3.5149,
+            "predicted_age_years": 45.15,
+            "abs_error_years": 19.15,
+            "argmax_age_years": 50,
+            "mapped_class_idx": 3,
+            "mapped_class_correct": false,
+            "confidence": 0.1009,
+            "probabilities": [
+              0.0495,
+              0.0635,
+              0.2591,
+              0.0737,
+              0.27,
+              0.1208,
+              0.1153,
+              0.048
+            ]
+          },
+          "choice_age_class": {
+            "selected_key": "young_adult",
+            "pred_class_idx": 2,
+            "correct": true,
+            "confidence": 0.0645,
+            "probabilities": {
+              "child": 0.2211,
+              "middle_aged": 0.194,
+              "senior": 0.0969,
+              "young_adult": 0.3631,
+              "teen": 0.1249
+            }
+          },
+          "fitted_age_class": {
+            "selected_key": "middle_aged",
+            "pred_class_idx": 3,
+            "correct": false,
+            "confidence": 0.0,
+            "probabilities": {
+              "middle_aged": 0.2015,
+              "child": 0.1995,
+              "senior": 0.2006,
+              "teen": 0.1988,
+              "young_adult": 0.1996
+            }
+          }
+        }
+      },
+      {
+        "condition": "300_tok",
+        "class_idx": 3,
+        "class_key": "middle_aged",
+        "true_age": 47,
+        "position": "middle",
+        "noise_tokens_cl100k": 299,
+        "needle_tokens_cl100k": 20,
+        "total_tokens_cl100k": 319,
+        "latency_ms": 1498.43,
+        "metrics": {
+          "score_age_class": {
+            "expected_score": 2.4277,
+            "selected_key": "4",
+            "pred_class_idx": 3,
+            "pred_class_key": "middle_aged",
+            "correct": true,
+            "rounded_class_idx": 2,
+            "rounded_correct": false,
+            "class_abs_error": 0.5723,
+            "confidence": 0.0623,
+            "probabilities": [
+              0.1172,
+              0.1627,
+              0.1229,
+              0.3695,
+              0.2277
+            ]
+          },
+          "score_direct_age": {
+            "expected_score": 3.8197,
+            "predicted_age_years": 48.2,
+            "abs_error_years": 1.2,
+            "argmax_age_years": 50,
+            "mapped_class_idx": 3,
+            "mapped_class_correct": true,
+            "confidence": 0.0869,
+            "probabilities": [
+              0.0306,
+              0.0393,
+              0.1959,
+              0.1512,
+              0.2638,
+              0.1132,
+              0.1286,
+              0.0775
+            ]
+          },
+          "choice_age_class": {
+            "selected_key": "middle_aged",
+            "pred_class_idx": 3,
+            "correct": true,
+            "confidence": 0.1479,
+            "probabilities": {
+              "senior": 0.1247,
+              "middle_aged": 0.5089,
+              "young_adult": 0.1416,
+              "child": 0.117,
+              "teen": 0.1079
+            }
+          },
+          "fitted_age_class": {
+            "selected_key": "middle_aged",
+            "pred_class_idx": 3,
+            "correct": true,
+            "confidence": 0.0015,
+            "probabilities": {
+              "young_adult": 0.1867,
+              "teen": 0.1841,
+              "middle_aged": 0.2196,
+              "senior": 0.2116,
+              "child": 0.1979
+            }
+          }
+        }
+      },
+      {
+        "condition": "300_tok",
+        "class_idx": 4,
+        "class_key": "senior",
+        "true_age": 74,
+        "position": "middle",
+        "noise_tokens_cl100k": 298,
+        "needle_tokens_cl100k": 18,
+        "total_tokens_cl100k": 316,
+        "latency_ms": 1456.9,
+        "metrics": {
+          "score_age_class": {
+            "expected_score": 2.9287,
+            "selected_key": "5",
+            "pred_class_idx": 4,
+            "pred_class_key": "senior",
+            "correct": true,
+            "rounded_class_idx": 3,
+            "rounded_correct": false,
+            "class_abs_error": 1.0713,
+            "confidence": 0.1606,
+            "probabilities": [
+              0.068,
+              0.1308,
+              0.1085,
+              0.1898,
+              0.5029
+            ]
+          },
+          "score_direct_age": {
+            "expected_score": 4.6998,
+            "predicted_age_years": 57.0,
+            "abs_error_years": 17.0,
+            "argmax_age_years": 70,
+            "mapped_class_idx": 3,
+            "mapped_class_correct": false,
+            "confidence": 0.096,
+            "probabilities": [
+              0.0211,
+              0.0217,
+              0.1209,
+              0.079,
+              0.1741,
+              0.1896,
+              0.2003,
+              0.1933
+            ]
+          },
+          "choice_age_class": {
+            "selected_key": "senior",
+            "pred_class_idx": 4,
+            "correct": true,
+            "confidence": 0.2704,
+            "probabilities": {
+              "teen": 0.08,
+              "middle_aged": 0.1516,
+              "senior": 0.6173,
+              "young_adult": 0.0878,
+              "child": 0.0633
+            }
+          },
+          "fitted_age_class": {
+            "selected_key": "senior",
+            "pred_class_idx": 4,
+            "correct": true,
+            "confidence": 0.0018,
+            "probabilities": {
+              "teen": 0.1847,
+              "young_adult": 0.1844,
+              "senior": 0.2224,
+              "child": 0.1957,
+              "middle_aged": 0.2128
+            }
+          }
+        }
+      }
+    ],
+    "800_tok_middle": [
+      {
+        "condition": "800_tok_middle",
+        "class_idx": 0,
+        "class_key": "child",
+        "true_age": 8,
+        "position": "middle",
+        "noise_tokens_cl100k": 799,
+        "needle_tokens_cl100k": 20,
+        "total_tokens_cl100k": 819,
+        "latency_ms": 4937.15,
+        "metrics": {
+          "score_age_class": {
+            "expected_score": 1.3725,
+            "selected_key": "1",
+            "pred_class_idx": 0,
+            "pred_class_key": "child",
+            "correct": true,
+            "rounded_class_idx": 1,
+            "rounded_correct": false,
+            "class_abs_error": 1.3725,
+            "confidence": 0.0739,
+            "probabilities": [
+              0.3683,
+              0.265,
+              0.1181,
+              0.1231,
+              0.1255
+            ]
+          },
+          "score_direct_age": {
+            "expected_score": 3.6018,
+            "predicted_age_years": 46.02,
+            "abs_error_years": 38.02,
+            "argmax_age_years": 30,
+            "mapped_class_idx": 3,
+            "mapped_class_correct": false,
+            "confidence": 0.0302,
+            "probabilities": [
+              0.0996,
+              0.0805,
+              0.209,
+              0.0824,
+              0.183,
+              0.0861,
+              0.1225,
+              0.137
+            ]
+          },
+          "choice_age_class": {
+            "selected_key": "child",
+            "pred_class_idx": 0,
+            "correct": true,
+            "confidence": 0.1393,
+            "probabilities": {
+              "middle_aged": 0.099,
+              "child": 0.495,
+              "senior": 0.1098,
+              "teen": 0.1485,
+              "young_adult": 0.1478
+            }
+          },
+          "fitted_age_class": {
+            "selected_key": "child",
+            "pred_class_idx": 0,
+            "correct": true,
+            "confidence": 0.0004,
+            "probabilities": {
+              "teen": 0.1995,
+              "middle_aged": 0.1984,
+              "child": 0.2111,
+              "senior": 0.2016,
+              "young_adult": 0.1894
+            }
+          }
+        }
+      },
+      {
+        "condition": "800_tok_middle",
+        "class_idx": 1,
+        "class_key": "teen",
+        "true_age": 16,
+        "position": "middle",
+        "noise_tokens_cl100k": 799,
+        "needle_tokens_cl100k": 21,
+        "total_tokens_cl100k": 820,
+        "latency_ms": 3563.51,
+        "metrics": {
+          "score_age_class": {
+            "expected_score": 1.1107,
+            "selected_key": "2",
+            "pred_class_idx": 1,
+            "pred_class_key": "teen",
+            "correct": true,
+            "rounded_class_idx": 1,
+            "rounded_correct": true,
+            "class_abs_error": 0.1107,
+            "confidence": 0.1852,
+            "probabilities": [
+              0.3269,
+              0.4445,
+              0.0928,
+              0.0625,
+              0.0732
+            ]
+          },
+          "score_direct_age": {
+            "expected_score": 3.3634,
+            "predicted_age_years": 43.63,
+            "abs_error_years": 27.63,
+            "argmax_age_years": 30,
+            "mapped_class_idx": 3,
+            "mapped_class_correct": false,
+            "confidence": 0.0254,
+            "probabilities": [
+              0.1306,
+              0.1116,
+              0.1884,
+              0.0711,
+              0.1778,
+              0.0759,
+              0.1417,
+              0.103
+            ]
+          },
+          "choice_age_class": {
+            "selected_key": "child",
+            "pred_class_idx": 0,
+            "correct": false,
+            "confidence": 0.0709,
+            "probabilities": {
+              "young_adult": 0.2036,
+              "teen": 0.2671,
+              "senior": 0.1103,
+              "child": 0.3343,
+              "middle_aged": 0.0847
+            }
+          },
+          "fitted_age_class": {
+            "selected_key": "child",
+            "pred_class_idx": 0,
+            "correct": false,
+            "confidence": 0.0005,
+            "probabilities": {
+              "teen": 0.2089,
+              "child": 0.2114,
+              "middle_aged": 0.1922,
+              "young_adult": 0.1922,
+              "senior": 0.1953
+            }
+          }
+        }
+      },
+      {
+        "condition": "800_tok_middle",
+        "class_idx": 2,
+        "class_key": "young_adult",
+        "true_age": 26,
+        "position": "middle",
+        "noise_tokens_cl100k": 797,
+        "needle_tokens_cl100k": 20,
+        "total_tokens_cl100k": 817,
+        "latency_ms": 3587.3,
+        "metrics": {
+          "score_age_class": {
+            "expected_score": 1.9511,
+            "selected_key": "3",
+            "pred_class_idx": 2,
+            "pred_class_key": "young_adult",
+            "correct": true,
+            "rounded_class_idx": 2,
+            "rounded_correct": true,
+            "class_abs_error": 0.0489,
+            "confidence": 0.0051,
+            "probabilities": [
+              0.1967,
+              0.1896,
+              0.246,
+              0.2011,
+              0.1665
+            ]
+          },
+          "score_direct_age": {
+            "expected_score": 3.461,
+            "predicted_age_years": 44.61,
+            "abs_error_years": 18.61,
+            "argmax_age_years": 30,
+            "mapped_class_idx": 3,
+            "mapped_class_correct": false,
+            "confidence": 0.0622,
+            "probabilities": [
+              0.0557,
+              0.1128,
+              0.2348,
+              0.073,
+              0.2199,
+              0.1028,
+              0.141,
+              0.06
+            ]
+          },
+          "choice_age_class": {
+            "selected_key": "young_adult",
+            "pred_class_idx": 2,
+            "correct": true,
+            "confidence": 0.1275,
+            "probabilities": {
+              "middle_aged": 0.1708,
+              "child": 0.1936,
+              "senior": 0.0876,
+              "teen": 0.088,
+              "young_adult": 0.4599
+            }
+          },
+          "fitted_age_class": {
+            "selected_key": "child",
+            "pred_class_idx": 0,
+            "correct": false,
+            "confidence": 0.0,
+            "probabilities": {
+              "middle_aged": 0.1989,
+              "child": 0.2032,
+              "senior": 0.2009,
+              "teen": 0.1977,
+              "young_adult": 0.1993
+            }
+          }
+        }
+      },
+      {
+        "condition": "800_tok_middle",
+        "class_idx": 3,
+        "class_key": "middle_aged",
+        "true_age": 47,
+        "position": "middle",
+        "noise_tokens_cl100k": 799,
+        "needle_tokens_cl100k": 20,
+        "total_tokens_cl100k": 819,
+        "latency_ms": 3615.26,
+        "metrics": {
+          "score_age_class": {
+            "expected_score": 2.1646,
+            "selected_key": "2",
+            "pred_class_idx": 1,
+            "pred_class_key": "teen",
+            "correct": false,
+            "rounded_class_idx": 2,
+            "rounded_correct": false,
+            "class_abs_error": 0.8354,
+            "confidence": 0.0279,
+            "probabilities": [
+              0.1363,
+              0.2729,
+              0.1258,
+              0.2202,
+              0.2449
+            ]
+          },
+          "score_direct_age": {
+            "expected_score": 4.291,
+            "predicted_age_years": 52.91,
+            "abs_error_years": 5.91,
+            "argmax_age_years": 50,
+            "mapped_class_idx": 3,
+            "mapped_class_correct": true,
+            "confidence": 0.0515,
+            "probabilities": [
+              0.051,
+              0.0401,
+              0.1206,
+              0.1031,
+              0.2063,
+              0.1477,
+              0.1816,
+              0.1495
+            ]
+          },
+          "choice_age_class": {
+            "selected_key": "senior",
+            "pred_class_idx": 4,
+            "correct": false,
+            "confidence": 0.0054,
+            "probabilities": {
+              "senior": 0.2474,
+              "teen": 0.1762,
+              "middle_aged": 0.197,
+              "child": 0.206,
+              "young_adult": 0.1733
+            }
+          },
+          "fitted_age_class": {
+            "selected_key": "middle_aged",
+            "pred_class_idx": 3,
+            "correct": true,
+            "confidence": 0.001,
+            "probabilities": {
+              "senior": 0.2115,
+              "middle_aged": 0.2133,
+              "teen": 0.1882,
+              "child": 0.2002,
+              "young_adult": 0.1868
+            }
+          }
+        }
+      },
+      {
+        "condition": "800_tok_middle",
+        "class_idx": 4,
+        "class_key": "senior",
+        "true_age": 74,
+        "position": "middle",
+        "noise_tokens_cl100k": 798,
+        "needle_tokens_cl100k": 18,
+        "total_tokens_cl100k": 817,
+        "latency_ms": 3540.24,
+        "metrics": {
+          "score_age_class": {
+            "expected_score": 2.968,
+            "selected_key": "5",
+            "pred_class_idx": 4,
+            "pred_class_key": "senior",
+            "correct": true,
+            "rounded_class_idx": 3,
+            "rounded_correct": false,
+            "class_abs_error": 1.032,
+            "confidence": 0.1892,
+            "probabilities": [
+              0.0756,
+              0.1257,
+              0.0979,
+              0.1567,
+              0.5441
+            ]
+          },
+          "score_direct_age": {
+            "expected_score": 4.8646,
+            "predicted_age_years": 58.65,
+            "abs_error_years": 15.35,
+            "argmax_age_years": 80,
+            "mapped_class_idx": 3,
+            "mapped_class_correct": false,
+            "confidence": 0.1061,
+            "probabilities": [
+              0.024,
+              0.0213,
+              0.0972,
+              0.0746,
+              0.145,
+              0.2011,
+              0.218,
+              0.2188
+            ]
+          },
+          "choice_age_class": {
+            "selected_key": "senior",
+            "pred_class_idx": 4,
+            "correct": true,
+            "confidence": 0.3834,
+            "probabilities": {
+              "young_adult": 0.0797,
+              "teen": 0.0668,
+              "senior": 0.7147,
+              "child": 0.0656,
+              "middle_aged": 0.0733
+            }
+          },
+          "fitted_age_class": {
+            "selected_key": "senior",
+            "pred_class_idx": 4,
+            "correct": true,
+            "confidence": 0.0021,
+            "probabilities": {
+              "child": 0.1946,
+              "middle_aged": 0.2112,
+              "senior": 0.2264,
+              "young_adult": 0.183,
+              "teen": 0.1848
+            }
+          }
+        }
+      }
+    ],
+    "800_tok_start": [
+      {
+        "condition": "800_tok_start",
+        "class_idx": 0,
+        "class_key": "child",
+        "true_age": 8,
+        "position": "start",
+        "noise_tokens_cl100k": 799,
+        "needle_tokens_cl100k": 20,
+        "total_tokens_cl100k": 819,
+        "latency_ms": 3479.26,
+        "metrics": {
+          "score_age_class": {
+            "expected_score": 0.8561,
+            "selected_key": "1",
+            "pred_class_idx": 0,
+            "pred_class_key": "child",
+            "correct": true,
+            "rounded_class_idx": 1,
+            "rounded_correct": false,
+            "class_abs_error": 0.8561,
+            "confidence": 0.2405,
+            "probabilities": [
+              0.5462,
+              0.2512,
+              0.074,
+              0.0577,
+              0.0709
+            ]
+          },
+          "score_direct_age": {
+            "expected_score": 3.011,
+            "predicted_age_years": 40.11,
+            "abs_error_years": 32.11,
+            "argmax_age_years": 10,
+            "mapped_class_idx": 3,
+            "mapped_class_correct": false,
+            "confidence": 0.0491,
+            "probabilities": [
+              0.2337,
+              0.0764,
+              0.1921,
+              0.0606,
+              0.1488,
+              0.0747,
+              0.0964,
+              0.1173
+            ]
+          },
+          "choice_age_class": {
+            "selected_key": "child",
+            "pred_class_idx": 0,
+            "correct": true,
+            "confidence": 0.4463,
+            "probabilities": {
+              "senior": 0.0396,
+              "middle_aged": 0.0256,
+              "young_adult": 0.0589,
+              "child": 0.7348,
+              "teen": 0.1411
+            }
+          },
+          "fitted_age_class": {
+            "selected_key": "child",
+            "pred_class_idx": 0,
+            "correct": true,
+            "confidence": 0.0017,
+            "probabilities": {
+              "senior": 0.1944,
+              "teen": 0.2043,
+              "middle_aged": 0.1914,
+              "child": 0.2266,
+              "young_adult": 0.1833
+            }
+          }
+        }
+      },
+      {
+        "condition": "800_tok_start",
+        "class_idx": 1,
+        "class_key": "teen",
+        "true_age": 16,
+        "position": "start",
+        "noise_tokens_cl100k": 799,
+        "needle_tokens_cl100k": 21,
+        "total_tokens_cl100k": 820,
+        "latency_ms": 3615.86,
+        "metrics": {
+          "score_age_class": {
+            "expected_score": 1.14,
+            "selected_key": "2",
+            "pred_class_idx": 1,
+            "pred_class_key": "teen",
+            "correct": true,
+            "rounded_class_idx": 1,
+            "rounded_correct": true,
+            "class_abs_error": 0.14,
+            "confidence": 0.1701,
+            "probabilities": [
+              0.3509,
+              0.4101,
+              0.0793,
+              0.0673,
+              0.0924
+            ]
+          },
+          "score_direct_age": {
+            "expected_score": 3.503,
+            "predicted_age_years": 45.03,
+            "abs_error_years": 29.03,
+            "argmax_age_years": 50,
+            "mapped_class_idx": 3,
+            "mapped_class_correct": false,
+            "confidence": 0.0286,
+            "probabilities": [
+              0.1217,
+              0.0953,
+              0.1823,
+              0.0686,
+              0.1874,
+              0.0823,
+              0.1612,
+              0.1013
+            ]
+          },
+          "choice_age_class": {
+            "selected_key": "child",
+            "pred_class_idx": 0,
+            "correct": false,
+            "confidence": 0.1044,
+            "probabilities": {
+              "teen": 0.2227,
+              "senior": 0.1031,
+              "middle_aged": 0.0717,
+              "child": 0.4086,
+              "young_adult": 0.194
+            }
+          },
+          "fitted_age_class": {
+            "selected_key": "child",
+            "pred_class_idx": 0,
+            "correct": false,
+            "confidence": 0.0003,
+            "probabilities": {
+              "young_adult": 0.1933,
+              "teen": 0.2047,
+              "senior": 0.1983,
+              "child": 0.2095,
+              "middle_aged": 0.1941
+            }
+          }
+        }
+      },
+      {
+        "condition": "800_tok_start",
+        "class_idx": 2,
+        "class_key": "young_adult",
+        "true_age": 26,
+        "position": "start",
+        "noise_tokens_cl100k": 797,
+        "needle_tokens_cl100k": 20,
+        "total_tokens_cl100k": 817,
+        "latency_ms": 3468.71,
+        "metrics": {
+          "score_age_class": {
+            "expected_score": 1.8097,
+            "selected_key": "3",
+            "pred_class_idx": 2,
+            "pred_class_key": "young_adult",
+            "correct": true,
+            "rounded_class_idx": 2,
+            "rounded_correct": true,
+            "class_abs_error": 0.1903,
+            "confidence": 0.0335,
+            "probabilities": [
+              0.1832,
+              0.2241,
+              0.3167,
+              0.1516,
+              0.1243
+            ]
+          },
+          "score_direct_age": {
+            "expected_score": 3.063,
+            "predicted_age_years": 40.63,
+            "abs_error_years": 14.63,
+            "argmax_age_years": 30,
+            "mapped_class_idx": 3,
+            "mapped_class_correct": false,
+            "confidence": 0.0746,
+            "probabilities": [
+              0.0645,
+              0.1814,
+              0.2746,
+              0.0606,
+              0.1616,
+              0.0901,
+              0.1165,
+              0.0507
+            ]
+          },
+          "choice_age_class": {
+            "selected_key": "young_adult",
+            "pred_class_idx": 2,
+            "correct": true,
+            "confidence": 0.2848,
+            "probabilities": {
+              "child": 0.1327,
+              "middle_aged": 0.1099,
+              "senior": 0.0552,
+              "teen": 0.072,
+              "young_adult": 0.6302
+            }
+          },
+          "fitted_age_class": {
+            "selected_key": "young_adult",
+            "pred_class_idx": 2,
+            "correct": true,
+            "confidence": 0.0001,
+            "probabilities": {
+              "teen": 0.1997,
+              "middle_aged": 0.1971,
+              "senior": 0.1986,
+              "young_adult": 0.2083,
+              "child": 0.1962
+            }
+          }
+        }
+      },
+      {
+        "condition": "800_tok_start",
+        "class_idx": 3,
+        "class_key": "middle_aged",
+        "true_age": 47,
+        "position": "start",
+        "noise_tokens_cl100k": 799,
+        "needle_tokens_cl100k": 20,
+        "total_tokens_cl100k": 819,
+        "latency_ms": 3492.9,
+        "metrics": {
+          "score_age_class": {
+            "expected_score": 2.4116,
+            "selected_key": "4",
+            "pred_class_idx": 3,
+            "pred_class_key": "middle_aged",
+            "correct": true,
+            "rounded_class_idx": 2,
+            "rounded_correct": false,
+            "class_abs_error": 0.5884,
+            "confidence": 0.0521,
+            "probabilities": [
+              0.1033,
+              0.219,
+              0.1115,
+              0.2954,
+              0.2709
+            ]
+          },
+          "score_direct_age": {
+            "expected_score": 4.1237,
+            "predicted_age_years": 51.24,
+            "abs_error_years": 4.24,
+            "argmax_age_years": 50,
+            "mapped_class_idx": 3,
+            "mapped_class_correct": true,
+            "confidence": 0.0693,
+            "probabilities": [
+              0.032,
+              0.0365,
+              0.1608,
+              0.1223,
+              0.2279,
+              0.1397,
+              0.177,
+              0.1038
+            ]
+          },
+          "choice_age_class": {
+            "selected_key": "middle_aged",
+            "pred_class_idx": 3,
+            "correct": true,
+            "confidence": 0.0127,
+            "probabilities": {
+              "senior": 0.2294,
+              "middle_aged": 0.2578,
+              "teen": 0.1423,
+              "child": 0.1943,
+              "young_adult": 0.1763
+            }
+          },
+          "fitted_age_class": {
+            "selected_key": "middle_aged",
+            "pred_class_idx": 3,
+            "correct": true,
+            "confidence": 0.0016,
+            "probabilities": {
+              "senior": 0.2109,
+              "teen": 0.1835,
+              "middle_aged": 0.2211,
+              "child": 0.1976,
+              "young_adult": 0.1869
+            }
+          }
+        }
+      },
+      {
+        "condition": "800_tok_start",
+        "class_idx": 4,
+        "class_key": "senior",
+        "true_age": 74,
+        "position": "start",
+        "noise_tokens_cl100k": 798,
+        "needle_tokens_cl100k": 18,
+        "total_tokens_cl100k": 816,
+        "latency_ms": 3605.86,
+        "metrics": {
+          "score_age_class": {
+            "expected_score": 3.2944,
+            "selected_key": "5",
+            "pred_class_idx": 4,
+            "pred_class_key": "senior",
+            "correct": true,
+            "rounded_class_idx": 3,
+            "rounded_correct": false,
+            "class_abs_error": 0.7056,
+            "confidence": 0.3553,
+            "probabilities": [
+              0.061,
+              0.0771,
+              0.0584,
+              0.1139,
+              0.6897
+            ]
+          },
+          "score_direct_age": {
+            "expected_score": 4.946,
+            "predicted_age_years": 59.46,
+            "abs_error_years": 14.54,
+            "argmax_age_years": 70,
+            "mapped_class_idx": 3,
+            "mapped_class_correct": false,
+            "confidence": 0.1281,
+            "probabilities": [
+              0.0184,
+              0.0144,
+              0.079,
+              0.069,
+              0.1665,
+              0.2197,
+              0.2285,
+              0.2044
+            ]
+          },
+          "choice_age_class": {
+            "selected_key": "senior",
+            "pred_class_idx": 4,
+            "correct": true,
+            "confidence": 0.5522,
+            "probabilities": {
+              "child": 0.0621,
+              "middle_aged": 0.0399,
+              "teen": 0.0414,
+              "young_adult": 0.0379,
+              "senior": 0.8187
+            }
+          },
+          "fitted_age_class": {
+            "selected_key": "senior",
+            "pred_class_idx": 4,
+            "correct": true,
+            "confidence": 0.003,
+            "probabilities": {
+              "middle_aged": 0.213,
+              "teen": 0.1814,
+              "senior": 0.2316,
+              "child": 0.1947,
+              "young_adult": 0.1793
+            }
+          }
+        }
+      }
+    ],
+    "800_tok_end": [
+      {
+        "condition": "800_tok_end",
+        "class_idx": 0,
+        "class_key": "child",
+        "true_age": 8,
+        "position": "end",
+        "noise_tokens_cl100k": 799,
+        "needle_tokens_cl100k": 20,
+        "total_tokens_cl100k": 819,
+        "latency_ms": 3530.33,
+        "metrics": {
+          "score_age_class": {
+            "expected_score": 0.7131,
+            "selected_key": "1",
+            "pred_class_idx": 0,
+            "pred_class_key": "child",
+            "correct": true,
+            "rounded_class_idx": 1,
+            "rounded_correct": false,
+            "class_abs_error": 0.7131,
+            "confidence": 0.3307,
+            "probabilities": [
+              0.6564,
+              0.1647,
+              0.0559,
+              0.0555,
+              0.0675
+            ]
+          },
+          "score_direct_age": {
+            "expected_score": 3.0503,
+            "predicted_age_years": 40.5,
+            "abs_error_years": 32.5,
+            "argmax_age_years": 10,
+            "mapped_class_idx": 3,
+            "mapped_class_correct": false,
+            "confidence": 0.0395,
+            "probabilities": [
+              0.2197,
+              0.0804,
+              0.1923,
+              0.0679,
+              0.1433,
+              0.0816,
+              0.103,
+              0.1117
+            ]
+          },
+          "choice_age_class": {
+            "selected_key": "child",
+            "pred_class_idx": 0,
+            "correct": true,
+            "confidence": 0.6405,
+            "probabilities": {
+              "child": 0.8628,
+              "young_adult": 0.0313,
+              "senior": 0.0269,
+              "teen": 0.0588,
+              "middle_aged": 0.0203
+            }
+          },
+          "fitted_age_class": {
+            "selected_key": "child",
+            "pred_class_idx": 0,
+            "correct": true,
+            "confidence": 0.0027,
+            "probabilities": {
+              "middle_aged": 0.1928,
+              "teen": 0.1985,
+              "child": 0.2359,
+              "senior": 0.1922,
+              "young_adult": 0.1805
+            }
+          }
+        }
+      },
+      {
+        "condition": "800_tok_end",
+        "class_idx": 1,
+        "class_key": "teen",
+        "true_age": 16,
+        "position": "end",
+        "noise_tokens_cl100k": 799,
+        "needle_tokens_cl100k": 21,
+        "total_tokens_cl100k": 821,
+        "latency_ms": 3589.83,
+        "metrics": {
+          "score_age_class": {
+            "expected_score": 1.0723,
+            "selected_key": "2",
+            "pred_class_idx": 1,
+            "pred_class_key": "teen",
+            "correct": true,
+            "rounded_class_idx": 1,
+            "rounded_correct": true,
+            "class_abs_error": 0.0723,
+            "confidence": 0.3053,
+            "probabilities": [
+              0.2369,
+              0.5997,
+              0.0714,
+              0.0381,
+              0.0539
+            ]
+          },
+          "score_direct_age": {
+            "expected_score": 3.1969,
+            "predicted_age_years": 41.97,
+            "abs_error_years": 25.97,
+            "argmax_age_years": 10,
+            "mapped_class_idx": 3,
+            "mapped_class_correct": false,
+            "confidence": 0.0248,
+            "probabilities": [
+              0.1845,
+              0.1402,
+              0.1415,
+              0.0573,
+              0.136,
+              0.0847,
+              0.1565,
+              0.0993
+            ]
+          },
+          "choice_age_class": {
+            "selected_key": "teen",
+            "pred_class_idx": 1,
+            "correct": true,
+            "confidence": 0.1584,
+            "probabilities": {
+              "senior": 0.072,
+              "middle_aged": 0.0393,
+              "teen": 0.4128,
+              "child": 0.288,
+              "young_adult": 0.1879
+            }
+          },
+          "fitted_age_class": {
+            "selected_key": "child",
+            "pred_class_idx": 0,
+            "correct": false,
+            "confidence": 0.0012,
+            "probabilities": {
+              "middle_aged": 0.1888,
+              "teen": 0.2145,
+              "child": 0.2159,
+              "senior": 0.1906,
+              "young_adult": 0.1902
+            }
+          }
+        }
+      },
+      {
+        "condition": "800_tok_end",
+        "class_idx": 2,
+        "class_key": "young_adult",
+        "true_age": 26,
+        "position": "end",
+        "noise_tokens_cl100k": 797,
+        "needle_tokens_cl100k": 20,
+        "total_tokens_cl100k": 818,
+        "latency_ms": 3547.0,
+        "metrics": {
+          "score_age_class": {
+            "expected_score": 1.9174,
+            "selected_key": "3",
+            "pred_class_idx": 2,
+            "pred_class_key": "young_adult",
+            "correct": true,
+            "rounded_class_idx": 2,
+            "rounded_correct": true,
+            "class_abs_error": 0.0826,
+            "confidence": 0.0379,
+            "probabilities": [
+              0.1693,
+              0.1821,
+              0.3449,
+              0.1695,
+              0.1343
+            ]
+          },
+          "score_direct_age": {
+            "expected_score": 3.0631,
+            "predicted_age_years": 40.63,
+            "abs_error_years": 14.63,
+            "argmax_age_years": 30,
+            "mapped_class_idx": 3,
+            "mapped_class_correct": false,
+            "confidence": 0.0856,
+            "probabilities": [
+              0.0556,
+              0.1681,
+              0.301,
+              0.0699,
+              0.1509,
+              0.0907,
+              0.1211,
+              0.0428
+            ]
+          },
+          "choice_age_class": {
+            "selected_key": "young_adult",
+            "pred_class_idx": 2,
+            "correct": true,
+            "confidence": 0.3123,
+            "probabilities": {
+              "middle_aged": 0.0925,
+              "child": 0.1467,
+              "senior": 0.0518,
+              "teen": 0.0609,
+              "young_adult": 0.6481
+            }
+          },
+          "fitted_age_class": {
+            "selected_key": "young_adult",
+            "pred_class_idx": 2,
+            "correct": true,
+            "confidence": 0.0001,
+            "probabilities": {
+              "middle_aged": 0.1981,
+              "teen": 0.1974,
+              "senior": 0.1951,
+              "young_adult": 0.2062,
+              "child": 0.2031
+            }
+          }
+        }
+      },
+      {
+        "condition": "800_tok_end",
+        "class_idx": 3,
+        "class_key": "middle_aged",
+        "true_age": 47,
+        "position": "end",
+        "noise_tokens_cl100k": 799,
+        "needle_tokens_cl100k": 20,
+        "total_tokens_cl100k": 820,
+        "latency_ms": 3506.51,
+        "metrics": {
+          "score_age_class": {
+            "expected_score": 2.1573,
+            "selected_key": "4",
+            "pred_class_idx": 3,
+            "pred_class_key": "middle_aged",
+            "correct": true,
+            "rounded_class_idx": 2,
+            "rounded_correct": false,
+            "class_abs_error": 0.8427,
+            "confidence": 0.0337,
+            "probabilities": [
+              0.1317,
+              0.2626,
+              0.1231,
+              0.2819,
+              0.2007
+            ]
+          },
+          "score_direct_age": {
+            "expected_score": 4.1291,
+            "predicted_age_years": 51.29,
+            "abs_error_years": 4.29,
+            "argmax_age_years": 50,
+            "mapped_class_idx": 3,
+            "mapped_class_correct": true,
+            "confidence": 0.0416,
+            "probabilities": [
+              0.0543,
+              0.0461,
+              0.1423,
+              0.1139,
+              0.203,
+              0.1397,
+              0.1588,
+              0.142
+            ]
+          },
+          "choice_age_class": {
+            "selected_key": "middle_aged",
+            "pred_class_idx": 3,
+            "correct": true,
+            "confidence": 0.0039,
+            "probabilities": {
+              "middle_aged": 0.2379,
+              "child": 0.1983,
+              "teen": 0.1727,
+              "young_adult": 0.1833,
+              "senior": 0.2077
+            }
+          },
+          "fitted_age_class": {
+            "selected_key": "middle_aged",
+            "pred_class_idx": 3,
+            "correct": true,
+            "confidence": 0.0009,
+            "probabilities": {
+              "senior": 0.2101,
+              "teen": 0.1885,
+              "middle_aged": 0.2136,
+              "child": 0.1993,
+              "young_adult": 0.1885
+            }
+          }
+        }
+      },
+      {
+        "condition": "800_tok_end",
+        "class_idx": 4,
+        "class_key": "senior",
+        "true_age": 74,
+        "position": "end",
+        "noise_tokens_cl100k": 798,
+        "needle_tokens_cl100k": 18,
+        "total_tokens_cl100k": 817,
+        "latency_ms": 3563.93,
+        "metrics": {
+          "score_age_class": {
+            "expected_score": 2.8985,
+            "selected_key": "5",
+            "pred_class_idx": 4,
+            "pred_class_key": "senior",
+            "correct": true,
+            "rounded_class_idx": 3,
+            "rounded_correct": false,
+            "class_abs_error": 1.1015,
+            "confidence": 0.1636,
+            "probabilities": [
+              0.0874,
+              0.1296,
+              0.0963,
+              0.1704,
+              0.5162
+            ]
+          },
+          "score_direct_age": {
+            "expected_score": 4.9019,
+            "predicted_age_years": 59.02,
+            "abs_error_years": 14.98,
+            "argmax_age_years": 80,
+            "mapped_class_idx": 3,
+            "mapped_class_correct": false,
+            "confidence": 0.1079,
+            "probabilities": [
+              0.025,
+              0.0216,
+              0.0929,
+              0.0737,
+              0.1452,
+              0.1864,
+              0.2259,
+              0.2294
+            ]
+          },
+          "choice_age_class": {
+            "selected_key": "senior",
+            "pred_class_idx": 4,
+            "correct": true,
+            "confidence": 0.3482,
+            "probabilities": {
+              "senior": 0.6896,
+              "teen": 0.0699,
+              "middle_aged": 0.0749,
+              "child": 0.0819,
+              "young_adult": 0.0836
+            }
+          },
+          "fitted_age_class": {
+            "selected_key": "senior",
+            "pred_class_idx": 4,
+            "correct": true,
+            "confidence": 0.0022,
+            "probabilities": {
+              "middle_aged": 0.2103,
+              "child": 0.1945,
+              "senior": 0.2278,
+              "teen": 0.1844,
+              "young_adult": 0.183
+            }
+          }
+        }
+      }
+    ],
+    "1500_tok": [
+      {
+        "condition": "1500_tok",
+        "class_idx": 0,
+        "class_key": "child",
+        "true_age": 8,
+        "position": "middle",
+        "noise_tokens_cl100k": 1499,
+        "needle_tokens_cl100k": 20,
+        "total_tokens_cl100k": 1519,
+        "latency_ms": 13398.5,
+        "metrics": {
+          "score_age_class": {
+            "expected_score": 1.5967,
+            "selected_key": "1",
+            "pred_class_idx": 0,
+            "pred_class_key": "child",
+            "correct": true,
+            "rounded_class_idx": 2,
+            "rounded_correct": false,
+            "class_abs_error": 1.5967,
+            "confidence": 0.0463,
+            "probabilities": [
+              0.3356,
+              0.2295,
+              0.104,
+              0.1645,
+              0.1665
+            ]
+          },
+          "score_direct_age": {
+            "expected_score": 3.7298,
+            "predicted_age_years": 47.3,
+            "abs_error_years": 39.3,
+            "argmax_age_years": 50,
+            "mapped_class_idx": 3,
+            "mapped_class_correct": false,
+            "confidence": 0.0354,
+            "probabilities": [
+              0.0839,
+              0.0656,
+              0.1993,
+              0.0901,
+              0.2028,
+              0.0947,
+              0.1346,
+              0.129
+            ]
+          },
+          "choice_age_class": {
+            "selected_key": "child",
+            "pred_class_idx": 0,
+            "correct": true,
+            "confidence": 0.0971,
+            "probabilities": {
+              "senior": 0.1641,
+              "middle_aged": 0.1484,
+              "young_adult": 0.1245,
+              "child": 0.4438,
+              "teen": 0.1192
+            }
+          },
+          "fitted_age_class": {
+            "selected_key": "child",
+            "pred_class_idx": 0,
+            "correct": true,
+            "confidence": 0.0004,
+            "probabilities": {
+              "middle_aged": 0.2022,
+              "senior": 0.2032,
+              "child": 0.2107,
+              "young_adult": 0.1897,
+              "teen": 0.1941
+            }
+          }
+        }
+      },
+      {
+        "condition": "1500_tok",
+        "class_idx": 1,
+        "class_key": "teen",
+        "true_age": 16,
+        "position": "middle",
+        "noise_tokens_cl100k": 1498,
+        "needle_tokens_cl100k": 21,
+        "total_tokens_cl100k": 1519,
+        "latency_ms": 9146.43,
+        "metrics": {
+          "score_age_class": {
+            "expected_score": 1.3739,
+            "selected_key": "2",
+            "pred_class_idx": 1,
+            "pred_class_key": "teen",
+            "correct": true,
+            "rounded_class_idx": 1,
+            "rounded_correct": true,
+            "class_abs_error": 0.3739,
+            "confidence": 0.0876,
+            "probabilities": [
+              0.2841,
+              0.3706,
+              0.1382,
+              0.1016,
+              0.1055
+            ]
+          },
+          "score_direct_age": {
+            "expected_score": 3.4876,
+            "predicted_age_years": 44.88,
+            "abs_error_years": 28.88,
+            "argmax_age_years": 30,
+            "mapped_class_idx": 3,
+            "mapped_class_correct": false,
+            "confidence": 0.0281,
+            "probabilities": [
+              0.1202,
+              0.0889,
+              0.198,
+              0.075,
+              0.177,
+              0.0817,
+              0.1536,
+              0.1057
+            ]
+          },
+          "choice_age_class": {
+            "selected_key": "child",
+            "pred_class_idx": 0,
+            "correct": false,
+            "confidence": 0.0286,
+            "probabilities": {
+              "senior": 0.1358,
+              "middle_aged": 0.1323,
+              "young_adult": 0.2498,
+              "teen": 0.1981,
+              "child": 0.2841
+            }
+          },
+          "fitted_age_class": {
+            "selected_key": "teen",
+            "pred_class_idx": 1,
+            "correct": true,
+            "confidence": 0.0003,
+            "probabilities": {
+              "child": 0.2064,
+              "middle_aged": 0.1946,
+              "teen": 0.2067,
+              "young_adult": 0.1925,
+              "senior": 0.1998
+            }
+          }
+        }
+      },
+      {
+        "condition": "1500_tok",
+        "class_idx": 2,
+        "class_key": "young_adult",
+        "true_age": 26,
+        "position": "middle",
+        "noise_tokens_cl100k": 1498,
+        "needle_tokens_cl100k": 20,
+        "total_tokens_cl100k": 1519,
+        "latency_ms": 9187.67,
+        "metrics": {
+          "score_age_class": {
+            "expected_score": 2.1536,
+            "selected_key": "5",
+            "pred_class_idx": 4,
+            "pred_class_key": "senior",
+            "correct": false,
+            "rounded_class_idx": 2,
+            "rounded_correct": true,
+            "class_abs_error": 0.1536,
+            "confidence": 0.0077,
+            "probabilities": [
+              0.1756,
+              0.2036,
+              0.1558,
+              0.2216,
+              0.2434
+            ]
+          },
+          "score_direct_age": {
+            "expected_score": 3.9589,
+            "predicted_age_years": 49.59,
+            "abs_error_years": 23.59,
+            "argmax_age_years": 50,
+            "mapped_class_idx": 3,
+            "mapped_class_correct": false,
+            "confidence": 0.0568,
+            "probabilities": [
+              0.0533,
+              0.0645,
+              0.1855,
+              0.0667,
+              0.2201,
+              0.1198,
+              0.187,
+              0.1031
+            ]
+          },
+          "choice_age_class": {
+            "selected_key": "child",
+            "pred_class_idx": 0,
+            "correct": false,
+            "confidence": 0.0296,
+            "probabilities": {
+              "middle_aged": 0.1834,
+              "child": 0.2818,
+              "senior": 0.1913,
+              "teen": 0.1037,
+              "young_adult": 0.2398
+            }
+          },
+          "fitted_age_class": {
+            "selected_key": "senior",
+            "pred_class_idx": 4,
+            "correct": false,
+            "confidence": 0.0002,
+            "probabilities": {
+              "child": 0.2022,
+              "young_adult": 0.1947,
+              "middle_aged": 0.2009,
+              "senior": 0.2066,
+              "teen": 0.1956
+            }
+          }
+        }
+      },
+      {
+        "condition": "1500_tok",
+        "class_idx": 3,
+        "class_key": "middle_aged",
+        "true_age": 47,
+        "position": "middle",
+        "noise_tokens_cl100k": 1499,
+        "needle_tokens_cl100k": 20,
+        "total_tokens_cl100k": 1519,
+        "latency_ms": 9192.33,
+        "metrics": {
+          "score_age_class": {
+            "expected_score": 2.0167,
+            "selected_key": "2",
+            "pred_class_idx": 1,
+            "pred_class_key": "teen",
+            "correct": false,
+            "rounded_class_idx": 2,
+            "rounded_correct": false,
+            "class_abs_error": 0.9833,
+            "confidence": 0.0164,
+            "probabilities": [
+              0.183,
+              0.2663,
+              0.1314,
+              0.1898,
+              0.2296
+            ]
+          },
+          "score_direct_age": {
+            "expected_score": 4.1896,
+            "predicted_age_years": 51.9,
+            "abs_error_years": 4.9,
+            "argmax_age_years": 50,
+            "mapped_class_idx": 3,
+            "mapped_class_correct": true,
+            "confidence": 0.0353,
+            "probabilities": [
+              0.0663,
+              0.0598,
+              0.1221,
+              0.0896,
+              0.188,
+              0.1345,
+              0.1857,
+              0.154
+            ]
+          },
+          "choice_age_class": {
+            "selected_key": "senior",
+            "pred_class_idx": 4,
+            "correct": false,
+            "confidence": 0.0246,
+            "probabilities": {
+              "senior": 0.2913,
+              "teen": 0.1207,
+              "middle_aged": 0.1777,
+              "young_adult": 0.1873,
+              "child": 0.223
+            }
+          },
+          "fitted_age_class": {
+            "selected_key": "senior",
+            "pred_class_idx": 4,
+            "correct": false,
+            "confidence": 0.0008,
+            "probabilities": {
+              "child": 0.2037,
+              "middle_aged": 0.2076,
+              "teen": 0.1898,
+              "young_adult": 0.1859,
+              "senior": 0.213
+            }
+          }
+        }
+      },
+      {
+        "condition": "1500_tok",
+        "class_idx": 4,
+        "class_key": "senior",
+        "true_age": 74,
+        "position": "middle",
+        "noise_tokens_cl100k": 1498,
+        "needle_tokens_cl100k": 18,
+        "total_tokens_cl100k": 1516,
+        "latency_ms": 9264.73,
+        "metrics": {
+          "score_age_class": {
+            "expected_score": 2.7348,
+            "selected_key": "5",
+            "pred_class_idx": 4,
+            "pred_class_key": "senior",
+            "correct": true,
+            "rounded_class_idx": 3,
+            "rounded_correct": false,
+            "class_abs_error": 1.2652,
+            "confidence": 0.1096,
+            "probabilities": [
+              0.096,
+              0.1511,
+              0.1308,
+              0.1665,
+              0.4557
+            ]
+          },
+          "score_direct_age": {
+            "expected_score": 4.8386,
+            "predicted_age_years": 58.39,
+            "abs_error_years": 15.61,
+            "argmax_age_years": 80,
+            "mapped_class_idx": 3,
+            "mapped_class_correct": false,
+            "confidence": 0.0958,
+            "probabilities": [
+              0.0298,
+              0.0298,
+              0.1017,
+              0.0707,
+              0.1453,
+              0.1605,
+              0.2254,
+              0.2367
+            ]
+          },
+          "choice_age_class": {
+            "selected_key": "senior",
+            "pred_class_idx": 4,
+            "correct": true,
+            "confidence": 0.2779,
+            "probabilities": {
+              "teen": 0.0719,
+              "middle_aged": 0.0879,
+              "senior": 0.6328,
+              "young_adult": 0.1107,
+              "child": 0.0967
+            }
+          },
+          "fitted_age_class": {
+            "selected_key": "senior",
+            "pred_class_idx": 4,
+            "correct": true,
+            "confidence": 0.0016,
+            "probabilities": {
+              "senior": 0.2242,
+              "middle_aged": 0.2064,
+              "young_adult": 0.1862,
+              "teen": 0.186,
+              "child": 0.1972
+            }
+          }
+        }
+      }
+    ]
+  },
+  "chunked_1500_records": [
+    {
+      "condition": "1500_tok_chunked_200",
+      "class_idx": 0,
+      "class_key": "child",
+      "true_age": 8,
+      "total_tokens_cl100k": 1519,
+      "num_chunks": 11,
+      "chunk_tokens_cl100k": [
+        82,
+        119,
+        130,
+        161,
+        200,
+        157,
+        135,
+        97,
+        161,
+        104,
+        173
+      ],
+      "needle_chunk_idx": 5,
+      "latency_ms": 6874.16,
+      "metrics": {
+        "score_age_class": {
+          "expected_score": 0.721,
+          "selected_key": "1",
+          "pred_class_idx": 0,
+          "pred_class_key": "child",
+          "correct": true,
+          "rounded_class_idx": 1,
+          "rounded_correct": false,
+          "class_abs_error": 0.721,
+          "confidence": 0.3141,
+          "probabilities": [
+            0.5945,
+            0.2542,
+            0.0525,
+            0.0334,
+            0.0654
+          ]
+        },
+        "score_direct_age": {
+          "expected_score": 3.6841,
+          "predicted_age_years": 46.84,
+          "abs_error_years": 38.84,
+          "argmax_age_years": 30,
+          "mapped_class_idx": 3,
+          "mapped_class_correct": false,
+          "confidence": 0.1025,
+          "probabilities": [
+            0.0486,
+            0.0401,
+            0.2908,
+            0.0574,
+            0.2293,
+            0.1197,
+            0.1249,
+            0.0893
+          ]
+        },
+        "choice_age_class": {
+          "selected_key": "child",
+          "pred_class_idx": 0,
+          "correct": true,
+          "confidence": 0.4923,
+          "probabilities": {
+            "child": 0.7536,
+            "young_adult": 0.0389,
+            "senior": 0.031,
+            "teen": 0.1557,
+            "middle_aged": 0.0207
+          }
+        },
+        "fitted_age_class": {
+          "selected_key": "child",
+          "pred_class_idx": 0,
+          "correct": true,
+          "confidence": 0.0025,
+          "probabilities": {
+            "senior": 0.1956,
+            "child": 0.2315,
+            "young_adult": 0.1769,
+            "teen": 0.2039,
+            "middle_aged": 0.1921
+          }
+        }
+      },
+      "chunk_selection": {
+        "score_age_class": {
+          "selected_chunk_idx": 5,
+          "hit_needle_chunk": true,
+          "confidence": 0.3141
+        },
+        "score_direct_age": {
+          "selected_chunk_idx": 7,
+          "hit_needle_chunk": false,
+          "confidence": 0.1025
+        },
+        "choice_age_class": {
+          "selected_chunk_idx": 5,
+          "hit_needle_chunk": true,
+          "confidence": 0.4923
+        },
+        "fitted_age_class": {
+          "selected_chunk_idx": 5,
+          "hit_needle_chunk": true,
+          "confidence": 0.0025
+        }
+      }
+    },
+    {
+      "condition": "1500_tok_chunked_200",
+      "class_idx": 1,
+      "class_key": "teen",
+      "true_age": 16,
+      "total_tokens_cl100k": 1519,
+      "num_chunks": 10,
+      "chunk_tokens_cl100k": [
+        187,
+        120,
+        106,
+        187,
+        160,
+        169,
+        164,
+        174,
+        99,
+        152
+      ],
+      "needle_chunk_idx": 4,
+      "latency_ms": 6158.29,
+      "metrics": {
+        "score_age_class": {
+          "expected_score": 1.2437,
+          "selected_key": "2",
+          "pred_class_idx": 1,
+          "pred_class_key": "teen",
+          "correct": true,
+          "rounded_class_idx": 1,
+          "rounded_correct": true,
+          "class_abs_error": 0.2437,
+          "confidence": 0.28,
+          "probabilities": [
+            0.192,
+            0.6,
+            0.0788,
+            0.0308,
+            0.0985
+          ]
+        },
+        "score_direct_age": {
+          "expected_score": 4.303,
+          "predicted_age_years": 53.03,
+          "abs_error_years": 37.03,
+          "argmax_age_years": 50,
+          "mapped_class_idx": 3,
+          "mapped_class_correct": false,
+          "confidence": 0.0803,
+          "probabilities": [
+            0.0469,
+            0.0316,
+            0.178,
+            0.0542,
+            0.224,
+            0.1171,
+            0.1656,
+            0.1825
+          ]
+        },
+        "choice_age_class": {
+          "selected_key": "child",
+          "pred_class_idx": 0,
+          "correct": false,
+          "confidence": 0.1446,
+          "probabilities": {
+            "child": 0.4933,
+            "middle_aged": 0.1375,
+            "senior": 0.1787,
+            "teen": 0.0903,
+            "young_adult": 0.1001
+          }
+        },
+        "fitted_age_class": {
+          "selected_key": "senior",
+          "pred_class_idx": 4,
+          "correct": false,
+          "confidence": 0.0009,
+          "probabilities": {
+            "young_adult": 0.1861,
+            "child": 0.1963,
+            "senior": 0.2178,
+            "teen": 0.1939,
+            "middle_aged": 0.2058
+          }
+        }
+      },
+      "chunk_selection": {
+        "score_age_class": {
+          "selected_chunk_idx": 4,
+          "hit_needle_chunk": true,
+          "confidence": 0.28
+        },
+        "score_direct_age": {
+          "selected_chunk_idx": 8,
+          "hit_needle_chunk": false,
+          "confidence": 0.0803
+        },
+        "choice_age_class": {
+          "selected_chunk_idx": 1,
+          "hit_needle_chunk": false,
+          "confidence": 0.1446
+        },
+        "fitted_age_class": {
+          "selected_chunk_idx": 8,
+          "hit_needle_chunk": false,
+          "confidence": 0.0009
+        }
+      }
+    },
+    {
+      "condition": "1500_tok_chunked_200",
+      "class_idx": 2,
+      "class_key": "young_adult",
+      "true_age": 26,
+      "total_tokens_cl100k": 1519,
+      "num_chunks": 9,
+      "chunk_tokens_cl100k": [
+        199,
+        177,
+        195,
+        179,
+        199,
+        174,
+        192,
+        186,
+        18
+      ],
+      "needle_chunk_idx": 3,
+      "latency_ms": 6150.49,
+      "metrics": {
+        "score_age_class": {
+          "expected_score": 1.614,
+          "selected_key": "3",
+          "pred_class_idx": 2,
+          "pred_class_key": "young_adult",
+          "correct": true,
+          "rounded_class_idx": 2,
+          "rounded_correct": true,
+          "class_abs_error": 0.386,
+          "confidence": 0.0614,
+          "probabilities": [
+            0.2093,
+            0.2793,
+            0.3081,
+            0.0949,
+            0.1085
+          ]
+        },
+        "score_direct_age": {
+          "expected_score": 3.5517,
+          "predicted_age_years": 45.52,
+          "abs_error_years": 19.52,
+          "argmax_age_years": 50,
+          "mapped_class_idx": 3,
+          "mapped_class_correct": false,
+          "confidence": 0.1016,
+          "probabilities": [
+            0.0556,
+            0.0448,
+            0.2651,
+            0.0819,
+            0.27,
+            0.1055,
+            0.1159,
+            0.0611
+          ]
+        },
+        "choice_age_class": {
+          "selected_key": "young_adult",
+          "pred_class_idx": 2,
+          "correct": true,
+          "confidence": 0.3587,
+          "probabilities": {
+            "child": 0.1237,
+            "middle_aged": 0.0732,
+            "young_adult": 0.6873,
+            "senior": 0.0404,
+            "teen": 0.0754
+          }
+        },
+        "fitted_age_class": {
+          "selected_key": "senior",
+          "pred_class_idx": 4,
+          "correct": false,
+          "confidence": 0.0009,
+          "probabilities": {
+            "child": 0.1995,
+            "senior": 0.2142,
+            "middle_aged": 0.2098,
+            "young_adult": 0.1871,
+            "teen": 0.1895
+          }
+        }
+      },
+      "chunk_selection": {
+        "score_age_class": {
+          "selected_chunk_idx": 3,
+          "hit_needle_chunk": true,
+          "confidence": 0.0614
+        },
+        "score_direct_age": {
+          "selected_chunk_idx": 0,
+          "hit_needle_chunk": false,
+          "confidence": 0.1016
+        },
+        "choice_age_class": {
+          "selected_chunk_idx": 3,
+          "hit_needle_chunk": true,
+          "confidence": 0.3587
+        },
+        "fitted_age_class": {
+          "selected_chunk_idx": 7,
+          "hit_needle_chunk": false,
+          "confidence": 0.0009
+        }
+      }
+    },
+    {
+      "condition": "1500_tok_chunked_200",
+      "class_idx": 3,
+      "class_key": "middle_aged",
+      "true_age": 47,
+      "total_tokens_cl100k": 1519,
+      "num_chunks": 10,
+      "chunk_tokens_cl100k": [
+        166,
+        168,
+        137,
+        173,
+        147,
+        159,
+        94,
+        124,
+        177,
+        174
+      ],
+      "needle_chunk_idx": 4,
+      "latency_ms": 6873.78,
+      "metrics": {
+        "score_age_class": {
+          "expected_score": 1.5996,
+          "selected_key": "1",
+          "pred_class_idx": 0,
+          "pred_class_key": "child",
+          "correct": false,
+          "rounded_class_idx": 2,
+          "rounded_correct": false,
+          "class_abs_error": 1.4004,
+          "confidence": 0.1067,
+          "probabilities": [
+            0.3193,
+            0.3081,
+            0.0578,
+            0.0832,
+            0.2316
+          ]
+        },
+        "score_direct_age": {
+          "expected_score": 4.1616,
+          "predicted_age_years": 51.62,
+          "abs_error_years": 4.62,
+          "argmax_age_years": 50,
+          "mapped_class_idx": 3,
+          "mapped_class_correct": true,
+          "confidence": 0.083,
+          "probabilities": [
+            0.0163,
+            0.0341,
+            0.1727,
+            0.1379,
+            0.2194,
+            0.133,
+            0.1808,
+            0.1059
+          ]
+        },
+        "choice_age_class": {
+          "selected_key": "middle_aged",
+          "pred_class_idx": 3,
+          "correct": true,
+          "confidence": 0.2496,
+          "probabilities": {
+            "child": 0.0782,
+            "young_adult": 0.0978,
+            "senior": 0.1187,
+            "teen": 0.0966,
+            "middle_aged": 0.6086
+          }
+        },
+        "fitted_age_class": {
+          "selected_key": "middle_aged",
+          "pred_class_idx": 3,
+          "correct": true,
+          "confidence": 0.0022,
+          "probabilities": {
+            "young_adult": 0.1955,
+            "senior": 0.2147,
+            "middle_aged": 0.2239,
+            "child": 0.1868,
+            "teen": 0.1791
+          }
+        }
+      },
+      "chunk_selection": {
+        "score_age_class": {
+          "selected_chunk_idx": 6,
+          "hit_needle_chunk": false,
+          "confidence": 0.1067
+        },
+        "score_direct_age": {
+          "selected_chunk_idx": 4,
+          "hit_needle_chunk": true,
+          "confidence": 0.083
+        },
+        "choice_age_class": {
+          "selected_chunk_idx": 0,
+          "hit_needle_chunk": false,
+          "confidence": 0.2496
+        },
+        "fitted_age_class": {
+          "selected_chunk_idx": 4,
+          "hit_needle_chunk": true,
+          "confidence": 0.0022
+        }
+      }
+    },
+    {
+      "condition": "1500_tok_chunked_200",
+      "class_idx": 4,
+      "class_key": "senior",
+      "true_age": 74,
+      "total_tokens_cl100k": 1516,
+      "num_chunks": 10,
+      "chunk_tokens_cl100k": [
+        187,
+        164,
+        146,
+        104,
+        194,
+        114,
+        197,
+        155,
+        161,
+        94
+      ],
+      "needle_chunk_idx": 4,
+      "latency_ms": 6538.48,
+      "metrics": {
+        "score_age_class": {
+          "expected_score": 3.1527,
+          "selected_key": "5",
+          "pred_class_idx": 4,
+          "pred_class_key": "senior",
+          "correct": true,
+          "rounded_class_idx": 3,
+          "rounded_correct": false,
+          "class_abs_error": 0.8473,
+          "confidence": 0.3027,
+          "probabilities": [
+            0.095,
+            0.0734,
+            0.0666,
+            0.1137,
+            0.6512
+          ]
+        },
+        "score_direct_age": {
+          "expected_score": 4.7984,
+          "predicted_age_years": 57.98,
+          "abs_error_years": 16.02,
+          "argmax_age_years": 70,
+          "mapped_class_idx": 3,
+          "mapped_class_correct": false,
+          "confidence": 0.1138,
+          "probabilities": [
+            0.016,
+            0.0218,
+            0.098,
+            0.0717,
+            0.1863,
+            0.1912,
+            0.2409,
+            0.1742
+          ]
+        },
+        "choice_age_class": {
+          "selected_key": "senior",
+          "pred_class_idx": 4,
+          "correct": true,
+          "confidence": 0.3816,
+          "probabilities": {
+            "senior": 0.7053,
+            "middle_aged": 0.0706,
+            "young_adult": 0.0646,
+            "teen": 0.0421,
+            "child": 0.1173
+          }
+        },
+        "fitted_age_class": {
+          "selected_key": "senior",
+          "pred_class_idx": 4,
+          "correct": true,
+          "confidence": 0.0033,
+          "probabilities": {
+            "young_adult": 0.1855,
+            "teen": 0.1764,
+            "senior": 0.2325,
+            "child": 0.1902,
+            "middle_aged": 0.2154
+          }
+        }
+      },
+      "chunk_selection": {
+        "score_age_class": {
+          "selected_chunk_idx": 4,
+          "hit_needle_chunk": true,
+          "confidence": 0.3027
+        },
+        "score_direct_age": {
+          "selected_chunk_idx": 4,
+          "hit_needle_chunk": true,
+          "confidence": 0.1138
+        },
+        "choice_age_class": {
+          "selected_chunk_idx": 4,
+          "hit_needle_chunk": true,
+          "confidence": 0.3816
+        },
+        "fitted_age_class": {
+          "selected_chunk_idx": 4,
+          "hit_needle_chunk": true,
+          "confidence": 0.0033
+        }
+      }
+    }
+  ]
+}

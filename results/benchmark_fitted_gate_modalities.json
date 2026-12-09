@@ -1,0 +1,107 @@
+{
+  "text_270m_fitted_gate": {
+    "fit_ms": 11864.7,
+    "pos_acc": "0/5",
+    "neg_abstain": "2/2",
+    "mean_pos_ms": 5557.5,
+    "mean_neg_ms": 5376.6,
+    "positives": [
+      {
+        "chunks": 8,
+        "best_idx": 3,
+        "gate_p": 0.4747,
+        "pred": null,
+        "total_ms": 6099.2,
+        "true": "child",
+        "ok": false
+      },
+      {
+        "chunks": 8,
+        "best_idx": 3,
+        "gate_p": 0.4721,
+        "pred": null,
+        "total_ms": 5444.5,
+        "true": "teen",
+        "ok": false
+      },
+      {
+        "chunks": 8,
+        "best_idx": 3,
+        "gate_p": 0.4851,
+        "pred": null,
+        "total_ms": 5449.7,
+        "true": "young_adult",
+        "ok": false
+      },
+      {
+        "chunks": 8,
+        "best_idx": 3,
+        "gate_p": 0.4954,
+        "pred": null,
+        "total_ms": 5383.3,
+        "true": "middle_aged",
+        "ok": false
+      },
+      {
+        "chunks": 8,
+        "best_idx": 3,
+        "gate_p": 0.4719,
+        "pred": null,
+        "total_ms": 5410.7,
+        "true": "senior",
+        "ok": false
+      }
+    ],
+    "negatives": [
+      {
+        "chunks": 8,
+        "best_idx": 2,
+        "gate_p": 0.4492,
+        "pred": null,
+        "total_ms": 5310.7,
+        "abstained": true
+      },
+      {
+        "chunks": 8,
+        "best_idx": 1,
+        "gate_p": 0.4431,
+        "pred": null,
+        "total_ms": 5442.6,
+        "abstained": true
+      }
+    ]
+  },
+  "multimodal_440m_fitted_gate": {
+    "img_pos_gate_pass": "5/5",
+    "img_neg_gate_abstain": "2/2",
+    "noisy_1000t_abstain": true,
+    "noisy_1000t_gate_p": 0.434,
+    "scenario_3b_age_in_text_acc": "0/3",
+    "scenario_3b_cases": [
+      {
+        "true": "child",
+        "img_gp": 0.4007,
+        "txt_gp": 0.4775,
+        "winner": "abstain",
+        "pred": null,
+        "ok": false
+      },
+      {
+        "true": "middle_aged",
+        "img_gp": 0.4007,
+        "txt_gp": 0.5067,
+        "winner": "text_chunk",
+        "pred": "teen",
+        "ok": false
+      },
+      {
+        "true": "senior",
+        "img_gp": 0.4007,
+        "txt_gp": 0.474,
+        "winner": "abstain",
+        "pred": null,
+        "ok": false
+      }
+    ]
+  }
+}

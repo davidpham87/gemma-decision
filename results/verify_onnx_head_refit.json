@@ -1,0 +1,40 @@
+{
+  "train_timing_ms": {
+    "mp_5fold_cv_ms": 434.11,
+    "mp_refit_ms": 38.17,
+    "onnx_5fold_cv_ms": 409.79,
+    "onnx_refit_ms": 39.17
+  },
+  "matrix_120_test_articles": [
+    {
+      "config": "MediaPipe .head (MP train -> MP test)",
+      "acc_pct": 80.83,
+      "macro_f1": 0.8057
+    },
+    {
+      "config": "MediaPipe .head (MP train -> ONNX test) [mismatch]",
+      "acc_pct": 76.67,
+      "macro_f1": 0.7625
+    },
+    {
+      "config": "NumPy Head (MP train -> MP test, reg=0.001)",
+      "acc_pct": 81.67,
+      "macro_f1": 0.8144
+    },
+    {
+      "config": "NumPy Head (MP train -> ONNX test) [mismatch]",
+      "acc_pct": 77.5,
+      "macro_f1": 0.7719
+    },
+    {
+      "config": "NumPy Head (ONNX train -> ONNX test, reg=0.001) [matched!]",
+      "acc_pct": 81.67,
+      "macro_f1": 0.8137
+    },
+    {
+      "config": "NumPy Head (ONNX train -> MP test) [mismatch]",
+      "acc_pct": 80.0,
+      "macro_f1": 0.7962
+    }
+  ]
+}

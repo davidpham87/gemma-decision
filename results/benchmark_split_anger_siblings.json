@@ -1,0 +1,500 @@
+{
+  "train_head_selection_counts": {
+    "fit_anger_mono": {
+      "n_pos": 71,
+      "n_neg": 1529,
+      "reg": 0.001
+    },
+    "fit_ang_vs_clean": {
+      "n_pos": 71,
+      "n_neg": 1339,
+      "reg": 0.001
+    },
+    "fit_ang_vs_annoyance": {
+      "n_pos": 61,
+      "n_neg": 91,
+      "reg": 0.02
+    },
+    "fit_ang_vs_disapproval": {
+      "n_pos": 67,
+      "n_neg": 84,
+      "reg": 0.001
+    },
+    "fit_ang_vs_disgust": {
+      "n_pos": 66,
+      "n_neg": 26,
+      "reg": 0.005
+    }
+  },
+  "pairwise_sibling_separation_test": [
+    {
+      "sibling": "annoyance",
+      "test_pure_anger": 12,
+      "test_pure_sibling": 9,
+      "mono_zs_auc": 0.7593,
+      "mono_fit_auc": 0.8148,
+      "contrast_head_auc": 0.8796
+    },
+    {
+      "sibling": "disapproval",
+      "test_pure_anger": 12,
+      "test_pure_sibling": 7,
+      "mono_zs_auc": 0.7381,
+      "mono_fit_auc": 0.8571,
+      "contrast_head_auc": 0.9048
+    },
+    {
+      "sibling": "disgust",
+      "test_pure_anger": 11,
+      "test_pure_sibling": 3,
+      "mono_zs_auc": 0.8485,
+      "mono_fit_auc": 0.8788,
+      "contrast_head_auc": 1.0
+    }
+  ],
+  "anger_accounting_architectures": [
+    {
+      "name": "M1_Mono_ZS_Anger",
+      "dof": 1,
+      "shrinkage": 0.0,
+      "op_params": {
+        "t_ang": 0.91
+      },
+      "cel_ms_per_sample": 0.298,
+      "eval_metrics": {
+        "accuracy": 94.5,
+        "pos_f1": 0.4762,
+        "pos_precision": 0.3571,
+        "pos_recall": 0.7143,
+        "macro_f1": 0.7236,
+        "tp": 5,
+        "fp": 9,
+        "fn": 2,
+        "tn": 184
+      },
+      "test_metrics": {
+        "accuracy": 92.5,
+        "pos_f1": 0.4,
+        "pos_precision": 0.3846,
+        "pos_recall": 0.4167,
+        "macro_f1": 0.68,
+        "tp": 5,
+        "fp": 8,
+        "fn": 7,
+        "tn": 180
+      },
+      "test_sibling_fp": {
+        "sib_only_total": 17,
+        "sib_only_fp": 1,
+        "sib_fp_rate_pct": 5.9,
+        "annoyance_fp": 1,
+        "disapproval_fp": 1,
+        "disgust_fp": 0,
+        "non_sib_fp": 7
+      }
+    },
+    {
+      "name": "M2_Split_ZS_4Facets",
+      "dof": 2,
+      "shrinkage": 0.0,
+      "op_params": {
+        "t_hi": 0.999,
+        "t_cor": 0.999
+      },
+      "cel_ms_per_sample": 2.679,
+      "eval_metrics": {
+        "accuracy": 97.5,
+        "pos_f1": 0.5455,
+        "pos_precision": 0.75,
+        "pos_recall": 0.4286,
+        "macro_f1": 0.7663,
+        "tp": 3,
+        "fp": 1,
+        "fn": 4,
+        "tn": 192
+      },
+      "test_metrics": {
+        "accuracy": 94.0,
+        "pos_f1": 0.25,
+        "pos_precision": 0.5,
+        "pos_recall": 0.1667,
+        "macro_f1": 0.6094,
+        "tp": 2,
+        "fp": 2,
+        "fn": 10,
+        "tn": 186
+      },
+      "test_sibling_fp": {
+        "sib_only_total": 17,
+        "sib_only_fp": 1,
+        "sib_fp_rate_pct": 5.9,
+        "annoyance_fp": 1,
+        "disapproval_fp": 1,
+        "disgust_fp": 0,
+        "non_sib_fp": 1
+      }
+    },
+    {
+      "name": "M3_Split_ZS_4Facets_4SibVetoes",
+      "dof": 4,
+      "shrinkage": 0.0,
+      "op_params": {
+        "t_hi": 0.999,
+        "t_praise": 0.4,
+        "t_cor": 0.9597,
+        "t_sib": 0.5803
+      },
+      "cel_ms_per_sample": 4.507,
+      "eval_metrics": {
+        "accuracy": 96.0,
+        "pos_f1": 0.5556,
+        "pos_precision": 0.4545,
+        "pos_recall": 0.7143,
+        "macro_f1": 0.7673,
+        "tp": 5,
+        "fp": 6,
+        "fn": 2,
+        "tn": 187
+      },
+      "test_metrics": {
+        "accuracy": 96.0,
+        "pos_f1": 0.6,
+        "pos_precision": 0.75,
+        "pos_recall": 0.5,
+        "macro_f1": 0.7895,
+        "tp": 6,
+        "fp": 2,
+        "fn": 6,
+        "tn": 186
+      },
+      "test_sibling_fp": {
+        "sib_only_total": 17,
+        "sib_only_fp": 0,
+        "sib_fp_rate_pct": 0.0,
+        "annoyance_fp": 0,
+        "disapproval_fp": 0,
+        "disgust_fp": 0,
+        "non_sib_fp": 2
+      }
+    },
+    {
+      "name": "M4_Mono_Fit_Anger",
+      "dof": 1,
+      "shrinkage": 0.0,
+      "op_params": {
+        "t_ang": 0.9059
+      },
+      "cel_ms_per_sample": 0.314,
+      "eval_metrics": {
+        "accuracy": 98.0,
+        "pos_f1": 0.6,
+        "pos_precision": 1.0,
+        "pos_recall": 0.4286,
+        "macro_f1": 0.7949,
+        "tp": 3,
+        "fp": 0,
+        "fn": 4,
+        "tn": 193
+      },
+      "test_metrics": {
+        "accuracy": 95.5,
+        "pos_f1": 0.4,
+        "pos_precision": 1.0,
+        "pos_recall": 0.25,
+        "macro_f1": 0.6883,
+        "tp": 3,
+        "fp": 0,
+        "fn": 9,
+        "tn": 188
+      },
+      "test_sibling_fp": {
+        "sib_only_total": 17,
+        "sib_only_fp": 0,
+        "sib_fp_rate_pct": 0.0,
+        "annoyance_fp": 0,
+        "disapproval_fp": 0,
+        "disgust_fp": 0,
+        "non_sib_fp": 0
+      }
+    },
+    {
+      "name": "M5a_Fit_Clean_SibShared_3DOF",
+      "dof": 3,
+      "shrinkage": 0.0,
+      "op_params": {
+        "t_clean": 0.7443,
+        "t_strong": 0.93,
+        "t_sib": 0.63
+      },
+      "cel_ms_per_sample": 1.531,
+      "eval_metrics": {
+        "accuracy": 98.0,
+        "pos_f1": 0.6,
+        "pos_precision": 1.0,
+        "pos_recall": 0.4286,
+        "macro_f1": 0.7949,
+        "tp": 3,
+        "fp": 0,
+        "fn": 4,
+        "tn": 193
+      },
+      "test_metrics": {
+        "accuracy": 96.0,
+        "pos_f1": 0.5,
+        "pos_precision": 1.0,
+        "pos_recall": 0.3333,
+        "macro_f1": 0.7396,
+        "tp": 4,
+        "fp": 0,
+        "fn": 8,
+        "tn": 188
+      },
+      "test_sibling_fp": {
+        "sib_only_total": 17,
+        "sib_only_fp": 0,
+        "sib_fp_rate_pct": 0.0,
+        "annoyance_fp": 0,
+        "disapproval_fp": 0,
+        "disgust_fp": 0,
+        "non_sib_fp": 0
+      }
+    },
+    {
+      "name": "M5b_Fit_Clean_3SibPerHead_CV",
+      "dof": 5,
+      "shrinkage": 0.3,
+      "op_params": {
+        "t_clean": 0.7443,
+        "t_strong": 0.93,
+        "t_ann": 0.63,
+        "t_disapp": 0.63,
+        "t_disg": 0.63
+      },
+      "cel_ms_per_sample": 1.507,
+      "eval_metrics": {
+        "accuracy": 98.0,
+        "pos_f1": 0.6,
+        "pos_precision": 1.0,
+        "pos_recall": 0.4286,
+        "macro_f1": 0.7949,
+        "tp": 3,
+        "fp": 0,
+        "fn": 4,
+        "tn": 193
+      },
+      "test_metrics": {
+        "accuracy": 96.0,
+        "pos_f1": 0.5,
+        "pos_precision": 1.0,
+        "pos_recall": 0.3333,
+        "macro_f1": 0.7396,
+        "tp": 4,
+        "fp": 0,
+        "fn": 8,
+        "tn": 188
+      },
+      "test_sibling_fp": {
+        "sib_only_total": 17,
+        "sib_only_fp": 0,
+        "sib_fp_rate_pct": 0.0,
+        "annoyance_fp": 0,
+        "disapproval_fp": 0,
+        "disgust_fp": 0,
+        "non_sib_fp": 0
+      }
+    },
+    {
+      "name": "M6_Hybrid_SplitAnger_CEL",
+      "dof": 5,
+      "shrinkage": 0.0,
+      "op_params": {
+        "t_clean": 0.93,
+        "t_praise": 0.9826,
+        "t_strong": 0.986,
+        "t_sib": 0.8707,
+        "t_zs": 0.9899
+      },
+      "cel_ms_per_sample": 2.103,
+      "eval_metrics": {
+        "accuracy": 98.0,
+        "pos_f1": 0.6,
+        "pos_precision": 1.0,
+        "pos_recall": 0.4286,
+        "macro_f1": 0.7949,
+        "tp": 3,
+        "fp": 0,
+        "fn": 4,
+        "tn": 193
+      },
+      "test_metrics": {
+        "accuracy": 96.0,
+        "pos_f1": 0.5,
+        "pos_precision": 1.0,
+        "pos_recall": 0.3333,
+        "macro_f1": 0.7396,
+        "tp": 4,
+        "fp": 0,
+        "fn": 8,
+        "tn": 188
+      },
+      "test_sibling_fp": {
+        "sib_only_total": 17,
+        "sib_only_fp": 0,
+        "sib_fp_rate_pct": 0.0,
+        "annoyance_fp": 0,
+        "disapproval_fp": 0,
+        "disgust_fp": 0,
+        "non_sib_fp": 0
+      }
+    }
+  ],
+  "concrete_diff_examples": [
+    {
+      "idx": 0,
+      "true_emotions": [
+        "neutral"
+      ],
+      "true_anger": 0,
+      "M1_mono_zs": 1,
+      "M3_split_zs_veto": 0,
+      "M4_mono_fit": 0,
+      "M5a_clean_sib": 0,
+      "scores": {
+        "fit_ang_vs_clean": 0.779,
+        "vs_ann": 0.48,
+        "vs_disapp": 0.592,
+        "vs_disg": 0.588
+      },
+      "text": "I think ignoring intentions is ridiculous too, but I also think that only looking at intentions (and at face v"
+    },
+    {
+      "idx": 36,
+      "true_emotions": [
+        "anger"
+      ],
+      "true_anger": 1,
+      "M1_mono_zs": 1,
+      "M3_split_zs_veto": 1,
+      "M4_mono_fit": 0,
+      "M5a_clean_sib": 1,
+      "scores": {
+        "fit_ang_vs_clean": 0.931,
+        "vs_ann": 0.523,
+        "vs_disapp": 0.908,
+        "vs_disg": 0.758
+      },
+      "text": "Are you daft ... ? That is and always has been the proposal. [NAME] don't listen and don't care though. Fuckin"
+    },
+    {
+      "idx": 64,
+      "true_emotions": [
+        "admiration"
+      ],
+      "true_anger": 0,
+      "M1_mono_zs": 1,
+      "M3_split_zs_veto": 0,
+      "M4_mono_fit": 0,
+      "M5a_clean_sib": 0,
+      "scores": {
+        "fit_ang_vs_clean": 0.673,
+        "vs_ann": 0.496,
+        "vs_disapp": 0.582,
+        "vs_disg": 0.539
+      },
+      "text": "This isn't even his highlight of his week. It's the highlight of the last few decades. Damn onions."
+    },
+    {
+      "idx": 71,
+      "true_emotions": [
+        "surprise"
+      ],
+      "true_anger": 0,
+      "M1_mono_zs": 1,
+      "M3_split_zs_veto": 0,
+      "M4_mono_fit": 0,
+      "M5a_clean_sib": 0,
+      "scores": {
+        "fit_ang_vs_clean": 0.87,
+        "vs_ann": 0.547,
+        "vs_disapp": 0.837,
+        "vs_disg": 0.671
+      },
+      "text": "Holy shit that\u2019s nothing"
+    },
+    {
+      "idx": 157,
+      "true_emotions": [
+        "annoyance",
+        "disapproval"
+      ],
+      "true_anger": 0,
+      "M1_mono_zs": 1,
+      "M3_split_zs_veto": 0,
+      "M4_mono_fit": 0,
+      "M5a_clean_sib": 0,
+      "scores": {
+        "fit_ang_vs_clean": 0.689,
+        "vs_ann": 0.476,
+        "vs_disapp": 0.659,
+        "vs_disg": 0.609
+      },
+      "text": "\"\"\"one of us will be right!\"\" Or...ya both wrong and wasted your energy being dumb asses instead of enjoying i"
+    },
+    {
+      "idx": 162,
+      "true_emotions": [
+        "confusion",
+        "realization"
+      ],
+      "true_anger": 0,
+      "M1_mono_zs": 1,
+      "M3_split_zs_veto": 0,
+      "M4_mono_fit": 0,
+      "M5a_clean_sib": 0,
+      "scores": {
+        "fit_ang_vs_clean": 0.8,
+        "vs_ann": 0.503,
+        "vs_disapp": 0.829,
+        "vs_disg": 0.692
+      },
+      "text": "Dammit, you know I proof read this and I thought it changed correctly but I guess it didn't."
+    },
+    {
+      "idx": 181,
+      "true_emotions": [
+        "neutral"
+      ],
+      "true_anger": 0,
+      "M1_mono_zs": 1,
+      "M3_split_zs_veto": 0,
+      "M4_mono_fit": 0,
+      "M5a_clean_sib": 0,
+      "scores": {
+        "fit_ang_vs_clean": 0.45,
+        "vs_ann": 0.492,
+        "vs_disapp": 0.608,
+        "vs_disg": 0.545
+      },
+      "text": "Hes a daywalker!"
+    },
+    {
+      "idx": 186,
+      "true_emotions": [
+        "anger"
+      ],
+      "true_anger": 1,
+      "M1_mono_zs": 0,
+      "M3_split_zs_veto": 1,
+      "M4_mono_fit": 0,
+      "M5a_clean_sib": 0,
+      "scores": {
+        "fit_ang_vs_clean": 0.874,
+        "vs_ann": 0.532,
+        "vs_disapp": 0.946,
+        "vs_disg": 0.705
+      },
+      "text": ">the decades after WWII That includes 1950. If you want to insult me, read your own fucking post first"
+    }
+  ],
+  "elapsed_s": 52.5
+}

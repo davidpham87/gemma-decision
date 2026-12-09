@@ -1,0 +1,151 @@
+{
+  "load_ms": 785.8,
+  "agnews_compatibility": {
+    "cosine_mean": 0.97447,
+    "cosine_min": 0.96028,
+    "mp_270m_acc": 80.83,
+    "onnx_q4_acc_on_mp_head": 76.67,
+    "cross_runtime_label_agree": "110/120",
+    "onnx_120docs_b16_ms": 37879.6
+  },
+  "chunk_batch_sweep": [
+    {
+      "chunk_tokens": 128,
+      "batch_size": 1,
+      "total_ms": 367.2,
+      "ms_per_chunk": 367.2,
+      "tokens_per_sec": 348.6,
+      "words_per_sec": 226.0,
+      "output_shape": [
+        1,
+        768
+      ]
+    },
+    {
+      "chunk_tokens": 128,
+      "batch_size": 8,
+      "total_ms": 2781.4,
+      "ms_per_chunk": 347.7,
+      "tokens_per_sec": 368.2,
+      "words_per_sec": 266.4,
+      "output_shape": [
+        8,
+        768
+      ]
+    },
+    {
+      "chunk_tokens": 128,
+      "batch_size": 16,
+      "total_ms": 5831.1,
+      "ms_per_chunk": 364.4,
+      "tokens_per_sec": 351.2,
+      "words_per_sec": 251.1,
+      "output_shape": [
+        16,
+        768
+      ]
+    },
+    {
+      "chunk_tokens": 256,
+      "batch_size": 1,
+      "total_ms": 717.4,
+      "ms_per_chunk": 717.4,
+      "tokens_per_sec": 356.8,
+      "words_per_sec": 255.1,
+      "output_shape": [
+        1,
+        768
+      ]
+    },
+    {
+      "chunk_tokens": 256,
+      "batch_size": 8,
+      "total_ms": 5618.9,
+      "ms_per_chunk": 702.4,
+      "tokens_per_sec": 364.5,
+      "words_per_sec": 260.2,
+      "output_shape": [
+        8,
+        768
+      ]
+    },
+    {
+      "chunk_tokens": 256,
+      "batch_size": 16,
+      "total_ms": 12410.1,
+      "ms_per_chunk": 775.6,
+      "tokens_per_sec": 330.1,
+      "words_per_sec": 239.6,
+      "output_shape": [
+        16,
+        768
+      ]
+    },
+    {
+      "chunk_tokens": 512,
+      "batch_size": 1,
+      "total_ms": 1420.4,
+      "ms_per_chunk": 1420.4,
+      "tokens_per_sec": 360.5,
+      "words_per_sec": 262.6,
+      "output_shape": [
+        1,
+        768
+      ]
+    },
+    {
+      "chunk_tokens": 512,
+      "batch_size": 4,
+      "total_ms": 5931.2,
+      "ms_per_chunk": 1482.8,
+      "tokens_per_sec": 345.3,
+      "words_per_sec": 246.0,
+      "output_shape": [
+        4,
+        768
+      ]
+    },
+    {
+      "chunk_tokens": 512,
+      "batch_size": 8,
+      "total_ms": 12000.2,
+      "ms_per_chunk": 1500.0,
+      "tokens_per_sec": 341.3,
+      "words_per_sec": 247.3,
+      "output_shape": [
+        8,
+        768
+      ]
+    },
+    {
+      "chunk_tokens": 1536,
+      "batch_size": 1,
+      "total_ms": 5933.1,
+      "ms_per_chunk": 5933.1,
+      "tokens_per_sec": 258.9,
+      "words_per_sec": 185.4,
+      "output_shape": [
+        1,
+        768
+      ]
+    },
+    {
+      "chunk_tokens": 2000,
+      "batch_size": 1,
+      "total_ms": 8736.1,
+      "ms_per_chunk": 8736.1,
+      "tokens_per_sec": 228.9,
+      "words_per_sec": 163.0,
+      "output_shape": [
+        1,
+        768
+      ]
+    }
+  ],
+  "full_8k_tokens_b8_256t": {
+    "total_s": 24.19,
+    "tokens_per_sec": 330.8,
+    "words_per_sec": 253.5,
+    "speedup_vs_universal_embedder": 1.04
+  }
+}

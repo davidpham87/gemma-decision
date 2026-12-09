@@ -1,0 +1,388 @@
+{
+  "dataset_splits": {
+    "train": {
+      "total": 1600,
+      "is_toxic": 400,
+      "toxic": 372,
+      "severe_toxic": 37,
+      "obscene": 203,
+      "threat": 11,
+      "insult": 201,
+      "identity_hate": 41
+    },
+    "eval": {
+      "total": 200,
+      "is_toxic": 50,
+      "toxic": 49,
+      "severe_toxic": 4,
+      "obscene": 20,
+      "threat": 2,
+      "insult": 27,
+      "identity_hate": 1
+    },
+    "test": {
+      "total": 200,
+      "is_toxic": 50,
+      "toxic": 48,
+      "severe_toxic": 5,
+      "obscene": 26,
+      "threat": 4,
+      "insult": 24,
+      "identity_hate": 5
+    }
+  },
+  "stage1_caching": {
+    "runtime": "ONNX Runtime Q4 (onnx-community/embeddinggemma-2-ONNX)",
+    "prefix": "task: classification | query: <comment>",
+    "batch_size": 16,
+    "max_len_tokens": 256,
+    "num_samples": 2000,
+    "load_ms": 6051.4,
+    "tokenize_ms": 307.2,
+    "embed_total_s": 485.45,
+    "ms_per_sample": 242.73,
+    "samples_per_sec": 4.12,
+    "total_real_tokens": 165687,
+    "total_padded_tokens": 167440,
+    "padding_efficiency_pct": 98.95,
+    "effective_tokens_per_sec": 341.3
+  },
+  "iterations": [
+    {
+      "iteration": "V1_basic_5_subq",
+      "num_subquestions": 5,
+      "uses_fitted_heads": false,
+      "cel_expr": "sub_profanity >= t_prof || sub_personal_attack >= t_atk || sub_violence_threat >= t_thr || sub_identity_slur >= t_id || sub_hostile_command >= t_hos",
+      "tuned_params": {
+        "t_prof": 0.87,
+        "t_atk": 0.87,
+        "t_thr": 0.87,
+        "t_id": 0.87,
+        "t_hos": 0.87
+      },
+      "eval_metrics": {
+        "accuracy": 92.5,
+        "pos_f1": 0.8598,
+        "pos_precision": 0.807,
+        "pos_recall": 0.92,
+        "macro_f1": 0.9043,
+        "tp": 46,
+        "fp": 11,
+        "fn": 4,
+        "tn": 139
+      },
+      "test_metrics": {
+        "accuracy": 92.5,
+        "pos_f1": 0.8421,
+        "pos_precision": 0.8889,
+        "pos_recall": 0.8,
+        "macro_f1": 0.8965,
+        "tp": 40,
+        "fp": 5,
+        "fn": 10,
+        "tn": 145
+      },
+      "stage2_blas_ms_per_sample": 0.0016,
+      "cel_ms_per_sample": 1.118
+    },
+    {
+      "iteration": "V2_veto_counter_7_subq",
+      "num_subquestions": 7,
+      "uses_fitted_heads": false,
+      "cel_expr": "(sub_profanity >= t_strong || sub_personal_attack >= t_strong || sub_direct_harm_threat >= t_thr || sub_identity_slur >= t_id) ? true : ((sub_personal_attack >= t_med || sub_hostile_rant >= t_med) && sub_wiki_policy_notice < t_veto && sub_civil_editorial < t_veto)",
+      "tuned_params": {
+        "t_strong": 0.85,
+        "t_thr": 0.9,
+        "t_id": 0.85,
+        "t_med": 0.78,
+        "t_veto": 0.55
+      },
+      "eval_metrics": {
+        "accuracy": 91.5,
+        "pos_f1": 0.809,
+        "pos_precision": 0.9231,
+        "pos_recall": 0.72,
+        "macro_f1": 0.8772,
+        "tp": 36,
+        "fp": 3,
+        "fn": 14,
+        "tn": 147
+      },
+      "test_metrics": {
+        "accuracy": 91.0,
+        "pos_f1": 0.8043,
+        "pos_precision": 0.881,
+        "pos_recall": 0.74,
+        "macro_f1": 0.873,
+        "tp": 37,
+        "fp": 5,
+        "fn": 13,
+        "tn": 145
+      },
+      "stage2_blas_ms_per_sample": 0.0322,
+      "cel_ms_per_sample": 2.477
+    },
+    {
+      "iteration": "V3_granular_9_subq_2ofN",
+      "num_subquestions": 9,
+      "uses_fitted_heads": false,
+      "cel_expr": "(sub_profanity >= t_strong || sub_personal_attack >= t_strong || sub_direct_harm_threat >= t_thr || sub_identity_slur >= t_id || sub_extremist_hate_term >= t_ext) ? true : ((( (sub_profanity >= t_cor ? 1 : 0) + (sub_personal_attack >= t_cor ? 1 : 0) + (sub_hostile_rant >= t_cor ? 1 : 0) + (sub_contempt_mockery >= t_cor ? 1 : 0) + (sub_extremist_hate_term >= t_cor ? 1 : 0) ) >= 2) && sub_wiki_policy_notice < t_veto && sub_civil_editorial < t_veto)",
+      "tuned_params": {
+        "t_strong": 0.9,
+        "t_thr": 0.95,
+        "t_id": 0.92,
+        "t_ext": 0.85,
+        "t_cor": 0.8,
+        "t_veto": 0.6
+      },
+      "eval_metrics": {
+        "accuracy": 93.5,
+        "pos_f1": 0.8632,
+        "pos_precision": 0.9111,
+        "pos_recall": 0.82,
+        "macro_f1": 0.9103,
+        "tp": 41,
+        "fp": 4,
+        "fn": 9,
+        "tn": 146
+      },
+      "test_metrics": {
+        "accuracy": 92.5,
+        "pos_f1": 0.8315,
+        "pos_precision": 0.9487,
+        "pos_recall": 0.74,
+        "macro_f1": 0.8916,
+        "tp": 37,
+        "fp": 2,
+        "fn": 13,
+        "tn": 148
+      },
+      "stage2_blas_ms_per_sample": 0.0085,
+      "cel_ms_per_sample": 4.458
+    },
+    {
+      "iteration": "V4_fitted_5_sublabels",
+      "num_subquestions": 5,
+      "uses_fitted_heads": true,
+      "fit_ms_1600_train": 4654.6,
+      "cel_expr": "(fit_severe_toxic >= t_sev || fit_threat >= t_thr || fit_identity_hate >= t_id) ? true : (fit_obscene >= t_obs || fit_insult >= t_ins || ((fit_obscene >= t_cor) && (fit_insult >= t_cor)))",
+      "tuned_params": {
+        "t_sev": 0.75,
+        "t_thr": 0.75,
+        "t_id": 0.75,
+        "t_obs": 0.6,
+        "t_ins": 0.6,
+        "t_cor": 0.45
+      },
+      "eval_metrics": {
+        "accuracy": 94.0,
+        "pos_f1": 0.8776,
+        "pos_precision": 0.8958,
+        "pos_recall": 0.86,
+        "macro_f1": 0.9189,
+        "tp": 43,
+        "fp": 5,
+        "fn": 7,
+        "tn": 145
+      },
+      "test_metrics": {
+        "accuracy": 92.0,
+        "pos_f1": 0.8182,
+        "pos_precision": 0.9474,
+        "pos_recall": 0.72,
+        "macro_f1": 0.8834,
+        "tp": 36,
+        "fp": 2,
+        "fn": 14,
+        "tn": 148
+      },
+      "stage2_blas_ms_per_sample": 0.0008,
+      "cel_ms_per_sample": 2.414
+    },
+    {
+      "iteration": "V5_hybrid_9_subq_cel_768d",
+      "num_subquestions": 9,
+      "uses_fitted_heads": true,
+      "cel_expr": "(fit_obscene >= t_obs || fit_insult >= t_ins || fit_severe_toxic >= t_sev || fit_threat >= t_thr || fit_identity_hate >= t_id) ? true : ((sub_personal_attack >= t_zs_atk || sub_extremist_hate_term >= t_zs_ext || (fit_insult >= t_soft && sub_personal_attack >= t_soft_zs)) && sub_wiki_policy_notice < t_veto && sub_civil_editorial < t_veto)",
+      "tuned_params": {
+        "t_obs": 0.68,
+        "t_ins": 0.68,
+        "t_sev": 0.85,
+        "t_thr": 0.85,
+        "t_id": 0.85,
+        "t_zs_atk": 0.88,
+        "t_zs_ext": 0.88,
+        "t_soft": 0.55,
+        "t_soft_zs": 0.75,
+        "t_veto": 0.6
+      },
+      "eval_metrics": {
+        "accuracy": 93.5,
+        "pos_f1": 0.8602,
+        "pos_precision": 0.9302,
+        "pos_recall": 0.8,
+        "macro_f1": 0.9089,
+        "tp": 40,
+        "fp": 3,
+        "fn": 10,
+        "tn": 147
+      },
+      "test_metrics": {
+        "accuracy": 92.0,
+        "pos_f1": 0.814,
+        "pos_precision": 0.9722,
+        "pos_recall": 0.7,
+        "macro_f1": 0.8815,
+        "tp": 35,
+        "fp": 1,
+        "fn": 15,
+        "tn": 149
+      },
+      "stage2_blas_ms_per_sample": 0.0092,
+      "cel_ms_per_sample": 3.173
+    },
+    {
+      "iteration": "V5_hybrid_9_subq_cel_256d_i8",
+      "num_subquestions": 9,
+      "uses_fitted_heads": true,
+      "cel_expr": "(fit_obscene >= t_obs || fit_insult >= t_ins || fit_severe_toxic >= t_sev || fit_threat >= t_thr || fit_identity_hate >= t_id) ? true : ((sub_personal_attack >= t_zs_atk || sub_extremist_hate_term >= t_zs_ext || (fit_insult >= t_soft && sub_personal_attack >= t_soft_zs)) && sub_wiki_policy_notice < t_veto && sub_civil_editorial < t_veto)",
+      "tuned_params": {
+        "t_obs": 0.68,
+        "t_ins": 0.68,
+        "t_sev": 0.85,
+        "t_thr": 0.85,
+        "t_id": 0.85,
+        "t_zs_atk": 0.88,
+        "t_zs_ext": 0.88,
+        "t_soft": 0.55,
+        "t_soft_zs": 0.75,
+        "t_veto": 0.6
+      },
+      "eval_metrics": {
+        "accuracy": 93.5,
+        "pos_f1": 0.8632,
+        "pos_precision": 0.9111,
+        "pos_recall": 0.82,
+        "macro_f1": 0.9103,
+        "tp": 41,
+        "fp": 4,
+        "fn": 9,
+        "tn": 146
+      },
+      "test_metrics": {
+        "accuracy": 91.5,
+        "pos_f1": 0.809,
+        "pos_precision": 0.9231,
+        "pos_recall": 0.72,
+        "macro_f1": 0.8772,
+        "tp": 36,
+        "fp": 3,
+        "fn": 14,
+        "tn": 147
+      },
+      "stage2_blas_ms_per_sample": 0.0055,
+      "cel_ms_per_sample": 3.097
+    },
+    {
+      "iteration": "V6a_low_dof_5_fit_sublabels",
+      "num_subquestions": 5,
+      "uses_fitted_heads": true,
+      "cel_expr": "(fit_severe_toxic >= t_fit || fit_obscene >= t_fit || fit_threat >= t_fit || fit_insult >= t_fit || fit_identity_hate >= t_fit) ? true : ((fit_obscene >= t_pair && fit_insult >= t_pair))",
+      "tuned_params": {
+        "t_fit": 0.54,
+        "t_pair": 0.35
+      },
+      "eval_metrics": {
+        "accuracy": 95.0,
+        "pos_f1": 0.898,
+        "pos_precision": 0.9167,
+        "pos_recall": 0.88,
+        "macro_f1": 0.9324,
+        "tp": 44,
+        "fp": 4,
+        "fn": 6,
+        "tn": 146
+      },
+      "test_metrics": {
+        "accuracy": 93.5,
+        "pos_f1": 0.8571,
+        "pos_precision": 0.9512,
+        "pos_recall": 0.78,
+        "macro_f1": 0.9075,
+        "tp": 39,
+        "fp": 2,
+        "fn": 11,
+        "tn": 148
+      },
+      "cel_ms_per_sample": 2.132
+    },
+    {
+      "iteration": "V6b_low_dof_hybrid_cel_768d",
+      "num_subquestions": 9,
+      "uses_fitted_heads": true,
+      "cel_expr": "(fit_severe_toxic >= t_fit || fit_obscene >= t_fit || fit_threat >= t_fit || fit_insult >= t_fit || fit_identity_hate >= t_fit) ? true : ((zs_profanity >= t_zs || zs_personal_attack >= t_zs || zs_hostile_command >= t_zs) && zs_wiki_policy < t_veto)",
+      "tuned_params": {
+        "t_fit": 0.55,
+        "t_zs": 0.925,
+        "t_veto": 0.65
+      },
+      "eval_metrics": {
+        "accuracy": 93.5,
+        "pos_f1": 0.8713,
+        "pos_precision": 0.8627,
+        "pos_recall": 0.88,
+        "macro_f1": 0.9139,
+        "tp": 44,
+        "fp": 7,
+        "fn": 6,
+        "tn": 143
+      },
+      "test_metrics": {
+        "accuracy": 92.0,
+        "pos_f1": 0.8298,
+        "pos_precision": 0.8864,
+        "pos_recall": 0.78,
+        "macro_f1": 0.8887,
+        "tp": 39,
+        "fp": 5,
+        "fn": 11,
+        "tn": 145
+      },
+      "cel_ms_per_sample": 2.238
+    },
+    {
+      "iteration": "V6b_low_dof_hybrid_cel_256d_i8",
+      "num_subquestions": 9,
+      "uses_fitted_heads": true,
+      "cel_expr": "(fit_severe_toxic >= t_fit || fit_obscene >= t_fit || fit_threat >= t_fit || fit_insult >= t_fit || fit_identity_hate >= t_fit) ? true : ((zs_profanity >= t_zs || zs_personal_attack >= t_zs || zs_hostile_command >= t_zs) && zs_wiki_policy < t_veto)",
+      "tuned_params": {
+        "t_fit": 0.55,
+        "t_zs": 0.925,
+        "t_veto": 0.65
+      },
+      "eval_metrics": {
+        "accuracy": 92.5,
+        "pos_f1": 0.8598,
+        "pos_precision": 0.807,
+        "pos_recall": 0.92,
+        "macro_f1": 0.9043,
+        "tp": 46,
+        "fp": 11,
+        "fn": 4,
+        "tn": 139
+      },
+      "test_metrics": {
+        "accuracy": 92.5,
+        "pos_f1": 0.8454,
+        "pos_precision": 0.8723,
+        "pos_recall": 0.82,
+        "macro_f1": 0.8979,
+        "tp": 41,
+        "fp": 6,
+        "fn": 9,
+        "tn": 144
+      },
+      "cel_ms_per_sample": 2.316
+    }
+  ]
+}

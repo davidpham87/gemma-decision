@@ -1,0 +1,63 @@
+{
+  "system": {
+    "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+    "processor": "x86_64",
+    "python_version": "3.12.16"
+  },
+  "config": {
+    "model_path": "/home/antigravity/benchmark_embeddinggemma2/models/embeddinggemma-2-text-270m.litertlm",
+    "model_size_bytes": 164626432,
+    "dataset_path": "/home/antigravity/benchmark_embeddinggemma2/data/benchmark_40q.json",
+    "max_num_tokens": 2048,
+    "num_questions": 40,
+    "question_types": {
+      "boolean": 15,
+      "choice": 15,
+      "score": 10
+    },
+    "total_question_tokens_cl100k": 15064,
+    "min_question_tokens_cl100k": 247,
+    "max_question_tokens_cl100k": 503,
+    "num_contexts": 15,
+    "total_context_tokens_cl100k": 2384
+  },
+  "timings_ms": {
+    "cold_load_ms": null,
+    "cold_evaluate_schema_40q_ms": null,
+    "warm_load_ms": 2882.6,
+    "prewarm_schema_40q_ms": 230524.32,
+    "warm_evaluate_schema_40q_runs_ms": [
+      2394.12,
+      2280.42,
+      2120.4,
+      2123.61,
+      2103.84,
+      2118.71,
+      2201.08,
+      2168.47,
+      2192.52,
+      2134.53,
+      3026.95,
+      2114.55,
+      1809.77,
+      2128.22,
+      2181.71
+    ],
+    "warm_mean_ms": 2206.59,
+    "warm_median_ms": 2134.53,
+    "warm_p95_ms": 2583.97,
+    "warm_min_ms": 1809.77,
+    "warm_max_ms": 3026.95,
+    "warm_ms_per_question": 55.165
+  },
+  "throughput": {
+    "questions_per_sec": 18.13,
+    "prewarm_speedup_vs_cold": 104.47,
+    "peak_rss_mib": 990.03
+  },
+  "sample_outputs_context_0": {
+    "q01": "BooleanResult(value=True, probability_true=0.9688462018966675, confidence=0.937692403793335)",
+    "q16": "ChoiceResult(selected_key='opt_1', probabilities={'opt_1': 0.46741780638694763, 'opt_3': 0.3996904790401459, 'opt_0': 0.0189138725399971, 'opt_2': 0.11397784948348999}, confidence=0.24647510051727295, prediction_set=['opt_1', 'opt_3', 'opt_2'])",
+    "q31": "ScoreResult(expected_score=1.147857427597046, probabilities=[0.4672269821166992, 0.2315196841955185, 0.0962086096405983, 0.09625846147537231, 0.10878627747297287], confidence=0.13873332738876343, selected_key='1')"
+  }
+}

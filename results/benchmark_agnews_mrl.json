@@ -1,0 +1,1594 @@
+{
+  "benchmark": "ag_news_real_world_mrl_sweep",
+  "model": "embeddinggemma-2-text-270m.litertlm",
+  "dataset": {
+    "name": "fancyzhx/ag_news",
+    "path": "/home/antigravity/benchmark_embeddinggemma2/data/ag_news_real.json",
+    "test_count": 120,
+    "test_per_class": 30,
+    "train_count": 40,
+    "train_per_class": 10,
+    "classes": [
+      "World",
+      "Sports",
+      "Business",
+      "Sci/Tech"
+    ],
+    "avg_test_chars": 261.6,
+    "avg_test_words": 41.8
+  },
+  "stage1_embedding_latency": {
+    "universal_embedder_load_ms": 212.12,
+    "test_qa_prefix": {
+      "mean_ms": 308.3924,
+      "median_ms": 296.0848,
+      "p95_ms": 323.8849,
+      "min_ms": 283.6004,
+      "max_ms": 661.065,
+      "total_ms": 37007.09
+    },
+    "test_cls_prefix": {
+      "mean_ms": 308.2864,
+      "median_ms": 295.9204,
+      "p95_ms": 327.3519,
+      "min_ms": 281.0204,
+      "max_ms": 602.6704,
+      "total_ms": 36994.37
+    },
+    "train_cls_prefix": {
+      "mean_ms": 340.2749,
+      "median_ms": 298.7517,
+      "p95_ms": 440.5088,
+      "min_ms": 284.5365,
+      "max_ms": 508.1096,
+      "total_ms": 13611.0
+    }
+  },
+  "native_decision_maker_768d": {
+    "zero_shot": {
+      "metrics": {
+        "accuracy": 0.6917,
+        "correct": 83,
+        "total": 120,
+        "macro_f1": 0.6865,
+        "per_class": {
+          "World": {
+            "accuracy": 0.4667,
+            "precision": 1.0,
+            "recall": 0.4667,
+            "f1": 0.6364,
+            "correct": 14,
+            "support": 30
+          },
+          "Sports": {
+            "accuracy": 0.9,
+            "precision": 0.8182,
+            "recall": 0.9,
+            "f1": 0.8571,
+            "correct": 27,
+            "support": 30
+          },
+          "Business": {
+            "accuracy": 0.9333,
+            "precision": 0.4912,
+            "recall": 0.9333,
+            "f1": 0.6437,
+            "correct": 28,
+            "support": 30
+          },
+          "Sci/Tech": {
+            "accuracy": 0.4667,
+            "precision": 0.875,
+            "recall": 0.4667,
+            "f1": 0.6087,
+            "correct": 14,
+            "support": 30
+          }
+        }
+      },
+      "prewarm_ms": 1939.81,
+      "stage2_eval_latency": {
+        "mean_ms": 0.192,
+        "median_ms": 0.1767,
+        "p95_ms": 0.2798,
+        "min_ms": 0.1051,
+        "max_ms": 0.4781,
+        "total_ms": 23.04
+      },
+      "stage2_speedup_vs_stage1": 1606.2
+    },
+    "fitted_head": {
+      "head_path": "/home/antigravity/benchmark_embeddinggemma2/heads/agnews_fitted.head",
+      "head_bytes": 15582,
+      "head_export_ms": 13952.04,
+      "prewarm_ms": 307.82,
+      "metrics": {
+        "accuracy": 0.8083,
+        "correct": 97,
+        "total": 120,
+        "macro_f1": 0.8057,
+        "per_class": {
+          "World": {
+            "accuracy": 0.8,
+            "precision": 0.8,
+            "recall": 0.8,
+            "f1": 0.8,
+            "correct": 24,
+            "support": 30
+          },
+          "Sports": {
+            "accuracy": 0.9667,
+            "precision": 0.8286,
+            "recall": 0.9667,
+            "f1": 0.8923,
+            "correct": 29,
+            "support": 30
+          },
+          "Business": {
+            "accuracy": 0.7333,
+            "precision": 0.8148,
+            "recall": 0.7333,
+            "f1": 0.7719,
+            "correct": 22,
+            "support": 30
+          },
+          "Sci/Tech": {
+            "accuracy": 0.7333,
+            "precision": 0.7857,
+            "recall": 0.7333,
+            "f1": 0.7586,
+            "correct": 22,
+            "support": 30
+          }
+        }
+      },
+      "stage2_eval_latency": {
+        "mean_ms": 0.2144,
+        "median_ms": 0.183,
+        "p95_ms": 0.3095,
+        "min_ms": 0.1214,
+        "max_ms": 1.0515,
+        "total_ms": 25.73
+      },
+      "stage2_speedup_vs_stage1": 1437.9
+    }
+  },
+  "mrl_option_template_selected": "title_none_desc_only",
+  "mrl_option_template_diagnostics": {
+    "title_none_with_inst": {
+      "agreement_with_native_dm_768d": 0.8333,
+      "accuracy_768d": 0.7667
+    },
+    "title_none_desc_only": {
+      "agreement_with_native_dm_768d": 0.8917,
+      "accuracy_768d": 0.725
+    },
+    "plain_with_inst": {
+      "agreement_with_native_dm_768d": 0.8583,
+      "accuracy_768d": 0.7
+    }
+  },
+  "mrl_sweep": [
+    {
+      "dim": 768,
+      "dtype": "fp32",
+      "quant_cosine_fidelity": 1.0,
+      "zero_shot": {
+        "accuracy": 0.725,
+        "correct": 87,
+        "total": 120,
+        "macro_f1": 0.7171,
+        "agreement_with_native_dm_768d": 0.8917,
+        "per_class": {
+          "World": {
+            "accuracy": 0.6333,
+            "precision": 0.9048,
+            "recall": 0.6333,
+            "f1": 0.7451,
+            "correct": 19,
+            "support": 30
+          },
+          "Sports": {
+            "accuracy": 0.9333,
+            "precision": 0.875,
+            "recall": 0.9333,
+            "f1": 0.9032,
+            "correct": 28,
+            "support": 30
+          },
+          "Business": {
+            "accuracy": 0.9333,
+            "precision": 0.5283,
+            "recall": 0.9333,
+            "f1": 0.6747,
+            "correct": 28,
+            "support": 30
+          },
+          "Sci/Tech": {
+            "accuracy": 0.4,
+            "precision": 0.8571,
+            "recall": 0.4,
+            "f1": 0.5455,
+            "correct": 12,
+            "support": 30
+          }
+        }
+      },
+      "linear_ridge": {
+        "accuracy": 0.8167,
+        "correct": 98,
+        "total": 120,
+        "macro_f1": 0.8141,
+        "agreement_with_native_fh_768d": 0.9917,
+        "per_class": {
+          "World": {
+            "accuracy": 0.8333,
+            "precision": 0.8065,
+            "recall": 0.8333,
+            "f1": 0.8197,
+            "correct": 25,
+            "support": 30
+          },
+          "Sports": {
+            "accuracy": 0.9667,
+            "precision": 0.8529,
+            "recall": 0.9667,
+            "f1": 0.9062,
+            "correct": 29,
+            "support": 30
+          },
+          "Business": {
+            "accuracy": 0.7333,
+            "precision": 0.8148,
+            "recall": 0.7333,
+            "f1": 0.7719,
+            "correct": 22,
+            "support": 30
+          },
+          "Sci/Tech": {
+            "accuracy": 0.7333,
+            "precision": 0.7857,
+            "recall": 0.7333,
+            "f1": 0.7586,
+            "correct": 22,
+            "support": 30
+          }
+        }
+      },
+      "linear_logistic": {
+        "accuracy": 0.8,
+        "correct": 96,
+        "total": 120,
+        "macro_f1": 0.797,
+        "agreement_with_native_fh_768d": 0.9917,
+        "per_class": {
+          "World": {
+            "accuracy": 0.8,
+            "precision": 0.7742,
+            "recall": 0.8,
+            "f1": 0.7869,
+            "correct": 24,
+            "support": 30
+          },
+          "Sports": {
+            "accuracy": 0.9667,
+            "precision": 0.8286,
+            "recall": 0.9667,
+            "f1": 0.8923,
+            "correct": 29,
+            "support": 30
+          },
+          "Business": {
+            "accuracy": 0.7333,
+            "precision": 0.8148,
+            "recall": 0.7333,
+            "f1": 0.7719,
+            "correct": 22,
+            "support": 30
+          },
+          "Sci/Tech": {
+            "accuracy": 0.7,
+            "precision": 0.7778,
+            "recall": 0.7,
+            "f1": 0.7368,
+            "correct": 21,
+            "support": 30
+          }
+        }
+      },
+      "storage": {
+        "bytes_per_vec_payload": 3072,
+        "bytes_per_vec_with_scale": 3072,
+        "mib_per_1m_payload": 2929.69,
+        "mib_per_1m_with_scale": 2929.69,
+        "compression_vs_768_fp32": 1.0
+      },
+      "scoring_10k_x_40q": {
+        "median_ms": 24.726,
+        "mean_ms": 25.649,
+        "min_ms": 24.465,
+        "per_doc_40q_us": 2.473,
+        "million_q_evals_per_sec": 16.177
+      }
+    },
+    {
+      "dim": 768,
+      "dtype": "int8",
+      "quant_cosine_fidelity": 0.999826,
+      "zero_shot": {
+        "accuracy": 0.7167,
+        "correct": 86,
+        "total": 120,
+        "macro_f1": 0.7095,
+        "agreement_with_native_dm_768d": 0.9,
+        "per_class": {
+          "World": {
+            "accuracy": 0.6333,
+            "precision": 0.9048,
+            "recall": 0.6333,
+            "f1": 0.7451,
+            "correct": 19,
+            "support": 30
+          },
+          "Sports": {
+            "accuracy": 0.9333,
+            "precision": 0.8485,
+            "recall": 0.9333,
+            "f1": 0.8889,
+            "correct": 28,
+            "support": 30
+          },
+          "Business": {
+            "accuracy": 0.9,
+            "precision": 0.5192,
+            "recall": 0.9,
+            "f1": 0.6585,
+            "correct": 27,
+            "support": 30
+          },
+          "Sci/Tech": {
+            "accuracy": 0.4,
+            "precision": 0.8571,
+            "recall": 0.4,
+            "f1": 0.5455,
+            "correct": 12,
+            "support": 30
+          }
+        }
+      },
+      "linear_ridge": {
+        "accuracy": 0.8083,
+        "correct": 97,
+        "total": 120,
+        "macro_f1": 0.8057,
+        "agreement_with_native_fh_768d": 1.0,
+        "per_class": {
+          "World": {
+            "accuracy": 0.8,
+            "precision": 0.8,
+            "recall": 0.8,
+            "f1": 0.8,
+            "correct": 24,
+            "support": 30
+          },
+          "Sports": {
+            "accuracy": 0.9667,
+            "precision": 0.8286,
+            "recall": 0.9667,
+            "f1": 0.8923,
+            "correct": 29,
+            "support": 30
+          },
+          "Business": {
+            "accuracy": 0.7333,
+            "precision": 0.8148,
+            "recall": 0.7333,
+            "f1": 0.7719,
+            "correct": 22,
+            "support": 30
+          },
+          "Sci/Tech": {
+            "accuracy": 0.7333,
+            "precision": 0.7857,
+            "recall": 0.7333,
+            "f1": 0.7586,
+            "correct": 22,
+            "support": 30
+          }
+        }
+      },
+      "linear_logistic": {
+        "accuracy": 0.7833,
+        "correct": 94,
+        "total": 120,
+        "macro_f1": 0.7805,
+        "agreement_with_native_fh_768d": 0.975,
+        "per_class": {
+          "World": {
+            "accuracy": 0.8,
+            "precision": 0.7742,
+            "recall": 0.8,
+            "f1": 0.7869,
+            "correct": 24,
+            "support": 30
+          },
+          "Sports": {
+            "accuracy": 0.9333,
+            "precision": 0.8235,
+            "recall": 0.9333,
+            "f1": 0.875,
+            "correct": 28,
+            "support": 30
+          },
+          "Business": {
+            "accuracy": 0.7333,
+            "precision": 0.7586,
+            "recall": 0.7333,
+            "f1": 0.7458,
+            "correct": 22,
+            "support": 30
+          },
+          "Sci/Tech": {
+            "accuracy": 0.6667,
+            "precision": 0.7692,
+            "recall": 0.6667,
+            "f1": 0.7143,
+            "correct": 20,
+            "support": 30
+          }
+        }
+      },
+      "storage": {
+        "bytes_per_vec_payload": 768,
+        "bytes_per_vec_with_scale": 772,
+        "mib_per_1m_payload": 732.42,
+        "mib_per_1m_with_scale": 736.24,
+        "compression_vs_768_fp32": 3.98
+      },
+      "scoring_10k_x_40q": {
+        "median_ms": 29.845,
+        "mean_ms": 31.221,
+        "min_ms": 29.159,
+        "per_doc_40q_us": 2.985,
+        "million_q_evals_per_sec": 13.402
+      }
+    },
+    {
+      "dim": 512,
+      "dtype": "fp32",
+      "quant_cosine_fidelity": 1.0,
+      "zero_shot": {
+        "accuracy": 0.7417,
+        "correct": 89,
+        "total": 120,
+        "macro_f1": 0.7364,
+        "agreement_with_native_dm_768d": 0.875,
+        "per_class": {
+          "World": {
+            "accuracy": 0.6333,
+            "precision": 0.8636,
+            "recall": 0.6333,
+            "f1": 0.7308,
+            "correct": 19,
+            "support": 30
+          },
+          "Sports": {
+            "accuracy": 0.9,
+            "precision": 0.8438,
+            "recall": 0.9,
+            "f1": 0.871,
+            "correct": 27,
+            "support": 30
+          },
+          "Business": {
+            "accuracy": 0.9667,
+            "precision": 0.5577,
+            "recall": 0.9667,
+            "f1": 0.7073,
+            "correct": 29,
+            "support": 30
+          },
+          "Sci/Tech": {
+            "accuracy": 0.4667,
+            "precision": 1.0,
+            "recall": 0.4667,
+            "f1": 0.6364,
+            "correct": 14,
+            "support": 30
+          }
+        }
+      },
+      "linear_ridge": {
+        "accuracy": 0.7917,
+        "correct": 95,
+        "total": 120,
+        "macro_f1": 0.788,
+        "agreement_with_native_fh_768d": 0.975,
+        "per_class": {
+          "World": {
+            "accuracy": 0.8,
+            "precision": 0.7742,
+            "recall": 0.8,
+            "f1": 0.7869,
+            "correct": 24,
+            "support": 30
+          },
+          "Sports": {
+            "accuracy": 0.9667,
+            "precision": 0.8286,
+            "recall": 0.9667,
+            "f1": 0.8923,
+            "correct": 29,
+            "support": 30
+          },
+          "Business": {
+            "accuracy": 0.7333,
+            "precision": 0.7857,
+            "recall": 0.7333,
+            "f1": 0.7586,
+            "correct": 22,
+            "support": 30
+          },
+          "Sci/Tech": {
+            "accuracy": 0.6667,
+            "precision": 0.7692,
+            "recall": 0.6667,
+            "f1": 0.7143,
+            "correct": 20,
+            "support": 30
+          }
+        }
+      },
+      "linear_logistic": {
+        "accuracy": 0.7917,
+        "correct": 95,
+        "total": 120,
+        "macro_f1": 0.7886,
+        "agreement_with_native_fh_768d": 0.9583,
+        "per_class": {
+          "World": {
+            "accuracy": 0.8333,
+            "precision": 0.7576,
+            "recall": 0.8333,
+            "f1": 0.7937,
+            "correct": 25,
+            "support": 30
+          },
+          "Sports": {
+            "accuracy": 0.9333,
+            "precision": 0.8235,
+            "recall": 0.9333,
+            "f1": 0.875,
+            "correct": 28,
+            "support": 30
+          },
+          "Business": {
+            "accuracy": 0.7333,
+            "precision": 0.7857,
+            "recall": 0.7333,
+            "f1": 0.7586,
+            "correct": 22,
+            "support": 30
+          },
+          "Sci/Tech": {
+            "accuracy": 0.6667,
+            "precision": 0.8,
+            "recall": 0.6667,
+            "f1": 0.7273,
+            "correct": 20,
+            "support": 30
+          }
+        }
+      },
+      "storage": {
+        "bytes_per_vec_payload": 2048,
+        "bytes_per_vec_with_scale": 2048,
+        "mib_per_1m_payload": 1953.12,
+        "mib_per_1m_with_scale": 1953.12,
+        "compression_vs_768_fp32": 1.5
+      },
+      "scoring_10k_x_40q": {
+        "median_ms": 17.921,
+        "mean_ms": 17.974,
+        "min_ms": 17.814,
+        "per_doc_40q_us": 1.792,
+        "million_q_evals_per_sec": 22.32
+      }
+    },
+    {
+      "dim": 512,
+      "dtype": "int8",
+      "quant_cosine_fidelity": 0.999848,
+      "zero_shot": {
+        "accuracy": 0.7417,
+        "correct": 89,
+        "total": 120,
+        "macro_f1": 0.7364,
+        "agreement_with_native_dm_768d": 0.875,
+        "per_class": {
+          "World": {
+            "accuracy": 0.6333,
+            "precision": 0.8636,
+            "recall": 0.6333,
+            "f1": 0.7308,
+            "correct": 19,
+            "support": 30
+          },
+          "Sports": {
+            "accuracy": 0.9,
+            "precision": 0.8438,
+            "recall": 0.9,
+            "f1": 0.871,
+            "correct": 27,
+            "support": 30
+          },
+          "Business": {
+            "accuracy": 0.9667,
+            "precision": 0.5577,
+            "recall": 0.9667,
+            "f1": 0.7073,
+            "correct": 29,
+            "support": 30
+          },
+          "Sci/Tech": {
+            "accuracy": 0.4667,
+            "precision": 1.0,
+            "recall": 0.4667,
+            "f1": 0.6364,
+            "correct": 14,
+            "support": 30
+          }
+        }
+      },
+      "linear_ridge": {
+        "accuracy": 0.7917,
+        "correct": 95,
+        "total": 120,
+        "macro_f1": 0.788,
+        "agreement_with_native_fh_768d": 0.975,
+        "per_class": {
+          "World": {
+            "accuracy": 0.8,
+            "precision": 0.7742,
+            "recall": 0.8,
+            "f1": 0.7869,
+            "correct": 24,
+            "support": 30
+          },
+          "Sports": {
+            "accuracy": 0.9667,
+            "precision": 0.8286,
+            "recall": 0.9667,
+            "f1": 0.8923,
+            "correct": 29,
+            "support": 30
+          },
+          "Business": {
+            "accuracy": 0.7333,
+            "precision": 0.7857,
+            "recall": 0.7333,
+            "f1": 0.7586,
+            "correct": 22,
+            "support": 30
+          },
+          "Sci/Tech": {
+            "accuracy": 0.6667,
+            "precision": 0.7692,
+            "recall": 0.6667,
+            "f1": 0.7143,
+            "correct": 20,
+            "support": 30
+          }
+        }
+      },
+      "linear_logistic": {
+        "accuracy": 0.7917,
+        "correct": 95,
+        "total": 120,
+        "macro_f1": 0.7886,
+        "agreement_with_native_fh_768d": 0.9583,
+        "per_class": {
+          "World": {
+            "accuracy": 0.8333,
+            "precision": 0.7576,
+            "recall": 0.8333,
+            "f1": 0.7937,
+            "correct": 25,
+            "support": 30
+          },
+          "Sports": {
+            "accuracy": 0.9333,
+            "precision": 0.8235,
+            "recall": 0.9333,
+            "f1": 0.875,
+            "correct": 28,
+            "support": 30
+          },
+          "Business": {
+            "accuracy": 0.7333,
+            "precision": 0.7857,
+            "recall": 0.7333,
+            "f1": 0.7586,
+            "correct": 22,
+            "support": 30
+          },
+          "Sci/Tech": {
+            "accuracy": 0.6667,
+            "precision": 0.8,
+            "recall": 0.6667,
+            "f1": 0.7273,
+            "correct": 20,
+            "support": 30
+          }
+        }
+      },
+      "storage": {
+        "bytes_per_vec_payload": 512,
+        "bytes_per_vec_with_scale": 516,
+        "mib_per_1m_payload": 488.28,
+        "mib_per_1m_with_scale": 492.1,
+        "compression_vs_768_fp32": 5.95
+      },
+      "scoring_10k_x_40q": {
+        "median_ms": 22.129,
+        "mean_ms": 23.781,
+        "min_ms": 21.733,
+        "per_doc_40q_us": 2.213,
+        "million_q_evals_per_sec": 18.076
+      }
+    },
+    {
+      "dim": 256,
+      "dtype": "fp32",
+      "quant_cosine_fidelity": 1.0,
+      "zero_shot": {
+        "accuracy": 0.725,
+        "correct": 87,
+        "total": 120,
+        "macro_f1": 0.7105,
+        "agreement_with_native_dm_768d": 0.8417,
+        "per_class": {
+          "World": {
+            "accuracy": 0.6667,
+            "precision": 0.8,
+            "recall": 0.6667,
+            "f1": 0.7273,
+            "correct": 20,
+            "support": 30
+          },
+          "Sports": {
+            "accuracy": 0.9,
+            "precision": 0.8438,
+            "recall": 0.9,
+            "f1": 0.871,
+            "correct": 27,
+            "support": 30
+          },
+          "Business": {
+            "accuracy": 0.9667,
+            "precision": 0.5577,
+            "recall": 0.9667,
+            "f1": 0.7073,
+            "correct": 29,
+            "support": 30
+          },
+          "Sci/Tech": {
+            "accuracy": 0.3667,
+            "precision": 1.0,
+            "recall": 0.3667,
+            "f1": 0.5366,
+            "correct": 11,
+            "support": 30
+          }
+        }
+      },
+      "linear_ridge": {
+        "accuracy": 0.775,
+        "correct": 93,
+        "total": 120,
+        "macro_f1": 0.7717,
+        "agreement_with_native_fh_768d": 0.9417,
+        "per_class": {
+          "World": {
+            "accuracy": 0.7,
+            "precision": 0.7778,
+            "recall": 0.7,
+            "f1": 0.7368,
+            "correct": 21,
+            "support": 30
+          },
+          "Sports": {
+            "accuracy": 0.9667,
+            "precision": 0.8056,
+            "recall": 0.9667,
+            "f1": 0.8788,
+            "correct": 29,
+            "support": 30
+          },
+          "Business": {
+            "accuracy": 0.7667,
+            "precision": 0.8214,
+            "recall": 0.7667,
+            "f1": 0.7931,
+            "correct": 23,
+            "support": 30
+          },
+          "Sci/Tech": {
+            "accuracy": 0.6667,
+            "precision": 0.6897,
+            "recall": 0.6667,
+            "f1": 0.678,
+            "correct": 20,
+            "support": 30
+          }
+        }
+      },
+      "linear_logistic": {
+        "accuracy": 0.7667,
+        "correct": 92,
+        "total": 120,
+        "macro_f1": 0.7636,
+        "agreement_with_native_fh_768d": 0.9333,
+        "per_class": {
+          "World": {
+            "accuracy": 0.7,
+            "precision": 0.7778,
+            "recall": 0.7,
+            "f1": 0.7368,
+            "correct": 21,
+            "support": 30
+          },
+          "Sports": {
+            "accuracy": 0.9667,
+            "precision": 0.8056,
+            "recall": 0.9667,
+            "f1": 0.8788,
+            "correct": 29,
+            "support": 30
+          },
+          "Business": {
+            "accuracy": 0.7333,
+            "precision": 0.8148,
+            "recall": 0.7333,
+            "f1": 0.7719,
+            "correct": 22,
+            "support": 30
+          },
+          "Sci/Tech": {
+            "accuracy": 0.6667,
+            "precision": 0.6667,
+            "recall": 0.6667,
+            "f1": 0.6667,
+            "correct": 20,
+            "support": 30
+          }
+        }
+      },
+      "storage": {
+        "bytes_per_vec_payload": 1024,
+        "bytes_per_vec_with_scale": 1024,
+        "mib_per_1m_payload": 976.56,
+        "mib_per_1m_with_scale": 976.56,
+        "compression_vs_768_fp32": 3.0
+      },
+      "scoring_10k_x_40q": {
+        "median_ms": 11.889,
+        "mean_ms": 12.082,
+        "min_ms": 11.728,
+        "per_doc_40q_us": 1.189,
+        "million_q_evals_per_sec": 33.645
+      }
+    },
+    {
+      "dim": 256,
+      "dtype": "int8",
+      "quant_cosine_fidelity": 0.999881,
+      "zero_shot": {
+        "accuracy": 0.7167,
+        "correct": 86,
+        "total": 120,
+        "macro_f1": 0.7038,
+        "agreement_with_native_dm_768d": 0.8417,
+        "per_class": {
+          "World": {
+            "accuracy": 0.6667,
+            "precision": 0.8,
+            "recall": 0.6667,
+            "f1": 0.7273,
+            "correct": 20,
+            "support": 30
+          },
+          "Sports": {
+            "accuracy": 0.8667,
+            "precision": 0.8387,
+            "recall": 0.8667,
+            "f1": 0.8525,
+            "correct": 26,
+            "support": 30
+          },
+          "Business": {
+            "accuracy": 0.9667,
+            "precision": 0.5472,
+            "recall": 0.9667,
+            "f1": 0.6988,
+            "correct": 29,
+            "support": 30
+          },
+          "Sci/Tech": {
+            "accuracy": 0.3667,
+            "precision": 1.0,
+            "recall": 0.3667,
+            "f1": 0.5366,
+            "correct": 11,
+            "support": 30
+          }
+        }
+      },
+      "linear_ridge": {
+        "accuracy": 0.775,
+        "correct": 93,
+        "total": 120,
+        "macro_f1": 0.7717,
+        "agreement_with_native_fh_768d": 0.9417,
+        "per_class": {
+          "World": {
+            "accuracy": 0.7,
+            "precision": 0.7778,
+            "recall": 0.7,
+            "f1": 0.7368,
+            "correct": 21,
+            "support": 30
+          },
+          "Sports": {
+            "accuracy": 0.9667,
+            "precision": 0.8056,
+            "recall": 0.9667,
+            "f1": 0.8788,
+            "correct": 29,
+            "support": 30
+          },
+          "Business": {
+            "accuracy": 0.7667,
+            "precision": 0.8214,
+            "recall": 0.7667,
+            "f1": 0.7931,
+            "correct": 23,
+            "support": 30
+          },
+          "Sci/Tech": {
+            "accuracy": 0.6667,
+            "precision": 0.6897,
+            "recall": 0.6667,
+            "f1": 0.678,
+            "correct": 20,
+            "support": 30
+          }
+        }
+      },
+      "linear_logistic": {
+        "accuracy": 0.775,
+        "correct": 93,
+        "total": 120,
+        "macro_f1": 0.7718,
+        "agreement_with_native_fh_768d": 0.9417,
+        "per_class": {
+          "World": {
+            "accuracy": 0.7333,
+            "precision": 0.7857,
+            "recall": 0.7333,
+            "f1": 0.7586,
+            "correct": 22,
+            "support": 30
+          },
+          "Sports": {
+            "accuracy": 0.9667,
+            "precision": 0.8056,
+            "recall": 0.9667,
+            "f1": 0.8788,
+            "correct": 29,
+            "support": 30
+          },
+          "Business": {
+            "accuracy": 0.7333,
+            "precision": 0.8148,
+            "recall": 0.7333,
+            "f1": 0.7719,
+            "correct": 22,
+            "support": 30
+          },
+          "Sci/Tech": {
+            "accuracy": 0.6667,
+            "precision": 0.6897,
+            "recall": 0.6667,
+            "f1": 0.678,
+            "correct": 20,
+            "support": 30
+          }
+        }
+      },
+      "storage": {
+        "bytes_per_vec_payload": 256,
+        "bytes_per_vec_with_scale": 260,
+        "mib_per_1m_payload": 244.14,
+        "mib_per_1m_with_scale": 247.96,
+        "compression_vs_768_fp32": 11.82
+      },
+      "scoring_10k_x_40q": {
+        "median_ms": 15.107,
+        "mean_ms": 18.248,
+        "min_ms": 14.999,
+        "per_doc_40q_us": 1.511,
+        "million_q_evals_per_sec": 26.477
+      }
+    },
+    {
+      "dim": 128,
+      "dtype": "fp32",
+      "quant_cosine_fidelity": 1.0,
+      "zero_shot": {
+        "accuracy": 0.6083,
+        "correct": 73,
+        "total": 120,
+        "macro_f1": 0.5943,
+        "agreement_with_native_dm_768d": 0.8333,
+        "per_class": {
+          "World": {
+            "accuracy": 0.4333,
+            "precision": 0.9286,
+            "recall": 0.4333,
+            "f1": 0.5909,
+            "correct": 13,
+            "support": 30
+          },
+          "Sports": {
+            "accuracy": 0.8,
+            "precision": 0.75,
+            "recall": 0.8,
+            "f1": 0.7742,
+            "correct": 24,
+            "support": 30
+          },
+          "Business": {
+            "accuracy": 0.9,
+            "precision": 0.4426,
+            "recall": 0.9,
+            "f1": 0.5934,
+            "correct": 27,
+            "support": 30
+          },
+          "Sci/Tech": {
+            "accuracy": 0.3,
+            "precision": 0.6923,
+            "recall": 0.3,
+            "f1": 0.4186,
+            "correct": 9,
+            "support": 30
+          }
+        }
+      },
+      "linear_ridge": {
+        "accuracy": 0.7083,
+        "correct": 85,
+        "total": 120,
+        "macro_f1": 0.705,
+        "agreement_with_native_fh_768d": 0.8333,
+        "per_class": {
+          "World": {
+            "accuracy": 0.7667,
+            "precision": 0.7188,
+            "recall": 0.7667,
+            "f1": 0.7419,
+            "correct": 23,
+            "support": 30
+          },
+          "Sports": {
+            "accuracy": 0.8667,
+            "precision": 0.7879,
+            "recall": 0.8667,
+            "f1": 0.8254,
+            "correct": 26,
+            "support": 30
+          },
+          "Business": {
+            "accuracy": 0.5667,
+            "precision": 0.7083,
+            "recall": 0.5667,
+            "f1": 0.6296,
+            "correct": 17,
+            "support": 30
+          },
+          "Sci/Tech": {
+            "accuracy": 0.6333,
+            "precision": 0.6129,
+            "recall": 0.6333,
+            "f1": 0.623,
+            "correct": 19,
+            "support": 30
+          }
+        }
+      },
+      "linear_logistic": {
+        "accuracy": 0.675,
+        "correct": 81,
+        "total": 120,
+        "macro_f1": 0.6706,
+        "agreement_with_native_fh_768d": 0.8167,
+        "per_class": {
+          "World": {
+            "accuracy": 0.7667,
+            "precision": 0.6765,
+            "recall": 0.7667,
+            "f1": 0.7188,
+            "correct": 23,
+            "support": 30
+          },
+          "Sports": {
+            "accuracy": 0.8333,
+            "precision": 0.7576,
+            "recall": 0.8333,
+            "f1": 0.7937,
+            "correct": 25,
+            "support": 30
+          },
+          "Business": {
+            "accuracy": 0.5667,
+            "precision": 0.68,
+            "recall": 0.5667,
+            "f1": 0.6182,
+            "correct": 17,
+            "support": 30
+          },
+          "Sci/Tech": {
+            "accuracy": 0.5333,
+            "precision": 0.5714,
+            "recall": 0.5333,
+            "f1": 0.5517,
+            "correct": 16,
+            "support": 30
+          }
+        }
+      },
+      "storage": {
+        "bytes_per_vec_payload": 512,
+        "bytes_per_vec_with_scale": 512,
+        "mib_per_1m_payload": 488.28,
+        "mib_per_1m_with_scale": 488.28,
+        "compression_vs_768_fp32": 6.0
+      },
+      "scoring_10k_x_40q": {
+        "median_ms": 8.821,
+        "mean_ms": 8.984,
+        "min_ms": 8.586,
+        "per_doc_40q_us": 0.882,
+        "million_q_evals_per_sec": 45.347
+      }
+    },
+    {
+      "dim": 128,
+      "dtype": "int8",
+      "quant_cosine_fidelity": 0.999917,
+      "zero_shot": {
+        "accuracy": 0.6083,
+        "correct": 73,
+        "total": 120,
+        "macro_f1": 0.5943,
+        "agreement_with_native_dm_768d": 0.8333,
+        "per_class": {
+          "World": {
+            "accuracy": 0.4333,
+            "precision": 0.9286,
+            "recall": 0.4333,
+            "f1": 0.5909,
+            "correct": 13,
+            "support": 30
+          },
+          "Sports": {
+            "accuracy": 0.8,
+            "precision": 0.75,
+            "recall": 0.8,
+            "f1": 0.7742,
+            "correct": 24,
+            "support": 30
+          },
+          "Business": {
+            "accuracy": 0.9,
+            "precision": 0.4426,
+            "recall": 0.9,
+            "f1": 0.5934,
+            "correct": 27,
+            "support": 30
+          },
+          "Sci/Tech": {
+            "accuracy": 0.3,
+            "precision": 0.6923,
+            "recall": 0.3,
+            "f1": 0.4186,
+            "correct": 9,
+            "support": 30
+          }
+        }
+      },
+      "linear_ridge": {
+        "accuracy": 0.7083,
+        "correct": 85,
+        "total": 120,
+        "macro_f1": 0.7059,
+        "agreement_with_native_fh_768d": 0.85,
+        "per_class": {
+          "World": {
+            "accuracy": 0.7667,
+            "precision": 0.7188,
+            "recall": 0.7667,
+            "f1": 0.7419,
+            "correct": 23,
+            "support": 30
+          },
+          "Sports": {
+            "accuracy": 0.8667,
+            "precision": 0.8125,
+            "recall": 0.8667,
+            "f1": 0.8387,
+            "correct": 26,
+            "support": 30
+          },
+          "Business": {
+            "accuracy": 0.6,
+            "precision": 0.6923,
+            "recall": 0.6,
+            "f1": 0.6429,
+            "correct": 18,
+            "support": 30
+          },
+          "Sci/Tech": {
+            "accuracy": 0.6,
+            "precision": 0.6,
+            "recall": 0.6,
+            "f1": 0.6,
+            "correct": 18,
+            "support": 30
+          }
+        }
+      },
+      "linear_logistic": {
+        "accuracy": 0.675,
+        "correct": 81,
+        "total": 120,
+        "macro_f1": 0.6703,
+        "agreement_with_native_fh_768d": 0.8083,
+        "per_class": {
+          "World": {
+            "accuracy": 0.7667,
+            "precision": 0.697,
+            "recall": 0.7667,
+            "f1": 0.7302,
+            "correct": 23,
+            "support": 30
+          },
+          "Sports": {
+            "accuracy": 0.8333,
+            "precision": 0.7353,
+            "recall": 0.8333,
+            "f1": 0.7812,
+            "correct": 25,
+            "support": 30
+          },
+          "Business": {
+            "accuracy": 0.5667,
+            "precision": 0.68,
+            "recall": 0.5667,
+            "f1": 0.6182,
+            "correct": 17,
+            "support": 30
+          },
+          "Sci/Tech": {
+            "accuracy": 0.5333,
+            "precision": 0.5714,
+            "recall": 0.5333,
+            "f1": 0.5517,
+            "correct": 16,
+            "support": 30
+          }
+        }
+      },
+      "storage": {
+        "bytes_per_vec_payload": 128,
+        "bytes_per_vec_with_scale": 132,
+        "mib_per_1m_payload": 122.07,
+        "mib_per_1m_with_scale": 125.89,
+        "compression_vs_768_fp32": 23.27
+      },
+      "scoring_10k_x_40q": {
+        "median_ms": 11.785,
+        "mean_ms": 11.816,
+        "min_ms": 11.519,
+        "per_doc_40q_us": 1.178,
+        "million_q_evals_per_sec": 33.942
+      }
+    },
+    {
+      "dim": 64,
+      "dtype": "fp32",
+      "quant_cosine_fidelity": 1.0,
+      "zero_shot": {
+        "accuracy": 0.5,
+        "correct": 60,
+        "total": 120,
+        "macro_f1": 0.463,
+        "agreement_with_native_dm_768d": 0.6583,
+        "per_class": {
+          "World": {
+            "accuracy": 0.2333,
+            "precision": 0.7,
+            "recall": 0.2333,
+            "f1": 0.35,
+            "correct": 7,
+            "support": 30
+          },
+          "Sports": {
+            "accuracy": 0.5667,
+            "precision": 0.6071,
+            "recall": 0.5667,
+            "f1": 0.5862,
+            "correct": 17,
+            "support": 30
+          },
+          "Business": {
+            "accuracy": 0.9667,
+            "precision": 0.4085,
+            "recall": 0.9667,
+            "f1": 0.5743,
+            "correct": 29,
+            "support": 30
+          },
+          "Sci/Tech": {
+            "accuracy": 0.2333,
+            "precision": 0.6364,
+            "recall": 0.2333,
+            "f1": 0.3415,
+            "correct": 7,
+            "support": 30
+          }
+        }
+      },
+      "linear_ridge": {
+        "accuracy": 0.675,
+        "correct": 81,
+        "total": 120,
+        "macro_f1": 0.6718,
+        "agreement_with_native_fh_768d": 0.825,
+        "per_class": {
+          "World": {
+            "accuracy": 0.7333,
+            "precision": 0.6875,
+            "recall": 0.7333,
+            "f1": 0.7097,
+            "correct": 22,
+            "support": 30
+          },
+          "Sports": {
+            "accuracy": 0.8333,
+            "precision": 0.7353,
+            "recall": 0.8333,
+            "f1": 0.7812,
+            "correct": 25,
+            "support": 30
+          },
+          "Business": {
+            "accuracy": 0.5667,
+            "precision": 0.7083,
+            "recall": 0.5667,
+            "f1": 0.6296,
+            "correct": 17,
+            "support": 30
+          },
+          "Sci/Tech": {
+            "accuracy": 0.5667,
+            "precision": 0.5667,
+            "recall": 0.5667,
+            "f1": 0.5667,
+            "correct": 17,
+            "support": 30
+          }
+        }
+      },
+      "linear_logistic": {
+        "accuracy": 0.65,
+        "correct": 78,
+        "total": 120,
+        "macro_f1": 0.6458,
+        "agreement_with_native_fh_768d": 0.8,
+        "per_class": {
+          "World": {
+            "accuracy": 0.7333,
+            "precision": 0.6667,
+            "recall": 0.7333,
+            "f1": 0.6984,
+            "correct": 22,
+            "support": 30
+          },
+          "Sports": {
+            "accuracy": 0.8,
+            "precision": 0.7059,
+            "recall": 0.8,
+            "f1": 0.75,
+            "correct": 24,
+            "support": 30
+          },
+          "Business": {
+            "accuracy": 0.5333,
+            "precision": 0.6667,
+            "recall": 0.5333,
+            "f1": 0.5926,
+            "correct": 16,
+            "support": 30
+          },
+          "Sci/Tech": {
+            "accuracy": 0.5333,
+            "precision": 0.5517,
+            "recall": 0.5333,
+            "f1": 0.5424,
+            "correct": 16,
+            "support": 30
+          }
+        }
+      },
+      "storage": {
+        "bytes_per_vec_payload": 256,
+        "bytes_per_vec_with_scale": 256,
+        "mib_per_1m_payload": 244.14,
+        "mib_per_1m_with_scale": 244.14,
+        "compression_vs_768_fp32": 12.0
+      },
+      "scoring_10k_x_40q": {
+        "median_ms": 7.201,
+        "mean_ms": 7.266,
+        "min_ms": 7.091,
+        "per_doc_40q_us": 0.72,
+        "million_q_evals_per_sec": 55.544
+      }
+    },
+    {
+      "dim": 64,
+      "dtype": "int8",
+      "quant_cosine_fidelity": 0.999952,
+      "zero_shot": {
+        "accuracy": 0.5,
+        "correct": 60,
+        "total": 120,
+        "macro_f1": 0.463,
+        "agreement_with_native_dm_768d": 0.6583,
+        "per_class": {
+          "World": {
+            "accuracy": 0.2333,
+            "precision": 0.7,
+            "recall": 0.2333,
+            "f1": 0.35,
+            "correct": 7,
+            "support": 30
+          },
+          "Sports": {
+            "accuracy": 0.5667,
+            "precision": 0.6071,
+            "recall": 0.5667,
+            "f1": 0.5862,
+            "correct": 17,
+            "support": 30
+          },
+          "Business": {
+            "accuracy": 0.9667,
+            "precision": 0.4085,
+            "recall": 0.9667,
+            "f1": 0.5743,
+            "correct": 29,
+            "support": 30
+          },
+          "Sci/Tech": {
+            "accuracy": 0.2333,
+            "precision": 0.6364,
+            "recall": 0.2333,
+            "f1": 0.3415,
+            "correct": 7,
+            "support": 30
+          }
+        }
+      },
+      "linear_ridge": {
+        "accuracy": 0.6667,
+        "correct": 80,
+        "total": 120,
+        "macro_f1": 0.6629,
+        "agreement_with_native_fh_768d": 0.8167,
+        "per_class": {
+          "World": {
+            "accuracy": 0.7333,
+            "precision": 0.6667,
+            "recall": 0.7333,
+            "f1": 0.6984,
+            "correct": 22,
+            "support": 30
+          },
+          "Sports": {
+            "accuracy": 0.8333,
+            "precision": 0.7353,
+            "recall": 0.8333,
+            "f1": 0.7812,
+            "correct": 25,
+            "support": 30
+          },
+          "Business": {
+            "accuracy": 0.5667,
+            "precision": 0.7083,
+            "recall": 0.5667,
+            "f1": 0.6296,
+            "correct": 17,
+            "support": 30
+          },
+          "Sci/Tech": {
+            "accuracy": 0.5333,
+            "precision": 0.5517,
+            "recall": 0.5333,
+            "f1": 0.5424,
+            "correct": 16,
+            "support": 30
+          }
+        }
+      },
+      "linear_logistic": {
+        "accuracy": 0.65,
+        "correct": 78,
+        "total": 120,
+        "macro_f1": 0.6458,
+        "agreement_with_native_fh_768d": 0.8,
+        "per_class": {
+          "World": {
+            "accuracy": 0.7333,
+            "precision": 0.6667,
+            "recall": 0.7333,
+            "f1": 0.6984,
+            "correct": 22,
+            "support": 30
+          },
+          "Sports": {
+            "accuracy": 0.8,
+            "precision": 0.7059,
+            "recall": 0.8,
+            "f1": 0.75,
+            "correct": 24,
+            "support": 30
+          },
+          "Business": {
+            "accuracy": 0.5333,
+            "precision": 0.6667,
+            "recall": 0.5333,
+            "f1": 0.5926,
+            "correct": 16,
+            "support": 30
+          },
+          "Sci/Tech": {
+            "accuracy": 0.5333,
+            "precision": 0.5517,
+            "recall": 0.5333,
+            "f1": 0.5424,
+            "correct": 16,
+            "support": 30
+          }
+        }
+      },
+      "storage": {
+        "bytes_per_vec_payload": 64,
+        "bytes_per_vec_with_scale": 68,
+        "mib_per_1m_payload": 61.04,
+        "mib_per_1m_with_scale": 64.85,
+        "compression_vs_768_fp32": 45.18
+      },
+      "scoring_10k_x_40q": {
+        "median_ms": 11.817,
+        "mean_ms": 12.628,
+        "min_ms": 9.713,
+        "per_doc_40q_us": 1.182,
+        "million_q_evals_per_sec": 33.85
+      }
+    }
+  ],
+  "total_runtime_sec": 114.96
+}

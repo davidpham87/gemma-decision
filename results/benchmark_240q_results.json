@@ -1,0 +1,45 @@
+{
+  "num_questions": 240,
+  "total_question_tokens_cl100k": 17733,
+  "max_num_tokens": 2048,
+  "load_ms": 4540.47,
+  "prewarm_ms": 346578.21,
+  "peak_rss_mib": 1659.88,
+  "context_length_scaling": [
+    {
+      "context_tokens": 150,
+      "latency_ms": 2233.86,
+      "ms_per_question": 9.31,
+      "questions_per_sec": 107.44,
+      "returned_answers": 240
+    },
+    {
+      "context_tokens": 400,
+      "latency_ms": 4979.68,
+      "ms_per_question": 20.75,
+      "questions_per_sec": 48.2,
+      "returned_answers": 240
+    },
+    {
+      "context_tokens": 800,
+      "latency_ms": 11426.63,
+      "ms_per_question": 47.61,
+      "questions_per_sec": 21.0,
+      "returned_answers": 240
+    },
+    {
+      "context_tokens": 1200,
+      "latency_ms": 31592.18,
+      "ms_per_question": 131.63,
+      "questions_per_sec": 7.6,
+      "returned_answers": 240
+    },
+    {
+      "context_tokens": 1800,
+      "latency_ms": 27444.91,
+      "ms_per_question": 114.35,
+      "questions_per_sec": 8.74,
+      "returned_answers": 240
+    }
+  ]
+}

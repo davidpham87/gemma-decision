@@ -1,0 +1,133 @@
+{
+  "tiers": {
+    "Simple_5Q_CEL": [
+      {
+        "batch_size": 1,
+        "celpy_us_per_sample": 1953.73,
+        "numpy_ast_us_per_sample": 24.7993,
+        "numpy_bytecode_us_per_sample": 21.0716,
+        "c_dict_us_per_sample": 48.7877,
+        "c_matrix_1t_us_per_sample": 18.4482,
+        "c_matrix_omp_us_per_sample": 34.9125,
+        "speedup_c_vs_celpy": 105.9,
+        "speedup_c_vs_numpy_ast": 1.3
+      },
+      {
+        "batch_size": 16,
+        "celpy_us_per_sample": 1866.53,
+        "numpy_ast_us_per_sample": 1.5627,
+        "numpy_bytecode_us_per_sample": 1.2881,
+        "c_dict_us_per_sample": 2.958,
+        "c_matrix_1t_us_per_sample": 1.1447,
+        "c_matrix_omp_us_per_sample": 1.2515,
+        "speedup_c_vs_celpy": 1630.6,
+        "speedup_c_vs_numpy_ast": 1.4
+      },
+      {
+        "batch_size": 200,
+        "celpy_us_per_sample": 1736.73,
+        "numpy_ast_us_per_sample": 0.1371,
+        "numpy_bytecode_us_per_sample": 0.1265,
+        "c_dict_us_per_sample": 0.2387,
+        "c_matrix_1t_us_per_sample": 0.095,
+        "c_matrix_omp_us_per_sample": 0.1046,
+        "speedup_c_vs_celpy": 18281.7,
+        "speedup_c_vs_numpy_ast": 1.4
+      },
+      {
+        "batch_size": 10000,
+        "celpy_us_per_sample": 1767.83,
+        "numpy_ast_us_per_sample": 0.0061,
+        "numpy_bytecode_us_per_sample": 0.0057,
+        "c_dict_us_per_sample": 0.0073,
+        "c_matrix_1t_us_per_sample": 0.0044,
+        "c_matrix_omp_us_per_sample": 0.0034,
+        "speedup_c_vs_celpy": 519759.4,
+        "speedup_c_vs_numpy_ast": 1.8
+      }
+    ],
+    "Complex_9Q_2of5_Veto_CEL": [
+      {
+        "batch_size": 1,
+        "celpy_us_per_sample": 4216.23,
+        "numpy_ast_us_per_sample": 55.5891,
+        "numpy_bytecode_us_per_sample": 50.4042,
+        "c_dict_us_per_sample": 77.218,
+        "c_matrix_1t_us_per_sample": 18.6898,
+        "c_matrix_omp_us_per_sample": 20.4363,
+        "speedup_c_vs_celpy": 225.6,
+        "speedup_c_vs_numpy_ast": 3.0
+      },
+      {
+        "batch_size": 16,
+        "celpy_us_per_sample": 3834.48,
+        "numpy_ast_us_per_sample": 3.4921,
+        "numpy_bytecode_us_per_sample": 3.1931,
+        "c_dict_us_per_sample": 4.6851,
+        "c_matrix_1t_us_per_sample": 1.1867,
+        "c_matrix_omp_us_per_sample": 1.2937,
+        "speedup_c_vs_celpy": 3231.3,
+        "speedup_c_vs_numpy_ast": 2.9
+      },
+      {
+        "batch_size": 200,
+        "celpy_us_per_sample": 3618.67,
+        "numpy_ast_us_per_sample": 0.3397,
+        "numpy_bytecode_us_per_sample": 0.3055,
+        "c_dict_us_per_sample": 0.3869,
+        "c_matrix_1t_us_per_sample": 0.0985,
+        "c_matrix_omp_us_per_sample": 0.1081,
+        "speedup_c_vs_celpy": 36743.2,
+        "speedup_c_vs_numpy_ast": 3.4
+      },
+      {
+        "batch_size": 10000,
+        "celpy_us_per_sample": 3703.19,
+        "numpy_ast_us_per_sample": 0.0226,
+        "numpy_bytecode_us_per_sample": 0.0215,
+        "c_dict_us_per_sample": 0.0128,
+        "c_matrix_1t_us_per_sample": 0.0066,
+        "c_matrix_omp_us_per_sample": 0.0047,
+        "speedup_c_vs_celpy": 794682.8,
+        "speedup_c_vs_numpy_ast": 4.9
+      }
+    ]
+  },
+  "compile_overhead_ms": {
+    "Simple_5Q_CEL": {
+      "cold_gcc_compile_ms": 196.6,
+      "cached_so_load_ms": 0.506
+    },
+    "Complex_9Q_2of5_Veto_CEL": {
+      "cold_gcc_compile_ms": 110.4,
+      "cached_so_load_ms": 1.109
+    }
+  },
+  "optimizer_speedup": {
+    "6dof_coord_ascent_numpy_ms": 802.1,
+    "6dof_coord_ascent_c_ms": 74.0,
+    "6dof_speedup": 10.8,
+    "6dof_5fold_cv_numpy_ms": 14260.3,
+    "6dof_5fold_cv_c_ms": 4368.7,
+    "6dof_cv_speedup": 3.3,
+    "exact_params_match": true
+  },
+  "end_to_end_10k": {
+    "768d fp32": {
+      "stage2_blas_ms": 5.11,
+      "e2e_celpy_ms": 18469.8,
+      "e2e_numpy_cel_ms": 5.31,
+      "e2e_c_cel_ms": 5.25,
+      "e2e_c_docs_per_sec": 1904066.0,
+      "e2e_speedup_vs_celpy": 3517.0
+    },
+    "256d int8->f32": {
+      "stage2_blas_ms": 2.97,
+      "e2e_celpy_ms": 19018.9,
+      "e2e_numpy_cel_ms": 2.88,
+      "e2e_c_cel_ms": 1.83,
+      "e2e_c_docs_per_sec": 5478995.0,
+      "e2e_speedup_vs_celpy": 10420.0
+    }
+  }
+}
