@@ -244,6 +244,20 @@ Splitting `anger` into 4 atomic facets (`profane_rage`, `hostile_attack`, `outra
 
 ---
 
+### 4.4 XGBoost on Schemas → C99-Compiled CEL (`xgboost_to_cel`)
+
+Instead of hand-writing every interaction & veto rule, you can train a shallow regularized XGBoost ensemble (`1–20` depth-2 trees) on leak-free 4-fold OOF schema probabilities and transpile it via `gemma_decision.xgboost_to_cel(booster, feature_names)` into a single `ParameterizedCEL` expression (`((tree_0) + ... + (tree_19)) >= op.t_score`) compiled to C99 — **zero XGBoost dependency at serving time**, **`0`-diff vs. both XGBoost C++ and `cel-python`**, and **`63.6M–250M docs/s`**:
+
+<p align="center">
+  <img src="assets/gifs/xgb_trees_to_cel_flow.gif" alt="XGBoost multi-tree accumulation to CEL operating point" width="880" />
+</p>
+
+* **GoEmotions 2,000:** `XGB_20T_d2_TrainOOF_Hybrid → C99 CEL` reaches **`0.7925` Test F1** (`+7.7 F1` over hand-authored CEL, `+3.1 F1` over direct linear ceiling, `+9.8 F1` over raw-embedding XGBoost).
+* **Jigsaw 2,000:** Reaches **`0.8696` Test F1** (`0.95 P / 0.80 R`) at **`0.157 ms`** per `10,000` docs (`63.6M docs/s`).
+* **Full Illustrated Walkthrough (Mermaid trees, gain/transpilation math, real `tree_0..19` CEL + C99 dumps, & GIFs):** [`docs/XGBOOST_ON_SCHEMAS_TO_CEL.md`](docs/XGBOOST_ON_SCHEMAS_TO_CEL.md)
+
+---
+
 ## 5. Agent Skill: Training Decision Models with `gemma-decision`
 
 This repository includes a ready-to-use agent skill in [`skills/train-gemma-decision/`](skills/train-gemma-decision/):

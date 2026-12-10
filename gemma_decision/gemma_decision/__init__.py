@@ -12,6 +12,7 @@ from .cel import (
     optimize_thresholds,
     optimize_thresholds_cv,
     score_operating_point,
+    xgboost_to_cel,
 )
 from .embedder import GemmaEmbedder
 from .heads import (
@@ -46,6 +47,7 @@ __all__ = [
     "optimize_thresholds",
     "optimize_thresholds_cv",
     "score_operating_point",
+    "xgboost_to_cel",
     "compress_mrl",
     "dequantize_int8",
     "normalize_l2",

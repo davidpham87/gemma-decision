@@ -721,3 +721,51 @@ def optimize_thresholds_cv(
         n_restarts=10, max_passes=5, seed=42,
     )
     return final_p, best_sh, float(best_cv)
+
+
+# ---------------------------------------------------------------------------
+# XGBoost Booster -> ParameterizedCEL Transpiler (Zero XGBoost Import!)
+# ---------------------------------------------------------------------------
+
+def _xgb_node_to_cel(node: dict[str, Any], feat_map: dict[str, str]) -> str:
+    if "leaf" in node:
+        return f"({float(node['leaf']):.8f})"
+    fname = feat_map.get(str(node["split"]), str(node["split"]))
+    thresh = float(node["split_condition"])
+    ch_by_id = {c["nodeid"]: c for c in node["children"]}
+    yes_expr = _xgb_node_to_cel(ch_by_id[node["yes"]], feat_map)
+    no_expr = _xgb_node_to_cel(ch_by_id[node["no"]], feat_map)
+    return f"(({fname} < {thresh:.8f}) ? {yes_expr} : {no_expr})"
+
+
+def xgboost_to_cel(
+    booster: Any,
+    feature_names: list[str] | tuple[str, ...],
+    param_name: str = "t_score",
+    param_map_name: str = "op",
+) -> tuple[str, float]:
+    """Transpile a trained XGBoost binary `Booster` into a valid `ParameterizedCEL` expression.
+
+    Zero `xgboost` import required (uses duck-typed `get_dump(dump_format="json")` and
+    `save_config()`). Returns `(cel_expr, base_margin)` where:
+      `((tree_0) + (tree_1) + ... + (tree_{M-1})) >= op.t_score`
+    matches `(booster.predict(dmat, output_margin=True) - base_margin) >= op.t_score`
+    with 0-diff parity against both XGBoost C++ and `cel-python`.
+    """
+    import json
+
+    feat_map = {f"f{i}": name for i, name in enumerate(feature_names)}
+    for name in feature_names:
+        feat_map[name] = name
+    dumps = booster.get_dump(dump_format="json")
+    tree_exprs = [_xgb_node_to_cel(json.loads(d), feat_map) for d in dumps]
+    sum_expr = " + ".join(tree_exprs) if len(tree_exprs) > 1 else tree_exprs[0]
+
+    cfg = json.loads(booster.save_config())
+    raw_base = cfg["learner"]["learner_model_param"]["base_score"]
+    if isinstance(raw_base, str):
+        raw_base = raw_base.strip("[]")
+    p0 = float(raw_base)
+    base_margin = float(np.log(p0 / (1.0 - p0))) if 0.0 < p0 < 1.0 else 0.0
+    return f"({sum_expr}) >= {param_map_name}.{param_name}", base_margin
+

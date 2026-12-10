@@ -1,0 +1,1715 @@
+{
+  "jigsaw_2000": {
+    "dataset": "jigsaw_2000",
+    "models": [
+      {
+        "name": "HandAuthored_CEL_2DOF_on_Fit",
+        "transpiled_to_cel": true,
+        "operating_points": {
+          "max_f1": {
+            "op_params": {
+              "t_main": 0.5369,
+              "t_pair": 0.3353
+            },
+            "eval": {
+              "accuracy": 95.0,
+              "pos_f1": 0.898,
+              "pos_precision": 0.9167,
+              "pos_recall": 0.88,
+              "macro_f1": 0.9324,
+              "tp": 44,
+              "fp": 4,
+              "fn": 6,
+              "tn": 146
+            },
+            "test": {
+              "accuracy": 93.5,
+              "pos_f1": 0.8571,
+              "pos_precision": 0.9512,
+              "pos_recall": 0.78,
+              "macro_f1": 0.9075,
+              "tp": 39,
+              "fp": 2,
+              "fn": 11,
+              "tn": 148
+            }
+          },
+          "high_precision": {
+            "op_params": {
+              "t_main": 0.6444,
+              "t_pair": 0.57
+            },
+            "eval": {
+              "accuracy": 93.5,
+              "pos_f1": 0.8571,
+              "pos_precision": 0.9512,
+              "pos_recall": 0.78,
+              "macro_f1": 0.9075,
+              "tp": 39,
+              "fp": 2,
+              "fn": 11,
+              "tn": 148
+            },
+            "test": {
+              "accuracy": 92.0,
+              "pos_f1": 0.8182,
+              "pos_precision": 0.9474,
+              "pos_recall": 0.72,
+              "macro_f1": 0.8834,
+              "tp": 36,
+              "fp": 2,
+              "fn": 14,
+              "tn": 148
+            }
+          },
+          "high_recall": {
+            "op_params": {
+              "t_main": 0.5031,
+              "t_pair": 0.2529
+            },
+            "eval": {
+              "accuracy": 94.0,
+              "pos_f1": 0.8824,
+              "pos_precision": 0.8654,
+              "pos_recall": 0.9,
+              "macro_f1": 0.921,
+              "tp": 45,
+              "fp": 7,
+              "fn": 5,
+              "tn": 143
+            },
+            "test": {
+              "accuracy": 93.5,
+              "pos_f1": 0.8632,
+              "pos_precision": 0.9111,
+              "pos_recall": 0.82,
+              "macro_f1": 0.9103,
+              "tp": 41,
+              "fp": 4,
+              "fn": 9,
+              "tn": 146
+            }
+          }
+        }
+      },
+      {
+        "name": "XGB_1Tree_d3_EvalOnly_on_Fit->CEL",
+        "train_ms": 13.9,
+        "num_trees": 1,
+        "max_depth": 3,
+        "transpiled_to_cel": true,
+        "cel_expr_chars": 167,
+        "operating_points": {
+          "max_f1": {
+            "t_score": 0.320197,
+            "eval": {
+              "accuracy": 95.0,
+              "pos_f1": 0.9038,
+              "pos_precision": 0.8704,
+              "pos_recall": 0.94,
+              "macro_f1": 0.935,
+              "tp": 47,
+              "fp": 7,
+              "fn": 3,
+              "tn": 143
+            },
+            "test": {
+              "accuracy": 92.5,
+              "pos_f1": 0.8544,
+              "pos_precision": 0.8302,
+              "pos_recall": 0.88,
+              "macro_f1": 0.9019,
+              "tp": 44,
+              "fp": 9,
+              "fn": 6,
+              "tn": 141
+            }
+          },
+          "high_precision": {
+            "t_score": 1.160714,
+            "eval": {
+              "accuracy": 95.0,
+              "pos_f1": 0.8958,
+              "pos_precision": 0.9348,
+              "pos_recall": 0.86,
+              "macro_f1": 0.9315,
+              "tp": 43,
+              "fp": 3,
+              "fn": 7,
+              "tn": 147
+            },
+            "test": {
+              "accuracy": 93.5,
+              "pos_f1": 0.8571,
+              "pos_precision": 0.9512,
+              "pos_recall": 0.78,
+              "macro_f1": 0.9075,
+              "tp": 39,
+              "fp": 2,
+              "fn": 11,
+              "tn": 148
+            }
+          },
+          "high_recall": {
+            "t_score": 0.320197,
+            "eval": {
+              "accuracy": 95.0,
+              "pos_f1": 0.9038,
+              "pos_precision": 0.8704,
+              "pos_recall": 0.94,
+              "macro_f1": 0.935,
+              "tp": 47,
+              "fp": 7,
+              "fn": 3,
+              "tn": 143
+            },
+            "test": {
+              "accuracy": 92.5,
+              "pos_f1": 0.8544,
+              "pos_precision": 0.8302,
+              "pos_recall": 0.88,
+              "macro_f1": 0.9019,
+              "tp": 44,
+              "fp": 9,
+              "fn": 6,
+              "tn": 141
+            }
+          }
+        }
+      },
+      {
+        "name": "XGB_15T_d2_EvalOnly_on_Fit->CEL",
+        "train_ms": 5.1,
+        "num_trees": 15,
+        "max_depth": 2,
+        "transpiled_to_cel": true,
+        "cel_expr_chars": 1504,
+        "operating_points": {
+          "max_f1": {
+            "t_score": 1.113436,
+            "eval": {
+              "accuracy": 95.5,
+              "pos_f1": 0.9072,
+              "pos_precision": 0.9362,
+              "pos_recall": 0.88,
+              "macro_f1": 0.9388,
+              "tp": 44,
+              "fp": 3,
+              "fn": 6,
+              "tn": 147
+            },
+            "test": {
+              "accuracy": 93.0,
+              "pos_f1": 0.8444,
+              "pos_precision": 0.95,
+              "pos_recall": 0.76,
+              "macro_f1": 0.8996,
+              "tp": 38,
+              "fp": 2,
+              "fn": 12,
+              "tn": 148
+            }
+          },
+          "high_precision": {
+            "t_score": 1.340741,
+            "eval": {
+              "accuracy": 95.0,
+              "pos_f1": 0.8936,
+              "pos_precision": 0.9545,
+              "pos_recall": 0.84,
+              "macro_f1": 0.9305,
+              "tp": 42,
+              "fp": 2,
+              "fn": 8,
+              "tn": 148
+            },
+            "test": {
+              "accuracy": 93.0,
+              "pos_f1": 0.8444,
+              "pos_precision": 0.95,
+              "pos_recall": 0.76,
+              "macro_f1": 0.8996,
+              "tp": 38,
+              "fp": 2,
+              "fn": 12,
+              "tn": 148
+            }
+          },
+          "high_recall": {
+            "t_score": 0.76748,
+            "eval": {
+              "accuracy": 95.0,
+              "pos_f1": 0.902,
+              "pos_precision": 0.8846,
+              "pos_recall": 0.92,
+              "macro_f1": 0.9342,
+              "tp": 46,
+              "fp": 6,
+              "fn": 4,
+              "tn": 144
+            },
+            "test": {
+              "accuracy": 93.5,
+              "pos_f1": 0.866,
+              "pos_precision": 0.8936,
+              "pos_recall": 0.84,
+              "macro_f1": 0.9115,
+              "tp": 42,
+              "fp": 5,
+              "fn": 8,
+              "tn": 145
+            }
+          }
+        }
+      },
+      {
+        "name": "XGB_20T_d2_Train_on_ZS_SubQ->CEL",
+        "train_ms": 9.4,
+        "num_trees": 20,
+        "max_depth": 2,
+        "transpiled_to_cel": true,
+        "cel_expr_chars": 3040,
+        "operating_points": {
+          "max_f1": {
+            "t_score": 0.847201,
+            "eval": {
+              "accuracy": 95.5,
+              "pos_f1": 0.9126,
+              "pos_precision": 0.8868,
+              "pos_recall": 0.94,
+              "macro_f1": 0.9412,
+              "tp": 47,
+              "fp": 6,
+              "fn": 3,
+              "tn": 144
+            },
+            "test": {
+              "accuracy": 93.0,
+              "pos_f1": 0.86,
+              "pos_precision": 0.86,
+              "pos_recall": 0.86,
+              "macro_f1": 0.9067,
+              "tp": 43,
+              "fp": 7,
+              "fn": 7,
+              "tn": 143
+            }
+          },
+          "high_precision": {
+            "t_score": 2.425675,
+            "eval": {
+              "accuracy": 91.0,
+              "pos_f1": 0.7857,
+              "pos_precision": 0.9706,
+              "pos_recall": 0.66,
+              "macro_f1": 0.8644,
+              "tp": 33,
+              "fp": 1,
+              "fn": 17,
+              "tn": 149
+            },
+            "test": {
+              "accuracy": 90.5,
+              "pos_f1": 0.7711,
+              "pos_precision": 0.9697,
+              "pos_recall": 0.64,
+              "macro_f1": 0.8556,
+              "tp": 32,
+              "fp": 1,
+              "fn": 18,
+              "tn": 149
+            }
+          },
+          "high_recall": {
+            "t_score": 0.847201,
+            "eval": {
+              "accuracy": 95.5,
+              "pos_f1": 0.9126,
+              "pos_precision": 0.8868,
+              "pos_recall": 0.94,
+              "macro_f1": 0.9412,
+              "tp": 47,
+              "fp": 6,
+              "fn": 3,
+              "tn": 144
+            },
+            "test": {
+              "accuracy": 93.0,
+              "pos_f1": 0.86,
+              "pos_precision": 0.86,
+              "pos_recall": 0.86,
+              "macro_f1": 0.9067,
+              "tp": 43,
+              "fp": 7,
+              "fn": 7,
+              "tn": 143
+            }
+          }
+        }
+      },
+      {
+        "name": "XGB_1Tree_d3_TrainOOF_Fit->CEL",
+        "train_ms": 3.3,
+        "num_trees": 1,
+        "max_depth": 3,
+        "transpiled_to_cel": true,
+        "cel_expr_chars": 204,
+        "operating_points": {
+          "max_f1": {
+            "t_score": 1.477855,
+            "eval": {
+              "accuracy": 93.5,
+              "pos_f1": 0.8632,
+              "pos_precision": 0.9111,
+              "pos_recall": 0.82,
+              "macro_f1": 0.9103,
+              "tp": 41,
+              "fp": 4,
+              "fn": 9,
+              "tn": 146
+            },
+            "test": {
+              "accuracy": 92.5,
+              "pos_f1": 0.8276,
+              "pos_precision": 0.973,
+              "pos_recall": 0.72,
+              "macro_f1": 0.8898,
+              "tp": 36,
+              "fp": 1,
+              "fn": 14,
+              "tn": 149
+            }
+          },
+          "high_precision": {
+            "t_score": 1.477855,
+            "eval": {
+              "accuracy": 93.5,
+              "pos_f1": 0.8632,
+              "pos_precision": 0.9111,
+              "pos_recall": 0.82,
+              "macro_f1": 0.9103,
+              "tp": 41,
+              "fp": 4,
+              "fn": 9,
+              "tn": 146
+            },
+            "test": {
+              "accuracy": 92.5,
+              "pos_f1": 0.8276,
+              "pos_precision": 0.973,
+              "pos_recall": 0.72,
+              "macro_f1": 0.8898,
+              "tp": 36,
+              "fp": 1,
+              "fn": 14,
+              "tn": 149
+            }
+          },
+          "high_recall": {
+            "t_score": 0.48718,
+            "eval": {
+              "accuracy": 92.5,
+              "pos_f1": 0.8571,
+              "pos_precision": 0.8182,
+              "pos_recall": 0.9,
+              "macro_f1": 0.9031,
+              "tp": 45,
+              "fp": 10,
+              "fn": 5,
+              "tn": 140
+            },
+            "test": {
+              "accuracy": 92.5,
+              "pos_f1": 0.8515,
+              "pos_precision": 0.8431,
+              "pos_recall": 0.86,
+              "macro_f1": 0.9007,
+              "tp": 43,
+              "fp": 8,
+              "fn": 7,
+              "tn": 142
+            }
+          }
+        }
+      },
+      {
+        "name": "XGB_20T_d2_TrainOOF_Fit->CEL",
+        "train_ms": 8.6,
+        "num_trees": 20,
+        "max_depth": 2,
+        "transpiled_to_cel": true,
+        "cel_expr_chars": 3050,
+        "operating_points": {
+          "max_f1": {
+            "t_score": 1.283524,
+            "eval": {
+              "accuracy": 94.5,
+              "pos_f1": 0.8889,
+              "pos_precision": 0.898,
+              "pos_recall": 0.88,
+              "macro_f1": 0.9262,
+              "tp": 44,
+              "fp": 5,
+              "fn": 6,
+              "tn": 145
+            },
+            "test": {
+              "accuracy": 94.0,
+              "pos_f1": 0.8696,
+              "pos_precision": 0.9524,
+              "pos_recall": 0.8,
+              "macro_f1": 0.9153,
+              "tp": 40,
+              "fp": 2,
+              "fn": 10,
+              "tn": 148
+            }
+          },
+          "high_precision": {
+            "t_score": 1.929674,
+            "eval": {
+              "accuracy": 94.0,
+              "pos_f1": 0.8696,
+              "pos_precision": 0.9524,
+              "pos_recall": 0.8,
+              "macro_f1": 0.9153,
+              "tp": 40,
+              "fp": 2,
+              "fn": 10,
+              "tn": 148
+            },
+            "test": {
+              "accuracy": 92.0,
+              "pos_f1": 0.814,
+              "pos_precision": 0.9722,
+              "pos_recall": 0.7,
+              "macro_f1": 0.8815,
+              "tp": 35,
+              "fp": 1,
+              "fn": 15,
+              "tn": 149
+            }
+          },
+          "high_recall": {
+            "t_score": 0.876544,
+            "eval": {
+              "accuracy": 94.0,
+              "pos_f1": 0.8824,
+              "pos_precision": 0.8654,
+              "pos_recall": 0.9,
+              "macro_f1": 0.921,
+              "tp": 45,
+              "fp": 7,
+              "fn": 5,
+              "tn": 143
+            },
+            "test": {
+              "accuracy": 92.5,
+              "pos_f1": 0.8485,
+              "pos_precision": 0.8571,
+              "pos_recall": 0.84,
+              "macro_f1": 0.8993,
+              "tp": 42,
+              "fp": 7,
+              "fn": 8,
+              "tn": 143
+            }
+          }
+        }
+      },
+      {
+        "name": "XGB_20T_d2_TrainOOF_Hybrid->CEL",
+        "train_ms": 15.1,
+        "num_trees": 20,
+        "max_depth": 2,
+        "transpiled_to_cel": true,
+        "cel_expr_chars": 3085,
+        "operating_points": {
+          "max_f1": {
+            "t_score": 1.297625,
+            "eval": {
+              "accuracy": 95.0,
+              "pos_f1": 0.898,
+              "pos_precision": 0.9167,
+              "pos_recall": 0.88,
+              "macro_f1": 0.9324,
+              "tp": 44,
+              "fp": 4,
+              "fn": 6,
+              "tn": 146
+            },
+            "test": {
+              "accuracy": 94.0,
+              "pos_f1": 0.8696,
+              "pos_precision": 0.9524,
+              "pos_recall": 0.8,
+              "macro_f1": 0.9153,
+              "tp": 40,
+              "fp": 2,
+              "fn": 10,
+              "tn": 148
+            }
+          },
+          "high_precision": {
+            "t_score": 2.123772,
+            "eval": {
+              "accuracy": 93.5,
+              "pos_f1": 0.8571,
+              "pos_precision": 0.9512,
+              "pos_recall": 0.78,
+              "macro_f1": 0.9075,
+              "tp": 39,
+              "fp": 2,
+              "fn": 11,
+              "tn": 148
+            },
+            "test": {
+              "accuracy": 91.5,
+              "pos_f1": 0.8,
+              "pos_precision": 0.9714,
+              "pos_recall": 0.68,
+              "macro_f1": 0.873,
+              "tp": 34,
+              "fp": 1,
+              "fn": 16,
+              "tn": 149
+            }
+          },
+          "high_recall": {
+            "t_score": 0.814604,
+            "eval": {
+              "accuracy": 94.0,
+              "pos_f1": 0.8824,
+              "pos_precision": 0.8654,
+              "pos_recall": 0.9,
+              "macro_f1": 0.921,
+              "tp": 45,
+              "fp": 7,
+              "fn": 5,
+              "tn": 143
+            },
+            "test": {
+              "accuracy": 93.5,
+              "pos_f1": 0.866,
+              "pos_precision": 0.8936,
+              "pos_recall": 0.84,
+              "macro_f1": 0.9115,
+              "tp": 42,
+              "fp": 5,
+              "fn": 8,
+              "tn": 145
+            }
+          }
+        }
+      },
+      {
+        "name": "XGB_Direct_100T_d4_RawEmb_768d",
+        "train_ms": 2883.5,
+        "num_trees": 100,
+        "max_depth": 4,
+        "transpiled_to_cel": false,
+        "cel_expr_chars": 0,
+        "operating_points": {
+          "max_f1": {
+            "t_score": -1.461207,
+            "eval": {
+              "accuracy": 95.0,
+              "pos_f1": 0.9057,
+              "pos_precision": 0.8571,
+              "pos_recall": 0.96,
+              "macro_f1": 0.9358,
+              "tp": 48,
+              "fp": 8,
+              "fn": 2,
+              "tn": 142
+            },
+            "test": {
+              "accuracy": 93.0,
+              "pos_f1": 0.8627,
+              "pos_precision": 0.8462,
+              "pos_recall": 0.88,
+              "macro_f1": 0.9079,
+              "tp": 44,
+              "fp": 8,
+              "fn": 6,
+              "tn": 142
+            }
+          },
+          "high_precision": {
+            "t_score": 1.849981,
+            "eval": {
+              "accuracy": 95.0,
+              "pos_f1": 0.8936,
+              "pos_precision": 0.9545,
+              "pos_recall": 0.84,
+              "macro_f1": 0.9305,
+              "tp": 42,
+              "fp": 2,
+              "fn": 8,
+              "tn": 148
+            },
+            "test": {
+              "accuracy": 92.5,
+              "pos_f1": 0.8276,
+              "pos_precision": 0.973,
+              "pos_recall": 0.72,
+              "macro_f1": 0.8898,
+              "tp": 36,
+              "fp": 1,
+              "fn": 14,
+              "tn": 149
+            }
+          },
+          "high_recall": {
+            "t_score": -0.127074,
+            "eval": {
+              "accuracy": 94.5,
+              "pos_f1": 0.8911,
+              "pos_precision": 0.8824,
+              "pos_recall": 0.9,
+              "macro_f1": 0.9271,
+              "tp": 45,
+              "fp": 6,
+              "fn": 5,
+              "tn": 144
+            },
+            "test": {
+              "accuracy": 93.5,
+              "pos_f1": 0.8632,
+              "pos_precision": 0.9111,
+              "pos_recall": 0.82,
+              "macro_f1": 0.9103,
+              "tp": 41,
+              "fp": 4,
+              "fn": 9,
+              "tn": 146
+            }
+          }
+        }
+      },
+      {
+        "name": "XGB_Direct_100T_d4_RawEmb_256i8",
+        "train_ms": 658.8,
+        "num_trees": 100,
+        "max_depth": 4,
+        "transpiled_to_cel": false,
+        "cel_expr_chars": 0,
+        "operating_points": {
+          "max_f1": {
+            "t_score": 0.526303,
+            "eval": {
+              "accuracy": 95.5,
+              "pos_f1": 0.9072,
+              "pos_precision": 0.9362,
+              "pos_recall": 0.88,
+              "macro_f1": 0.9388,
+              "tp": 44,
+              "fp": 3,
+              "fn": 6,
+              "tn": 147
+            },
+            "test": {
+              "accuracy": 93.0,
+              "pos_f1": 0.8511,
+              "pos_precision": 0.9091,
+              "pos_recall": 0.8,
+              "macro_f1": 0.9027,
+              "tp": 40,
+              "fp": 4,
+              "fn": 10,
+              "tn": 146
+            }
+          },
+          "high_precision": {
+            "t_score": 1.020716,
+            "eval": {
+              "accuracy": 95.0,
+              "pos_f1": 0.8936,
+              "pos_precision": 0.9545,
+              "pos_recall": 0.84,
+              "macro_f1": 0.9305,
+              "tp": 42,
+              "fp": 2,
+              "fn": 8,
+              "tn": 148
+            },
+            "test": {
+              "accuracy": 93.0,
+              "pos_f1": 0.8478,
+              "pos_precision": 0.9286,
+              "pos_recall": 0.78,
+              "macro_f1": 0.9012,
+              "tp": 39,
+              "fp": 3,
+              "fn": 11,
+              "tn": 147
+            }
+          },
+          "high_recall": {
+            "t_score": -0.42384,
+            "eval": {
+              "accuracy": 94.5,
+              "pos_f1": 0.8911,
+              "pos_precision": 0.8824,
+              "pos_recall": 0.9,
+              "macro_f1": 0.9271,
+              "tp": 45,
+              "fp": 6,
+              "fn": 5,
+              "tn": 144
+            },
+            "test": {
+              "accuracy": 94.5,
+              "pos_f1": 0.8889,
+              "pos_precision": 0.898,
+              "pos_recall": 0.88,
+              "macro_f1": 0.9262,
+              "tp": 44,
+              "fp": 5,
+              "fn": 6,
+              "tn": 145
+            }
+          }
+        }
+      },
+      {
+        "name": "Ref_Direct_LinearHead_768d",
+        "operating_points": {
+          "max_f1": {
+            "eval": {
+              "accuracy": 94.5,
+              "pos_f1": 0.8911,
+              "pos_precision": 0.8824,
+              "pos_recall": 0.9,
+              "macro_f1": 0.9271,
+              "tp": 45,
+              "fp": 6,
+              "fn": 5,
+              "tn": 144
+            },
+            "test": {
+              "accuracy": 94.0,
+              "pos_f1": 0.875,
+              "pos_precision": 0.913,
+              "pos_recall": 0.84,
+              "macro_f1": 0.9178,
+              "tp": 42,
+              "fp": 4,
+              "fn": 8,
+              "tn": 146
+            }
+          },
+          "high_precision": {
+            "eval": {
+              "accuracy": 93.5,
+              "pos_f1": 0.8571,
+              "pos_precision": 0.9512,
+              "pos_recall": 0.78,
+              "macro_f1": 0.9075,
+              "tp": 39,
+              "fp": 2,
+              "fn": 11,
+              "tn": 148
+            },
+            "test": {
+              "accuracy": 92.0,
+              "pos_f1": 0.814,
+              "pos_precision": 0.9722,
+              "pos_recall": 0.7,
+              "macro_f1": 0.8815,
+              "tp": 35,
+              "fp": 1,
+              "fn": 15,
+              "tn": 149
+            }
+          },
+          "high_recall": {
+            "eval": {
+              "accuracy": 94.5,
+              "pos_f1": 0.8911,
+              "pos_precision": 0.8824,
+              "pos_recall": 0.9,
+              "macro_f1": 0.9271,
+              "tp": 45,
+              "fp": 6,
+              "fn": 5,
+              "tn": 144
+            },
+            "test": {
+              "accuracy": 94.0,
+              "pos_f1": 0.875,
+              "pos_precision": 0.913,
+              "pos_recall": 0.84,
+              "macro_f1": 0.9178,
+              "tp": 42,
+              "fp": 4,
+              "fn": 8,
+              "tn": 146
+            }
+          }
+        }
+      }
+    ]
+  },
+  "goemotions_2000": {
+    "dataset": "goemotions_2000",
+    "models": [
+      {
+        "name": "HandAuthored_CEL_2DOF_on_Fit",
+        "transpiled_to_cel": true,
+        "operating_points": {
+          "max_f1": {
+            "op_params": {
+              "t_main": 0.5968,
+              "t_pair": 0.5255
+            },
+            "eval": {
+              "accuracy": 86.0,
+              "pos_f1": 0.7407,
+              "pos_precision": 0.6897,
+              "pos_recall": 0.8,
+              "macro_f1": 0.8224,
+              "tp": 40,
+              "fp": 18,
+              "fn": 10,
+              "tn": 132
+            },
+            "test": {
+              "accuracy": 84.5,
+              "pos_f1": 0.7156,
+              "pos_precision": 0.661,
+              "pos_recall": 0.78,
+              "macro_f1": 0.8045,
+              "tp": 39,
+              "fp": 20,
+              "fn": 11,
+              "tn": 130
+            }
+          },
+          "high_precision": {
+            "op_params": {
+              "t_main": 0.91,
+              "t_pair": 0.7157
+            },
+            "eval": {
+              "accuracy": 80.5,
+              "pos_f1": 0.3607,
+              "pos_precision": 1.0,
+              "pos_recall": 0.22,
+              "macro_f1": 0.6228,
+              "tp": 11,
+              "fp": 0,
+              "fn": 39,
+              "tn": 150
+            },
+            "test": {
+              "accuracy": 79.5,
+              "pos_f1": 0.3051,
+              "pos_precision": 1.0,
+              "pos_recall": 0.18,
+              "macro_f1": 0.5924,
+              "tp": 9,
+              "fp": 0,
+              "fn": 41,
+              "tn": 150
+            }
+          },
+          "high_recall": {
+            "op_params": {
+              "t_main": 0.5002,
+              "t_pair": 0.4869
+            },
+            "eval": {
+              "accuracy": 78.0,
+              "pos_f1": 0.6765,
+              "pos_precision": 0.5349,
+              "pos_recall": 0.92,
+              "macro_f1": 0.7549,
+              "tp": 46,
+              "fp": 40,
+              "fn": 4,
+              "tn": 110
+            },
+            "test": {
+              "accuracy": 81.0,
+              "pos_f1": 0.7031,
+              "pos_precision": 0.5769,
+              "pos_recall": 0.9,
+              "macro_f1": 0.7817,
+              "tp": 45,
+              "fp": 33,
+              "fn": 5,
+              "tn": 117
+            }
+          }
+        }
+      },
+      {
+        "name": "XGB_1Tree_d3_EvalOnly_on_Fit->CEL",
+        "train_ms": 2.4,
+        "num_trees": 1,
+        "max_depth": 3,
+        "transpiled_to_cel": true,
+        "cel_expr_chars": 261,
+        "operating_points": {
+          "max_f1": {
+            "t_score": 0.12987,
+            "eval": {
+              "accuracy": 86.5,
+              "pos_f1": 0.7568,
+              "pos_precision": 0.6885,
+              "pos_recall": 0.84,
+              "macro_f1": 0.8317,
+              "tp": 42,
+              "fp": 19,
+              "fn": 8,
+              "tn": 131
+            },
+            "test": {
+              "accuracy": 77.5,
+              "pos_f1": 0.6018,
+              "pos_precision": 0.5397,
+              "pos_recall": 0.68,
+              "macro_f1": 0.7225,
+              "tp": 34,
+              "fp": 29,
+              "fn": 16,
+              "tn": 121
+            }
+          },
+          "high_precision": {
+            "t_score": 1.128814,
+            "eval": {
+              "accuracy": 86.0,
+              "pos_f1": 0.6957,
+              "pos_precision": 0.7619,
+              "pos_recall": 0.64,
+              "macro_f1": 0.8024,
+              "tp": 32,
+              "fp": 10,
+              "fn": 18,
+              "tn": 140
+            },
+            "test": {
+              "accuracy": 82.0,
+              "pos_f1": 0.6087,
+              "pos_precision": 0.6667,
+              "pos_recall": 0.56,
+              "macro_f1": 0.7459,
+              "tp": 28,
+              "fp": 14,
+              "fn": 22,
+              "tn": 136
+            }
+          },
+          "high_recall": {
+            "t_score": -0.305648,
+            "eval": {
+              "accuracy": 81.0,
+              "pos_f1": 0.7031,
+              "pos_precision": 0.5769,
+              "pos_recall": 0.9,
+              "macro_f1": 0.7817,
+              "tp": 45,
+              "fp": 33,
+              "fn": 5,
+              "tn": 117
+            },
+            "test": {
+              "accuracy": 72.5,
+              "pos_f1": 0.56,
+              "pos_precision": 0.4667,
+              "pos_recall": 0.7,
+              "macro_f1": 0.68,
+              "tp": 35,
+              "fp": 40,
+              "fn": 15,
+              "tn": 110
+            }
+          }
+        }
+      },
+      {
+        "name": "XGB_15T_d2_EvalOnly_on_Fit->CEL",
+        "train_ms": 5.5,
+        "num_trees": 15,
+        "max_depth": 2,
+        "transpiled_to_cel": true,
+        "cel_expr_chars": 2342,
+        "operating_points": {
+          "max_f1": {
+            "t_score": 0.411101,
+            "eval": {
+              "accuracy": 90.0,
+              "pos_f1": 0.8039,
+              "pos_precision": 0.7885,
+              "pos_recall": 0.82,
+              "macro_f1": 0.8684,
+              "tp": 41,
+              "fp": 11,
+              "fn": 9,
+              "tn": 139
+            },
+            "test": {
+              "accuracy": 83.0,
+              "pos_f1": 0.6731,
+              "pos_precision": 0.6481,
+              "pos_recall": 0.7,
+              "macro_f1": 0.7791,
+              "tp": 35,
+              "fp": 19,
+              "fn": 15,
+              "tn": 131
+            }
+          },
+          "high_precision": {
+            "t_score": 1.637033,
+            "eval": {
+              "accuracy": 84.0,
+              "pos_f1": 0.5429,
+              "pos_precision": 0.95,
+              "pos_recall": 0.38,
+              "macro_f1": 0.7229,
+              "tp": 19,
+              "fp": 1,
+              "fn": 31,
+              "tn": 149
+            },
+            "test": {
+              "accuracy": 80.0,
+              "pos_f1": 0.4444,
+              "pos_precision": 0.7273,
+              "pos_recall": 0.32,
+              "macro_f1": 0.6612,
+              "tp": 16,
+              "fp": 6,
+              "fn": 34,
+              "tn": 144
+            }
+          },
+          "high_recall": {
+            "t_score": 0.039181,
+            "eval": {
+              "accuracy": 89.0,
+              "pos_f1": 0.8036,
+              "pos_precision": 0.7258,
+              "pos_recall": 0.9,
+              "macro_f1": 0.8636,
+              "tp": 45,
+              "fp": 17,
+              "fn": 5,
+              "tn": 133
+            },
+            "test": {
+              "accuracy": 81.5,
+              "pos_f1": 0.6726,
+              "pos_precision": 0.6032,
+              "pos_recall": 0.76,
+              "macro_f1": 0.7718,
+              "tp": 38,
+              "fp": 25,
+              "fn": 12,
+              "tn": 125
+            }
+          }
+        }
+      },
+      {
+        "name": "XGB_20T_d2_Train_on_ZS_SubQ->CEL",
+        "train_ms": 10.9,
+        "num_trees": 20,
+        "max_depth": 2,
+        "transpiled_to_cel": true,
+        "cel_expr_chars": 3092,
+        "operating_points": {
+          "max_f1": {
+            "t_score": 0.703161,
+            "eval": {
+              "accuracy": 86.0,
+              "pos_f1": 0.7021,
+              "pos_precision": 0.75,
+              "pos_recall": 0.66,
+              "macro_f1": 0.8053,
+              "tp": 33,
+              "fp": 11,
+              "fn": 17,
+              "tn": 139
+            },
+            "test": {
+              "accuracy": 88.0,
+              "pos_f1": 0.7551,
+              "pos_precision": 0.7708,
+              "pos_recall": 0.74,
+              "macro_f1": 0.8378,
+              "tp": 37,
+              "fp": 11,
+              "fn": 13,
+              "tn": 139
+            }
+          },
+          "high_precision": {
+            "t_score": 1.722118,
+            "eval": {
+              "accuracy": 79.0,
+              "pos_f1": 0.2759,
+              "pos_precision": 1.0,
+              "pos_recall": 0.16,
+              "macro_f1": 0.5765,
+              "tp": 8,
+              "fp": 0,
+              "fn": 42,
+              "tn": 150
+            },
+            "test": {
+              "accuracy": 77.5,
+              "pos_f1": 0.1818,
+              "pos_precision": 1.0,
+              "pos_recall": 0.1,
+              "macro_f1": 0.5257,
+              "tp": 5,
+              "fp": 0,
+              "fn": 45,
+              "tn": 150
+            }
+          },
+          "high_recall": {
+            "t_score": -0.5613,
+            "eval": {
+              "accuracy": 67.5,
+              "pos_f1": 0.5806,
+              "pos_precision": 0.4286,
+              "pos_recall": 0.9,
+              "macro_f1": 0.6577,
+              "tp": 45,
+              "fp": 60,
+              "fn": 5,
+              "tn": 90
+            },
+            "test": {
+              "accuracy": 70.5,
+              "pos_f1": 0.6093,
+              "pos_precision": 0.4554,
+              "pos_recall": 0.92,
+              "macro_f1": 0.6862,
+              "tp": 46,
+              "fp": 55,
+              "fn": 4,
+              "tn": 95
+            }
+          }
+        }
+      },
+      {
+        "name": "XGB_1Tree_d3_TrainOOF_Fit->CEL",
+        "train_ms": 3.8,
+        "num_trees": 1,
+        "max_depth": 3,
+        "transpiled_to_cel": true,
+        "cel_expr_chars": 361,
+        "operating_points": {
+          "max_f1": {
+            "t_score": 0.687569,
+            "eval": {
+              "accuracy": 82.5,
+              "pos_f1": 0.7059,
+              "pos_precision": 0.6087,
+              "pos_recall": 0.84,
+              "macro_f1": 0.7907,
+              "tp": 42,
+              "fp": 27,
+              "fn": 8,
+              "tn": 123
+            },
+            "test": {
+              "accuracy": 81.5,
+              "pos_f1": 0.6891,
+              "pos_precision": 0.5942,
+              "pos_recall": 0.82,
+              "macro_f1": 0.7787,
+              "tp": 41,
+              "fp": 28,
+              "fn": 9,
+              "tn": 122
+            }
+          },
+          "high_precision": {
+            "t_score": 1.069646,
+            "eval": {
+              "accuracy": 85.5,
+              "pos_f1": 0.701,
+              "pos_precision": 0.7234,
+              "pos_recall": 0.68,
+              "macro_f1": 0.8027,
+              "tp": 34,
+              "fp": 13,
+              "fn": 16,
+              "tn": 137
+            },
+            "test": {
+              "accuracy": 84.0,
+              "pos_f1": 0.68,
+              "pos_precision": 0.68,
+              "pos_recall": 0.68,
+              "macro_f1": 0.7867,
+              "tp": 34,
+              "fp": 16,
+              "fn": 16,
+              "tn": 134
+            }
+          },
+          "high_recall": {
+            "t_score": 0.333614,
+            "eval": {
+              "accuracy": 80.0,
+              "pos_f1": 0.6923,
+              "pos_precision": 0.5625,
+              "pos_recall": 0.9,
+              "macro_f1": 0.7721,
+              "tp": 45,
+              "fp": 35,
+              "fn": 5,
+              "tn": 115
+            },
+            "test": {
+              "accuracy": 74.0,
+              "pos_f1": 0.6286,
+              "pos_precision": 0.4889,
+              "pos_recall": 0.88,
+              "macro_f1": 0.7143,
+              "tp": 44,
+              "fp": 46,
+              "fn": 6,
+              "tn": 104
+            }
+          }
+        }
+      },
+      {
+        "name": "XGB_20T_d2_TrainOOF_Fit->CEL",
+        "train_ms": 9.8,
+        "num_trees": 20,
+        "max_depth": 2,
+        "transpiled_to_cel": true,
+        "cel_expr_chars": 3161,
+        "operating_points": {
+          "max_f1": {
+            "t_score": 0.4845,
+            "eval": {
+              "accuracy": 83.5,
+              "pos_f1": 0.7273,
+              "pos_precision": 0.6197,
+              "pos_recall": 0.88,
+              "macro_f1": 0.8045,
+              "tp": 44,
+              "fp": 27,
+              "fn": 6,
+              "tn": 123
+            },
+            "test": {
+              "accuracy": 81.5,
+              "pos_f1": 0.6942,
+              "pos_precision": 0.5915,
+              "pos_recall": 0.84,
+              "macro_f1": 0.7808,
+              "tp": 42,
+              "fp": 29,
+              "fn": 8,
+              "tn": 121
+            }
+          },
+          "high_precision": {
+            "t_score": 1.654428,
+            "eval": {
+              "accuracy": 77.5,
+              "pos_f1": 0.1818,
+              "pos_precision": 1.0,
+              "pos_recall": 0.1,
+              "macro_f1": 0.5257,
+              "tp": 5,
+              "fp": 0,
+              "fn": 45,
+              "tn": 150
+            },
+            "test": {
+              "accuracy": 78.0,
+              "pos_f1": 0.2143,
+              "pos_precision": 1.0,
+              "pos_recall": 0.12,
+              "macro_f1": 0.5432,
+              "tp": 6,
+              "fp": 0,
+              "fn": 44,
+              "tn": 150
+            }
+          },
+          "high_recall": {
+            "t_score": 0.294177,
+            "eval": {
+              "accuracy": 81.0,
+              "pos_f1": 0.7031,
+              "pos_precision": 0.5769,
+              "pos_recall": 0.9,
+              "macro_f1": 0.7817,
+              "tp": 45,
+              "fp": 33,
+              "fn": 5,
+              "tn": 117
+            },
+            "test": {
+              "accuracy": 80.0,
+              "pos_f1": 0.6825,
+              "pos_precision": 0.5658,
+              "pos_recall": 0.86,
+              "macro_f1": 0.7683,
+              "tp": 43,
+              "fp": 33,
+              "fn": 7,
+              "tn": 117
+            }
+          }
+        }
+      },
+      {
+        "name": "XGB_20T_d2_TrainOOF_Hybrid->CEL",
+        "train_ms": 14.8,
+        "num_trees": 20,
+        "max_depth": 2,
+        "transpiled_to_cel": true,
+        "cel_expr_chars": 3228,
+        "operating_points": {
+          "max_f1": {
+            "t_score": 0.600754,
+            "eval": {
+              "accuracy": 85.0,
+              "pos_f1": 0.717,
+              "pos_precision": 0.6786,
+              "pos_recall": 0.76,
+              "macro_f1": 0.8075,
+              "tp": 38,
+              "fp": 18,
+              "fn": 12,
+              "tn": 132
+            },
+            "test": {
+              "accuracy": 89.0,
+              "pos_f1": 0.7925,
+              "pos_precision": 0.75,
+              "pos_recall": 0.84,
+              "macro_f1": 0.8588,
+              "tp": 42,
+              "fp": 14,
+              "fn": 8,
+              "tn": 136
+            }
+          },
+          "high_precision": {
+            "t_score": 1.71719,
+            "eval": {
+              "accuracy": 79.5,
+              "pos_f1": 0.3051,
+              "pos_precision": 1.0,
+              "pos_recall": 0.18,
+              "macro_f1": 0.5924,
+              "tp": 9,
+              "fp": 0,
+              "fn": 41,
+              "tn": 150
+            },
+            "test": {
+              "accuracy": 77.5,
+              "pos_f1": 0.1818,
+              "pos_precision": 1.0,
+              "pos_recall": 0.1,
+              "macro_f1": 0.5257,
+              "tp": 5,
+              "fp": 0,
+              "fn": 45,
+              "tn": 150
+            }
+          },
+          "high_recall": {
+            "t_score": 0.105404,
+            "eval": {
+              "accuracy": 80.5,
+              "pos_f1": 0.6977,
+              "pos_precision": 0.5696,
+              "pos_recall": 0.9,
+              "macro_f1": 0.7769,
+              "tp": 45,
+              "fp": 34,
+              "fn": 5,
+              "tn": 116
+            },
+            "test": {
+              "accuracy": 79.0,
+              "pos_f1": 0.6818,
+              "pos_precision": 0.5488,
+              "pos_recall": 0.9,
+              "macro_f1": 0.7626,
+              "tp": 45,
+              "fp": 37,
+              "fn": 5,
+              "tn": 113
+            }
+          }
+        }
+      },
+      {
+        "name": "XGB_Direct_100T_d4_RawEmb_768d",
+        "train_ms": 2680.4,
+        "num_trees": 100,
+        "max_depth": 4,
+        "transpiled_to_cel": false,
+        "cel_expr_chars": 0,
+        "operating_points": {
+          "max_f1": {
+            "t_score": 0.116767,
+            "eval": {
+              "accuracy": 87.0,
+              "pos_f1": 0.7292,
+              "pos_precision": 0.7609,
+              "pos_recall": 0.7,
+              "macro_f1": 0.8218,
+              "tp": 35,
+              "fp": 11,
+              "fn": 15,
+              "tn": 139
+            },
+            "test": {
+              "accuracy": 85.5,
+              "pos_f1": 0.6947,
+              "pos_precision": 0.7333,
+              "pos_recall": 0.66,
+              "macro_f1": 0.7998,
+              "tp": 33,
+              "fp": 12,
+              "fn": 17,
+              "tn": 138
+            }
+          },
+          "high_precision": {
+            "t_score": 2.444984,
+            "eval": {
+              "accuracy": 78.0,
+              "pos_f1": 0.2143,
+              "pos_precision": 1.0,
+              "pos_recall": 0.12,
+              "macro_f1": 0.5432,
+              "tp": 6,
+              "fp": 0,
+              "fn": 44,
+              "tn": 150
+            },
+            "test": {
+              "accuracy": 79.0,
+              "pos_f1": 0.3,
+              "pos_precision": 0.9,
+              "pos_recall": 0.18,
+              "macro_f1": 0.5882,
+              "tp": 9,
+              "fp": 1,
+              "fn": 41,
+              "tn": 149
+            }
+          },
+          "high_recall": {
+            "t_score": -1.213769,
+            "eval": {
+              "accuracy": 76.5,
+              "pos_f1": 0.6569,
+              "pos_precision": 0.5172,
+              "pos_recall": 0.9,
+              "macro_f1": 0.7391,
+              "tp": 45,
+              "fp": 42,
+              "fn": 5,
+              "tn": 108
+            },
+            "test": {
+              "accuracy": 78.0,
+              "pos_f1": 0.6615,
+              "pos_precision": 0.5375,
+              "pos_recall": 0.86,
+              "macro_f1": 0.7493,
+              "tp": 43,
+              "fp": 37,
+              "fn": 7,
+              "tn": 113
+            }
+          }
+        }
+      },
+      {
+        "name": "XGB_Direct_100T_d4_RawEmb_256i8",
+        "train_ms": 705.1,
+        "num_trees": 100,
+        "max_depth": 4,
+        "transpiled_to_cel": false,
+        "cel_expr_chars": 0,
+        "operating_points": {
+          "max_f1": {
+            "t_score": -0.37639,
+            "eval": {
+              "accuracy": 84.5,
+              "pos_f1": 0.7207,
+              "pos_precision": 0.6557,
+              "pos_recall": 0.8,
+              "macro_f1": 0.8067,
+              "tp": 40,
+              "fp": 21,
+              "fn": 10,
+              "tn": 129
+            },
+            "test": {
+              "accuracy": 82.5,
+              "pos_f1": 0.6957,
+              "pos_precision": 0.6154,
+              "pos_recall": 0.8,
+              "macro_f1": 0.7864,
+              "tp": 40,
+              "fp": 25,
+              "fn": 10,
+              "tn": 125
+            }
+          },
+          "high_precision": {
+            "t_score": 2.056618,
+            "eval": {
+              "accuracy": 80.0,
+              "pos_f1": 0.3333,
+              "pos_precision": 1.0,
+              "pos_recall": 0.2,
+              "macro_f1": 0.6078,
+              "tp": 10,
+              "fp": 0,
+              "fn": 40,
+              "tn": 150
+            },
+            "test": {
+              "accuracy": 78.5,
+              "pos_f1": 0.2712,
+              "pos_precision": 0.8889,
+              "pos_recall": 0.16,
+              "macro_f1": 0.5725,
+              "tp": 8,
+              "fp": 1,
+              "fn": 42,
+              "tn": 149
+            }
+          },
+          "high_recall": {
+            "t_score": -1.288186,
+            "eval": {
+              "accuracy": 75.0,
+              "pos_f1": 0.6429,
+              "pos_precision": 0.5,
+              "pos_recall": 0.9,
+              "macro_f1": 0.7253,
+              "tp": 45,
+              "fp": 45,
+              "fn": 5,
+              "tn": 105
+            },
+            "test": {
+              "accuracy": 72.0,
+              "pos_f1": 0.6216,
+              "pos_precision": 0.4694,
+              "pos_recall": 0.92,
+              "macro_f1": 0.6997,
+              "tp": 46,
+              "fp": 52,
+              "fn": 4,
+              "tn": 98
+            }
+          }
+        }
+      },
+      {
+        "name": "Ref_Direct_LinearHead_768d",
+        "operating_points": {
+          "max_f1": {
+            "eval": {
+              "accuracy": 86.0,
+              "pos_f1": 0.7358,
+              "pos_precision": 0.6964,
+              "pos_recall": 0.78,
+              "macro_f1": 0.8203,
+              "tp": 39,
+              "fp": 17,
+              "fn": 11,
+              "tn": 133
+            },
+            "test": {
+              "accuracy": 87.5,
+              "pos_f1": 0.7619,
+              "pos_precision": 0.7273,
+              "pos_recall": 0.8,
+              "macro_f1": 0.8386,
+              "tp": 40,
+              "fp": 15,
+              "fn": 10,
+              "tn": 135
+            }
+          },
+          "high_precision": {
+            "eval": {
+              "accuracy": 84.0,
+              "pos_f1": 0.5429,
+              "pos_precision": 0.95,
+              "pos_recall": 0.38,
+              "macro_f1": 0.7229,
+              "tp": 19,
+              "fp": 1,
+              "fn": 31,
+              "tn": 149
+            },
+            "test": {
+              "accuracy": 84.0,
+              "pos_f1": 0.5556,
+              "pos_precision": 0.9091,
+              "pos_recall": 0.4,
+              "macro_f1": 0.729,
+              "tp": 20,
+              "fp": 2,
+              "fn": 30,
+              "tn": 148
+            }
+          },
+          "high_recall": {
+            "eval": {
+              "accuracy": 83.5,
+              "pos_f1": 0.7317,
+              "pos_precision": 0.6164,
+              "pos_recall": 0.9,
+              "macro_f1": 0.8063,
+              "tp": 45,
+              "fp": 28,
+              "fn": 5,
+              "tn": 122
+            },
+            "test": {
+              "accuracy": 84.0,
+              "pos_f1": 0.7419,
+              "pos_precision": 0.6216,
+              "pos_recall": 0.92,
+              "macro_f1": 0.813,
+              "tp": 46,
+              "fp": 28,
+              "fn": 4,
+              "tn": 122
+            }
+          }
+        }
+      }
+    ]
+  },
+  "latency_10k_docs_ms": {
+    "hand_authored_c99_cel_ms": 0.0492,
+    "xgb_1tree_d3_native_cpp_ms": 0.1879,
+    "xgb_1tree_d3_transpiled_c99_cel_ms": 0.04,
+    "xgb_20tree_d2_native_cpp_ms": 0.1647,
+    "xgb_20tree_d2_transpiled_c99_cel_ms": 0.1573,
+    "xgb_raw_768d_100tree_native_cpp_ms": 1.0853
+  },
+  "sample_jigsaw_1tree_cel": "(((s_insult < 0.23484084) ? ((s_obscene < 0.10697072) ? (-1.92541707) : ((s_threat < 0.10950477) ? (-0.85000002) : (-0.10256410))) : ((s_insult < 0.52032560) ? (1.07692313) : (1.87878788)))) >= op.t_score"
+}
