@@ -1,16 +1,20 @@
-"""Parameterized CEL Decision Tree & Operating-Point Threshold Optimizer.
+"""Parameterized CEL Decision Tree Compiler (Single Data IR -> NumPy Bytecode & Native C99)
+and Operating-Point Threshold Optimizer.
 
-Compiles any boolean CEL expression referencing operating-point thresholds via
-`op.<param_name>` directly from `cel-python`'s Lark AST into vectorized NumPy
-with bit-exact `cel-python` parity verification.
+Rich Hickey decomplecting applied:
+  - Single validated Lark AST -> immutable tuple Data IR (`_lower_ast`), replacing 3 duplicated walkers.
+  - Frozen `ParamBound` & immutable `_CompiledCKernel` with thread-safe atomic `.so` compilation.
+  - `param_map_name` included in SHA-256 `.so` cache key (zero collision hazard).
+  - Clean `make_confusion_counter(...)` seam sealing C-FFI pointers from `optimize_thresholds`.
 """
 
 from __future__ import annotations
 
 import ctypes
 import hashlib
+import os
 import subprocess
-import tempfile
+import threading
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -22,23 +26,203 @@ from lark import Token, Tree
 
 _DEFAULT_SO_CACHE = Path.home() / ".cache" / "gemma_decision" / "cel_so"
 
+_REL_OPS = {
+    "relation_ge": ">=",
+    "relation_gt": ">",
+    "relation_le": "<=",
+    "relation_lt": "<",
+    "relation_eq": "==",
+    "relation_ne": "!=",
+}
 
-@dataclass
+
+@dataclass(frozen=True)
 class ParamBound:
+    """Immutable search bounds and shrinkage group for a CEL `op.<param>` threshold."""
+
     low: float = 0.0
     high: float = 1.0
     init: float | None = None
     group: str = "positive"
 
 
+@dataclass(frozen=True)
+class _CompiledCKernel:
+    lib: ctypes.CDLL
+    so_path: Path
+    c_src: str
+    use_openmp: bool
+
+
+# ---------------------------------------------------------------------------
+# Pure CEL AST -> Immutable Tuple Data IR -> Code Emitters
+# ---------------------------------------------------------------------------
+
+def _is_param_map_ident(node: Any, param_map_name: str) -> bool:
+    cur = node
+    while isinstance(cur, Tree) and len(cur.children) == 1:
+        if cur.data == "ident":
+            tok = cur.children[0]
+            return isinstance(tok, Token) and str(tok.value) == param_map_name
+        cur = cur.children[0]
+    return False
+
+
+def _lower_ast(
+    node: Any,
+    param_map_name: str,
+    feat_idx: dict[str, int],
+    op_idx: dict[str, int],
+) -> tuple[Any, ...]:
+    """Lower a `cel-python` Lark AST once into a small, validated, immutable tuple IR."""
+    if isinstance(node, Token):
+        if node.type == "BOOL_LIT":
+            return ("bool", str(node.value) == "true")
+        if node.type == "INT_LIT":
+            return ("int", int(str(node.value)))
+        if node.type == "FLOAT_LIT":
+            return ("float", float(str(node.value)))
+        raise ValueError(f"Unsupported CEL token: {node!r}")
+
+    rule = str(node.data)
+    ch = node.children
+
+    if rule == "expr":
+        if len(ch) == 1:
+            return _lower_ast(ch[0], param_map_name, feat_idx, op_idx)
+        if len(ch) == 3:
+            return (
+                "cond",
+                _lower_ast(ch[0], param_map_name, feat_idx, op_idx),
+                _lower_ast(ch[1], param_map_name, feat_idx, op_idx),
+                _lower_ast(ch[2], param_map_name, feat_idx, op_idx),
+            )
+        raise ValueError(f"Unexpected expr arity: {len(ch)}")
+
+    if rule in ("conditionalor", "conditionaland"):
+        if len(ch) == 1:
+            return _lower_ast(ch[0], param_map_name, feat_idx, op_idx)
+        tag = "or" if rule == "conditionalor" else "and"
+        return (tag, tuple(_lower_ast(c, param_map_name, feat_idx, op_idx) for c in ch))
+
+    if rule == "relation":
+        if len(ch) == 1:
+            return _lower_ast(ch[0], param_map_name, feat_idx, op_idx)
+        if len(ch) == 2 and isinstance(ch[0], Tree) and str(ch[0].data) in _REL_OPS:
+            return (
+                "bin",
+                _REL_OPS[str(ch[0].data)],
+                _lower_ast(ch[0].children[0], param_map_name, feat_idx, op_idx),
+                _lower_ast(ch[1], param_map_name, feat_idx, op_idx),
+            )
+        raise ValueError(f"Unsupported relation node: {node!r}")
+
+    if rule == "addition":
+        if len(ch) == 1:
+            return _lower_ast(ch[0], param_map_name, feat_idx, op_idx)
+        op = "+" if str(ch[0].data) == "addition_add" else "-"
+        return (
+            "bin",
+            op,
+            _lower_ast(ch[0].children[0], param_map_name, feat_idx, op_idx),
+            _lower_ast(ch[1], param_map_name, feat_idx, op_idx),
+        )
+
+    if rule == "multiplication":
+        if len(ch) == 1:
+            return _lower_ast(ch[0], param_map_name, feat_idx, op_idx)
+        op = "*" if str(ch[0].data) == "multiplication_mul" else "/"
+        return (
+            "bin",
+            op,
+            _lower_ast(ch[0].children[0], param_map_name, feat_idx, op_idx),
+            _lower_ast(ch[1], param_map_name, feat_idx, op_idx),
+        )
+
+    if rule == "unary":
+        if len(ch) == 1:
+            return _lower_ast(ch[0], param_map_name, feat_idx, op_idx)
+        op = "not" if str(ch[0].data) == "unary_not" else "neg"
+        return ("un", op, _lower_ast(ch[1], param_map_name, feat_idx, op_idx))
+
+    if rule in ("member", "primary", "paren_expr", "literal"):
+        return _lower_ast(ch[0], param_map_name, feat_idx, op_idx)
+
+    if rule == "member_dot":
+        if len(ch) == 2 and _is_param_map_ident(ch[0], param_map_name):
+            pname = str(ch[1].value)
+            if pname not in op_idx:
+                op_idx[pname] = len(op_idx)
+            return ("op", op_idx[pname])
+        raise ValueError(f"Unsupported member_dot (expected {param_map_name}.<param>): {node!r}")
+
+    if rule == "ident":
+        name = str(ch[0].value)
+        if name not in feat_idx:
+            feat_idx[name] = len(feat_idx)
+        return ("feat", feat_idx[name])
+
+    raise ValueError(f"Unsupported CEL AST rule: {rule}")
+
+
+def _emit_numpy_from_ir(ir: tuple[Any, ...]) -> str:
+    tag = ir[0]
+    if tag == "bool":
+        return "True" if ir[1] else "False"
+    if tag in ("int", "float"):
+        return repr(ir[1])
+    if tag == "feat":
+        return f"_f[{ir[1]}]"
+    if tag == "op":
+        return f"_p[{ir[1]}]"
+    if tag == "un":
+        inner = _emit_numpy_from_ir(ir[2])
+        return f"np.logical_not({inner})" if ir[1] == "not" else f"(-({inner}))"
+    if tag == "bin":
+        return f"({_emit_numpy_from_ir(ir[2])} {ir[1]} {_emit_numpy_from_ir(ir[3])})"
+    if tag == "and":
+        return "(" + " & ".join(_emit_numpy_from_ir(x) for x in ir[1]) + ")"
+    if tag == "or":
+        return "(" + " | ".join(_emit_numpy_from_ir(x) for x in ir[1]) + ")"
+    if tag == "cond":
+        return f"np.where({_emit_numpy_from_ir(ir[1])}, {_emit_numpy_from_ir(ir[2])}, {_emit_numpy_from_ir(ir[3])})"
+    raise ValueError(f"Unknown IR tag: {tag}")
+
+
+def _emit_c_from_ir(ir: tuple[Any, ...], row_mode: bool = False) -> str:
+    tag = ir[0]
+    if tag == "bool":
+        return "1" if ir[1] else "0"
+    if tag in ("int", "float"):
+        return f"({repr(ir[1])})"
+    if tag == "feat":
+        return f"((double)row[{ir[1]}])" if row_mode else f"((double)c_{ir[1]}[i])"
+    if tag == "op":
+        return f"op_{ir[1]}"
+    if tag == "un":
+        inner = _emit_c_from_ir(ir[2], row_mode=row_mode)
+        return f"(!({inner}))" if ir[1] == "not" else f"(-({inner}))"
+    if tag == "bin":
+        return f"({_emit_c_from_ir(ir[2], row_mode=row_mode)} {ir[1]} {_emit_c_from_ir(ir[3], row_mode=row_mode)})"
+    if tag == "and":
+        return "(" + " && ".join(_emit_c_from_ir(x, row_mode=row_mode) for x in ir[1]) + ")"
+    if tag == "or":
+        return "(" + " || ".join(_emit_c_from_ir(x, row_mode=row_mode) for x in ir[1]) + ")"
+    if tag == "cond":
+        c = _emit_c_from_ir(ir[1], row_mode=row_mode)
+        t = _emit_c_from_ir(ir[2], row_mode=row_mode)
+        e = _emit_c_from_ir(ir[3], row_mode=row_mode)
+        return f"(({c}) ? ({t}) : ({e}))"
+    raise ValueError(f"Unknown IR tag: {tag}")
+
+
 class ParameterizedCEL:
     """CEL expression with auto-discovered `op.<param>` operating thresholds.
 
-    Supports four execution tiers with 100% bit-exact parity:
-      1. `eval_celpy`:           Pure `cel-python` interpreter (ground-truth verifier)
-      2. `eval_fast`:            Compiled closure-tree vectorized NumPy evaluator
-      3. `eval_numpy_compiled`:  Fused Python-bytecode vectorized NumPy expression
-      4. `eval_c` / `eval_c_matrix`: Native C99 JIT-compiled shared library (`gcc -O3 -march=native`)
+    Execution tiers (all 100% bit-exact against `cel-python`):
+      1. `eval_celpy`:            Pure `cel-python` interpreter (ground-truth verifier)
+      2. `eval_numpy_compiled` / `eval_fast`: Fused Python-bytecode vectorized NumPy expression
+      3. `eval_c` / `eval_c_matrix`: Native C99 JIT-compiled shared library (`gcc -O3 -march=native`)
     """
 
     def __init__(self, cel_expr: str, param_map_name: str = "op") -> None:
@@ -48,279 +232,24 @@ class ParameterizedCEL:
         self.ast = self.env.compile(cel_expr)
         self.prog = self.env.program(self.ast)
 
-        op_params: list[str] = []
-        features: list[str] = []
-        self._compiled_fn = self._compile_node(self.ast, op_params, features)
-        self.op_params: list[str] = list(dict.fromkeys(op_params))
-        self.feature_names: list[str] = list(dict.fromkeys(features))
-        self._feat_idx = {k: i for i, k in enumerate(self.feature_names)}
-        self._op_idx = {k: i for i, k in enumerate(self.op_params)}
+        feat_idx: dict[str, int] = {}
+        op_idx: dict[str, int] = {}
+        self._ir = _lower_ast(self.ast, param_map_name, feat_idx, op_idx)
+        self._feat_idx = feat_idx
+        self._op_idx = op_idx
+        self.feature_names: list[str] = list(feat_idx.keys())
+        self.op_params: list[str] = list(op_idx.keys())
 
-        # Precompile fused Python-bytecode NumPy expression
-        self._py_expr_str = self._emit_numpy_expr(self.ast)
+        # Single flat vectorized NumPy expression compiled from IR
+        self._py_expr_str = _emit_numpy_from_ir(self._ir)
         self._py_code = compile(self._py_expr_str, "<cel_numpy>", "eval")
 
-        # Optional native C99 compiled shared library handles
-        self._c_lib: ctypes.CDLL | None = None
-        self._c_src: str | None = None
-        self._c_so_path: Path | None = None
-
-    def _is_param_map_ident(self, node: Any) -> bool:
-        cur = node
-        while isinstance(cur, Tree) and len(cur.children) == 1:
-            if cur.data == "ident":
-                tok = cur.children[0]
-                return isinstance(tok, Token) and str(tok.value) == self.param_map_name
-            cur = cur.children[0]
-        return False
-
-    def _compile_node(
-        self,
-        node: Any,
-        op_params: list[str],
-        features: list[str],
-    ) -> Callable[[dict[str, np.ndarray], dict[str, float]], Any]:
-        if isinstance(node, Token):
-            if node.type == "BOOL_LIT":
-                val = str(node.value) == "true"
-                return lambda f, p, v=val: v
-            if node.type == "INT_LIT":
-                val = int(str(node.value))
-                return lambda f, p, v=val: v
-            if node.type == "FLOAT_LIT":
-                val = float(str(node.value))
-                return lambda f, p, v=val: v
-            raise ValueError(f"Unsupported CEL token: {node!r}")
-
-        rule = str(node.data)
-        ch = node.children
-
-        if rule == "expr":
-            if len(ch) == 1:
-                return self._compile_node(ch[0], op_params, features)
-            if len(ch) == 3:
-                c_fn = self._compile_node(ch[0], op_params, features)
-                t_fn = self._compile_node(ch[1], op_params, features)
-                e_fn = self._compile_node(ch[2], op_params, features)
-                return lambda f, p, c=c_fn, t=t_fn, e=e_fn: np.where(c(f, p), t(f, p), e(f, p))
-            raise ValueError(f"Unexpected expr arity: {len(ch)}")
-
-        if rule == "conditionalor":
-            if len(ch) == 1:
-                return self._compile_node(ch[0], op_params, features)
-            fns = [self._compile_node(c, op_params, features) for c in ch]
-
-            def _or(f, p, _fns=fns):
-                acc = _fns[0](f, p)
-                for fn in _fns[1:]:
-                    acc = np.logical_or(acc, fn(f, p))
-                return acc
-
-            return _or
-
-        if rule == "conditionaland":
-            if len(ch) == 1:
-                return self._compile_node(ch[0], op_params, features)
-            fns = [self._compile_node(c, op_params, features) for c in ch]
-
-            def _and(f, p, _fns=fns):
-                acc = _fns[0](f, p)
-                for fn in _fns[1:]:
-                    acc = np.logical_and(acc, fn(f, p))
-                return acc
-
-            return _and
-
-        if rule == "relation":
-            if len(ch) == 1:
-                return self._compile_node(ch[0], op_params, features)
-            if len(ch) == 2 and isinstance(ch[0], Tree):
-                op_rule = str(ch[0].data)
-                lhs = self._compile_node(ch[0].children[0], op_params, features)
-                rhs = self._compile_node(ch[1], op_params, features)
-                ops = {
-                    "relation_ge": lambda a, b: a >= b,
-                    "relation_gt": lambda a, b: a > b,
-                    "relation_le": lambda a, b: a <= b,
-                    "relation_lt": lambda a, b: a < b,
-                    "relation_eq": lambda a, b: a == b,
-                    "relation_ne": lambda a, b: a != b,
-                }
-                if op_rule in ops:
-                    op_fn = ops[op_rule]
-                    return lambda f, p, l=lhs, r=rhs, o=op_fn: o(l(f, p), r(f, p))
-            raise ValueError(f"Unsupported relation node: {node!r}")
-
-        if rule == "addition":
-            if len(ch) == 1:
-                return self._compile_node(ch[0], op_params, features)
-            if len(ch) == 2 and isinstance(ch[0], Tree):
-                op_rule = str(ch[0].data)
-                lhs = self._compile_node(ch[0].children[0], op_params, features)
-                rhs = self._compile_node(ch[1], op_params, features)
-                if op_rule == "addition_add":
-                    return lambda f, p, l=lhs, r=rhs: l(f, p) + r(f, p)
-                if op_rule == "addition_sub":
-                    return lambda f, p, l=lhs, r=rhs: l(f, p) - r(f, p)
-            raise ValueError(f"Unsupported addition node: {node!r}")
-
-        if rule == "multiplication":
-            if len(ch) == 1:
-                return self._compile_node(ch[0], op_params, features)
-            if len(ch) == 2 and isinstance(ch[0], Tree):
-                op_rule = str(ch[0].data)
-                lhs = self._compile_node(ch[0].children[0], op_params, features)
-                rhs = self._compile_node(ch[1], op_params, features)
-                if op_rule == "multiplication_mul":
-                    return lambda f, p, l=lhs, r=rhs: l(f, p) * r(f, p)
-                if op_rule == "multiplication_div":
-                    return lambda f, p, l=lhs, r=rhs: l(f, p) / r(f, p)
-            raise ValueError(f"Unsupported multiplication node: {node!r}")
-
-        if rule == "unary":
-            if len(ch) == 1:
-                return self._compile_node(ch[0], op_params, features)
-            if len(ch) == 2 and isinstance(ch[0], Tree):
-                op_rule = str(ch[0].data)
-                inner = self._compile_node(ch[1], op_params, features)
-                if op_rule == "unary_not":
-                    return lambda f, p, x=inner: np.logical_not(x(f, p))
-                if op_rule == "unary_neg":
-                    return lambda f, p, x=inner: -x(f, p)
-            raise ValueError(f"Unsupported unary node: {node!r}")
-
-        if rule in ("member", "primary", "paren_expr", "literal"):
-            if len(ch) == 1:
-                return self._compile_node(ch[0], op_params, features)
-            raise ValueError(f"Unexpected {rule} children: {ch!r}")
-
-        if rule == "member_dot":
-            if len(ch) == 2 and self._is_param_map_ident(ch[0]):
-                pname = str(ch[1].value)
-                op_params.append(pname)
-                return lambda f, p, k=pname: p[k]
-            raise ValueError(f"Unsupported member_dot: {node!r}")
-
-        if rule == "ident":
-            name = str(ch[0].value)
-            features.append(name)
-            return lambda f, p, k=name: f[k]
-
-        raise ValueError(f"Unsupported CEL AST rule: {rule}")
-
-    def _emit_numpy_expr(self, node: Any) -> str:
-        """Emit a single flat vectorized NumPy expression string from the CEL AST."""
-        if isinstance(node, Token):
-            if node.type == "BOOL_LIT":
-                return "True" if str(node.value) == "true" else "False"
-            if node.type in ("INT_LIT", "FLOAT_LIT"):
-                return str(node.value)
-            raise ValueError(f"Unsupported CEL token: {node!r}")
-
-        rule = str(node.data)
-        ch = node.children
-        if rule == "expr":
-            if len(ch) == 1:
-                return self._emit_numpy_expr(ch[0])
-            c, t, e = (self._emit_numpy_expr(x) for x in ch)
-            return f"np.where({c}, {t}, {e})"
-        if rule == "conditionalor":
-            return "(" + " | ".join(self._emit_numpy_expr(c) for c in ch) + ")" if len(ch) > 1 else self._emit_numpy_expr(ch[0])
-        if rule == "conditionaland":
-            return "(" + " & ".join(self._emit_numpy_expr(c) for c in ch) + ")" if len(ch) > 1 else self._emit_numpy_expr(ch[0])
-        if rule == "relation":
-            if len(ch) == 1:
-                return self._emit_numpy_expr(ch[0])
-            op_map = {
-                "relation_ge": ">=", "relation_gt": ">", "relation_le": "<=",
-                "relation_lt": "<", "relation_eq": "==", "relation_ne": "!=",
-            }
-            return f"({self._emit_numpy_expr(ch[0].children[0])} {op_map[str(ch[0].data)]} {self._emit_numpy_expr(ch[1])})"
-        if rule == "addition":
-            if len(ch) == 1:
-                return self._emit_numpy_expr(ch[0])
-            op = "+" if str(ch[0].data) == "addition_add" else "-"
-            return f"({self._emit_numpy_expr(ch[0].children[0])} {op} {self._emit_numpy_expr(ch[1])})"
-        if rule == "multiplication":
-            if len(ch) == 1:
-                return self._emit_numpy_expr(ch[0])
-            op = "*" if str(ch[0].data) == "multiplication_mul" else "/"
-            return f"({self._emit_numpy_expr(ch[0].children[0])} {op} {self._emit_numpy_expr(ch[1])})"
-        if rule == "unary":
-            if len(ch) == 1:
-                return self._emit_numpy_expr(ch[0])
-            if str(ch[0].data) == "unary_not":
-                return f"np.logical_not({self._emit_numpy_expr(ch[1])})"
-            return f"(-({self._emit_numpy_expr(ch[1])}))"
-        if rule in ("member", "primary", "paren_expr", "literal"):
-            return self._emit_numpy_expr(ch[0])
-        if rule == "member_dot":
-            pname = str(ch[1].value)
-            return f"_p[{self._op_idx[pname]}]"
-        if rule == "ident":
-            name = str(ch[0].value)
-            return f"_f[{self._feat_idx[name]}]"
-        raise ValueError(f"Unsupported CEL AST rule: {rule}")
-
-    def _emit_c_expr(self, node: Any, row_mode: bool = False) -> str:
-        """Emit pure C99 scalar expression using `(double)` feature loads for IEEE-754 celpy parity."""
-        if isinstance(node, Token):
-            if node.type == "BOOL_LIT":
-                return "1" if str(node.value) == "true" else "0"
-            if node.type == "INT_LIT":
-                return f"({str(node.value)})"
-            if node.type == "FLOAT_LIT":
-                return f"({str(node.value)})"
-            raise ValueError(f"Unsupported CEL token: {node!r}")
-
-        rule = str(node.data)
-        ch = node.children
-        if rule == "expr":
-            if len(ch) == 1:
-                return self._emit_c_expr(ch[0], row_mode=row_mode)
-            c, t, e = (self._emit_c_expr(x, row_mode=row_mode) for x in ch)
-            return f"(({c}) ? ({t}) : ({e}))"
-        if rule == "conditionalor":
-            return "(" + " || ".join(self._emit_c_expr(c, row_mode=row_mode) for c in ch) + ")" if len(ch) > 1 else self._emit_c_expr(ch[0], row_mode=row_mode)
-        if rule == "conditionaland":
-            return "(" + " && ".join(self._emit_c_expr(c, row_mode=row_mode) for c in ch) + ")" if len(ch) > 1 else self._emit_c_expr(ch[0], row_mode=row_mode)
-        if rule == "relation":
-            if len(ch) == 1:
-                return self._emit_c_expr(ch[0], row_mode=row_mode)
-            op_map = {
-                "relation_ge": ">=", "relation_gt": ">", "relation_le": "<=",
-                "relation_lt": "<", "relation_eq": "==", "relation_ne": "!=",
-            }
-            return f"({self._emit_c_expr(ch[0].children[0], row_mode=row_mode)} {op_map[str(ch[0].data)]} {self._emit_c_expr(ch[1], row_mode=row_mode)})"
-        if rule == "addition":
-            if len(ch) == 1:
-                return self._emit_c_expr(ch[0], row_mode=row_mode)
-            op = "+" if str(ch[0].data) == "addition_add" else "-"
-            return f"({self._emit_c_expr(ch[0].children[0], row_mode=row_mode)} {op} {self._emit_c_expr(ch[1], row_mode=row_mode)})"
-        if rule == "multiplication":
-            if len(ch) == 1:
-                return self._emit_c_expr(ch[0], row_mode=row_mode)
-            op = "*" if str(ch[0].data) == "multiplication_mul" else "/"
-            return f"({self._emit_c_expr(ch[0].children[0], row_mode=row_mode)} {op} {self._emit_c_expr(ch[1], row_mode=row_mode)})"
-        if rule == "unary":
-            if len(ch) == 1:
-                return self._emit_c_expr(ch[0], row_mode=row_mode)
-            if str(ch[0].data) == "unary_not":
-                return f"(!({self._emit_c_expr(ch[1], row_mode=row_mode)}))"
-            return f"(-({self._emit_c_expr(ch[1], row_mode=row_mode)}))"
-        if rule in ("member", "primary", "paren_expr", "literal"):
-            return self._emit_c_expr(ch[0], row_mode=row_mode)
-        if rule == "member_dot":
-            pname = str(ch[1].value)
-            return f"op_{self._op_idx[pname]}"
-        if rule == "ident":
-            idx = self._feat_idx[str(ch[0].value)]
-            return f"((double)row[{idx}])" if row_mode else f"((double)c_{idx}[i])"
-        raise ValueError(f"Unsupported CEL AST rule: {rule}")
+        self._c_lock = threading.Lock()
+        self._c_kernel: _CompiledCKernel | None = None
 
     @property
     def is_c_compiled(self) -> bool:
-        return self._c_lib is not None
+        return self._c_kernel is not None
 
     def compile_c(
         self,
@@ -328,19 +257,17 @@ class ParameterizedCEL:
         use_openmp: bool = False,
         force_rebuild: bool = False,
     ) -> Path:
-        """JIT-compile this CEL AST to a native C99 shared library (`gcc -O3 -march=native`).
-
-        Cached on disk by SHA-256 of `(cel_expr, use_openmp)`. Operating-point thresholds
-        `op.*` are passed at runtime — changing thresholds requires ZERO recompilation!
-        """
+        """JIT-compile this CEL IR to a native C99 `.so` (atomic, SHA-256 disk-cached)."""
         cdir = Path(cache_dir) if cache_dir is not None else _DEFAULT_SO_CACHE
         cdir.mkdir(parents=True, exist_ok=True)
-        tag = hashlib.sha256(f"v2|{int(use_openmp)}|{self.cel_expr}".encode("utf-8")).hexdigest()[:16]
+        tag = hashlib.sha256(
+            f"v3|{self.param_map_name}|{int(use_openmp)}|{self.cel_expr}".encode("utf-8")
+        ).hexdigest()[:16]
         so_path = cdir / f"cel_{tag}.so"
         c_path = cdir / f"cel_{tag}.c"
 
-        col_expr = self._emit_c_expr(self.ast, row_mode=False)
-        row_expr = self._emit_c_expr(self.ast, row_mode=True)
+        col_expr = _emit_c_from_ir(self._ir, row_mode=False)
+        row_expr = _emit_c_from_ir(self._ir, row_mode=True)
         op_decls = "\n".join(f"  const double op_{i} = op_vals[{i}];" for i in range(len(self.op_params)))
         col_decls = "\n".join(f"  const float* __restrict__ c_{i} = cols[{i}];" for i in range(len(self.feature_names)))
         omp_pragma = "#pragma omp parallel for schedule(static) if(n >= 4096)" if use_openmp else ""
@@ -400,46 +327,58 @@ void cel_eval_confusion_rowmajor(
   counts4[3] = tn;
 }}
 """
-        self._c_src = c_src
-        if force_rebuild or not so_path.exists():
-            c_path.write_text(c_src, encoding="utf-8")
-            cmd = ["gcc", "-O3", "-march=native", "-shared", "-fPIC"]
-            if use_openmp:
-                cmd.append("-fopenmp")
-            cmd.extend([str(c_path), "-o", str(so_path)])
-            subprocess.run(cmd, check=True)
+        with self._c_lock:
+            if force_rebuild or not so_path.exists():
+                pid = os.getpid()
+                tmp_c = cdir / f"cel_{tag}_{pid}.tmp.c"
+                tmp_so = cdir / f"cel_{tag}_{pid}.tmp.so"
+                tmp_c.write_text(c_src, encoding="utf-8")
+                cmd = ["gcc", "-O3", "-march=native", "-shared", "-fPIC"]
+                if use_openmp:
+                    cmd.append("-fopenmp")
+                cmd.extend([str(tmp_c), "-o", str(tmp_so)])
+                subprocess.run(cmd, check=True)
+                os.replace(tmp_c, c_path)
+                os.replace(tmp_so, so_path)
 
-        lib = ctypes.CDLL(str(so_path))
-        lib.cel_eval_cols.argtypes = [
-            ctypes.POINTER(ctypes.POINTER(ctypes.c_float)),
-            ctypes.c_int,
-            ctypes.POINTER(ctypes.c_double),
-            ctypes.POINTER(ctypes.c_int64),
-        ]
-        lib.cel_eval_cols.restype = None
+            lib = ctypes.CDLL(str(so_path))
+            lib.cel_eval_cols.argtypes = [
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_float)),
+                ctypes.c_int,
+                ctypes.POINTER(ctypes.c_double),
+                ctypes.POINTER(ctypes.c_int64),
+            ]
+            lib.cel_eval_cols.restype = None
 
-        lib.cel_eval_rowmajor.argtypes = [
-            ctypes.POINTER(ctypes.c_float),
-            ctypes.c_int,
-            ctypes.c_int,
-            ctypes.POINTER(ctypes.c_double),
-            ctypes.POINTER(ctypes.c_int64),
-        ]
-        lib.cel_eval_rowmajor.restype = None
+            lib.cel_eval_rowmajor.argtypes = [
+                ctypes.POINTER(ctypes.c_float),
+                ctypes.c_int,
+                ctypes.c_int,
+                ctypes.POINTER(ctypes.c_double),
+                ctypes.POINTER(ctypes.c_int64),
+            ]
+            lib.cel_eval_rowmajor.restype = None
 
-        lib.cel_eval_confusion_rowmajor.argtypes = [
-            ctypes.POINTER(ctypes.c_float),
-            ctypes.c_int,
-            ctypes.c_int,
-            ctypes.POINTER(ctypes.c_int64),
-            ctypes.POINTER(ctypes.c_double),
-            ctypes.POINTER(ctypes.c_int64),
-        ]
-        lib.cel_eval_confusion_rowmajor.restype = None
+            lib.cel_eval_confusion_rowmajor.argtypes = [
+                ctypes.POINTER(ctypes.c_float),
+                ctypes.c_int,
+                ctypes.c_int,
+                ctypes.POINTER(ctypes.c_int64),
+                ctypes.POINTER(ctypes.c_double),
+                ctypes.POINTER(ctypes.c_int64),
+            ]
+            lib.cel_eval_confusion_rowmajor.restype = None
 
-        self._c_lib = lib
-        self._c_so_path = so_path
-        return so_path
+            self._c_kernel = _CompiledCKernel(lib=lib, so_path=so_path, c_src=c_src, use_openmp=use_openmp)
+            return so_path
+
+    def _ensure_c_kernel(self) -> _CompiledCKernel:
+        k = self._c_kernel
+        if k is None:
+            self.compile_c()
+            k = self._c_kernel
+        assert k is not None
+        return k
 
     def pack_score_matrix(self, scores_dict: dict[str, np.ndarray]) -> np.ndarray:
         """Pack `scores_dict` into a contiguous `[N, Q]` float32 matrix ordered by `self.feature_names`."""
@@ -453,9 +392,7 @@ void cel_eval_confusion_rowmajor(
         out: np.ndarray | None = None,
     ) -> np.ndarray:
         """Zero-allocation native C evaluation directly on `[N, Q]` float32 matrix."""
-        if self._c_lib is None:
-            self.compile_c()
-        assert self._c_lib is not None
+        kern = self._ensure_c_kernel()
         mat = np.ascontiguousarray(score_matrix, dtype=np.float32)
         n, stride = mat.shape
         if isinstance(op_params, np.ndarray):
@@ -463,7 +400,7 @@ void cel_eval_confusion_rowmajor(
         else:
             op_arr = np.asarray([float(op_params[k]) for k in self.op_params], dtype=np.float64)
         res = out if (out is not None and out.shape == (n,) and out.dtype == np.int64) else np.empty(n, dtype=np.int64)
-        self._c_lib.cel_eval_rowmajor(
+        kern.lib.cel_eval_rowmajor(
             mat.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
             n,
             stride,
@@ -478,10 +415,8 @@ void cel_eval_confusion_rowmajor(
         op_params: dict[str, float],
         out: np.ndarray | None = None,
     ) -> np.ndarray:
-        """Native C evaluation directly over column arrays in `scores_dict` (zero matrix copy)."""
-        if self._c_lib is None:
-            self.compile_c()
-        assert self._c_lib is not None
+        """Native C evaluation directly over column arrays in `scores_dict`."""
+        kern = self._ensure_c_kernel()
         cols = [np.ascontiguousarray(scores_dict[k], dtype=np.float32) for k in self.feature_names]
         n = len(cols[0]) if cols else len(next(iter(scores_dict.values())))
         ptr_arr = (ctypes.POINTER(ctypes.c_float) * len(cols))(
@@ -489,7 +424,7 @@ void cel_eval_confusion_rowmajor(
         )
         op_arr = np.asarray([float(op_params[k]) for k in self.op_params], dtype=np.float64)
         res = out if (out is not None and out.shape == (n,) and out.dtype == np.int64) else np.empty(n, dtype=np.int64)
-        self._c_lib.cel_eval_cols(
+        kern.lib.cel_eval_cols(
             ptr_arr,
             n,
             op_arr.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
@@ -498,7 +433,7 @@ void cel_eval_confusion_rowmajor(
         return res
 
     def eval_numpy_compiled(self, scores_dict: dict[str, np.ndarray], op_params: dict[str, float]) -> np.ndarray:
-        """Fused Python-bytecode vectorized NumPy evaluation (zero closure-tree dispatch)."""
+        """Fused Python-bytecode vectorized NumPy evaluation."""
         f_list = [scores_dict[k] for k in self.feature_names]
         p_list = [float(op_params[k]) for k in self.op_params]
         out = eval(self._py_code, {"np": np, "_f": f_list, "_p": p_list})  # noqa: S307
@@ -508,12 +443,44 @@ void cel_eval_confusion_rowmajor(
         return np.asarray(out, dtype=np.bool_).astype(np.int64)
 
     def eval_fast(self, scores_dict: dict[str, np.ndarray], op_params: dict[str, float]) -> np.ndarray:
-        """Vectorized NumPy closure-tree evaluation over N samples."""
-        out = self._compiled_fn(scores_dict, op_params)
-        if np.ndim(out) == 0:
-            n = len(next(iter(scores_dict.values())))
-            return np.full(n, 1 if bool(out) else 0, dtype=np.int64)
-        return np.asarray(out, dtype=np.bool_).astype(np.int64)
+        """Fast vectorized evaluation (uses C99 if compiled, otherwise fused NumPy bytecode)."""
+        if self._c_kernel is not None:
+            return self.eval_c(scores_dict, op_params)
+        return self.eval_numpy_compiled(scores_dict, op_params)
+
+    def make_confusion_counter(
+        self,
+        scores_dict: dict[str, np.ndarray],
+        y_true: np.ndarray,
+    ) -> Callable[[dict[str, float]], tuple[int, int, int, int]]:
+        """Encapsulate C-FFI vs NumPy confusion counting cleanly behind one callable."""
+        kern = self._c_kernel
+        pnames = self.op_params
+        if kern is not None:
+            mat = self.pack_score_matrix(scores_dict)
+            y_c = np.ascontiguousarray(y_true, dtype=np.int64)
+            n_rows, stride = mat.shape
+            mat_ptr = mat.ctypes.data_as(ctypes.POINTER(ctypes.c_float))
+            y_ptr = y_c.ctypes.data_as(ctypes.POINTER(ctypes.c_int64))
+            c_fn = kern.lib.cel_eval_confusion_rowmajor
+
+            def _c_counter(params: dict[str, float]) -> tuple[int, int, int, int]:
+                op_buf = (ctypes.c_double * len(pnames))(*(float(params[k]) for k in pnames))
+                cnt_buf = (ctypes.c_int64 * 4)()
+                c_fn(mat_ptr, n_rows, stride, y_ptr, op_buf, cnt_buf)
+                return int(cnt_buf[0]), int(cnt_buf[1]), int(cnt_buf[2]), int(cnt_buf[3])
+
+            return _c_counter
+
+        def _np_counter(params: dict[str, float]) -> tuple[int, int, int, int]:
+            preds = self.eval_numpy_compiled(scores_dict, params)
+            tp = int(np.sum((y_true == 1) & (preds == 1)))
+            fp = int(np.sum((y_true == 0) & (preds == 1)))
+            fn = int(np.sum((y_true == 1) & (preds == 0)))
+            tn = int(np.sum((y_true == 0) & (preds == 0)))
+            return tp, fp, fn, tn
+
+        return _np_counter
 
     def eval_celpy(
         self,
@@ -545,20 +512,21 @@ void cel_eval_confusion_rowmajor(
     ) -> tuple[np.ndarray, float]:
         """Assert 100% bit-exact parity across all compiled tiers and `cel-python`."""
         exact, ms = self.eval_celpy(scores_dict, op_params)
-        for tag, pred in [
-            ("eval_fast", self.eval_fast(scores_dict, op_params)),
-            ("eval_numpy_compiled", self.eval_numpy_compiled(scores_dict, op_params)),
-        ]:
-            diff = int(np.sum(pred != exact))
-            if diff != 0:
-                raise AssertionError(f"{tag} parity mismatch ({diff}/{len(exact)}) on: {self.cel_expr}")
-        if self._c_lib is not None:
+        np_pred = self.eval_numpy_compiled(scores_dict, op_params)
+        diff = int(np.sum(np_pred != exact))
+        if diff != 0:
+            raise AssertionError(f"eval_numpy_compiled parity mismatch ({diff}/{len(exact)}) on: {self.cel_expr}")
+        if self._c_kernel is not None:
             c_pred = self.eval_c(scores_dict, op_params)
             diff = int(np.sum(c_pred != exact))
             if diff != 0:
                 raise AssertionError(f"eval_c parity mismatch ({diff}/{len(exact)}) on: {self.cel_expr}")
         return exact, ms
 
+
+# ---------------------------------------------------------------------------
+# Operating-Point Scoring & Coordinate-Ascent Threshold Optimization
+# ---------------------------------------------------------------------------
 
 def _score_from_counts(
     tp: int,
@@ -612,6 +580,18 @@ def score_operating_point(
     return _score_from_counts(tp, fp, fn, tn, objective=objective, target_p=target_p, target_r=target_r, beta=beta)
 
 
+def _apply_shrinkage(
+    val: float,
+    params: dict[str, float],
+    groups: dict[str, list[str]],
+    shrinkage: float,
+) -> float:
+    if shrinkage <= 0.0:
+        return val
+    pen = sum(float(np.std([params[k] for k in ks])) for ks in groups.values() if len(ks) > 1)
+    return val - shrinkage * pen
+
+
 def _candidate_grid(bound: ParamBound, scores_dict: dict[str, np.ndarray], max_points: int = 80) -> np.ndarray:
     pts = [np.linspace(bound.low, bound.high, 41)]
     all_vals = np.concatenate([v for v in scores_dict.values()])
@@ -641,7 +621,7 @@ def optimize_thresholds(
     max_passes: int = 5,
     seed: int = 42,
 ) -> tuple[dict[str, float], float]:
-    """Multi-start coordinate ascent over `cel.op_params` (auto-accelerated via C if compiled)."""
+    """Multi-start coordinate ascent over `cel.op_params` (auto-uses C99 kernel when compiled)."""
     bounds = bounds or {}
     pnames = cel.op_params
     pbounds = {k: bounds.get(k, ParamBound(0.05, 1.001)) for k in pnames}
@@ -650,37 +630,12 @@ def optimize_thresholds(
     for k in pnames:
         groups.setdefault(pbounds[k].group, []).append(k)
 
-    use_c = cel.is_c_compiled and cel._c_lib is not None
-    if use_c:
-        mat = cel.pack_score_matrix(scores_dict)
-        y_c = np.ascontiguousarray(y_true, dtype=np.int64)
-        n_rows, stride = mat.shape
-        mat_ptr = mat.ctypes.data_as(ctypes.POINTER(ctypes.c_float))
-        y_ptr = y_c.ctypes.data_as(ctypes.POINTER(ctypes.c_int64))
-        op_buf = (ctypes.c_double * len(pnames))()
-        cnt_buf = (ctypes.c_int64 * 4)()
-        c_fn = cel._c_lib.cel_eval_confusion_rowmajor
+    counter = cel.make_confusion_counter(scores_dict, y_true)
 
-        def eval_obj(params: dict[str, float]) -> float:
-            for idx_k, k in enumerate(pnames):
-                op_buf[idx_k] = params[k]
-            c_fn(mat_ptr, n_rows, stride, y_ptr, op_buf, cnt_buf)
-            val = _score_from_counts(
-                cnt_buf[0], cnt_buf[1], cnt_buf[2], cnt_buf[3],
-                objective=objective, target_p=target_p, target_r=target_r, beta=beta,
-            )
-            if shrinkage > 0.0:
-                pen = sum(float(np.std([params[k] for k in ks])) for ks in groups.values() if len(ks) > 1)
-                val -= shrinkage * pen
-            return val
-    else:
-        def eval_obj(params: dict[str, float]) -> float:
-            preds = cel.eval_numpy_compiled(scores_dict, params)
-            val = score_operating_point(y_true, preds, objective=objective, target_p=target_p, target_r=target_r, beta=beta)
-            if shrinkage > 0.0:
-                pen = sum(float(np.std([params[k] for k in ks])) for ks in groups.values() if len(ks) > 1)
-                val -= shrinkage * pen
-            return val
+    def eval_obj(params: dict[str, float]) -> float:
+        tp, fp, fn, tn = counter(params)
+        val = _score_from_counts(tp, fp, fn, tn, objective=objective, target_p=target_p, target_r=target_r, beta=beta)
+        return _apply_shrinkage(val, params, groups, shrinkage)
 
     rng = np.random.default_rng(seed)
     starts: list[dict[str, float]] = []
@@ -712,12 +667,11 @@ def optimize_thresholds(
             for k in order:
                 bk_v, bk_obj = cur[k], cur_val
                 for cand_v in grids[k]:
-                    cur[k] = float(cand_v)
-                    v = eval_obj(cur)
+                    v = eval_obj({**cur, k: float(cand_v)})
                     if v > bk_obj + 1e-12:
                         bk_obj, bk_v = v, float(cand_v)
-                cur[k] = bk_v
                 if bk_obj > cur_val + 1e-12:
+                    cur = {**cur, k: bk_v}
                     cur_val = bk_obj
                     improved = True
             if not improved:

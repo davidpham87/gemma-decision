@@ -1,8 +1,6 @@
 """Exact MediaPipe C API 2-stage pipe (`MpDecisionMakerEvaluateContextSchema`).
 
-Use when you need strict 0.00e+00 bit-for-bit parity with native MediaPipe
-`DecisionMaker.evaluate_schema` while still feeding cached EmbeddingGemma 2 vectors.
-For high-throughput batched inference (>100,000 docs/sec), prefer `CompiledSchema`.
+Defers MediaPipe imports until instantiation and enforces open-lifecycle guards.
 """
 
 from __future__ import annotations
@@ -12,18 +10,6 @@ from pathlib import Path
 from typing import Any, Mapping
 
 import numpy as np
-from mediapipe.tasks.python.core.base_options import BaseOptions
-from mediapipe.tasks.python.decision import (
-    BooleanQuestion,
-    BooleanResult,
-    ChoiceQuestion,
-    ChoiceResult,
-    DecisionMaker,
-    DecisionMakerOptions,
-    ScoreQuestion,
-    ScoreResult,
-)
-from mediapipe.tasks.python.decision import decision_maker as dm_mod
 
 
 class _MpDecisionContextC(ctypes.Structure):
@@ -42,6 +28,27 @@ class NativeCachedDecisionPipe:
     """Wraps MediaPipe `DecisionMaker` to evaluate prewarmed schemas on cached embeddings."""
 
     def __init__(self, model_path: str | Path, max_num_tokens: int = 2048) -> None:
+        from mediapipe.tasks.python.core.base_options import BaseOptions
+        from mediapipe.tasks.python.decision import (
+            BooleanQuestion,
+            BooleanResult,
+            ChoiceQuestion,
+            ChoiceResult,
+            DecisionMaker,
+            DecisionMakerOptions,
+            ScoreQuestion,
+            ScoreResult,
+        )
+        from mediapipe.tasks.python.decision import decision_maker as dm_mod
+
+        self._dm_mod = dm_mod
+        self._BooleanQuestion = BooleanQuestion
+        self._ChoiceQuestion = ChoiceQuestion
+        self._ScoreQuestion = ScoreQuestion
+        self._BooleanResult = BooleanResult
+        self._ChoiceResult = ChoiceResult
+        self._ScoreResult = ScoreResult
+
         self.model_path = Path(model_path)
         self._dm = DecisionMaker.create_from_options(
             DecisionMakerOptions(
@@ -49,17 +56,25 @@ class NativeCachedDecisionPipe:
                 max_num_tokens=max_num_tokens,
             )
         )
-        self._fn = self._dm._lib._lib.MpDecisionMakerEvaluateContextSchema
-        self._fn.argtypes = [
-            ctypes.c_void_p,
-            ctypes.POINTER(_MpDecisionContextC),
-            ctypes.POINTER(dm_mod._MpSchemaQuestionC),
-            ctypes.c_int,
-            ctypes.POINTER(dm_mod._MpSchemaQuestionResultC),
-            ctypes.POINTER(ctypes.c_char_p),
-        ]
-        self._fn.restype = ctypes.c_int
+        lib = self._dm._lib
+        if not hasattr(lib, "_gemma_decision_eval_ctx_fn"):
+            fn = lib._lib.MpDecisionMakerEvaluateContextSchema
+            fn.argtypes = [
+                ctypes.c_void_p,
+                ctypes.POINTER(_MpDecisionContextC),
+                ctypes.POINTER(dm_mod._MpSchemaQuestionC),
+                ctypes.c_int,
+                ctypes.POINTER(dm_mod._MpSchemaQuestionResultC),
+                ctypes.POINTER(ctypes.c_char_p),
+            ]
+            fn.restype = ctypes.c_int
+            lib._gemma_decision_eval_ctx_fn = fn
+        self._fn = lib._gemma_decision_eval_ctx_fn
         self._closed = False
+
+    def _check_open(self) -> None:
+        if self._closed:
+            raise RuntimeError("NativeCachedDecisionPipe is already closed.")
 
     def __enter__(self) -> "NativeCachedDecisionPipe":
         return self
@@ -73,11 +88,14 @@ class NativeCachedDecisionPipe:
             self._closed = True
 
     def prewarm_schema(self, schema: Mapping[str, Any]) -> None:
+        self._check_open()
         self._dm.prewarm_schema(dict(schema))
 
     def _eval_subset(self, embedding: np.ndarray, questions: Mapping[str, Any]) -> dict[str, Any]:
         if not questions:
             return {}
+        self._check_open()
+        dm_mod = self._dm_mod
         emb = np.ascontiguousarray(embedding, dtype=np.float32).reshape(-1)
         if emb.size < 768:
             padded = np.zeros(768, dtype=np.float32)
@@ -109,17 +127,17 @@ class NativeCachedDecisionPipe:
                 q_type = res_arr[i].question_type
                 if q_type == dm_mod._MP_QUESTION_TYPE_BOOLEAN:
                     b = res_arr[i].boolean_result
-                    out[name] = BooleanResult(b.value, b.probability_true, b.confidence)
+                    out[name] = self._BooleanResult(b.value, b.probability_true, b.confidence)
                 elif q_type == dm_mod._MP_QUESTION_TYPE_CHOICE:
                     c = res_arr[i].choice_result
                     probs = {c.keys[j].decode("utf-8"): c.probabilities[j] for j in range(c.count)}
                     sel = c.selected_key.decode("utf-8") if c.selected_key else ""
-                    out[name] = ChoiceResult(sel, probs, c.confidence, dm_mod._compute_prediction_set(probs))
+                    out[name] = self._ChoiceResult(sel, probs, c.confidence, dm_mod._compute_prediction_set(probs))
                 elif q_type == dm_mod._MP_QUESTION_TYPE_SCORE:
                     s = res_arr[i].score_result
                     probs = [s.probabilities[j] for j in range(s.count)]
                     sel = s.selected_key.decode("utf-8") if s.selected_key else ""
-                    out[name] = ScoreResult(s.expected_score, probs, s.confidence, sel)
+                    out[name] = self._ScoreResult(s.expected_score, probs, s.confidence, sel)
             return out
         finally:
             self._dm._lib.MpDecisionMakerCloseSchemaResult(res_arr, n)
@@ -131,14 +149,15 @@ class NativeCachedDecisionPipe:
         qa_embedding: np.ndarray | None = None,
     ) -> dict[str, Any]:
         """Evaluate a prewarmed MediaPipe schema using precomputed `cls`/`qa` vectors."""
+        self._check_open()
         qa_qs: dict[str, Any] = {}
         cls_qs: dict[str, Any] = {}
         for k, q in schema.items():
-            if isinstance(q, ChoiceQuestion):
+            if isinstance(q, self._ChoiceQuestion):
                 (cls_qs if (q.fitted_head is not None or q.examples is not None) else qa_qs)[k] = q
-            elif isinstance(q, ScoreQuestion):
+            elif isinstance(q, self._ScoreQuestion):
                 cls_qs[k] = q
-            elif isinstance(q, BooleanQuestion):
+            elif isinstance(q, self._BooleanQuestion):
                 (cls_qs if (q.fitted_head is not None or (q.positive_examples and q.negative_examples)) else qa_qs)[k] = q
             else:
                 raise TypeError(f"Unsupported MediaPipe question type: {type(q)}")

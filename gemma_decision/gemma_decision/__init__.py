@@ -1,5 +1,10 @@
-"""gemma_decision: Fast cached EmbeddingGemma 2 + MediaPipe DecisionMaker inference library."""
+"""gemma_decision: Fast cached EmbeddingGemma 2 + MediaPipe DecisionMaker inference library.
 
+Pure NumPy + C99 CEL serving imports cleanly with zero MediaPipe runtime overhead;
+MediaPipe runtimes (`GemmaEmbedder`, `NativeCachedDecisionPipe`) load lazily on use.
+"""
+
+from ._math import MultimodalInput, compress_mrl, dequantize_int8, normalize_l2
 from .cache import InputCache
 from .cel import (
     ParamBound,
@@ -8,13 +13,7 @@ from .cel import (
     optimize_thresholds_cv,
     score_operating_point,
 )
-from .embedder import (
-    GemmaEmbedder,
-    MultimodalInput,
-    compress_mrl,
-    dequantize_int8,
-    normalize_l2,
-)
+from .embedder import GemmaEmbedder
 from .heads import (
     FittedLinearHead,
     fit_binary_head,

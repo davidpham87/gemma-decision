@@ -1,13 +1,8 @@
 """Fitted linear head utilities compatible with MediaPipe `.head` binaries and fast NumPy inference.
 
-Provides:
-  - `parse_mediapipe_head(head_bytes)`: exact protobuf parser extracting `(class_names, W, b)`
-    from MediaPipe DecisionMaker `.head` files with 0.00e+00 numerical parity.
-  - `fit_mediapipe_choice_head(...)` / `fit_mediapipe_boolean_head(...)`: wrappers around
-    native MediaPipe `DecisionMaker.fit_*` returning `.head` bytes.
-  - `fit_binary_head(...)`, `fit_binary_head_cv(...)`, `fit_multiclass_head(...)`: fast
-    primal L2-regularized logistic regression directly on cached EmbeddingGemma 2 vectors.
-  - `fit_sibling_contrast_heads(...)`: clean-vs-non-sibling + pairwise sibling-contrast head suite.
+Zero top-level MediaPipe imports (MediaPipe is imported lazily only inside
+`fit_mediapipe_choice_head`). All linear heads mark weight/bias arrays read-only
+for true value semantics.
 """
 
 from __future__ import annotations
@@ -18,20 +13,26 @@ from pathlib import Path
 from typing import Mapping, Sequence
 
 import numpy as np
-from mediapipe.tasks.python.core.base_options import BaseOptions
-from mediapipe.tasks.python.decision import DecisionMaker, DecisionMakerOptions
 
 
 @dataclass(frozen=True)
 class FittedLinearHead:
-    """Linear classification head `logits = (X @ W.T + b) / temperature`."""
+    """Immutable linear classification head `logits = (X @ W.T + b) / temperature`."""
 
     class_names: tuple[str, ...]
-    weights: np.ndarray        # [K, D] float32 (or [1, D] for binary sigmoid head)
-    biases: np.ndarray         # [K] float32 (or [1] for binary sigmoid head)
+    weights: np.ndarray        # [K, D] float32 (or [1, D] for binary sigmoid head), read-only
+    biases: np.ndarray         # [K] float32 (or [1] for binary sigmoid head), read-only
     temperature: float = 1.0
     is_binary_sigmoid: bool = False
     prompt_mode: str = "cls"
+
+    def __post_init__(self) -> None:
+        w = np.ascontiguousarray(self.weights, dtype=np.float32)
+        b = np.ascontiguousarray(self.biases, dtype=np.float32)
+        w.setflags(write=False)
+        b.setflags(write=False)
+        object.__setattr__(self, "weights", w)
+        object.__setattr__(self, "biases", b)
 
     @property
     def dim(self) -> int:
@@ -42,39 +43,28 @@ class FittedLinearHead:
 # MediaPipe `.head` Binary Protobuf Parser (Zero-Dependency)
 # ---------------------------------------------------------------------------
 
+def _read_varint(buf: bytes, i: int) -> tuple[int, int]:
+    val, sh = 0, 0
+    while True:
+        b = buf[i]
+        i += 1
+        val |= (b & 0x7F) << sh
+        if not (b & 0x80):
+            return val, i
+        sh += 7
+
+
 def _read_pb_fields(buf: bytes) -> list[tuple[int, int, object]]:
-    i = 0
+    i, n = 0, len(buf)
     out: list[tuple[int, int, object]] = []
-    n = len(buf)
     while i < n:
-        tag, sh = 0, 0
-        while True:
-            b = buf[i]
-            i += 1
-            tag |= (b & 0x7F) << sh
-            if not (b & 0x80):
-                break
-            sh += 7
+        tag, i = _read_varint(buf, i)
         fnum, wtype = tag >> 3, tag & 7
         if wtype == 0:
-            v, sh = 0, 0
-            while True:
-                b = buf[i]
-                i += 1
-                v |= (b & 0x7F) << sh
-                if not (b & 0x80):
-                    break
-                sh += 7
+            v, i = _read_varint(buf, i)
             out.append((fnum, wtype, v))
         elif wtype == 2:
-            ln, sh = 0, 0
-            while True:
-                b = buf[i]
-                i += 1
-                ln |= (b & 0x7F) << sh
-                if not (b & 0x80):
-                    break
-                sh += 7
+            ln, i = _read_varint(buf, i)
             out.append((fnum, wtype, buf[i : i + ln]))
             i += ln
         elif wtype == 5:
@@ -86,12 +76,7 @@ def _read_pb_fields(buf: bytes) -> list[tuple[int, int, object]]:
 
 
 def parse_mediapipe_head(head_bytes: bytes | Path) -> FittedLinearHead:
-    """Extract exact `(class_names, W [K, D], b [K])` from a MediaPipe `.head` binary.
-
-    When multiplied against L2-normalized `task: classification | query: <text>` embeddings
-    from the same MediaPipe EmbeddingGemma 2 model, produces exact bit-level parity with
-    native `DecisionMaker.evaluate_choice` / `evaluate_schema`.
-    """
+    """Extract exact `(class_names, W [K, D], b [K])` from a MediaPipe `.head` binary."""
     raw = head_bytes.read_bytes() if isinstance(head_bytes, Path) else head_bytes
     top = _read_pb_fields(raw)
     dim = int(next(v for f, w, v in top if f == 3 and w == 0))
@@ -119,8 +104,8 @@ def parse_mediapipe_head(head_bytes: bytes | Path) -> FittedLinearHead:
         elif fnum == 3 and wtype == 5:
             biases_list.append(float(val))  # type: ignore[arg-type]
 
-    W = np.ascontiguousarray(np.stack(weights_list, axis=0), dtype=np.float32)
-    b = np.ascontiguousarray(np.asarray(biases_list, dtype=np.float32))
+    W = np.stack(weights_list, axis=0).astype(np.float32)
+    b = np.asarray(biases_list, dtype=np.float32)
     return FittedLinearHead(
         class_names=tuple(class_names),
         weights=W,
@@ -136,7 +121,10 @@ def fit_mediapipe_choice_head(
     examples: Mapping[str, Sequence[str]],
     balance_class_weights: bool = True,
 ) -> bytes:
-    """Fit a native MediaPipe `.head` binary via `DecisionMaker.fit_choice_head`."""
+    """Fit a native MediaPipe `.head` binary via `DecisionMaker.fit_choice_head` (lazy MP import)."""
+    from mediapipe.tasks.python.core.base_options import BaseOptions
+    from mediapipe.tasks.python.decision import DecisionMaker, DecisionMakerOptions
+
     dm = DecisionMaker.create_from_options(
         DecisionMakerOptions(base_options=BaseOptions(model_asset_path=str(model_path)))
     )
@@ -173,8 +161,7 @@ def fit_binary_head(
 
     w = np.zeros(D, dtype=np.float64)
     b = 0.0
-    m_w = np.zeros(D, dtype=np.float64)
-    v_w = np.zeros(D, dtype=np.float64)
+    m_w, v_w = np.zeros(D, dtype=np.float64), np.zeros(D, dtype=np.float64)
     m_b, v_b = 0.0, 0.0
     for t in range(1, steps + 1):
         z = np.clip(X64 @ w + b, -30.0, 30.0)
@@ -186,19 +173,15 @@ def fit_binary_head(
         v_w = 0.999 * v_w + 0.001 * (gw * gw)
         m_b = 0.9 * m_b + 0.1 * gb
         v_b = 0.999 * v_b + 0.001 * (gb * gb)
-        mw_hat = m_w / (1.0 - 0.9 ** t)
-        vw_hat = v_w / (1.0 - 0.999 ** t)
-        mb_hat = m_b / (1.0 - 0.9 ** t)
-        vb_hat = v_b / (1.0 - 0.999 ** t)
-        w -= lr * mw_hat / (np.sqrt(vw_hat) + 1e-8)
-        b -= lr * mb_hat / (np.sqrt(vb_hat) + 1e-8)
+        w -= lr * (m_w / (1.0 - 0.9 ** t)) / (np.sqrt(v_w / (1.0 - 0.999 ** t)) + 1e-8)
+        b -= lr * (m_b / (1.0 - 0.9 ** t)) / (np.sqrt(v_b / (1.0 - 0.999 ** t)) + 1e-8)
         if t % 50 == 0 and np.max(np.abs(gw)) < 1e-5:
             break
 
     return FittedLinearHead(
         class_names=("true",),
-        weights=np.ascontiguousarray(w[None, :], dtype=np.float32),
-        biases=np.ascontiguousarray([b], dtype=np.float32),
+        weights=w[None, :].astype(np.float32),
+        biases=np.asarray([b], dtype=np.float32),
         temperature=1.0,
         is_binary_sigmoid=True,
         prompt_mode=prompt_mode,
@@ -213,7 +196,7 @@ def fit_binary_head_cv(
     balanced: bool = True,
     prompt_mode: str = "cls",
 ) -> tuple[FittedLinearHead, float]:
-    """Select L2 regularization via stratified K-fold CV on `(X, y)`, then refit."""
+    """Select L2 regularization via stratified K-fold CV on `(X, y)`, masking skipped folds."""
     y_i = np.asarray(y, dtype=np.int64).reshape(-1)
     N = len(y_i)
     pos_idx = np.where(y_i == 1)[0]
@@ -226,6 +209,7 @@ def fit_binary_head_cv(
     best_f1 = -1.0
     for reg in reg_grid:
         oof = np.zeros(N, dtype=np.float32)
+        evaluated = np.zeros(N, dtype=bool)
         for f in range(n_folds):
             vm = folds == f
             if np.sum(y_i[~vm] == 1) == 0 or np.sum(y_i[~vm] == 0) == 0:
@@ -233,10 +217,14 @@ def fit_binary_head_cv(
             hd = fit_binary_head(X[~vm], y_i[~vm], reg=reg, balanced=balanced, steps=250, prompt_mode=prompt_mode)
             z = np.clip(X[vm] @ hd.weights[0] + hd.biases[0], -30.0, 30.0)
             oof[vm] = 1.0 / (1.0 + np.exp(-z))
-        pred = (oof >= 0.5).astype(np.int64)
-        tp = int(np.sum((y_i == 1) & (pred == 1)))
-        fp = int(np.sum((y_i == 0) & (pred == 1)))
-        fn = int(np.sum((y_i == 1) & (pred == 0)))
+            evaluated[vm] = True
+        if not np.any(evaluated):
+            continue
+        ye = y_i[evaluated]
+        pe = (oof[evaluated] >= 0.5).astype(np.int64)
+        tp = int(np.sum((ye == 1) & (pe == 1)))
+        fp = int(np.sum((ye == 0) & (pe == 1)))
+        fn = int(np.sum((ye == 1) & (pe == 0)))
         f1 = (2.0 * tp / (2.0 * tp + fp + fn)) if (2 * tp + fp + fn) else 0.0
         if f1 > best_f1:
             best_f1, best_reg = f1, reg
@@ -293,8 +281,8 @@ def fit_multiclass_head(
 
     return FittedLinearHead(
         class_names=tuple(class_names),
-        weights=np.ascontiguousarray(W, dtype=np.float32),
-        biases=np.ascontiguousarray(b, dtype=np.float32),
+        weights=W.astype(np.float32),
+        biases=b.astype(np.float32),
         temperature=1.0,
         is_binary_sigmoid=False,
         prompt_mode=prompt_mode,
@@ -307,12 +295,7 @@ def fit_sibling_contrast_heads(
     sibling_labels: Mapping[str, np.ndarray],
     target_name: str = "target",
 ) -> dict[str, FittedLinearHead]:
-    """Train a clean non-sibling head + dedicated pairwise sibling-contrast heads.
-
-    Returns:
-      - `f"{target_name}_vs_clean"`: target vs non-sibling negatives only
-      - `f"{target_name}_vs_{sib}"`: pure target vs pure sibling for each sibling
-    """
+    """Train a clean non-sibling head + dedicated pairwise sibling-contrast heads."""
     yt = np.asarray(y_target, dtype=np.int64).reshape(-1)
     sib_any = np.zeros(len(yt), dtype=bool)
     for ys in sibling_labels.values():
