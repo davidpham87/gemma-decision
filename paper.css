@@ -8,6 +8,8 @@
 :root {
   color-scheme: light dark;
   --accent-color: hsl(214, 65%, 36%);
+  --cta-bg: hsl(214, 65%, 30%);
+  --cta-fg: #ffffff;
   --muted-color: hsl(0, 0%, 38%);
   --surface-subtle: hsl(210, 22%, 95%);
   --surface-border: hsl(210, 14%, 82%);
@@ -39,6 +41,8 @@
     --footnotes-border-color: hsl(0, 0%, 55%);
     --proof-symbol-filter: invert(80%);
     --accent-color: hsl(204, 78%, 72%);
+    --cta-bg: hsl(204, 78%, 72%);
+    --cta-fg: hsl(220, 18%, 11%);
     --muted-color: hsl(0, 0%, 68%);
     --surface-subtle: hsl(220, 10%, 18%);
     --surface-border: hsl(220, 10%, 30%);
@@ -61,6 +65,8 @@
   --footnotes-border-color: hsl(0, 0%, 55%);
   --proof-symbol-filter: invert(80%);
   --accent-color: hsl(204, 78%, 72%);
+  --cta-bg: hsl(204, 78%, 72%);
+  --cta-fg: hsl(220, 18%, 11%);
   --muted-color: hsl(0, 0%, 68%);
   --surface-subtle: hsl(220, 10%, 18%);
   --surface-border: hsl(220, 10%, 30%);
@@ -347,7 +353,8 @@ section.paper-section > h3 {
 /* Paragraph & list clarity */
 main p {
   margin-top: 0.85rem;
-  text-align: justify;
+  text-align: left;
+  text-wrap: pretty;
 }
 
 main ul,
@@ -357,7 +364,7 @@ main ol {
 }
 
 main li {
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.45rem;
 }
 
 /* Theorem / Observation / Definition callouts */
@@ -625,6 +632,277 @@ ol.references li {
   text-align: left;
 }
 
+/* Prominent CTA pill for the 90s Video Script */
+.toolbar-cta,
+.badge-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.72rem;
+  border-radius: 999px;
+  background: var(--cta-bg);
+  color: var(--cta-fg) !important;
+  font-weight: 700;
+  font-size: 0.82rem;
+  line-height: 1.3;
+  text-decoration: none !important;
+  border: 1px solid transparent !important;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.toolbar-cta:hover,
+.badge-cta:hover {
+  opacity: 0.9;
+}
+
+/* Subtitle under main H1 */
+.paper-subtitle {
+  max-width: 68ch;
+  margin: 0.2rem auto 0.85rem;
+  font-size: 1.02rem;
+  line-height: 1.45;
+  font-style: italic;
+  color: var(--muted-color);
+  text-align: center;
+}
+
+/* Plain-English TL;DR ("The 30-Second Idea") */
+.tldr-box {
+  margin: 1.6rem auto 1.5rem;
+  padding: 1.1rem 1.35rem;
+  background: var(--surface-subtle);
+  border-left: 4px solid var(--accent-color);
+  border-top: 1px solid var(--surface-border);
+  border-right: 1px solid var(--surface-border);
+  border-bottom: 1px solid var(--surface-border);
+  border-radius: 0 4px 4px 0;
+  font-size: 0.97rem;
+  line-height: 1.65;
+}
+
+.tldr-box h2 {
+  font-size: 0.96rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-color);
+  margin: 0 0 0.45rem;
+}
+
+.tldr-box p {
+  margin-top: 0.5rem;
+  text-align: left;
+}
+
+.tldr-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.1rem;
+  margin-top: 0.85rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--surface-border);
+  font-size: 0.88rem;
+}
+
+/* Two-part Table of Contents (Main Story vs. Technical Appendix) */
+.toc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 2rem;
+}
+
+.toc-group h3 {
+  font-size: 0.86rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted-color);
+  margin: 0 0 0.45rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--surface-border);
+}
+
+.toc-group ol {
+  margin: 0;
+  padding-left: 1.35rem;
+}
+
+.toc-group ol.toc-alpha {
+  list-style-type: upper-alpha;
+}
+
+.toc-group li {
+  margin-bottom: 0.25rem;
+}
+
+@media (max-width: 720px) {
+  .toc-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Concrete worked example box for main-story walkthroughs */
+.example-box {
+  margin: 1.2rem 0;
+  padding: 0.95rem 1.15rem;
+  background: var(--surface-subtle);
+  border: 1px solid var(--surface-border);
+  border-left: 3px solid var(--accent-color);
+  border-radius: 0 4px 4px 0;
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+
+.example-box-title {
+  margin: 0 0 0.4rem;
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--accent-color);
+}
+
+.example-box p {
+  margin-top: 0.45rem;
+}
+
+.example-box pre {
+  margin: 0.55rem 0 0.2rem;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.82rem;
+  overflow-x: auto;
+}
+
+/* Subtle section-end pointer to the Technical Appendix */
+.deep-dive-link {
+  margin-top: 1.1rem;
+  padding: 0.5rem 0.8rem;
+  background: var(--surface-subtle);
+  border-radius: 3px;
+  font-size: 0.86rem;
+  color: var(--muted-color);
+}
+
+.deep-dive-link a {
+  font-weight: 600;
+}
+
+/* Scannable Quick Decision Guide (Section 7) */
+.decision-guide {
+  margin: 1.35rem 0;
+  border-top: var(--border-width-thick) solid var(--table-border-color);
+  border-bottom: var(--border-width-thick) solid var(--table-border-color);
+}
+
+.decision-guide-title {
+  margin: 0;
+  padding: 0.6rem 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  border-bottom: var(--border-width-thin) solid var(--table-border-color);
+  background: var(--surface-subtle);
+}
+
+.decision-row {
+  display: grid;
+  grid-template-columns: minmax(14rem, 1fr) minmax(0, 1.55fr);
+  gap: 0.4rem 1.25rem;
+  padding: 0.65rem 0.5rem;
+  border-bottom: 1px solid var(--surface-border);
+  font-size: 0.9rem;
+  line-height: 1.48;
+}
+
+.decision-row:last-child {
+  border-bottom: none;
+}
+
+.decision-row.decision-row-highlight {
+  background: var(--row-highlight);
+}
+
+.decision-when {
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .decision-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Technical Appendix editorial divider */
+.appendix-divider {
+  margin-top: 3.5rem;
+  padding: 1.5rem 1.25rem 1.25rem;
+  border-top: 3px double var(--table-border-color);
+  border-bottom: 1px solid var(--surface-border);
+  background: var(--surface-subtle);
+  border-radius: 3px;
+}
+
+.appendix-kicker {
+  margin: 0 0 0.25rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--accent-color);
+}
+
+.appendix-divider h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.55rem;
+  line-height: 1.25;
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.appendix-divider p {
+  margin-top: 0.4rem;
+  font-size: 0.92rem;
+  color: var(--muted-color);
+}
+
+.appendix-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.65rem;
+  margin-top: 0.85rem;
+  font-size: 0.83rem;
+}
+
+.appendix-jump a {
+  padding: 0.18rem 0.5rem;
+  background: var(--body-bg-color);
+  border: 1px solid var(--surface-border);
+  border-radius: 3px;
+  text-decoration: none;
+}
+
+.appendix-jump a:hover {
+  border-color: var(--body-color);
+  text-decoration: underline;
+}
+
+/* Appendix section heading levels (H3 under Technical Appendix H2, H4 subsections) */
+section.appendix-section {
+  margin-top: 2.25rem;
+}
+
+section.appendix-section > h3 {
+  font-size: 1.34rem;
+  line-height: 1.3;
+  margin-top: 2.25rem;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--surface-border);
+}
+
+section.appendix-section > h4 {
+  font-size: 1.08rem;
+  line-height: 1.35;
+  margin-top: 1.6rem;
+  margin-bottom: 0.45rem;
+}
+
 /* Footer */
 footer.paper-footer {
   margin-top: 3rem;
@@ -654,8 +932,17 @@ footer.paper-footer {
   figure.paper-figure,
   .scroll-wrapper,
   .definition,
-  .theorem {
+  .theorem,
+  .example-box,
+  .tldr-box,
+  .decision-guide {
     break-inside: avoid;
+  }
+
+  .appendix-divider {
+    break-before: page;
+    break-after: avoid;
+    background: none !important;
   }
 
   .figure-frame {

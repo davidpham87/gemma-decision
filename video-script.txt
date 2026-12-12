@@ -1,0 +1,130 @@
+================================================================================
+gemma-decision — 90-Second Short Video Script & Teleprompter Pack
+================================================================================
+Title:       Embed Once, Decide in Sub-Microseconds (gemma-decision in 90s)
+Duration:    1:30 (90 seconds)
+Word Count:  224 spoken words (exact across all 5 beats)
+Target Pace: ~149 WPM (crisp builder-to-builder short-form cadence)
+Main Paper:  https://davidpham87.github.io/gemma-decision/
+GitHub Repo: https://github.com/davidpham87/gemma-decision
+================================================================================
+
+
+--------------------------------------------------------------------------------
+PART 1: CLEAN TELEPROMPTER SCRIPT (SPOKEN VOICEOVER ONLY — 224 WORDS)
+--------------------------------------------------------------------------------
+
+[0:00–0:09]
+Asking a 2B LLM forty yes-or-no policy questions about a single comment takes 42 to 105 seconds on a CPU. That's completely backwards.
+
+[0:09–0:28]
+Instead, decouple perception from policy. With gemma-decision, you embed each text or image once using EmbeddingGemma 2: 265 milliseconds flat, compressed to 260 bytes in 256d int8. Break messy composite rules into simple atomic yes-or-no questions plus vetoes, then compile the logic straight to native C99.
+
+[0:28–0:52]
+Across 534 runs, three results stood out. Splitting big prompts rescues high-precision moderation by 72 points (39 points at natural 10% prevalence) and lifts Gemma 4 E2B itself by 11 points. On intent routing, a 270M encoder beats Gemma 4 E2B zero-shot by 16 points at 20x less disk. And linear heads beat XGBoost 12x to 105x faster on frozen embeddings.
+
+[0:52–1:12]
+Caching also changes the economics at scale. On two Xeon vCPUs, half a million documents score in 110 milliseconds inside a 124 MB RAM cache. Change your policy 100 times, tighten thresholds or add a veto, and re-scoring takes milliseconds: 3,800x to 5,500x less compute than re-running an LLM.
+
+[1:12–1:30]
+When shouldn't you use it? Skip it for simple English sentiment, or if you already have 100k clean keyword labels for TF-IDF. Use it when policies evolve, high precision matters, and you want sub-microsecond CPU decisions. Read the paper and grab the code on GitHub.
+
+
+--------------------------------------------------------------------------------
+PART 2: BEAT-BY-BEAT STORYBOARD & VISUAL CUES
+--------------------------------------------------------------------------------
+
+BEAT 1 | 0:00–0:09 (9s | 23 words | 153 WPM) — The Hook: The 40-Question Cliff
+  VOICEOVER:
+    "Asking a 2B LLM forty yes-or-no policy questions about a single comment
+    takes 42 to 105 seconds on a CPU. That's completely backwards."
+  ON-SCREEN CALLOUT:
+    40 policy questions / 1 comment -> 42–105 s on CPU (Gemma 4 E2B)
+  VISUAL ASSET:
+    figures/fig-4-question-scaling-o1-vs-oq.webp (.png) — O(Q) latency cliff
+    from Q=1 to Q=40 vs. flat O(1) gemma-decision line.
+
+BEAT 2 | 0:09–0:28 (19s | 46 words | 145 WPM) — The Core Idea: Decouple Perception from Policy
+  VOICEOVER:
+    "Instead, decouple perception from policy. With gemma-decision, you embed
+    each text or image once using EmbeddingGemma 2: 265 milliseconds flat,
+    compressed to 260 bytes in 256d int8. Break messy composite rules into
+    simple atomic yes-or-no questions plus vetoes, then compile the logic
+    straight to native C99."
+  ON-SCREEN CALLOUT:
+    Stage 1: Embed ONCE (265 ms, 260 B in 256d int8)
+    Stage 2: Atomic Qs + Vetoes -> C99 ParameterizedCEL (op.*)
+  VISUAL ASSET:
+    figures/fig-5-fewshot-and-mrl.webp (.png) — Matryoshka 256d int8
+    compression (11.8x smaller, 0 collapse) + sub-second head fitting.
+
+BEAT 3 | 0:28–0:52 (24s | 61 words | 153 WPM) — The Surprising Results
+  VOICEOVER:
+    "Across 534 runs, three results stood out. Splitting big prompts rescues
+    high-precision moderation by 72 points (39 points at natural 10%
+    prevalence) and lifts Gemma 4 E2B itself by 11 points. On intent routing,
+    a 270M encoder beats Gemma 4 E2B zero-shot by 16 points at 20x less disk.
+    And linear heads beat XGBoost 12x to 105x faster on frozen embeddings."
+  ON-SCREEN CALLOUT:
+    +71.9 pp HP-F1 (+39.1 pp @ 10.15% natural) | +11.1 pp on Gemma 4 E2B
+    Banking77-10: 95.8% vs 79.5% (+16.2 pp) at 20.3x smaller disk
+    Linear Heads vs XGBoost: 12x–105.8x faster Stage-2
+  VISUAL ASSETS:
+    figures/fig-2-factorial-operating-points.webp (.png)
+    figures/fig-10-scale-linear-vs-xgb-crossover.webp (.png)
+
+BEAT 4 | 0:52–1:12 (20s | 49 words | 147 WPM) — The Scale Payoff
+  VOICEOVER:
+    "Caching also changes the economics at scale. On two Xeon vCPUs, half a
+    million documents score in 110 milliseconds inside a 124 MB RAM cache.
+    Change your policy 100 times, tighten thresholds or add a veto, and
+    re-scoring takes milliseconds: 3,800x to 5,500x less compute than
+    re-running an LLM."
+  ON-SCREEN CALLOUT:
+    500,000 docs on 2 Xeon vCPUs: 109.9 ms (4.55M docs/s) in 124.0 MiB RAM
+    100 policy edits -> 3,828x–5,586x less compute than Gemma 4 E2B
+  VISUAL ASSET:
+    figures/fig-9-scale-corpus-stress-amortization.webp (.png)
+
+BEAT 5 | 1:12–1:30 (18s | 45 words | 150 WPM) — Honest Caveat & Outro
+  VOICEOVER:
+    "When shouldn't you use it? Skip it for simple English sentiment, or if
+    you already have 100k clean keyword labels for TF-IDF. Use it when
+    policies evolve, high precision matters, and you want sub-microsecond CPU
+    decisions. Read the paper and grab the code on GitHub."
+  ON-SCREEN CALLOUT:
+    Skip for: 1D English sentiment (SST-2) or 100k+ keyword labels (TF-IDF)
+    Read & Star: github.com/davidpham87/gemma-decision
+  VISUAL ASSET:
+    figures/fig-7-scale-learning-curves-all6.webp (.png)
+
+
+--------------------------------------------------------------------------------
+PART 3: QUICK FACT-CHECK REFERENCE (ALL NUMBERS VERIFIED FROM PAPER)
+--------------------------------------------------------------------------------
+- 42 to 105 s on CPU (Q=40): Gemma 4 E2B median latency 41,646 ms (KV-cached
+  --swa-full) to 105,517 ms (uncached) on Jigsaw 2000, 2x Intel Xeon vCPUs.
+- 265 ms flat / 260 B in 256d int8: EmbeddingGemma 2 ONNX Q4 Cold Stage-1 is
+  264.8 ms (Q=1) to 266.2 ms (Q=40); Matryoshka 256d int8 is 260 B/doc
+  (11.815x smaller than 3,072 B/doc 768d fp32).
+- 534 runs: 219 core locked benchmarks + 315 full-size scale runs across
+  422,537 clean rows + N=500,000 corpus stress test.
+- +72 pts (+39 pts natural 10%): Jigsaw 2000 HP-F1 7.7% -> 79.5% (+71.9 pp,
+  p_Holm=7.50e-6); Natural 10.15% Jigsaw (N_test=4,000) 30.6% -> 69.7%
+  (+39.1 pp, p_Holm=5.82e-21).
+- +11 pts on Gemma 4 E2B: Jigsaw 2000 HP-F1 77.1% -> 88.2% (+11.1 pp, p=0.002).
+- +16 pts intent routing at 20x less disk: Banking77-10 zero-shot 95.8% vs
+  79.5% (+16.2 pp, p_Holm=2.44e-15); LiteRT-LM 270M is 157.0 MiB vs Gemma 4
+  E2B Q4_0 3,194 MiB (20.3x smaller; ONNX Q4 is 197.1 MiB, 16.2x smaller).
+- Linear heads beat XGBoost 12x to 105x faster: Dominate for N_train/D <= 4
+  (+2.2 to +17.5 pp, Holm-sig.), parity past N/D >= 10, at 12x–59x (core) up
+  to 105.8x (full Banking77-77 BGE) faster Stage-2.
+- 500k docs in 110 ms / 124 MB RAM cache: 109.9 ms (4.55M docs/s) for 256d
+  pre-dequantized 8Q+C99 CEL (73.1 ms single linear 768d); 124.0 MiB cache
+  footprint for 500,000 docs in 256d int8.
+- 100 policy edits = 3,800x to 5,500x less compute: Re-scoring takes 92.6 ms
+  (full 159,571 Jigsaw) or 27.5 ms (full 54,263 GoEmotions) per revision ->
+  3,828x (Jigsaw) and 5,586x (GoEmotions) less compute than Gemma 4 E2B Decomp.
+- Caveats: SST-2 decomposition gives -1.8 pp (n.s., p=0.24) and calibrated
+  Gemma 4 E2B leads SST-2; at 118k–139.6k labels, TF-IDF+LinearSVC hits 92.82%
+  on AG News (+4.16 pp vs EG2 5k) and 81.11% on Jigsaw (n.s.).
