@@ -127,8 +127,8 @@
               <li><a href="#app-taxonomy">Literature Taxonomy &amp; Evaluation Suite (Tables 1&ndash;2)</a></li>
               <li><a href="#app-protocol">Experimental Protocol &amp; Six Fairness Invariants</a></li>
               <li><a href="#app-core-results">Full Core Results &amp; Statistical Proofs (Tables 3&ndash;5)</a></li>
-              <li><a href="#app-calibration">Calibration &amp; Decision Index (Table 6 &amp; Fig. 9)</a></li>
-              <li><a href="#app-systems">Systems, SetFit &amp; Linear-vs-XGB Tables (Tables 7&ndash;10 &amp; Fig. 10)</a></li>
+              <li><a href="#app-calibration">Calibration &amp; Decision Index (Table 6 &amp; Fig. 11)</a></li>
+              <li><a href="#app-systems">Systems, SetFit &amp; Linear-vs-XGB Tables (Tables 7&ndash;10 &amp; Fig. 12)</a></li>
               <li><a href="#app-scale">Full-Scale 422.5k-Row &amp; 500k Stress Tables (Tables 11&ndash;15)</a></li>
               <li><a href="#reproducibility">Reproducibility, 9 LaTeX Tables, BibTeX &amp; References</a></li>
             </ol>
@@ -167,6 +167,16 @@
           <li><strong>Stage&nbsp;2 (Atomic questions + vetoes + C99 CEL):</strong> Break composite policies into simple atomic sub-questions plus explicit <em>benign vetoes</em>. Score them together in one OpenBLAS matrix multiply (zero-shot contrast prompts or <code>&lt;50&nbsp;ms</code> linear heads), then evaluate a human-readable <strong><code>ParameterizedCEL</code></strong> rule whose runtime knobs (<code>op.*</code>) compile straight to native C99.</li>
         </ol>
 
+        <figure class="paper-figure" id="fig-1">
+          <button type="button" class="figure-frame" data-full-src="figures/gif-1-gemma-embedding.gif" data-caption-title="Figure 1: How Gemma Embedding Works — Read Once, Map Meaning, Shrink 12× &amp; Cache">
+            <img src="figures/gif-1-gemma-embedding.gif" alt="Animated step-by-step diagram showing how Gemma Embedding reads a text comment or image once in 0.27 seconds on CPU, maps both text and images into one shared meaning space, slices 768 numbers down to 256 core 8-bit integer numbers (260 bytes, 11.8x smaller), and stores them in a reusable memory cache where 500,000 items fit in 124 MB." width="1100" height="560" fetchpriority="high" decoding="async">
+          </button>
+          <figcaption>
+            <strong>How Gemma Embedding works (animated):</strong> read any text or image once in 0.27&nbsp;seconds on CPU, map both modalities into one shared meaning space, shrink 768 numbers 12&times; down to a 260-byte 8-bit integer vector, and reuse it from memory &mdash; fitting 500,000 items in just 124&nbsp;MB.
+            <span class="figure-hint">(Click animation to zoom)</span>
+          </figcaption>
+        </figure>
+
         <div class="example-box">
           <p class="example-box-title">Two Concrete Walkthroughs: Quoted Profanity &amp; Anger vs. Annoyance</p>
           <p>
@@ -181,6 +191,16 @@
             <strong>Fine-grained affect (GoEmotions):</strong> Models looking for <code>anger</code> constantly misfire on close siblings (<code>annoyance</code>, <code>disapproval</code>, <code>disgust</code>). Adding explicit sibling vetoes lets the CEL rule demand strong anger <em>minus</em> sibling confusion, cutting sibling false positives by over half.
           </p>
         </div>
+
+        <figure class="paper-figure" id="fig-2">
+          <button type="button" class="figure-frame" data-full-src="figures/gif-2-gemma-decision.gif" data-caption-title="Figure 2: How Gemma Decision Works — Split Checks, Vetoes &amp; Compiled Native C Rules">
+            <img src="figures/gif-2-gemma-decision.gif" alt="Animated step-by-step diagram showing how Gemma Decision pulls a cached 260-byte vector while the neural model stays asleep, scores four simple yes/no checks in parallel (Personal Attack 12%, Threat or Violence 4%, Profanity or Slur 74%, and Quoting or Reporting Veto 86%), evaluates a compiled native C rule in 0.22 microseconds to allow a benign comment quoting a slur, and lets teams update thresholds across 500,000 cached comments in 0.11 seconds without retraining." width="1100" height="560" loading="lazy" decoding="async">
+          </button>
+          <figcaption>
+            <strong>How Gemma Decision works (animated):</strong> pull the cached 260-byte vector (neural model stays asleep), score simple yes/no checks plus a quoting veto in parallel, and evaluate compiled native C rules in 0.22&nbsp;microseconds &mdash; allowing benign quoted speech that monolithic prompts falsely block, while re-scoring 500,000 cached comments in 0.11&nbsp;seconds whenever thresholds change.
+            <span class="figure-hint">(Click animation to zoom)</span>
+          </figcaption>
+        </figure>
 
         <p>
           Because EmbeddingGemma&nbsp;2 shares one 768d text+vision space (with <code>0.0</code> max diff across <code>270M</code>/<code>440M</code>/<code>740M</code> shared text), the same Stage-2 CEL engine also routes visual QA chats (<strong>97.5%</strong> on <code>the_cauldron</code>) and images (<strong>35/35 = 100%</strong> on <code>Food-101</code>) with zero OCR.
@@ -205,11 +225,11 @@
           <li><strong>Sibling vetoes &amp; routing:</strong> Four sibling vetoes lift zero-shot <code>GoEmotions anger</code> to <strong>60.0% F1</strong> with <strong>0/17 close-sibling FPs</strong>. On <code>Banking77-10</code>, zero-shot <code>gemma-decision</code> hits <strong>95.8%</strong> (+16.2&nbsp;pp over Gemma&nbsp;4&nbsp;E2B at 20&times; smaller disk) and reaches <strong>97.0</strong> calibrated Decision Score (<code>ECE-15 = 0.025</code>).</li>
         </ul>
 
-        <figure class="paper-figure" id="fig-1">
-          <button type="button" class="figure-frame" data-full-src="figures/fig-1-pareto-latency-quality.webp" data-caption-title="Figure 1: Quality–Latency Pareto Frontier Across Four Benchmarks">
+        <figure class="paper-figure" id="fig-3">
+          <button type="button" class="figure-frame" data-full-src="figures/fig-1-pareto-latency-quality.webp" data-caption-title="Figure 3: Quality–Latency Pareto Frontier Across Four Benchmarks">
             <picture>
               <source srcset="figures/fig-1-pareto-latency-quality.webp" type="image/webp">
-              <img src="figures/fig-1-pareto-latency-quality.png" alt="Four-panel scatter plot comparing quality against log-scale per-document CPU latency across Jigsaw 2000 High-Precision F1, GoEmotions 2000 Max-F1, Banking77-10 Accuracy, and SST-2 Calibrated Decision Score, showing gemma-decision advancing the Pareto frontier with 53,224x to 443,859x cold-to-warm Stage-2 cache speedups." width="2200" height="1614" fetchpriority="high">
+              <img src="figures/fig-1-pareto-latency-quality.png" alt="Four-panel scatter plot comparing quality against log-scale per-document CPU latency across Jigsaw 2000 High-Precision F1, GoEmotions 2000 Max-F1, Banking77-10 Accuracy, and SST-2 Calibrated Decision Score, showing gemma-decision advancing the Pareto frontier with 53,224x to 443,859x cold-to-warm Stage-2 cache speedups." width="2200" height="1614" loading="lazy">
             </picture>
           </button>
           <figcaption>
@@ -218,8 +238,8 @@
           </figcaption>
         </figure>
 
-        <figure class="paper-figure" id="fig-2">
-          <button type="button" class="figure-frame" data-full-src="figures/fig-2-factorial-operating-points.webp" data-caption-title="Figure 2: 2×2 Backbone × Architecture Factorial Operating-Point Gains">
+        <figure class="paper-figure" id="fig-4">
+          <button type="button" class="figure-frame" data-full-src="figures/fig-2-factorial-operating-points.webp" data-caption-title="Figure 4: 2×2 Backbone × Architecture Factorial Operating-Point Gains">
             <picture>
               <source srcset="figures/fig-2-factorial-operating-points.webp" type="image/webp">
               <img src="figures/fig-2-factorial-operating-points.png" alt="Grouped bar charts showing Pos-F1 improvements from monolithic prompting to atomic decomposition plus parameterized CEL across EmbeddingGemma 2, Gemma 4 E2B, BGE-small, and DeBERTa-v3 NLI on Jigsaw 2000 High-Precision, GoEmotions 2000 High-Precision, GoEmotions anger sibling separation, and the SST-2 negative control." width="2200" height="757" loading="lazy">
@@ -251,8 +271,8 @@
           <li><strong>3,828&times;&ndash;5,586&times; policy amortization over 100 edits:</strong> Re-scoring full Jigsaw (159.6k) or GoEmotions (54.3k) across 100 policy revisions burns <strong>44,159&nbsp;h</strong> and <strong>7,215&nbsp;h</strong> on KV-cached Gemma&nbsp;4&nbsp;E2B. <code>gemma-decision</code> embeds once (11.53&nbsp;h / 1.29&nbsp;h) and spends <strong>&lt;0.06%</strong> of total compute on all 100 re-runs combined.</li>
         </ul>
 
-        <figure class="paper-figure" id="fig-3">
-          <button type="button" class="figure-frame" data-full-src="figures/fig-4-question-scaling-o1-vs-oq.webp" data-caption-title="Figure 3: O(1) vs. O(Q) Multi-Question Latency Scaling on Jigsaw 2000">
+        <figure class="paper-figure" id="fig-5">
+          <button type="button" class="figure-frame" data-full-src="figures/fig-4-question-scaling-o1-vs-oq.webp" data-caption-title="Figure 5: O(1) vs. O(Q) Multi-Question Latency Scaling on Jigsaw 2000">
             <picture>
               <source srcset="figures/fig-4-question-scaling-o1-vs-oq.webp" type="image/webp">
               <img src="figures/fig-4-question-scaling-o1-vs-oq.png" alt="Log-scale latency scaling curves from Q=1 to Q=77 questions on Jigsaw 2000, showing Gemma 4 E2B uncached reaching 105.5 seconds and KV-cached reaching 41.6 seconds at Q=40, DeBERTa-v3 NLI climbing to 3.7 seconds, while gemma-decision Cold stays flat at 266 milliseconds and Warm Stage-2 executes under 1 microsecond per document." width="2200" height="1053" loading="lazy">
@@ -264,8 +284,8 @@
           </figcaption>
         </figure>
 
-        <figure class="paper-figure" id="fig-4">
-          <button type="button" class="figure-frame" data-full-src="figures/fig-9-scale-corpus-stress-amortization.webp" data-caption-title="Figure 4: Half-Million-Document Stage-2 Stress Test, Cache Compression, and Policy Amortization">
+        <figure class="paper-figure" id="fig-6">
+          <button type="button" class="figure-frame" data-full-src="figures/fig-9-scale-corpus-stress-amortization.webp" data-caption-title="Figure 6: Half-Million-Document Stage-2 Stress Test, Cache Compression, and Policy Amortization">
             <picture>
               <source srcset="figures/fig-9-scale-corpus-stress-amortization.webp" type="image/webp">
               <img src="figures/fig-9-scale-corpus-stress-amortization.png" alt="Three-panel systems plot showing Stage-2 latency scaling up to 500,000 documents (73 ms linear, 110 ms 8Q C99 CEL, 1.06 s 77-way vs 15.8 s XGBoost), exact 11.815x cache compression (124 MiB for 500k docs), and cumulative wall-hour policy amortization across R=1 to 100 revisions reaching 3,828x to 5,586x speedup over Gemma 4 E2B." width="2200" height="692" loading="lazy">
@@ -296,8 +316,8 @@
           <li><strong>Deterministic C99 CEL beats Meta-XGBoost:</strong> Swapping C99 CEL for an out-of-fold Meta-XGBoost combiner gives zero accuracy gain while running <strong>13.3&times; slower</strong>, needing composite labels, and sacrificing human-auditable <code>op.*</code> switches.</li>
         </ul>
 
-        <figure class="paper-figure" id="fig-5">
-          <button type="button" class="figure-frame" data-full-src="figures/fig-6-linear-head-vs-xgboost-embeddings.webp" data-caption-title="Figure 5: Fitted Linear Heads vs. XGBoost on Frozen Embeddings Across All 7 Locked Tasks">
+        <figure class="paper-figure" id="fig-7">
+          <button type="button" class="figure-frame" data-full-src="figures/fig-6-linear-head-vs-xgboost-embeddings.webp" data-caption-title="Figure 7: Fitted Linear Heads vs. XGBoost on Frozen Embeddings Across All 7 Locked Tasks">
             <picture>
               <source srcset="figures/fig-6-linear-head-vs-xgboost-embeddings.webp" type="image/webp">
               <img src="figures/fig-6-linear-head-vs-xgboost-embeddings.png" alt="Four-panel comparison of Fitted Linear Heads versus XGBoost on identical cached embeddings showing few-shot accuracy wins, full-data quality parity or wins, 19x to 59x Stage-2 throughput advantage, and 3.4x to 10.5x faster training wall time." width="2200" height="1596" loading="lazy">
@@ -309,8 +329,8 @@
           </figcaption>
         </figure>
 
-        <figure class="paper-figure" id="fig-6">
-          <button type="button" class="figure-frame" data-full-src="figures/fig-10-scale-linear-vs-xgb-crossover.webp" data-caption-title="Figure 6: Universal N_train/D Bias–Variance Crossover Map (Linear Heads vs. XGBoost)">
+        <figure class="paper-figure" id="fig-8">
+          <button type="button" class="figure-frame" data-full-src="figures/fig-10-scale-linear-vs-xgb-crossover.webp" data-caption-title="Figure 8: Universal N_train/D Bias–Variance Crossover Map (Linear Heads vs. XGBoost)">
             <picture>
               <source srcset="figures/fig-10-scale-linear-vs-xgb-crossover.webp" type="image/webp">
               <img src="figures/fig-10-scale-linear-vs-xgb-crossover.png" alt="Scatter plot mapping accuracy and F1 difference between Fitted Linear Heads and XGBoost against log-scale sample-to-dimension ratio N_train/D across both EmbeddingGemma 2 (D=768) and BGE-small (D=384) on all six full tasks, paired with Stage-2 speedup bars showing 18x to 105.8x linear speedups." width="2200" height="834" loading="lazy">
@@ -341,8 +361,8 @@
           <li><strong>&minus;55% anger sibling FPs &amp; zero <code>256d int8</code> collapse:</strong> On full <code>GoEmotions anger</code> (5,427 test, 624 sibling-only negatives), sibling-contrast CEL cuts sibling FPs by <strong>&minus;55.2%</strong> (<code>768d</code>) and <strong>&minus;41.7%</strong> (<code>256d int8</code>). The early small-eval <code>anger</code> dip vanished at full scale: 11.82&times;-compressed <code>256d int8</code> stays within <strong>[&minus;1.23, +1.70]&nbsp;pp</strong> of <code>768d fp32</code> across all 6 tasks.</li>
         </ul>
 
-        <figure class="paper-figure" id="fig-7">
-          <button type="button" class="figure-frame" data-full-src="figures/fig-7-scale-learning-curves-all6.webp" data-caption-title="Figure 7: Full-Scale Learning Curves Across All Six Official Test Sets">
+        <figure class="paper-figure" id="fig-9">
+          <button type="button" class="figure-frame" data-full-src="figures/fig-7-scale-learning-curves-all6.webp" data-caption-title="Figure 9: Full-Scale Learning Curves Across All Six Official Test Sets">
             <picture>
               <source srcset="figures/fig-7-scale-learning-curves-all6.webp" type="image/webp">
               <img src="figures/fig-7-scale-learning-curves-all6.png" alt="Six-panel learning curve plot showing test accuracy and F1 from N_train=0 to 139,614 across SST-2, Banking77-77, AG News, GoEmotions Composite, GoEmotions anger, and natural-prevalence Jigsaw 4,000 for gemma-decision EG2 768d and 256d int8, BGE-small, XGBoost, and TF-IDF baselines." width="2200" height="1340" loading="lazy">
@@ -354,8 +374,8 @@
           </figcaption>
         </figure>
 
-        <figure class="paper-figure" id="fig-8">
-          <button type="button" class="figure-frame" data-full-src="figures/fig-8-scale-natural-prevalence-ci-shrinkage.webp" data-caption-title="Figure 8: Natural-Prevalence CEL Rescue, Sibling-FP Reduction, and CI Half-Width Shrinkage">
+        <figure class="paper-figure" id="fig-10">
+          <button type="button" class="figure-frame" data-full-src="figures/fig-8-scale-natural-prevalence-ci-shrinkage.webp" data-caption-title="Figure 10: Natural-Prevalence CEL Rescue, Sibling-FP Reduction, and CI Half-Width Shrinkage">
             <picture>
               <source srcset="figures/fig-8-scale-natural-prevalence-ci-shrinkage.webp" type="image/webp">
               <img src="figures/fig-8-scale-natural-prevalence-ci-shrinkage.png" alt="Three-panel scale validation figure showing natural 10.15% prevalence Jigsaw HP-F1 rescue (+39.1 pp zero-shot and +12.2 pp fitted), full GoEmotions anger close-sibling false-positive cuts (-55.2% on 768d and -41.7% on 256d int8), and 1.5x to 5.7x 95% confidence interval half-width shrinkage." width="2200" height="740" loading="lazy">
@@ -426,8 +446,8 @@
           <a href="#app-taxonomy">B. Taxonomy (T1&ndash;2)</a>
           <a href="#app-protocol">C. Protocol</a>
           <a href="#app-core-results">D. Core 219 Runs (T3&ndash;5)</a>
-          <a href="#app-calibration">E. Calibration (T6, Fig. 9)</a>
-          <a href="#app-systems">F. Systems &amp; XGB (T7&ndash;10, Fig. 10)</a>
+          <a href="#app-calibration">E. Calibration (T6, Fig. 11)</a>
+          <a href="#app-systems">F. Systems &amp; XGB (T7&ndash;10, Fig. 12)</a>
           <a href="#app-scale">G. Scale 315 Runs (T11&ndash;15)</a>
           <a href="#reproducibility">H. LaTeX, BibTeX &amp; Refs</a>
         </nav>
@@ -665,7 +685,7 @@
       <section id="app-core-results" class="paper-section appendix-section">
         <h3>Appendix D: Full Core Benchmark Results &amp; Statistical Proofs (219 Locked Runs)</h3>
         <p>
-          Table&nbsp;3 reports locked-test Pos-F1 (<code>% &plusmn; 95% CI half-width</code>) at <code>Max-F1</code> and <code>High-Precision (HP)</code> for binary benchmarks and Top-1 Accuracy for multiclass benchmarks across all 8 model families. <strong>Bold</strong> marks column best; <em>italics</em> mark second best. Table&nbsp;4 summarizes key Holm&ndash;Bonferroni exact McNemar significance tests (35 of 83 headline paired comparisons are significant at \(\alpha = 0.05\)), and Table&nbsp;5 presents the complete 2&times;2 Backbone &times; Architecture factorial ablation corresponding to Figure&nbsp;2.
+          Table&nbsp;3 reports locked-test Pos-F1 (<code>% &plusmn; 95% CI half-width</code>) at <code>Max-F1</code> and <code>High-Precision (HP)</code> for binary benchmarks and Top-1 Accuracy for multiclass benchmarks across all 8 model families. <strong>Bold</strong> marks column best; <em>italics</em> mark second best. Table&nbsp;4 summarizes key Holm&ndash;Bonferroni exact McNemar significance tests (35 of 83 headline paired comparisons are significant at \(\alpha = 0.05\)), and Table&nbsp;5 presents the complete 2&times;2 Backbone &times; Architecture factorial ablation corresponding to Figure&nbsp;4.
         </p>
 
         <div class="scroll-wrapper" role="region" tabindex="0" aria-labelledby="cap-tab3">
@@ -1330,7 +1350,7 @@
       <section id="app-calibration" class="paper-section appendix-section">
         <h3>Appendix E: Calibration &amp; Proper Decision Index Tables</h3>
         <p>
-          Table&nbsp;6 and Figure&nbsp;9 compare Raw vs. Eval-Calibrated ECE-15, Top-1 Brier, NLL, and Artificial Analysis Decision Score across five locked benchmarks.
+          Table&nbsp;6 and Figure&nbsp;11 compare Raw vs. Eval-Calibrated ECE-15, Top-1 Brier, NLL, and Artificial Analysis Decision Score across five locked benchmarks.
         </p>
 
         <div class="scroll-wrapper" role="region" tabindex="0" aria-labelledby="cap-tab6">
@@ -1439,8 +1459,8 @@
           <strong>Direct Empirical Confirmation of LLM Overconfidence &amp; Symmetric Embedding Diagnosis:</strong> Zero-shot Gemma&nbsp;4&nbsp;E2B reproduces the exact raw overconfidence documented on Gemma-4-E4B/31B in [3, 4]: on <code>SST-2</code> it reaches 0.9721 ROC-AUC yet only <strong>69.9 raw Decision Score</strong> (<code>ECE-15 = 0.258</code>, NLL 0.981) because single-token <code>Yes</code>/<code>No</code> logprobs are sharply overconfident and skewed toward <code>Yes</code> (97.0% recall, 80.5% precision at 0.5). Conversely, multiclass embedding heads (<code>gemma-decision</code>, BGE-small, SetFit) are <em>underconfident</em> raw due to L2 regularization and cosine softmax temperatures; a single 1-parameter Eval temperature scalar drops <code>gemma-decision</code> ECE-15 to <strong>0.031</strong> on AG News and <strong>0.025</strong> on Banking77-10 (DS <strong>97.0</strong>, matching Gemini Decision&nbsp;1&rsquo;s headline 0.025 Top-1 ECE benchmark [2]).
         </p>
 
-        <figure class="paper-figure" id="fig-9">
-          <button type="button" class="figure-frame" data-full-src="figures/fig-3-calibration-reliability.webp" data-caption-title="Figure 9: Reliability Diagrams and Raw vs. Calibrated Decision Scores">
+        <figure class="paper-figure" id="fig-11">
+          <button type="button" class="figure-frame" data-full-src="figures/fig-3-calibration-reliability.webp" data-caption-title="Figure 11: Reliability Diagrams and Raw vs. Calibrated Decision Scores">
             <picture>
               <source srcset="figures/fig-3-calibration-reliability.webp" type="image/webp">
               <img src="figures/fig-3-calibration-reliability.png" alt="Multi-panel calibration visualization comparing reliability curves on SST-2, Jigsaw 2000, and Banking77-10 alongside Raw versus Eval-Calibrated ECE-15 and Artificial Analysis Decision Score bars across five benchmarks." width="2200" height="1307" loading="lazy">
@@ -1459,7 +1479,7 @@
       <section id="app-systems" class="paper-section appendix-section">
         <h3>Appendix F: Systems Efficiency, Adaptation Speed &amp; Linear-vs-XGBoost Full Tables</h3>
         <p>
-          All systems footprints, adaptation wall times, multi-question latencies, and Linear-vs-XGBoost benchmarks were measured on the identical 2-vCPU Xeon environment (7.77&nbsp;GiB RAM, CPU-only). Table&nbsp;7 compares disk, RAM, few-shot adaptation time, and Jigsaw latency; Table&nbsp;8 tracks median latency from \(Q = 1 \to 77\) sub-questions (plotted in Figure&nbsp;3); Figure&nbsp;10 summarizes few-shot adaptation speed vs. SetFit and locked Matryoshka retention; and Tables&nbsp;9 and 10 present the complete 73-run Linear-vs-XGBoost evaluation (35 uniform Fitted Linear Heads + 38 XGBoost <code>hist</code> models, including 3 OOF Meta-XGBoost atomic combiners, with zero-copy C++ <code>inplace_predict</code> benchmarking).
+          All systems footprints, adaptation wall times, multi-question latencies, and Linear-vs-XGBoost benchmarks were measured on the identical 2-vCPU Xeon environment (7.77&nbsp;GiB RAM, CPU-only). Table&nbsp;7 compares disk, RAM, few-shot adaptation time, and Jigsaw latency; Table&nbsp;8 tracks median latency from \(Q = 1 \to 77\) sub-questions (plotted in Figure&nbsp;5); Figure&nbsp;12 summarizes few-shot adaptation speed vs. SetFit and locked Matryoshka retention; and Tables&nbsp;9 and 10 present the complete 73-run Linear-vs-XGBoost evaluation (35 uniform Fitted Linear Heads + 38 XGBoost <code>hist</code> models, including 3 OOF Meta-XGBoost atomic combiners, with zero-copy C++ <code>inplace_predict</code> benchmarking).
         </p>
 
         <div class="scroll-wrapper" role="region" tabindex="0" aria-labelledby="cap-tab7">
@@ -1619,8 +1639,8 @@
           <strong>Bit-Exact C99 CEL Verification:</strong> Across all 12 <code>(representation, Q)</code> configurations, <code>ParameterizedCEL.compile_c()</code> achieves <strong>0 / 200 differences</strong> vs. reference <code>cel-python</code>, executing the CEL policy kernel itself in <strong>4.5&nbsp;ns/doc</strong> (\(Q=1\)) to <strong>19.8&nbsp;ns/doc</strong> (\(Q=8\)) to <strong>80.2&nbsp;ns/doc</strong> (\(Q=40\)) to <strong>126.0&nbsp;ns/doc</strong> (\(Q=77\)) &mdash; <strong>60,452&times; to 416,250&times; faster</strong> than <code>cel-python</code>. KV-prefix caching alone cannot escape the \(O(Q)\) cliff on Gemma&nbsp;4&nbsp;E2B because every additional sub-question still incurs a ~55-token suffix prefill and full attention over the cached prefix KV tensors, pushing \(Q=40\) to 41.65&nbsp;s/doc.
         </p>
 
-        <figure class="paper-figure" id="fig-10">
-          <button type="button" class="figure-frame" data-full-src="figures/fig-5-fewshot-and-mrl.webp" data-caption-title="Figure 10: Few-Shot Adaptation Speed vs. SetFit and Matryoshka 256d int8 Retention">
+        <figure class="paper-figure" id="fig-12">
+          <button type="button" class="figure-frame" data-full-src="figures/fig-5-fewshot-and-mrl.webp" data-caption-title="Figure 12: Few-Shot Adaptation Speed vs. SetFit and Matryoshka 256d int8 Retention">
             <picture>
               <source srcset="figures/fig-5-fewshot-and-mrl.webp" type="image/webp">
               <img src="figures/fig-5-fewshot-and-mrl.png" alt="Two-panel plot comparing few-shot adaptation wall time versus accuracy against SetFit (27x to 369x faster) on the left, and 768d fp32 versus 256d int8 Matryoshka compression quality retention across all seven locked tasks on the right." width="2200" height="865" loading="lazy">
@@ -2050,7 +2070,7 @@
 
         <h4>G.5 Real \(N = 500{,}000\)-Document Stress Test &amp; Policy Amortization</h4>
         <p>
-          Table&nbsp;15 (plotted in Figure&nbsp;4) reports empirical wall-clock timings on 2 Xeon vCPUs (7.77&nbsp;GiB RAM) from \(N = 1{,}000 \to 500{,}000\) documents, multi-revision policy amortization (\(R = 1 \to 100\) revisions), and total Stage-1 indexing hours across all 422,738 official corpus rows. Every C99 CEL kernel execution achieves <strong>0 differences</strong> against reference NumPy/Python evaluation across all scales.
+          Table&nbsp;15 (plotted in Figure&nbsp;6) reports empirical wall-clock timings on 2 Xeon vCPUs (7.77&nbsp;GiB RAM) from \(N = 1{,}000 \to 500{,}000\) documents, multi-revision policy amortization (\(R = 1 \to 100\) revisions), and total Stage-1 indexing hours across all 422,738 official corpus rows. Every C99 CEL kernel execution achieves <strong>0 differences</strong> against reference NumPy/Python evaluation across all scales.
         </p>
         <div class="scroll-wrapper" role="region" tabindex="0" aria-labelledby="cap-tab15">
           <table class="col-2-r col-3-c col-4-c col-5-c col-6-c col-7-c col-8-c col-9-r">
@@ -2219,7 +2239,7 @@ OMP_NUM_THREADS=1 python paper_eval/scale_analysis/scripts/build_scale_artifacts
       </div>
     </div>
     <div class="lightbox-img-wrap">
-      <img id="lightbox-img" src="figures/fig-1-pareto-latency-quality.png" alt="">
+      <img id="lightbox-img" src="figures/gif-1-gemma-embedding.gif" alt="" width="1100" height="560" fetchpriority="low" loading="lazy" decoding="async">
     </div>
   </dialog>
 

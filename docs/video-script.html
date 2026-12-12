@@ -167,7 +167,7 @@
       text-align: left;
     }
 
-    .callout-box strong {
+    .callout-box > strong:first-child {
       display: block;
       font-size: 0.72rem;
       letter-spacing: 0.05em;
@@ -178,12 +178,12 @@
 
     .cue-thumbs {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 0.5rem;
     }
 
     .cue-thumb {
-      padding: 0.3rem;
+      padding: 0.35rem;
       text-align: left;
     }
 
@@ -191,16 +191,64 @@
       display: block;
       width: 100%;
       height: auto;
-      max-height: 155px;
+      max-height: 240px;
       object-fit: contain;
     }
 
     .cue-caption {
       display: block;
-      margin-top: 0.25rem;
-      font-size: 0.73rem;
-      line-height: 1.3;
+      margin-top: 0.3rem;
+      font-size: 0.76rem;
+      line-height: 1.35;
       color: #334155;
+    }
+
+    /* Full-width animated explainer GIF containers (never squished) */
+    .gif-showcase-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.35rem;
+      margin-top: 1rem;
+    }
+
+    .gif-card {
+      margin: 0;
+    }
+
+    .gif-card .figure-frame {
+      padding: 0.45rem;
+    }
+
+    .gif-card .figure-frame img,
+    .beat-gifs-wide .figure-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: none;
+    }
+
+    .gif-caption {
+      margin: 0.5rem 0 0;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: var(--body-color);
+      text-align: left;
+    }
+
+    .beat-gifs-wide {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.9rem;
+      margin-top: 0.95rem;
+    }
+
+    .beat-gifs-wide .cue-thumb {
+      padding: 0.45rem;
+    }
+
+    .beat-gifs-wide .cue-caption {
+      font-size: 0.82rem;
+      margin-top: 0.38rem;
     }
 
     /* Teleprompter & 90s Pacing Timer */
@@ -385,9 +433,10 @@
   <header class="paper-header">
     <h1 id="script-title" tabindex="-1">Embed Once, Decide in Sub-Microseconds: 90-Second Video Script</h1>
     <p class="script-subtitle">
-      A crisp, builder-to-builder short-form summary of the <code>gemma-decision</code> evaluation paper (534 empirical runs across 422,537 clean rows) &mdash; timed to exactly 1:30 with figure visual cues, a live rehearsal timer, and a verified fact-check card.
+      A crisp, builder-to-builder short-form summary of the <code>gemma-decision</code> evaluation paper (534 empirical runs across 422,537 clean rows) &mdash; timed to exactly 1:30 with 4 plain-English charts, 2 animated explainer GIFs, a live rehearsal timer, and a verified fact-check card.
     </p>
     <nav class="paper-badges" aria-label="Script sections">
+      <a href="#visual-explainers">Visual Explainers (2 GIFs)</a>
       <a href="#storyboard">1. Beat-by-Beat Storyboard</a>
       <a href="#teleprompter">2. Teleprompter &amp; 90s Timer</a>
       <a href="#fact-check">3. Verified Fact-Check Card</a>
@@ -412,10 +461,40 @@
           <span>Short-form cadence (145&ndash;153 WPM/beat)</span>
         </div>
         <div class="metric-item">
-          <strong>6 Figure Cues</strong>
-          <span>Real paper charts (click any cue to zoom)</span>
+          <strong>6 Visuals</strong>
+          <span>4 Charts + 2 GIFs (click any visual to zoom)</span>
         </div>
       </div>
+
+      <!-- ================================================================ -->
+      <!-- VISUAL EXPLAINERS (ANIMATED GIFS)                                -->
+      <!-- ================================================================ -->
+      <section id="visual-explainers" class="paper-section">
+        <h2>Visual Explainers (Animated GIFs)</h2>
+        <p class="section-lead">
+          Two plain-English animations show the entire architecture at a glance &mdash; how Gemma Embedding turns text or images into a tiny reusable memory cache, and how Gemma Decision turns that cache into sub-microsecond compiled rules. Click either animation to inspect full-screen.
+        </p>
+
+        <div class="gif-showcase-grid">
+          <div class="gif-card">
+            <button type="button" class="figure-frame" data-full-src="figures/gif-1-gemma-embedding.gif" data-caption-title="Animated Explainer 1: How Gemma Embedding Works — Read Once, Map Meaning, Shrink 12× &amp; Cache">
+              <img src="figures/gif-1-gemma-embedding.gif" alt="Animated step-by-step explainer showing how Gemma Embedding reads a text comment or image once in 0.27 seconds on CPU, maps both into one shared meaning space, shrinks 768 numbers down to 256 core 8-bit numbers (260 bytes, 11.8x smaller), and caches 500,000 items in 124 MB of memory." width="1100" height="560" fetchpriority="high" decoding="async">
+            </button>
+            <p class="gif-caption">
+              <strong>1. How Gemma Embedding Works:</strong> Read text or images once (0.27&nbsp;s on CPU), map them into a shared meaning space, shrink 12&times; to 260&nbsp;bytes, and cache 500,000 items in 124&nbsp;MB of memory. <span class="figure-hint">(Click animation to zoom)</span>
+            </p>
+          </div>
+
+          <div class="gif-card">
+            <button type="button" class="figure-frame" data-full-src="figures/gif-2-gemma-decision.gif" data-caption-title="Animated Explainer 2: How Gemma Decision Works — Split Checks, Vetoes &amp; Compiled Native C Rules">
+              <img src="figures/gif-2-gemma-decision.gif" alt="Animated step-by-step explainer showing how Gemma Decision pulls a cached 260-byte vector without waking the neural model, scores four simple yes/no checks including a quoting veto in parallel, evaluates compiled native C rules in 0.22 microseconds to allow a benign quoted slur, and updates thresholds across 500,000 cached comments in 0.11 seconds." width="1100" height="560" loading="lazy" decoding="async">
+            </button>
+            <p class="gif-caption">
+              <strong>2. How Gemma Decision Works:</strong> Pull the cached 260-byte vector (neural model stays asleep), run split yes/no checks plus a quoting veto in parallel, and evaluate compiled native C rules in 0.22&nbsp;microseconds &mdash; re-scoring 500,000 comments in 0.11&nbsp;seconds whenever rules change. <span class="figure-hint">(Click animation to zoom)</span>
+            </p>
+          </div>
+        </div>
+      </section>
 
       <!-- ================================================================ -->
       <!-- SECTION 1: STORYBOARD & VOICEOVER                                -->
@@ -423,7 +502,7 @@
       <section id="storyboard" class="paper-section">
         <h2>1. Beat-by-Beat Storyboard &amp; Voiceover Script</h2>
         <p class="section-lead">
-          Each beat pairs the exact spoken voiceover with on-screen kinetic text callouts and publication figures from the paper. Click any visual cue thumbnail to inspect it at full resolution.
+          Each beat pairs the exact 224-word spoken voiceover with plain-English on-screen callouts and crisp video visuals (4 essential charts + 2 animated explainer GIFs). Click any visual to inspect it at full resolution.
         </p>
 
         <ol class="storyboard-list">
@@ -444,15 +523,15 @@
               <div class="visual-cue">
                 <div class="callout-box">
                   <strong>On-Screen Text Callout</strong>
-                  <code>Q = 40</code> policy checks &rarr; <strong>42&ndash;105 s / comment</strong> on CPU (Gemma&nbsp;4&nbsp;E2B). Hard cut to the flat <code>265 ms</code> line.
+                  <strong>40 policy checks</strong> on 1 comment &rarr; <strong>41.6&ndash;105.5 seconds</strong> on CPU (2B language model). Hard cut to <strong>0.27 seconds</strong> cold &mdash; and <strong>1 microsecond</strong> cached.
                 </div>
                 <div class="cue-thumbs">
-                  <button type="button" class="figure-frame cue-thumb" data-full-src="figures/fig-4-question-scaling-o1-vs-oq.png" data-caption-title="Beat 1 Visual Cue — O(1) vs O(Q) Multi-Question Latency Scaling (Q = 1 to 40)">
+                  <button type="button" class="figure-frame cue-thumb" data-full-src="figures/video-beat-1-latency-cliff.png" data-caption-title="Beat 1 Visual — Asking 40 Yes/No Policy Questions on One Comment (2 Xeon CPUs)">
                     <picture>
-                      <source srcset="figures/fig-4-question-scaling-o1-vs-oq.webp" type="image/webp">
-                      <img src="figures/fig-4-question-scaling-o1-vs-oq.png" alt="Line chart comparing O(Q) latency cliff of Gemma 4 E2B reaching 41.6 to 105.5 seconds at Q=40 against flat 265 ms EmbeddingGemma 2 Stage-1 latency." width="2200" height="1053" decoding="async">
+                      <source srcset="figures/video-beat-1-latency-cliff.webp" type="image/webp">
+                      <img src="figures/video-beat-1-latency-cliff.png" alt="Horizontal log-scale bar chart comparing time per comment for 40 yes/no policy questions on 2 Xeon CPUs: 2B language model takes 105.5 seconds without cache or 41.6 seconds with prefix cache, cross-encoder takes 3.7 seconds, while Gemma Decision takes 0.27 seconds cold (156x to 396x faster) and 0.000001 seconds cached (1.18 million comments per second)." width="1934" height="995" loading="lazy" decoding="async">
                     </picture>
-                    <span class="cue-caption">Fig. 4: O(Q) cliff vs. flat 265 ms (click to zoom)</span>
+                    <span class="cue-caption">40 policy checks: 2B model latency cliff vs. 0.27s embed-once (click to zoom)</span>
                   </button>
                 </div>
               </div>
@@ -476,18 +555,19 @@
               <div class="visual-cue">
                 <div class="callout-box">
                   <strong>On-Screen Architecture Flow</strong>
-                  <code>Text / Image</code> &rarr; <strong>Stage&nbsp;1</strong> EmbeddingGemma&nbsp;2 (<code>265 ms</code>, <code>260 B</code>) &rarr; <strong>Stage&nbsp;2</strong> Atomic Qs + Vetoes &rarr; <code>C99 CEL</code>.
-                </div>
-                <div class="cue-thumbs">
-                  <button type="button" class="figure-frame cue-thumb" data-full-src="figures/fig-5-fewshot-and-mrl.png" data-caption-title="Beat 2 Visual Cue — Matryoshka 256d int8 Compression (260 B/doc) and Sub-Second Few-Shot Adaptation">
-                    <picture>
-                      <source srcset="figures/fig-5-fewshot-and-mrl.webp" type="image/webp">
-                      <img src="figures/fig-5-fewshot-and-mrl.png" alt="Two-panel chart showing sub-second linear head adaptation versus SetFit and 11.8x Matryoshka 256d int8 cache compression at 260 bytes per document." width="2200" height="865" loading="lazy" decoding="async">
-                    </picture>
-                    <span class="cue-caption">Fig. 5: 260 B/doc MRL compression &amp; fast heads</span>
-                  </button>
+                  <strong>Text or Image</strong> &rarr; <strong>Embed Once</strong> (0.27&nbsp;s, shrunk 12&times; to 260&nbsp;bytes) &rarr; <strong>Simple Yes/No Checks + Vetoes</strong> &rarr; <strong>Compiled Native C Rules</strong>.
                 </div>
               </div>
+            </div>
+            <div class="beat-gifs-wide">
+              <button type="button" class="figure-frame cue-thumb" data-full-src="figures/gif-1-gemma-embedding.gif" data-caption-title="Beat 2 Visual A — How Gemma Embedding Works: Read Once, Map Meaning, Shrink 12× &amp; Cache">
+                <img src="figures/gif-1-gemma-embedding.gif" alt="Animated diagram showing How Gemma Embedding Works: read text or image once in 0.27 seconds on CPU, map into shared meaning space, shrink 768 numbers to 256 8-bit numbers (260 bytes), and cache 500,000 items in 124 MB of memory." width="1100" height="560" loading="lazy" decoding="async">
+                <span class="cue-caption">Animated Explainer 1: How Gemma Embedding Works &mdash; read once, map meaning, shrink 12&times; &amp; cache (click to zoom)</span>
+              </button>
+              <button type="button" class="figure-frame cue-thumb" data-full-src="figures/gif-2-gemma-decision.gif" data-caption-title="Beat 2 Visual B — How Gemma Decision Works: Split Checks, Vetoes &amp; Compiled Native C Rules">
+                <img src="figures/gif-2-gemma-decision.gif" alt="Animated diagram showing How Gemma Decision Works: pull cached 260-byte vector, run four simple yes/no checks with a quoting veto, execute compiled native C rules in 0.22 microseconds to allow a benign quoted slur, and update rules across 500,000 cached comments in 0.11 seconds." width="1100" height="560" loading="lazy" decoding="async">
+                <span class="cue-caption">Animated Explainer 2: How Gemma Decision Works &mdash; split yes/no checks, vetoes &amp; compiled native C rules (click to zoom)</span>
+              </button>
             </div>
           </li>
 
@@ -508,24 +588,17 @@
               <div class="visual-cue">
                 <div class="callout-box">
                   <strong>On-Screen Metric Pops (3 Rapid Cards)</strong>
-                  1) <strong>+71.9 pp</strong> HP-F1 (<code>+39.1 pp</code> @ 10.15% natural; <code>+11.1 pp</code> on E2B)<br>
-                  2) <strong>+16.2 pp</strong> Banking77-10 ZS at <strong>20.3&times;</strong> smaller disk<br>
-                  3) Linear heads vs. XGBoost: <strong>12&times;&ndash;105.8&times;</strong> faster Stage-2
+                  1) <strong>+72 pts</strong> at 95% precision (<strong>+39 pts</strong> at real 10% toxic rate; <strong>+11 pts</strong> even on a 2B model)<br>
+                  2) <strong>270M embedding</strong> beats 2B model on zero-shot routing by <strong>+16 pts</strong> at <strong>20&times;</strong> smaller disk<br>
+                  3) Simple linear heads beat boosted trees <strong>12&times;&ndash;106&times;</strong> faster on CPU
                 </div>
                 <div class="cue-thumbs">
-                  <button type="button" class="figure-frame cue-thumb" data-full-src="figures/fig-2-factorial-operating-points.png" data-caption-title="Beat 3 Visual Cue A — 2x2 Factorial Study: Atomic Decomposition + CEL Rescues High-Precision F1 Across Backbones">
+                  <button type="button" class="figure-frame cue-thumb" data-full-src="figures/video-beat-3-three-wins.png" data-caption-title="Beat 3 Visual — Three Surprising Wins Across 534 Experiments (2 Xeon CPUs)">
                     <picture>
-                      <source srcset="figures/fig-2-factorial-operating-points.webp" type="image/webp">
-                      <img src="figures/fig-2-factorial-operating-points.png" alt="Grouped bar chart showing atomic decomposition plus CEL lifting high-precision F1 by +71.9 pp on EmbeddingGemma 2 and +11.1 pp on Gemma 4 E2B." width="2200" height="757" loading="lazy" decoding="async">
+                      <source srcset="figures/video-beat-3-three-wins.webp" type="image/webp">
+                      <img src="figures/video-beat-3-three-wins.png" alt="Three-panel summary chart across 534 CPU experiments: (1) split rules lift 95%-precision moderation F1 from 8% to 80% (+72 points, +39 points at real 10% toxic rate) and lift a 2B language model from 77% to 88% (+11 points); (2) a 270M embedding model (157 MB disk) beats a 2B language model (3.2 GB disk) 95.8% vs 79.5% (+16 points) on zero-shot banking routing; (3) simple linear heads run 19x to 106x faster than boosted trees on CPU." width="2197" height="949" loading="lazy" decoding="async">
                     </picture>
-                    <span class="cue-caption">Fig. 2: +72 pp EG2 &amp; +11 pp E2B</span>
-                  </button>
-                  <button type="button" class="figure-frame cue-thumb" data-full-src="figures/fig-10-scale-linear-vs-xgb-crossover.png" data-caption-title="Beat 3 Visual Cue B — Linear Heads vs. XGBoost Universal N/D Crossover and 12x–105.8x Speedup">
-                    <picture>
-                      <source srcset="figures/fig-10-scale-linear-vs-xgb-crossover.webp" type="image/webp">
-                      <img src="figures/fig-10-scale-linear-vs-xgb-crossover.png" alt="Scatter and speedup plot showing linear heads beating XGBoost at low N/D and staying 12x to 105.8x faster at Stage-2 inference." width="2200" height="834" loading="lazy" decoding="async">
-                    </picture>
-                    <span class="cue-caption">Fig. 10: Linear vs. XGBoost (12&ndash;105&times;)</span>
+                    <span class="cue-caption">Three surprising wins: 95% precision, 270M routing &amp; linear CPU speed (click to zoom)</span>
                   </button>
                 </div>
               </div>
@@ -549,16 +622,16 @@
               <div class="visual-cue">
                 <div class="callout-box">
                   <strong>On-Screen Scale Ticker</strong>
-                  <code>500,000 docs</code> on 2 Xeon vCPUs: <strong>109.9 ms</strong> (<code>4.55M docs/s</code>) in <strong>124.0 MiB</strong>.<br>
-                  <code>R = 100</code> policy edits &rarr; <strong>3,828&times;&ndash;5,586&times;</strong> less compute.
+                  <strong>500,000 cached comments</strong> on 2 Xeon CPUs: scored in <strong>110 ms</strong> (4.55M/sec) inside <strong>124 MB</strong> of memory.<br>
+                  <strong>100 policy edits</strong> &rarr; <strong>3,828&times;&ndash;5,586&times;</strong> less compute than re-running a 2B language model.
                 </div>
                 <div class="cue-thumbs">
-                  <button type="button" class="figure-frame cue-thumb" data-full-src="figures/fig-9-scale-corpus-stress-amortization.png" data-caption-title="Beat 4 Visual Cue — N=500,000 Corpus Stress Test, 124 MiB Cache Footprint, and R=100 Policy Amortization">
+                  <button type="button" class="figure-frame cue-thumb" data-full-src="figures/video-beat-4-scale-payoff.png" data-caption-title="Beat 4 Visual — Why Caching Changes the Economics at Real Scale (2 Xeon CPUs)">
                     <picture>
-                      <source srcset="figures/fig-9-scale-corpus-stress-amortization.webp" type="image/webp">
-                      <img src="figures/fig-9-scale-corpus-stress-amortization.png" alt="Three-panel systems chart showing 500,000-document Stage-2 scoring in 110 ms, 124 MiB 256d int8 cache size, and 3,828x to 5,586x compute savings over 100 policy revisions." width="2200" height="692" loading="lazy" decoding="async">
+                      <source srcset="figures/video-beat-4-scale-payoff.webp" type="image/webp">
+                      <img src="figures/video-beat-4-scale-payoff.png" alt="Two-panel real-scale CPU chart: (left) scoring 500,000 cached comments takes 73 ms for a single linear rule or 110 ms (4.55M/sec) for 8 compiled rules versus 1,582 ms for boosted trees, with all 500,000 compressed vectors fitting in 124 MB of RAM; (right) across 100 policy edits on 160,000 comments, Gemma Decision uses 11.5 CPU hours versus 44,159 hours for a prefix-cached 2B language model (3,828x less compute, and 5,586x less on 54,000 emotion posts)." width="2210" height="982" loading="lazy" decoding="async">
                     </picture>
-                    <span class="cue-caption">Fig. 9: 500k docs in 110 ms &amp; 100-edit amortization</span>
+                    <span class="cue-caption">Real-scale payoff: 500k cached comments in 110 ms &amp; 100 policy edits (click to zoom)</span>
                   </button>
                 </div>
               </div>
@@ -582,16 +655,16 @@
               <div class="visual-cue">
                 <div class="callout-box">
                   <strong>On-Screen End Card</strong>
-                  <strong>Skip for:</strong> 1D English sentiment (SST-2) &middot; 100k+ keyword labels (TF-IDF).<br>
+                  <strong>Skip for:</strong> simple positive/negative English reviews, or 100,000+ clean keyword labels.<br>
                   <strong>Code &amp; Paper:</strong> <code>github.com/davidpham87/gemma-decision</code>
                 </div>
                 <div class="cue-thumbs">
-                  <button type="button" class="figure-frame cue-thumb" data-full-src="figures/fig-7-scale-learning-curves-all6.png" data-caption-title="Beat 5 Visual Cue — Full-Scale Learning Curves Across All 6 Tasks (Including SST-2 and 100k+ TF-IDF Scaling)">
+                  <button type="button" class="figure-frame cue-thumb" data-full-src="figures/video-beat-5-when-to-use.png" data-caption-title="Beat 5 Visual — Honest Builder's Cheat Sheet: When to Skip vs. Use Gemma Decision">
                     <picture>
-                      <source srcset="figures/fig-7-scale-learning-curves-all6.webp" type="image/webp">
-                      <img src="figures/fig-7-scale-learning-curves-all6.png" alt="Six-panel learning curve figure across SST-2, Banking77, AG News, GoEmotions, and Jigsaw showing few-shot dominance and where 100k-row TF-IDF catches up." width="2200" height="1340" loading="lazy" decoding="async">
+                      <source srcset="figures/video-beat-5-when-to-use.webp" type="image/webp">
+                      <img src="figures/video-beat-5-when-to-use.png" alt="Two-column builder's cheat sheet comparing when to skip Gemma Decision (simple positive/negative English reviews, 100,000+ keyword labels where word-count classifiers hit 93% on news and 81% on moderation, or speed-free offline labeling) versus when to use it (evolving policies and thresholds, strict 95%+ precision, scarce 0 to 500 labels, and fast auditable CPU decisions at 500,000 comments in 0.11 seconds)." width="1844" height="890" loading="lazy" decoding="async">
                     </picture>
-                    <span class="cue-caption">Fig. 7: Full learning curves &amp; honest trade-offs</span>
+                    <span class="cue-caption">Honest builder&rsquo;s cheat sheet: when to skip vs. use Gemma Decision (click to zoom)</span>
                   </button>
                 </div>
               </div>
@@ -736,14 +809,14 @@
     <div class="lightbox-header">
       <p id="lightbox-title" class="lightbox-title">Figure</p>
       <div class="lightbox-actions">
-        <a id="lightbox-full-link" href="#" target="_blank" rel="noopener" class="toolbar-btn">Open PNG</a>
+        <a id="lightbox-full-link" href="#" target="_blank" rel="noopener" class="toolbar-btn">Open Image</a>
         <form method="dialog" class="inline-form">
           <button type="submit" class="toolbar-btn">Close</button>
         </form>
       </div>
     </div>
     <div class="lightbox-img-wrap">
-      <img id="lightbox-img" src="figures/fig-4-question-scaling-o1-vs-oq.png" alt="" width="2200" height="1053" loading="lazy" decoding="async">
+      <img id="lightbox-img" src="figures/video-beat-1-latency-cliff.png" alt="" width="1934" height="995" fetchpriority="low" loading="lazy" decoding="async">
     </div>
   </dialog>
 
