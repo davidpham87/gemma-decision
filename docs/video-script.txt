@@ -1,0 +1,146 @@
+================================================================================
+gemma-decision — 90-Second Short Video Script & Teleprompter Pack (210 WPM)
+================================================================================
+Title:       Embed Once, Decide in Sub-Microseconds (gemma-decision in 90s)
+Style:       Rapid-fire satirical explainer (John Oliver cadence & energy)
+Duration:    1:30 (90 seconds)
+Word Count:  315 spoken words (exact across all 5 beats)
+Target Pace: 210.0 WPM (207–213 WPM per beat)
+Visuals:     6 Visuals — 4 Plain-English Charts + 2 Animated Explainer GIFs
+Main Paper:  https://davidpham87.github.io/gemma-decision/
+GitHub Repo: https://github.com/davidpham87/gemma-decision
+================================================================================
+
+
+--------------------------------------------------------------------------------
+PART 1: CLEAN TELEPROMPTER SCRIPT (SPOKEN VOICEOVER ONLY — 315 WORDS · 210 WPM)
+--------------------------------------------------------------------------------
+
+[0:00–0:09]
+Right now, asking a 2B language model forty yes-or-no policy questions about a single comment takes 42 to 105 seconds on a CPU. That's not content moderation — that's a hostage negotiation!
+
+[0:09–0:28]
+Why on earth are we making a giant chatbot re-read the same furious paragraph forty times like an exhausted waiter checking whether the soup has gluten, nuts, dairy, or feelings? With gemma-decision, you embed each text or image once — 265 milliseconds flat, shrunk down to 260 bytes, smaller than a single petty tweet — split messy rules into simple yes-or-no checks plus vetoes, and compile straight to C99.
+
+[0:28–0:52]
+Across 534 runs, three results made us genuinely laugh out loud. First: one vague "is this toxic?" prompt at 95% precision scored 8%. Eight! A coin flip with a concussion beats that. Splitting it into small checks plus vetoes jumped it 72 points — 39 points at real 10% toxicity — and lifted Gemma 4 E2B by 11 points. Second: on routing, our 270M encoder beat Gemma 4 E2B zero-shot by 16 points at 20x less disk. Third: simple linear heads smoked XGBoost 12x to 105x faster!
+
+[0:52–1:12]
+And here's where your cloud bill starts weeping actual tears of joy. On two ordinary Xeon CPUs, half a million cached documents score in 110 milliseconds inside just 124 megabytes of RAM — basically three over-engineered Slack tabs. Tweak your policy a hundred times, tighten a threshold, or add a veto, and re-scoring takes milliseconds: 3,800x to 5,500x less compute than forcing an LLM through five straight CPU-years of busywork!
+
+[1:12–1:30]
+Now, should you hurl this at literally every problem on Earth? God, no! Please calm down! Skip it for simple positive-or-negative English reviews, or if you're already sitting on 100,000 clean keyword labels where boring old TF-IDF happily dominates. Use it when rules keep shifting, false alarms hurt, and you want sub-microsecond CPU decisions. Read the paper and grab the code on GitHub!
+
+
+--------------------------------------------------------------------------------
+PART 2: BEAT-BY-BEAT STORYBOARD & VISUAL CUES
+--------------------------------------------------------------------------------
+
+BEAT 1 | 0:00–0:09 (9s | 31 words | 207 WPM) — The Hook: The 40-Question Hostage Negotiation
+  VOICEOVER:
+    "Right now, asking a 2B language model forty yes-or-no policy questions
+    about a single comment takes 42 to 105 seconds on a CPU. That's not
+    content moderation — that's a hostage negotiation!"
+  ON-SCREEN CALLOUT:
+    40 policy checks on 1 comment -> 41.6–105.5 seconds on CPU (2B language model).
+    Hard cut to 0.27 seconds cold — and 1 microsecond cached.
+  VISUAL ASSET:
+    figures/video-beat-1-latency-cliff.webp (.png) [1934x995] — Plain-English
+    latency comparison across 40 yes/no policy checks on 2 Xeon CPUs.
+
+BEAT 2 | 0:09–0:28 (19s | 67 words | 212 WPM) — The Core Idea: Stop Re-Reading the Soup
+  VOICEOVER:
+    "Why on earth are we making a giant chatbot re-read the same furious
+    paragraph forty times like an exhausted waiter checking whether the soup
+    has gluten, nuts, dairy, or feelings? With gemma-decision, you embed each
+    text or image once — 265 milliseconds flat, shrunk down to 260 bytes,
+    smaller than a single petty tweet — split messy rules into simple
+    yes-or-no checks plus vetoes, and compile straight to C99."
+  ON-SCREEN CALLOUT:
+    Text or Image -> Embed Once (0.27s, shrunk 12x to 260 bytes)
+    -> Simple Yes/No Checks + Vetoes -> Compiled Native C Rules.
+  VISUAL ASSETS (ANIMATED EXPLAINER GIFS):
+    figures/gif-1-gemma-embedding.gif [1100x560, animated, 10.2s loop] —
+    How Gemma Embedding Works: read once, map meaning, shrink 12x & cache.
+    figures/gif-2-gemma-decision.gif [1100x560, animated, 10.8s loop] —
+    How Gemma Decision Works: split yes/no checks + vetoes + compiled native C rules.
+
+BEAT 3 | 0:28–0:52 (24s | 85 words | 213 WPM) — Three Results That Made Us Laugh Out Loud
+  VOICEOVER:
+    "Across 534 runs, three results made us genuinely laugh out loud. First:
+    one vague 'is this toxic?' prompt at 95% precision scored 8%. Eight! A
+    coin flip with a concussion beats that. Splitting it into small checks
+    plus vetoes jumped it 72 points — 39 points at real 10% toxicity — and
+    lifted Gemma 4 E2B by 11 points. Second: on routing, our 270M encoder
+    beat Gemma 4 E2B zero-shot by 16 points at 20x less disk. Third: simple
+    linear heads smoked XGBoost 12x to 105x faster!"
+  ON-SCREEN CALLOUT:
+    1) +72 pts at 95% precision (+39 pts at real 10% toxic rate; +11 pts on 2B model)
+    2) 270M embedding beats 2B model on zero-shot routing by +16 pts at 20x smaller disk
+    3) Simple linear heads beat boosted trees 12x–106x faster on CPU
+  VISUAL ASSET:
+    figures/video-beat-3-three-wins.webp (.png) [2197x949] — Three surprising
+    wins across 534 CPU experiments: 95% precision, routing & linear CPU speed.
+
+BEAT 4 | 0:52–1:12 (20s | 69 words | 207 WPM) — The Scale Payoff: Tears of Joy on Your Cloud Bill
+  VOICEOVER:
+    "And here's where your cloud bill starts weeping actual tears of joy. On
+    two ordinary Xeon CPUs, half a million cached documents score in 110
+    milliseconds inside just 124 megabytes of RAM — basically three
+    over-engineered Slack tabs. Tweak your policy a hundred times, tighten a
+    threshold, or add a veto, and re-scoring takes milliseconds: 3,800x to
+    5,500x less compute than forcing an LLM through five straight CPU-years
+    of busywork!"
+  ON-SCREEN CALLOUT:
+    500,000 cached comments on 2 Xeon CPUs: scored in 110 ms (4.55M/sec) inside 124 MB memory
+    100 policy edits -> 3,828x–5,586x less compute than re-running a 2B language model
+  VISUAL ASSET:
+    figures/video-beat-4-scale-payoff.webp (.png) [2210x982] — Real-scale CPU
+    payoff: 500,000 cached comments in 110 ms and 100 policy edits amortization.
+
+BEAT 5 | 1:12–1:30 (18s | 63 words | 210 WPM) — Please Calm Down: The Honest Caveat & Sign-Off
+  VOICEOVER:
+    "Now, should you hurl this at literally every problem on Earth? God, no!
+    Please calm down! Skip it for simple positive-or-negative English
+    reviews, or if you're already sitting on 100,000 clean keyword labels
+    where boring old TF-IDF happily dominates. Use it when rules keep
+    shifting, false alarms hurt, and you want sub-microsecond CPU decisions.
+    Read the paper and grab the code on GitHub!"
+  ON-SCREEN CALLOUT:
+    Skip for: simple positive/negative English reviews, or 100,000+ clean keyword labels
+    Code & Paper: github.com/davidpham87/gemma-decision
+  VISUAL ASSET:
+    figures/video-beat-5-when-to-use.webp (.png) [1844x890] — Honest builder's
+    cheat sheet: when to skip vs. use Gemma Decision.
+
+
+--------------------------------------------------------------------------------
+PART 3: QUICK FACT-CHECK REFERENCE (ALL NUMBERS VERIFIED FROM PAPER)
+--------------------------------------------------------------------------------
+- 42 to 105 s on CPU (Q=40): Gemma 4 E2B median latency 41,646 ms (KV-cached
+  --swa-full) to 105,517 ms (uncached) on Jigsaw 2000, 2x Intel Xeon vCPUs.
+- 265 ms flat / 260 B in 256d int8: EmbeddingGemma 2 ONNX Q4 Cold Stage-1 is
+  264.8 ms (Q=1) to 266.2 ms (Q=40); Matryoshka 256d int8 is 260 B/doc
+  (11.815x smaller than 3,072 B/doc 768d fp32).
+- 534 runs: 219 core locked benchmarks + 315 full-size scale runs across
+  422,537 clean rows + N=500,000 corpus stress test.
+- 8% -> 80% (+72 pts; +39 pts natural 10%): Jigsaw 2000 HP-F1 7.7% -> 79.5%
+  (+71.9 pp, p_Holm=7.50e-6); Natural 10.15% Jigsaw (N_test=4,000) 30.6% ->
+  69.7% (+39.1 pp, p_Holm=5.82e-21).
+- +11 pts on Gemma 4 E2B: Jigsaw 2000 HP-F1 77.1% -> 88.2% (+11.1 pp, p=0.002).
+- +16 pts intent routing at 20x less disk: Banking77-10 zero-shot 95.8% vs
+  79.5% (+16.2 pp, p_Holm=2.44e-15); LiteRT-LM 270M is 157.0 MiB vs Gemma 4
+  E2B Q4_0 3,194 MiB (20.3x smaller; ONNX Q4 is 197.1 MiB, 16.2x smaller).
+- Linear heads beat XGBoost 12x to 105x faster: Dominate for N_train/D <= 4
+  (+2.2 to +17.5 pp, Holm-sig.), parity past N/D >= 10, at 12x–59x (core) up
+  to 105.8x (full Banking77-77 BGE) faster Stage-2.
+- 500k docs in 110 ms / 124 MB RAM cache: 109.9 ms (4.55M docs/s) for 256d
+  pre-dequantized 8Q+C99 CEL (73.1 ms single linear 768d); 124.0 MiB cache
+  footprint for 500,000 docs in 256d int8.
+- 100 policy edits = 3,800x to 5,500x less compute (5 CPU-years): Re-scoring
+  full corpora takes 92.6 ms (159,571 Jigsaw) or 27.5 ms (54,263 GoEmotions).
+  Over R = 100 revisions: 11.54 h vs 44,159.3 h (~5.04 CPU-years, 3,828x) on
+  Jigsaw, and 1.29 h vs 7,214.5 h (5,586x) on GoEmotions vs Gemma 4 E2B Decomp.
+- Caveats: SST-2 decomposition gives -1.8 pp (n.s., p=0.24) and calibrated
+  Gemma 4 E2B leads SST-2; at 118k–139.6k labels, TF-IDF+LinearSVC hits 92.82%
+  on AG News (+4.16 pp vs EG2 5k) and 81.11% on Jigsaw (n.s.).

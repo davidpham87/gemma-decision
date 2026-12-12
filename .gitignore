@@ -22,3 +22,13 @@ __pycache__/
 build/
 dist/
 .pytest_cache/
+
+# Paper evaluation heavy local artifacts (venvs, GGUF/ONNX weights, caches, raw data)
+paper_eval/.venv/
+paper_eval/models/
+paper_eval/caches/
+paper_eval/data/
+paper_eval/scale_analysis/caches/
+paper_eval/scale_analysis/data/
+*.gguf
+*.parquet

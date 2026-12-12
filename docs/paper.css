@@ -1,0 +1,952 @@
+/*
+ * Supplemental stylesheet for the gemma-decision HTML paper.
+ * Built cleanly on top of LaTeX.css (v1.14.0) with system-aware dark mode,
+ * accessible scrollable booktabs tables, responsive figure zoom dialog,
+ * and print-ready layout rules.
+ */
+
+:root {
+  color-scheme: light dark;
+  --accent-color: hsl(214, 65%, 36%);
+  --cta-bg: hsl(214, 65%, 30%);
+  --cta-fg: #ffffff;
+  --muted-color: hsl(0, 0%, 38%);
+  --surface-subtle: hsl(210, 22%, 95%);
+  --surface-border: hsl(210, 14%, 82%);
+  --row-highlight: hsl(210, 40%, 94%);
+  --shadow-soft: 0 2px 10px rgba(0, 0, 0, 0.08);
+  --table-font-size: 0.82rem;
+}
+
+/* Reflect explicit <meta name="color-scheme"> override in CSS */
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+/* Dark theme variables when OS prefers dark (and not pinned light) */
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
+    --body-color: hsl(0, 0%, 88%);
+    --body-bg-color: hsl(220, 10%, 13%);
+    --link-visited: hsl(196, 80%, 74%);
+    --link-focus-outline: hsl(215, 78%, 70%);
+    --pre-bg-color: hsl(220, 10%, 19%);
+    --kbd-bg-color: hsl(220, 10%, 16%);
+    --kbd-border-color: hsl(210, 8%, 45%);
+    --table-border-color: hsl(0, 0%, 82%);
+    --sidenote-target-border-color: hsl(0, 0%, 55%);
+    --footnotes-border-color: hsl(0, 0%, 55%);
+    --proof-symbol-filter: invert(80%);
+    --accent-color: hsl(204, 78%, 72%);
+    --cta-bg: hsl(204, 78%, 72%);
+    --cta-fg: hsl(220, 18%, 11%);
+    --muted-color: hsl(0, 0%, 68%);
+    --surface-subtle: hsl(220, 10%, 18%);
+    --surface-border: hsl(220, 10%, 30%);
+    --row-highlight: hsl(214, 24%, 22%);
+    --shadow-soft: 0 2px 14px rgba(0, 0, 0, 0.4);
+  }
+}
+
+/* Explicit dark pin regardless of OS preference */
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  --body-color: hsl(0, 0%, 88%);
+  --body-bg-color: hsl(220, 10%, 13%);
+  --link-visited: hsl(196, 80%, 74%);
+  --link-focus-outline: hsl(215, 78%, 70%);
+  --pre-bg-color: hsl(220, 10%, 19%);
+  --kbd-bg-color: hsl(220, 10%, 16%);
+  --kbd-border-color: hsl(210, 8%, 45%);
+  --table-border-color: hsl(0, 0%, 82%);
+  --sidenote-target-border-color: hsl(0, 0%, 55%);
+  --footnotes-border-color: hsl(0, 0%, 55%);
+  --proof-symbol-filter: invert(80%);
+  --accent-color: hsl(204, 78%, 72%);
+  --cta-bg: hsl(204, 78%, 72%);
+  --cta-fg: hsl(220, 18%, 11%);
+  --muted-color: hsl(0, 0%, 68%);
+  --surface-subtle: hsl(220, 10%, 18%);
+  --surface-border: hsl(220, 10%, 30%);
+  --row-highlight: hsl(214, 24%, 22%);
+  --shadow-soft: 0 2px 14px rgba(0, 0, 0, 0.4);
+}
+
+/* Comfortable arXiv-like measure with room for tables & multi-panel figures */
+html {
+  overflow-x: clip;
+}
+
+body {
+  max-width: 90ch;
+  padding: 1.5rem 1.5rem 4rem;
+  overflow-x: clip;
+  counter-reset: theorem definition sidenote-counter figcaption caption;
+}
+
+/* Visually hidden utility (accessible skip link & SR text) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus-visible {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 1000;
+  padding: 0.5rem 0.9rem;
+  background: var(--body-bg-color);
+  color: var(--body-color);
+  border: 2px solid var(--link-focus-outline);
+  border-radius: 3px;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+/* Accessible focus indicators */
+:where(a:any-link, button, summary, [tabindex="0"]):focus-visible {
+  outline: 2.5px solid var(--link-focus-outline);
+  outline-offset: 2px;
+}
+
+/* Subtle academic top utility bar */
+.paper-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding-bottom: 0.8rem;
+  margin-bottom: 1.75rem;
+  border-bottom: 1px solid var(--surface-border);
+  font-size: 0.88rem;
+  color: var(--muted-color);
+}
+
+.paper-toolbar-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.1rem;
+}
+
+.paper-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.toolbar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-block-size: 2rem;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.82rem;
+  color: var(--body-color);
+  background: var(--surface-subtle);
+  border: 1px solid var(--surface-border);
+  border-radius: 3px;
+  cursor: pointer;
+  line-height: 1.2;
+}
+
+.toolbar-btn:hover {
+  border-color: var(--body-color);
+}
+
+/* Two-state theme button icon/label branching without JS reliance */
+.theme-toggle .label-to-light {
+  display: none;
+}
+.theme-toggle .label-to-dark {
+  display: inline;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-toggle .label-to-dark {
+    display: none;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-toggle .label-to-light {
+    display: inline;
+  }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-toggle .label-to-dark {
+  display: none;
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-toggle .label-to-light {
+  display: inline;
+}
+
+/* Paper Title Block */
+header.paper-header {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+header.paper-header h1 {
+  font-size: clamp(1.7rem, 3.2vw, 2.3rem);
+  line-height: 1.25;
+  margin-bottom: 0.85rem;
+  text-align: center;
+  hyphens: none;
+}
+
+.author-block {
+  margin: 0.6rem 0 0.4rem;
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+.author-meta {
+  font-size: 0.9rem;
+  color: var(--muted-color);
+  margin-top: 0.25rem;
+}
+
+.paper-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem 0.9rem;
+  margin-top: 0.9rem;
+  font-size: 0.85rem;
+}
+
+.paper-badges a {
+  text-decoration: none;
+  border-bottom: 1px dotted currentColor;
+}
+
+/* Abstract formatting */
+.abstract {
+  margin: 1.75rem auto 1.5rem;
+  max-width: 74ch;
+  font-size: 0.96rem;
+  line-height: 1.65;
+}
+
+.abstract h2 {
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+}
+
+.abstract p {
+  text-align: justify;
+  margin-top: 0.4rem;
+}
+
+/* Ruled 4-metric headline strip (LaTeX booktabs aesthetic) */
+.metric-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem 1rem;
+  margin: 1.5rem 0 1.75rem;
+  padding: 0.85rem 0.5rem;
+  border-top: var(--border-width-thick) solid var(--table-border-color);
+  border-bottom: var(--border-width-thick) solid var(--table-border-color);
+  text-align: center;
+}
+
+.metric-item strong {
+  display: block;
+  font-size: 1.18rem;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+.metric-item span {
+  display: block;
+  font-size: 0.78rem;
+  line-height: 1.3;
+  color: var(--muted-color);
+  margin-top: 0.2rem;
+}
+
+@media (max-width: 680px) {
+  .metric-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Table of Contents */
+nav.toc {
+  margin: 1.5rem 0 2rem;
+  padding: 1rem 1.25rem;
+  background: var(--surface-subtle);
+  border: 1px solid var(--surface-border);
+  border-radius: 3px;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+nav.toc h2 {
+  font-size: 1.05rem;
+  margin: 0 0 0.5rem;
+}
+
+nav.toc > ol {
+  columns: 2;
+  column-gap: 2rem;
+  padding-left: 0.25rem;
+  margin: 0;
+}
+
+nav.toc ol > li {
+  break-inside: avoid;
+  margin-bottom: 0.2rem;
+}
+
+nav.toc a {
+  text-decoration: none;
+}
+
+nav.toc a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 720px) {
+  nav.toc > ol {
+    columns: 1;
+  }
+}
+
+/* Section numbering & hierarchy */
+main article {
+  counter-reset: section;
+}
+
+section.paper-section {
+  margin-top: 2.25rem;
+}
+
+section.paper-section > h2 {
+  font-size: 1.48rem;
+  line-height: 1.3;
+  margin-top: 2.5rem;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--surface-border);
+}
+
+section.paper-section > h3 {
+  font-size: 1.18rem;
+  line-height: 1.35;
+  margin-top: 1.75rem;
+  margin-bottom: 0.5rem;
+}
+
+/* Paragraph & list clarity */
+main p {
+  margin-top: 0.85rem;
+  text-align: left;
+  text-wrap: pretty;
+}
+
+main ul,
+main ol {
+  margin-top: 0.65rem;
+  padding-left: 1.5rem;
+}
+
+main li {
+  margin-bottom: 0.45rem;
+}
+
+/* Theorem / Observation / Definition callouts */
+.definition,
+.theorem,
+.lemma {
+  padding: 0.75rem 1rem;
+  margin: 1.25rem 0;
+  background: var(--surface-subtle);
+  border-left: 3px solid var(--table-border-color);
+  border-radius: 0 3px 3px 0;
+}
+
+/* Equations */
+.equation-block {
+  overflow-x: auto;
+  padding: 0.35rem 0;
+  margin: 0.9rem 0;
+  text-align: center;
+}
+
+/* Accessible scrollable booktabs tables */
+.scroll-wrapper {
+  overflow-x: auto;
+  margin: 1.4rem 0;
+  padding-bottom: 0.2rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+.scroll-wrapper > table {
+  width: 100%;
+  font-size: var(--table-font-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.scroll-wrapper > table > caption {
+  position: sticky;
+  left: 0;
+  max-width: min(84ch, calc(100vw - 3rem));
+  white-space: normal;
+  padding: 0 0 0.45rem;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.scroll-wrapper > table th,
+.scroll-wrapper > table td {
+  padding: 0.36rem 0.48rem;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.scroll-wrapper > table.wrap-text th,
+.scroll-wrapper > table.wrap-text td {
+  white-space: normal;
+}
+
+.scroll-wrapper > table.wrap-text td:first-child,
+.scroll-wrapper > table.wrap-text th:first-child {
+  white-space: nowrap;
+}
+
+table tr.group-row td,
+table tr.group-row th {
+  font-style: italic;
+  font-weight: bold;
+  background: var(--surface-subtle);
+  border-top: 1px solid var(--surface-border);
+  border-bottom: 1px solid var(--surface-border);
+  text-align: left !important;
+  padding-top: 0.42rem;
+  padding-bottom: 0.42rem;
+}
+
+table tr.highlight-row {
+  background: var(--row-highlight);
+}
+
+table tr.midrule-top td,
+table tr.midrule-top th {
+  border-top: var(--border-width-thin) solid var(--table-border-color);
+}
+
+.ci {
+  font-size: 0.78em;
+  color: var(--muted-color);
+}
+
+.table-note {
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--muted-color);
+  margin-top: -0.9rem;
+  margin-bottom: 1.25rem;
+  text-align: left;
+}
+
+/* Figures with white paper plate for crisp dark-mode contrast + click-to-zoom */
+figure.paper-figure {
+  margin: 1.75rem 0;
+  text-align: center;
+}
+
+.figure-frame {
+  display: block;
+  width: 100%;
+  padding: 0.5rem;
+  background: #ffffff;
+  border: 1px solid var(--surface-border);
+  border-radius: 3px;
+  cursor: zoom-in;
+  transition: box-shadow 0.15s ease;
+}
+
+.figure-frame:hover {
+  box-shadow: var(--shadow-soft);
+}
+
+.figure-frame img {
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+figure.paper-figure figcaption {
+  margin-top: 0.55rem;
+  text-align: justify;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--body-color);
+}
+
+.figure-hint {
+  display: inline;
+  font-size: 0.82em;
+  color: var(--muted-color);
+  margin-left: 0.25rem;
+}
+
+/* Native modal lightbox dialog for full-resolution figure inspection */
+dialog.figure-lightbox {
+  max-width: min(96vw, 1500px);
+  max-height: 94vh;
+  width: fit-content;
+  padding: 0.85rem;
+  border: 1px solid var(--surface-border);
+  border-radius: 5px;
+  background: var(--body-bg-color);
+  color: var(--body-color);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+}
+
+dialog.figure-lightbox::backdrop {
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(2px);
+}
+
+.lightbox-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.6rem;
+}
+
+.lightbox-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.inline-form {
+  display: inline;
+  margin: 0;
+}
+
+.lightbox-title {
+  font-size: 0.9rem;
+  font-weight: bold;
+  margin: 0;
+}
+
+.lightbox-img-wrap {
+  background: #ffffff;
+  padding: 0.5rem;
+  border-radius: 3px;
+  overflow: auto;
+  max-height: 78vh;
+}
+
+.lightbox-img-wrap img {
+  max-width: 100%;
+  max-height: 75vh;
+  width: auto;
+  height: auto;
+  margin: 0 auto;
+}
+
+/* Code blocks & BibTeX (do not use <figure> so figure counter stays clean) */
+.code-block-wrap {
+  margin: 1rem 0 1.4rem;
+}
+
+.code-block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.35rem;
+  font-size: 0.85rem;
+  color: var(--muted-color);
+}
+
+.copy-status {
+  font-size: 0.8rem;
+  color: var(--accent-color);
+  margin-left: 0.5rem;
+}
+
+/* LaTeX table download grid */
+.tex-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 0.55rem;
+  list-style: none;
+  padding-left: 0;
+  margin: 0.9rem 0 1.4rem;
+}
+
+.tex-grid li {
+  min-width: 0;
+}
+
+.tex-grid li a {
+  display: block;
+  padding: 0.45rem 0.65rem;
+  background: var(--surface-subtle);
+  border: 1px solid var(--surface-border);
+  border-radius: 3px;
+  font-size: 0.84rem;
+  text-decoration: none;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.tex-grid li a code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.tex-grid li a:hover {
+  border-color: var(--body-color);
+  text-decoration: underline;
+}
+
+/* References */
+ol.references {
+  font-size: 0.88rem;
+  line-height: 1.55;
+  padding-left: 1.75rem;
+}
+
+ol.references li {
+  margin-bottom: 0.5rem;
+  text-align: left;
+}
+
+/* Prominent CTA pill for the 90s Video Script */
+.toolbar-cta,
+.badge-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.72rem;
+  border-radius: 999px;
+  background: var(--cta-bg);
+  color: var(--cta-fg) !important;
+  font-weight: 700;
+  font-size: 0.82rem;
+  line-height: 1.3;
+  text-decoration: none !important;
+  border: 1px solid transparent !important;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.toolbar-cta:hover,
+.badge-cta:hover {
+  opacity: 0.9;
+}
+
+/* Subtitle under main H1 */
+.paper-subtitle {
+  max-width: 68ch;
+  margin: 0.2rem auto 0.85rem;
+  font-size: 1.02rem;
+  line-height: 1.45;
+  font-style: italic;
+  color: var(--muted-color);
+  text-align: center;
+}
+
+/* Plain-English TL;DR ("The 30-Second Idea") */
+.tldr-box {
+  margin: 1.6rem auto 1.5rem;
+  padding: 1.1rem 1.35rem;
+  background: var(--surface-subtle);
+  border-left: 4px solid var(--accent-color);
+  border-top: 1px solid var(--surface-border);
+  border-right: 1px solid var(--surface-border);
+  border-bottom: 1px solid var(--surface-border);
+  border-radius: 0 4px 4px 0;
+  font-size: 0.97rem;
+  line-height: 1.65;
+}
+
+.tldr-box h2 {
+  font-size: 0.96rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-color);
+  margin: 0 0 0.45rem;
+}
+
+.tldr-box p {
+  margin-top: 0.5rem;
+  text-align: left;
+}
+
+.tldr-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.1rem;
+  margin-top: 0.85rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--surface-border);
+  font-size: 0.88rem;
+}
+
+/* Two-part Table of Contents (Main Story vs. Technical Appendix) */
+.toc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 2rem;
+}
+
+.toc-group h3 {
+  font-size: 0.86rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted-color);
+  margin: 0 0 0.45rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--surface-border);
+}
+
+.toc-group ol {
+  margin: 0;
+  padding-left: 1.35rem;
+}
+
+.toc-group ol.toc-alpha {
+  list-style-type: upper-alpha;
+}
+
+.toc-group li {
+  margin-bottom: 0.25rem;
+}
+
+@media (max-width: 720px) {
+  .toc-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Concrete worked example box for main-story walkthroughs */
+.example-box {
+  margin: 1.2rem 0;
+  padding: 0.95rem 1.15rem;
+  background: var(--surface-subtle);
+  border: 1px solid var(--surface-border);
+  border-left: 3px solid var(--accent-color);
+  border-radius: 0 4px 4px 0;
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+
+.example-box-title {
+  margin: 0 0 0.4rem;
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--accent-color);
+}
+
+.example-box p {
+  margin-top: 0.45rem;
+}
+
+.example-box pre {
+  margin: 0.55rem 0 0.2rem;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.82rem;
+  overflow-x: auto;
+}
+
+/* Subtle section-end pointer to the Technical Appendix */
+.deep-dive-link {
+  margin-top: 1.1rem;
+  padding: 0.5rem 0.8rem;
+  background: var(--surface-subtle);
+  border-radius: 3px;
+  font-size: 0.86rem;
+  color: var(--muted-color);
+}
+
+.deep-dive-link a {
+  font-weight: 600;
+}
+
+/* Scannable Quick Decision Guide (Section 7) */
+.decision-guide {
+  margin: 1.35rem 0;
+  border-top: var(--border-width-thick) solid var(--table-border-color);
+  border-bottom: var(--border-width-thick) solid var(--table-border-color);
+}
+
+.decision-guide-title {
+  margin: 0;
+  padding: 0.6rem 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  border-bottom: var(--border-width-thin) solid var(--table-border-color);
+  background: var(--surface-subtle);
+}
+
+.decision-row {
+  display: grid;
+  grid-template-columns: minmax(14rem, 1fr) minmax(0, 1.55fr);
+  gap: 0.4rem 1.25rem;
+  padding: 0.65rem 0.5rem;
+  border-bottom: 1px solid var(--surface-border);
+  font-size: 0.9rem;
+  line-height: 1.48;
+}
+
+.decision-row:last-child {
+  border-bottom: none;
+}
+
+.decision-row.decision-row-highlight {
+  background: var(--row-highlight);
+}
+
+.decision-when {
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .decision-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Technical Appendix editorial divider */
+.appendix-divider {
+  margin-top: 3.5rem;
+  padding: 1.5rem 1.25rem 1.25rem;
+  border-top: 3px double var(--table-border-color);
+  border-bottom: 1px solid var(--surface-border);
+  background: var(--surface-subtle);
+  border-radius: 3px;
+}
+
+.appendix-kicker {
+  margin: 0 0 0.25rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--accent-color);
+}
+
+.appendix-divider h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.55rem;
+  line-height: 1.25;
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.appendix-divider p {
+  margin-top: 0.4rem;
+  font-size: 0.92rem;
+  color: var(--muted-color);
+}
+
+.appendix-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.65rem;
+  margin-top: 0.85rem;
+  font-size: 0.83rem;
+}
+
+.appendix-jump a {
+  padding: 0.18rem 0.5rem;
+  background: var(--body-bg-color);
+  border: 1px solid var(--surface-border);
+  border-radius: 3px;
+  text-decoration: none;
+}
+
+.appendix-jump a:hover {
+  border-color: var(--body-color);
+  text-decoration: underline;
+}
+
+/* Appendix section heading levels (H3 under Technical Appendix H2, H4 subsections) */
+section.appendix-section {
+  margin-top: 2.25rem;
+}
+
+section.appendix-section > h3 {
+  font-size: 1.34rem;
+  line-height: 1.3;
+  margin-top: 2.25rem;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--surface-border);
+}
+
+section.appendix-section > h4 {
+  font-size: 1.08rem;
+  line-height: 1.35;
+  margin-top: 1.6rem;
+  margin-bottom: 0.45rem;
+}
+
+/* Footer */
+footer.paper-footer {
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--surface-border);
+  font-size: 0.84rem;
+  color: var(--muted-color);
+  text-align: center;
+}
+
+/* Print optimization */
+@media print {
+  .paper-toolbar,
+  .figure-hint,
+  .no-print,
+  dialog.figure-lightbox {
+    display: none !important;
+  }
+
+  body {
+    max-width: none;
+    padding: 0;
+    color: #000 !important;
+    background: #fff !important;
+  }
+
+  figure.paper-figure,
+  .scroll-wrapper,
+  .definition,
+  .theorem,
+  .example-box,
+  .tldr-box,
+  .decision-guide {
+    break-inside: avoid;
+  }
+
+  .appendix-divider {
+    break-before: page;
+    break-after: avoid;
+    background: none !important;
+  }
+
+  .figure-frame {
+    border: none;
+    padding: 0;
+  }
+}
