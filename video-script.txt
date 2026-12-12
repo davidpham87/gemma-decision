@@ -5,6 +5,7 @@ Title:       Embed Once, Decide in Sub-Microseconds (gemma-decision in 90s)
 Duration:    1:30 (90 seconds)
 Word Count:  224 spoken words (exact across all 5 beats)
 Target Pace: ~149 WPM (crisp builder-to-builder short-form cadence)
+Visuals:     6 Visuals — 4 Plain-English Charts + 2 Animated Explainer GIFs
 Main Paper:  https://davidpham87.github.io/gemma-decision/
 GitHub Repo: https://github.com/davidpham87/gemma-decision
 ================================================================================
@@ -39,10 +40,11 @@ BEAT 1 | 0:00–0:09 (9s | 23 words | 153 WPM) — The Hook: The 40-Question Cli
     "Asking a 2B LLM forty yes-or-no policy questions about a single comment
     takes 42 to 105 seconds on a CPU. That's completely backwards."
   ON-SCREEN CALLOUT:
-    40 policy questions / 1 comment -> 42–105 s on CPU (Gemma 4 E2B)
+    40 policy checks on 1 comment -> 41.6–105.5 seconds on CPU (2B language model).
+    Hard cut to 0.27 seconds cold — and 1 microsecond cached.
   VISUAL ASSET:
-    figures/fig-4-question-scaling-o1-vs-oq.webp (.png) — O(Q) latency cliff
-    from Q=1 to Q=40 vs. flat O(1) gemma-decision line.
+    figures/video-beat-1-latency-cliff.webp (.png) [1934x995] — Plain-English
+    latency comparison across 40 yes/no policy checks on 2 Xeon CPUs.
 
 BEAT 2 | 0:09–0:28 (19s | 46 words | 145 WPM) — The Core Idea: Decouple Perception from Policy
   VOICEOVER:
@@ -52,11 +54,13 @@ BEAT 2 | 0:09–0:28 (19s | 46 words | 145 WPM) — The Core Idea: Decouple Perc
     simple atomic yes-or-no questions plus vetoes, then compile the logic
     straight to native C99."
   ON-SCREEN CALLOUT:
-    Stage 1: Embed ONCE (265 ms, 260 B in 256d int8)
-    Stage 2: Atomic Qs + Vetoes -> C99 ParameterizedCEL (op.*)
-  VISUAL ASSET:
-    figures/fig-5-fewshot-and-mrl.webp (.png) — Matryoshka 256d int8
-    compression (11.8x smaller, 0 collapse) + sub-second head fitting.
+    Text or Image -> Embed Once (0.27s, shrunk 12x to 260 bytes)
+    -> Simple Yes/No Checks + Vetoes -> Compiled Native C Rules.
+  VISUAL ASSETS (ANIMATED EXPLAINER GIFS):
+    figures/gif-1-gemma-embedding.gif [1100x560, animated, 10.2s loop] —
+    How Gemma Embedding Works: read once, map meaning, shrink 12x & cache.
+    figures/gif-2-gemma-decision.gif [1100x560, animated, 10.8s loop] —
+    How Gemma Decision Works: split yes/no checks + vetoes + compiled native C rules.
 
 BEAT 3 | 0:28–0:52 (24s | 61 words | 153 WPM) — The Surprising Results
   VOICEOVER:
@@ -66,12 +70,12 @@ BEAT 3 | 0:28–0:52 (24s | 61 words | 153 WPM) — The Surprising Results
     a 270M encoder beats Gemma 4 E2B zero-shot by 16 points at 20x less disk.
     And linear heads beat XGBoost 12x to 105x faster on frozen embeddings."
   ON-SCREEN CALLOUT:
-    +71.9 pp HP-F1 (+39.1 pp @ 10.15% natural) | +11.1 pp on Gemma 4 E2B
-    Banking77-10: 95.8% vs 79.5% (+16.2 pp) at 20.3x smaller disk
-    Linear Heads vs XGBoost: 12x–105.8x faster Stage-2
-  VISUAL ASSETS:
-    figures/fig-2-factorial-operating-points.webp (.png)
-    figures/fig-10-scale-linear-vs-xgb-crossover.webp (.png)
+    1) +72 pts at 95% precision (+39 pts at real 10% toxic rate; +11 pts on 2B model)
+    2) 270M embedding beats 2B model on zero-shot routing by +16 pts at 20x smaller disk
+    3) Simple linear heads beat boosted trees 12x–106x faster on CPU
+  VISUAL ASSET:
+    figures/video-beat-3-three-wins.webp (.png) [2197x949] — Three surprising
+    wins across 534 CPU experiments: 95% precision, routing & linear CPU speed.
 
 BEAT 4 | 0:52–1:12 (20s | 49 words | 147 WPM) — The Scale Payoff
   VOICEOVER:
@@ -81,10 +85,11 @@ BEAT 4 | 0:52–1:12 (20s | 49 words | 147 WPM) — The Scale Payoff
     re-scoring takes milliseconds: 3,800x to 5,500x less compute than
     re-running an LLM."
   ON-SCREEN CALLOUT:
-    500,000 docs on 2 Xeon vCPUs: 109.9 ms (4.55M docs/s) in 124.0 MiB RAM
-    100 policy edits -> 3,828x–5,586x less compute than Gemma 4 E2B
+    500,000 cached comments on 2 Xeon CPUs: scored in 110 ms (4.55M/sec) inside 124 MB memory
+    100 policy edits -> 3,828x–5,586x less compute than re-running a 2B language model
   VISUAL ASSET:
-    figures/fig-9-scale-corpus-stress-amortization.webp (.png)
+    figures/video-beat-4-scale-payoff.webp (.png) [2210x982] — Real-scale CPU
+    payoff: 500,000 cached comments in 110 ms and 100 policy edits amortization.
 
 BEAT 5 | 1:12–1:30 (18s | 45 words | 150 WPM) — Honest Caveat & Outro
   VOICEOVER:
@@ -93,10 +98,11 @@ BEAT 5 | 1:12–1:30 (18s | 45 words | 150 WPM) — Honest Caveat & Outro
     policies evolve, high precision matters, and you want sub-microsecond CPU
     decisions. Read the paper and grab the code on GitHub."
   ON-SCREEN CALLOUT:
-    Skip for: 1D English sentiment (SST-2) or 100k+ keyword labels (TF-IDF)
-    Read & Star: github.com/davidpham87/gemma-decision
+    Skip for: simple positive/negative English reviews, or 100,000+ clean keyword labels
+    Code & Paper: github.com/davidpham87/gemma-decision
   VISUAL ASSET:
-    figures/fig-7-scale-learning-curves-all6.webp (.png)
+    figures/video-beat-5-when-to-use.webp (.png) [1844x890] — Honest builder's
+    cheat sheet: when to skip vs. use Gemma Decision.
 
 
 --------------------------------------------------------------------------------
