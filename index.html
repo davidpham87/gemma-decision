@@ -12,11 +12,11 @@
       }
     } catch {}
   </script>
-  <title>Embed Once, Decide in Microseconds: Decoupled Decision Models with EmbeddingGemma 2 &amp; C99 CEL</title>
-  <meta name="description" content="An accessible engineering and scientific guide to gemma-decision: decoupling EmbeddingGemma 2 perception from C99-compiled Parameterized CEL policy rules, backed by 534 empirical runs across 422,537 clean rows and a full 15-table Technical Appendix.">
+  <title>Why I Stopped Asking LLMs 40 Yes/No Questions (And Compiled My Decisions to C99 Instead) | gemma-decision</title>
+  <meta name="description" content="An engineering blog post on gemma-decision: why embedding once, splitting messy rules into small yes/no checks + vetoes, and compiling policies to C99 beats re-running LLMs by orders of magnitude on CPU — backed by 534 experiments and a full 15-table Technical Appendix.">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Embed Once, Decide in Microseconds: Decoupled Decision Models with EmbeddingGemma 2 &amp; C99 CEL">
-  <meta property="og:description" content="How embedding once, splitting composite policies into atomic questions + vetoes, and compiling CEL rules to C99 delivers +71.9 pp high-precision rescue, 4.55M docs/s CPU throughput, and 3,828x–5,586x policy amortization.">
+  <meta property="og:title" content="Why I Stopped Asking LLMs 40 Yes/No Questions (And Compiled My Decisions to C99 Instead)">
+  <meta property="og:description" content="Embed each text or image once in 260 bytes, split composite policies into simple checks + vetoes, and evaluate 500,000 cached documents in 110 milliseconds on two Xeon CPUs.">
   <meta property="og:url" content="https://davidpham87.github.io/gemma-decision/">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%231e3a5f'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Georgia,serif' font-size='38' font-weight='bold' fill='%23f8fafc'%3Eg%3C/text%3E%3C/svg%3E">
 
@@ -30,16 +30,15 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
   <script defer src="paper.js"></script>
 </head>
-<body>
+<body class="blog-post">
   <a href="#paper-title" class="skip-link visually-hidden">Skip to main content</a>
 
-  <div class="paper-toolbar" role="region" aria-label="Paper navigation and display controls">
+  <div class="paper-toolbar" role="region" aria-label="Blog navigation and display controls">
     <div class="paper-toolbar-links">
-      <span><strong>gemma-decision</strong> &middot; Research Paper</span>
+      <span><strong>gemma-decision</strong> &middot; Engineering Blog</span>
       <a href="video-script.html" class="toolbar-cta">90s Video Script</a>
       <a href="#appendix">Technical Appendix</a>
       <a href="https://github.com/davidpham87/gemma-decision" rel="noopener">GitHub</a>
-      <a href="#reproducibility">LaTeX &amp; BibTeX</a>
     </div>
     <div class="paper-toolbar-actions">
       <button type="button" id="print-paper-btn" class="toolbar-btn">Print / PDF</button>
@@ -50,78 +49,61 @@
     </div>
   </div>
 
-  <header class="paper-header">
-    <h1 id="paper-title" tabindex="-1">Embed Once, Decide in Microseconds: Decoupled Decision Models with EmbeddingGemma&nbsp;2 and C99&nbsp;CEL</h1>
-    <p class="paper-subtitle">
-      Atomic Decomposition, Cached Linear Heads, and Compiled Policy Rules &mdash; Evaluated Across 534 Empirical Runs and 422,537 Corpus Rows
+  <header class="blog-header">
+    <p class="blog-kicker">Engineering Essay &middot; Applied ML &amp; Systems</p>
+    <h1 id="paper-title" tabindex="-1">Why I Stopped Asking LLMs 40 Yes/No Questions (And Compiled My Decisions to C99 Instead)</h1>
+    <p class="blog-standfirst">
+      What 534 experiments across 422,537 real-world documents taught me about content moderation, support routing, embedding geometry, and why caching meaning turns five CPU-years of busywork into milliseconds.
     </p>
-    <div class="author-block">
-      <strong>David Pham</strong><br>
-      <span class="author-meta">Open-Source Evaluation Paper &middot; <code>davidpham87/gemma-decision</code> &middot; December 2026</span>
+    <div class="blog-byline">
+      <span>By <strong>David Pham</strong></span>
+      <span>&middot;</span>
+      <span>December 13, 2026</span>
+      <span>&middot;</span>
+      <span>7 min read (+ full Technical Appendix below)</span>
     </div>
-    <div class="author-meta">
-      Main Story (~6&nbsp;min read) + Full Technical Appendix (15 Tables, 314 Exact McNemar + Holm&ndash;Bonferroni Tests) &middot; CPU-Only (2&times; Intel Xeon vCPUs, 7.77&nbsp;GiB RAM)
-    </div>
-    <div class="paper-badges">
-      <a href="video-script.html" class="badge-cta">90s Video Script &rarr;</a>
-      <a href="#appendix">Technical Appendix (15 Tables)</a>
-      <a href="https://github.com/davidpham87/gemma-decision" rel="noopener">Code &amp; Library</a>
-      <a href="#reproducibility">9 Downloadable LaTeX Tables</a>
+    <div class="blog-header-actions">
+      <a href="video-script.html" class="badge-cta">Watch / Read the 90s Script &rarr;</a>
+      <a href="https://github.com/davidpham87/gemma-decision" rel="noopener">GitHub Repo</a>
+      <a href="#appendix">Skip to 15-Table Technical Appendix</a>
     </div>
   </header>
 
   <main id="content">
     <article>
-      <div class="tldr-box" role="region" aria-labelledby="tldr-heading">
-        <h2 id="tldr-heading">The 30-Second Idea</h2>
+      <div class="blog-lede">
         <p>
-          Asking a 2B LLM 40 yes/no policy questions about one user comment takes <strong>41 to 105 seconds</strong> on a CPU, returns overconfident probabilities, and still breaks down when nuanced rules get stuffed into one giant prompt.
+          Most real-world AI systems aren&rsquo;t writing sonnets or summarizing hundred-page PDFs. They&rsquo;re making boring, high-stakes yes/no decisions all day long. <em>Should we auto-block this comment, or is the user just quoting someone else? Which of 77 billing queues should handle this support ticket? Is this customer genuinely furious, or just mildly annoyed?</em>
         </p>
         <p>
-          <strong><code>gemma-decision</code></strong> flips that around: <strong>embed each text or image once</strong> with EmbeddingGemma&nbsp;2 (~265&nbsp;ms cold, cached in 260 bytes as <code>256d int8</code>), split messy rules into simple atomic yes/no questions + benign vetoes, and run your policy as native C99-compiled CEL at <strong>4.55M docs/s</strong>. Across <strong>534 runs</strong> (422,537 clean rows + a 500k-doc stress test), that single split lifts high-precision moderation by <strong>+71.9&nbsp;pp</strong> (+39.1&nbsp;pp natural), beats Gemma&nbsp;4&nbsp;E2B zero-shot routing by <strong>+16.2&nbsp;pp</strong>, and saves <strong>3,828&times;&ndash;5,586&times;</strong> compute across 100 policy edits.
+          That exact workload sparked 2026&rsquo;s wave of &ldquo;System-1 Decision Models&rdquo; [1&ndash;11]. And when you first sit down to build one, the temptation is obvious: grab a capable, compact language model like 2.3-billion-parameter Gemma&nbsp;4&nbsp;E2B, ask it your policy questions, read the log-probabilities of <code>Yes</code> and <code>No</code>, and ship before lunch.
         </p>
-        <div class="tldr-links no-print">
-          <span><strong>Short on time?</strong> <a href="video-script.html">Read the 90-Second Video Script &rarr;</a></span>
-          <span><strong>Want the raw data?</strong> <a href="#appendix">Jump to the Technical Appendix (15 Tables) &rarr;</a></span>
-        </div>
+        <p>
+          I tried that. Then I actually benchmarked it on two ordinary Xeon CPUs &mdash; and watched the whole thing fall apart in three embarrassingly predictable ways.
+        </p>
       </div>
 
-      <div class="metric-strip" aria-label="Key empirical highlights">
-        <div class="metric-item">
-          <strong>+71.9 / +39.1 pp</strong>
-          <span>Jigsaw HP-F1 rescue via 5Q+CEL (25% locked / 10.15% natural)</span>
-        </div>
-        <div class="metric-item">
-          <strong>156&times;&ndash;396&times; Cold</strong>
-          <span>Faster than Gemma 4 E2B at Q = 40 (4.55M docs/s warm S2)</span>
-        </div>
-        <div class="metric-item">
-          <strong>11.82&times; Smaller</strong>
-          <span>Matryoshka <code>256d int8</code> cache (124 MiB for 500k docs, 0 collapse)</span>
-        </div>
-        <div class="metric-item">
-          <strong>3,828&times;&ndash;5,586&times;</strong>
-          <span>Policy amortization speedup over Gemma 4 E2B across 100 revisions</span>
-        </div>
+      <div class="blog-note no-print">
+        <strong>How to read this post:</strong> Everything below is the plain-English story of what went wrong, the architecture that fixed it (<code>gemma-decision</code>), and the honest places where you shouldn&rsquo;t use it. Short on time? Grab the <a href="video-script.html">90-second video script</a>. Looking for exact p-values, equations, and all 15 benchmark tables? They&rsquo;re waiting in the <a href="#appendix">Technical Appendix</a> at the bottom.
       </div>
 
-      <nav class="toc" aria-label="Table of Contents">
-        <h2>Contents</h2>
+      <details class="blog-jump no-print">
+        <summary>Jump to a section (or skip straight to the Technical Appendix)</summary>
         <div class="toc-grid">
           <div class="toc-group">
-            <h3>Part I: The Main Story (~6 min read)</h3>
+            <h3>The Story</h3>
             <ol>
-              <li><a href="#sec-problem">The Problem: Why 40 LLM Questions Break Down</a></li>
-              <li><a href="#sec-big-idea">The Big Idea: Embed Once, Split, Compile</a></li>
-              <li><a href="#sec-decomposition">Small Questions Work Everywhere</a></li>
-              <li><a href="#sec-speed-size">Speed &amp; Size: Why Caching Changes Economics</a></li>
-              <li><a href="#sec-linear-vs-xgb">Why Linear Heads Beat Trees on Embeddings</a></li>
-              <li><a href="#sec-scale">Does This Hold Up at Real Scale?</a></li>
-              <li><a href="#sec-tradeoffs">When NOT to Use This (Honest Trade-Offs)</a></li>
+              <li><a href="#sec-problem">Three ways LLMs stumble on real policies</a></li>
+              <li><a href="#sec-big-idea">A simpler mental model: embed once, split, compile</a></li>
+              <li><a href="#sec-decomposition">The plot twist: splitting questions fixes LLMs too</a></li>
+              <li><a href="#sec-speed-size">What caching actually does to your CPU bill</a></li>
+              <li><a href="#sec-linear-vs-xgb">Wait &mdash; why not just throw XGBoost at the vectors?</a></li>
+              <li><a href="#sec-scale">Stress-testing every doubt on 422,537 real rows</a></li>
+              <li><a href="#sec-tradeoffs">When you should skip this completely</a></li>
             </ol>
           </div>
           <div class="toc-group">
-            <h3>Part II: Technical Appendix (Full Rigor)</h3>
+            <h3>Technical Appendix (Full Rigor)</h3>
             <ol class="toc-alpha">
               <li><a href="#app-architecture">Formal Architecture &amp; Calibration Definitions</a></li>
               <li><a href="#app-taxonomy">Literature Taxonomy &amp; Evaluation Suite (Tables 1&ndash;2)</a></li>
@@ -134,96 +116,112 @@
             </ol>
           </div>
         </div>
-      </nav>
+      </details>
 
       <!-- ================================================================ -->
-      <!-- MAIN PAPER: SECTION 1                                            -->
+      <!-- SECTION 1                                                        -->
       <!-- ================================================================ -->
-      <section id="sec-problem" class="paper-section">
-        <h2>1. The Problem: Why Asking an LLM 40 Yes/No Questions Breaks Down</h2>
+      <section id="sec-problem" class="blog-section">
+        <h2>Three ways LLMs stumble on real policies</h2>
         <p>
-          Most production AI isn&rsquo;t open-ended chat &mdash; it&rsquo;s <strong>routing and moderation</strong>: <em>Should we auto-block this comment? Which of 77 billing queues owns this ticket? Is the user genuinely angry or just annoyed?</em> That workload sparked 2026&rsquo;s wave of <em>System-1 Decision Models</em> [1&ndash;11]. Yet pointing a general LLM (Gemma&nbsp;4&nbsp;E2B) or cross-encoder (DeBERTa-v3 NLI) at real policies hits three walls fast:
+          The first wall is sheer latency. Asking a language model one yes/no question about a comment feels manageable &mdash; around 2.6 seconds on CPU. The trouble is that real trust-and-safety or compliance policies never stay at one question. Product wants five harm categories; legal adds ten edge cases; before long you&rsquo;re checking forty criteria on every incoming post. Because an LLM has to re-run attention for every single question, latency climbs linearly. At forty questions on two Xeon CPUs, Gemma&nbsp;4&nbsp;E2B takes <strong>105.5 seconds</strong> per comment uncached &mdash; and even with full prefix caching enabled, it still takes <strong>41.6 seconds</strong>. Forty-two seconds to moderate one comment isn&rsquo;t a classifier; it&rsquo;s a hostage negotiation.
         </p>
-        <ul>
-          <li><strong>The 40-second CPU cliff:</strong> Real policies check dozens of rules at once (threats, slurs, harassment, spam, benign exceptions). Because an LLM re-runs inference for every question, latency scales as \(O(Q)\): at 40 questions on 2 Xeon vCPUs, Gemma&nbsp;4&nbsp;E2B takes <strong>105.5&nbsp;s/doc</strong> uncached &mdash; and still <strong>41.6&nbsp;s/doc</strong> with full KV-prefix caching.</li>
-          <li><strong>Monolithic prompt collapse:</strong> Cramming every nuance into one &ldquo;Is this toxic?&rdquo; prompt collapses under strict precision SLAs (like <code>P &ge; 0.95</code> auto-blocking). Benign edge cases &mdash; quoted profanity, angry rants, sarcasm &mdash; crowd the top of one score distribution and crush recall.</li>
-          <li><strong>Raw overconfidence:</strong> Zero-shot LLM <code>Yes</code>/<code>No</code> logprobs are sharply overconfident [3, 4]. On SST-2, Gemma&nbsp;4&nbsp;E2B ranks reviews cleanly (0.9721 ROC-AUC) yet lands at <strong>0.258 ECE-15</strong> and just <strong>69.9 raw Decision Score</strong> because it over-fires <code>Yes</code> (97.0% recall, 80.5% precision).</li>
-        </ul>
+        <p>
+          &ldquo;Fine,&rdquo; you might think, &ldquo;I&rsquo;ll just cram all forty rules into one big <em>Is this toxic?</em> prompt.&rdquo; That&rsquo;s the second wall, and it hurts even worse. The moment your product demands high precision &mdash; say, 95% precision before auto-blocking a user &mdash; a single blurry score collapses. Benign edge cases like angry-but-harmless rants, sarcasm, or Wikipedia editors quoting a slur crowd into the top of the score distribution. Push your threshold high enough to keep false alarms below 5%, and your recall falls off a cliff.
+        </p>
+        <p>
+          The third wall is sneaky: zero-shot LLM probabilities are wildly overconfident [3, 4]. On plain movie-review sentiment (SST-2), Gemma&nbsp;4&nbsp;E2B actually ranks positive and negative reviews beautifully (0.972 ROC-AUC), yet its raw <code>Yes</code>/<code>No</code> probabilities are so aggressively skewed toward <code>Yes</code> that its raw calibration error hits 0.258 and its proper Decision Score crashes to 69.9 out of 100. If downstream code trusts those raw probabilities to route or abstain, you&rsquo;re flying blind.
+        </p>
         <p class="deep-dive-link">
-          Deep dive: 33-benchmark taxonomy &amp; strict 0/0/0 fairness protocol &rarr; <a href="#app-taxonomy">Appendices&nbsp;B &amp; C</a>.
+          Want the 33-benchmark literature map and the strict zero-leakage protocol behind these numbers? See <a href="#app-taxonomy">Appendices&nbsp;B &amp; C</a>.
         </p>
       </section>
 
       <!-- ================================================================ -->
-      <!-- MAIN PAPER: SECTION 2                                            -->
+      <!-- SECTION 2                                                        -->
       <!-- ================================================================ -->
-      <section id="sec-big-idea" class="paper-section">
-        <h2>2. The Big Idea: Embed Once, Split the Question, Compile the Rules</h2>
+      <section id="sec-big-idea" class="blog-section">
+        <h2>A simpler mental model: embed once, split the logic, compile to C</h2>
         <p>
-          <strong><code>gemma-decision</code></strong> decouples perception from policy in two stages:
+          Once you see why re-reading the same comment forty times is backwards, the fix feels almost obvious: <strong>stop coupling perception and policy.</strong> Reading a document is expensive; evaluating a boolean rule is practically free. They shouldn&rsquo;t live inside the same forward pass.
         </p>
-        <ol>
-          <li><strong>Stage&nbsp;1 (Embed once &amp; cache):</strong> Run each text or RGB image <em>once</em> through <strong>EmbeddingGemma&nbsp;2</strong> (<code>270M</code> text or <code>440M</code> multimodal), compress it via Matryoshka truncation to symmetric <code>256d int8</code> (<strong>260 bytes/doc</strong>), and cache it by content hash. Ask 1 question or 77 &mdash; or edit your policy 100 times &mdash; you never pay Stage&nbsp;1 twice.</li>
-          <li><strong>Stage&nbsp;2 (Atomic questions + vetoes + C99 CEL):</strong> Break composite policies into simple atomic sub-questions plus explicit <em>benign vetoes</em>. Score them together in one OpenBLAS matrix multiply (zero-shot contrast prompts or <code>&lt;50&nbsp;ms</code> linear heads), then evaluate a human-readable <strong><code>ParameterizedCEL</code></strong> rule whose runtime knobs (<code>op.*</code>) compile straight to native C99.</li>
-        </ol>
+        <p>
+          That&rsquo;s the entire premise of <strong><code>gemma-decision</code></strong>. In Stage&nbsp;1, you pass each text comment or RGB image through <strong>EmbeddingGemma&nbsp;2</strong> (270M for text, 440M for text+vision) <em>exactly once</em>. That takes about a quarter of a second on CPU. Then we slice the 768-number embedding down to its first 256 core dimensions and quantize it to 8-bit integers &mdash; shrinking each document 12&times; to <strong>260 bytes</strong>, smaller than a single petty tweet &mdash; and cache it by content hash. Ask one question or seventy-seven, or rewrite your policy a hundred times next quarter: the neural network never has to read that document again.
+        </p>
 
         <figure class="paper-figure" id="fig-1">
           <button type="button" class="figure-frame" data-full-src="figures/gif-1-gemma-embedding.gif" data-caption-title="Figure 1: How Gemma Embedding Works — Read Once, Map Meaning, Shrink 12× &amp; Cache">
             <img src="figures/gif-1-gemma-embedding.gif" alt="Animated step-by-step diagram showing how Gemma Embedding reads a text comment or image once in 0.27 seconds on CPU, maps both text and images into one shared meaning space, slices 768 numbers down to 256 core 8-bit integer numbers (260 bytes, 11.8x smaller), and stores them in a reusable memory cache where 500,000 items fit in 124 MB." width="1100" height="560" fetchpriority="high" decoding="async">
           </button>
           <figcaption>
-            <strong>How Gemma Embedding works (animated):</strong> read any text or image once in 0.27&nbsp;seconds on CPU, map both modalities into one shared meaning space, shrink 768 numbers 12&times; down to a 260-byte 8-bit integer vector, and reuse it from memory &mdash; fitting 500,000 items in just 124&nbsp;MB.
+            <strong>How Gemma Embedding works:</strong> read any text or image once in 0.27&nbsp;seconds on CPU, drop both into the exact same meaning space, shrink 768 numbers 12&times; down to a 260-byte vector, and cache 500,000 documents in just 124&nbsp;MB of memory.
             <span class="figure-hint">(Click animation to zoom)</span>
           </figcaption>
         </figure>
 
+        <p>
+          Stage&nbsp;2 is where the decisions happen, and it&rsquo;s refreshingly boring software engineering. Instead of asking one vague &ldquo;is this toxic?&rdquo; question, we break a messy policy into small, concrete atomic checks &mdash; <code>insult</code>, <code>threat</code>, <code>identity_hate</code>, <code>obscene</code> &mdash; alongside explicit <em>benign vetoes</em> like <code>quoted_discussion</code>. All of those checks score simultaneously in one packed matrix multiply against the cached 260-byte vector (either zero-shot using contrast prompts, or via tiny linear heads that fit in under 50 milliseconds).
+        </p>
+        <p>
+          Finally, those atomic scores feed a plain, human-readable Common Expression Language (CEL) rule whose threshold knobs (<code>op.*</code>) compile straight down to native C99:
+        </p>
+
         <div class="example-box">
-          <p class="example-box-title">Two Concrete Walkthroughs: Quoted Profanity &amp; Anger vs. Annoyance</p>
-          <p>
-            <strong>Moderation (Jigsaw):</strong> Instead of one blurry &ldquo;toxic?&rdquo; score that bans Wikipedia editors quoting a slur, split into atomic harms (<code>insult</code>, <code>threat</code>, <code>identity_hate</code>, <code>obscene</code>) plus a benign veto (<code>quoted_discussion</code>):
-          </p>
+          <p class="example-box-title">A real moderation rule you can actually read (and audit)</p>
           <pre><code>(insult &gt;= op.t_insult || threat &gt;= op.t_threat || identity_hate &gt;= op.t_hate)
   &amp;&amp; quoted_discussion &lt; op.v_quote</code></pre>
           <p>
-            Need a strict auto-blocker (<code>P &ge; 0.95</code>) on one endpoint and a human-review queue (<code>R &ge; 0.90</code>) on another? Swap the JSON <code>op.*</code> numbers at runtime &mdash; zero retraining, bit-exact execution in <strong>4.5&ndash;80 nanoseconds</strong>.
-          </p>
-          <p>
-            <strong>Fine-grained affect (GoEmotions):</strong> Models looking for <code>anger</code> constantly misfire on close siblings (<code>annoyance</code>, <code>disapproval</code>, <code>disgust</code>). Adding explicit sibling vetoes lets the CEL rule demand strong anger <em>minus</em> sibling confusion, cutting sibling false positives by over half.
+            Need an aggressive auto-blocker (95%+ precision) on one endpoint and a wide-net human review queue (90%+ recall) on another? You don&rsquo;t retrain anything &mdash; you just swap the JSON <code>op.*</code> numbers at runtime, and the compiled C99 rule evaluates in <strong>4.5 to 80 nanoseconds</strong> per document.
           </p>
         </div>
+
+        <p>
+          The exact same veto pattern fixes fine-grained emotion detection too. When you ask a classifier to spot <code>anger</code>, it constantly misfires on close cousins like <code>annoyance</code>, <code>disapproval</code>, and <code>disgust</code>. Giving the rule explicit sibling vetoes lets it ask for strong anger <em>minus</em> sibling overlap &mdash; cutting sibling false alarms by more than half. Watch the whole Stage-2 pipeline handle a tricky quoted-slur comment below:
+        </p>
 
         <figure class="paper-figure" id="fig-2">
           <button type="button" class="figure-frame" data-full-src="figures/gif-2-gemma-decision.gif" data-caption-title="Figure 2: How Gemma Decision Works — Split Checks, Vetoes &amp; Compiled Native C Rules">
             <img src="figures/gif-2-gemma-decision.gif" alt="Animated step-by-step diagram showing how Gemma Decision pulls a cached 260-byte vector while the neural model stays asleep, scores four simple yes/no checks in parallel (Personal Attack 12%, Threat or Violence 4%, Profanity or Slur 74%, and Quoting or Reporting Veto 86%), evaluates a compiled native C rule in 0.22 microseconds to allow a benign comment quoting a slur, and lets teams update thresholds across 500,000 cached comments in 0.11 seconds without retraining." width="1100" height="560" loading="lazy" decoding="async">
           </button>
           <figcaption>
-            <strong>How Gemma Decision works (animated):</strong> pull the cached 260-byte vector (neural model stays asleep), score simple yes/no checks plus a quoting veto in parallel, and evaluate compiled native C rules in 0.22&nbsp;microseconds &mdash; allowing benign quoted speech that monolithic prompts falsely block, while re-scoring 500,000 cached comments in 0.11&nbsp;seconds whenever thresholds change.
+            <strong>How Gemma Decision works:</strong> pull the cached 260-byte vector while the neural model stays asleep, score split checks plus a quoting veto in parallel, and execute compiled native C rules in 0.22&nbsp;microseconds &mdash; letting a benign quote pass while re-scoring 500,000 cached comments in 0.11&nbsp;seconds whenever thresholds shift.
             <span class="figure-hint">(Click animation to zoom)</span>
           </figcaption>
         </figure>
 
         <p>
-          Because EmbeddingGemma&nbsp;2 shares one 768d text+vision space (with <code>0.0</code> max diff across <code>270M</code>/<code>440M</code>/<code>740M</code> shared text), the same Stage-2 CEL engine also routes visual QA chats (<strong>97.5%</strong> on <code>the_cauldron</code>) and images (<strong>35/35 = 100%</strong> on <code>Food-101</code>) with zero OCR.
+          A nice bonus of EmbeddingGemma&nbsp;2: text and images live in the exact same 768-dimensional vector space (with literally <code>0.0</code> max difference on shared text across the 270M, 440M, and 740M checkpoints). That means the same Stage-2 rules engine also routes multi-turn visual QA chats (<strong>97.5% accuracy</strong> on <code>the_cauldron</code>) and food photos (<strong>35/35 = 100%</strong> on <code>Food-101</code>) with zero OCR.
         </p>
         <p class="deep-dive-link">
-          Deep dive: Exact Stage-1/Stage-2 equations, <code>256d int8</code> quantization &amp; Decision Score math &rarr; <a href="#app-architecture">Appendix&nbsp;A</a>.
+          Exact Stage-1/Stage-2 equations, 8-bit quantization spec, and Decision Score formula &rarr; <a href="#app-architecture">Appendix&nbsp;A</a>.
         </p>
       </section>
 
       <!-- ================================================================ -->
-      <!-- MAIN PAPER: SECTION 3                                            -->
+      <!-- SECTION 3                                                        -->
       <!-- ================================================================ -->
-      <section id="sec-decomposition" class="paper-section">
-        <h2>3. Breaking Big Questions into Small Ones Works Everywhere</h2>
+      <section id="sec-decomposition" class="blog-section">
+        <h2>The plot twist: splitting questions fixes LLMs too</h2>
         <p>
-          Is splitting big prompts into atomic sub-questions + vetoes + CEL just a crutch for tiny bi-encoders? Our 2&times;2 factorial study tested the identical monolithic vs. decomposed CEL rules on four neural backbones &mdash; including 2.3B <strong>Gemma&nbsp;4&nbsp;E2B</strong> &mdash; and proved the gain is <strong>backbone-agnostic</strong>:
+          Halfway through building this, a nagging doubt crept in: <em>Is breaking big rules into small checks + vetoes actually a fundamental architectural win, or is it just a crutch for a tiny 270M embedding model?</em>
         </p>
-        <ul>
-          <li><strong>+71.9&nbsp;pp high-precision rescue on EmbeddingGemma&nbsp;2:</strong> On <code>Jigsaw 2000</code> (<code>Eval P &ge; 0.95</code>), monolithic zero-shot collapses to <strong>7.7% Pos-F1</strong> (4% recall). Splitting into 5 atomic questions + CEL leaps to <strong>79.5%</strong> (\(p_{\text{Holm}} = 7.50 \times 10^{-6}\)). Even fully supervised, Hybrid 8Q CEL (<strong>83.1%</strong>) beats a monolithic classifier trained directly on <code>is_toxic</code> (74.1%) by <strong>+9.1&nbsp;pp</strong> without ever seeing the composite label.</li>
-          <li><strong>Even Gemma&nbsp;4&nbsp;E2B jumps +11.1&nbsp;pp:</strong> The exact same decomposition lifts Gemma&nbsp;4&nbsp;E2B on Jigsaw HP-F1 from <strong>77.1% &rarr; 88.2%</strong> (\(p = 0.002\)) and rescues <code>GoEmotions 2000</code> HP-F1 from <strong>0.0% &rarr; 27.6%</strong>. BGE-small (+28.8&nbsp;pp) and DeBERTa-v3 (+26.2&nbsp;pp) follow suit.</li>
-          <li><strong>SST-2 negative control:</strong> On plain 1D sentiment (<code>SST-2</code>), decomposition adds zero gain (&minus;1.8&nbsp;pp EG2, &minus;1.1&nbsp;pp BGE, both n.s.) &mdash; confirming it specifically solves multi-criterion and sibling-confounded policies, not generic ensembling.</li>
-          <li><strong>Sibling vetoes &amp; routing:</strong> Four sibling vetoes lift zero-shot <code>GoEmotions anger</code> to <strong>60.0% F1</strong> with <strong>0/17 close-sibling FPs</strong>. On <code>Banking77-10</code>, zero-shot <code>gemma-decision</code> hits <strong>95.8%</strong> (+16.2&nbsp;pp over Gemma&nbsp;4&nbsp;E2B at 20&times; smaller disk) and reaches <strong>97.0</strong> calibrated Decision Score (<code>ECE-15 = 0.025</code>).</li>
-        </ul>
+        <p>
+          There was only one honest way to find out. I ran a controlled 2&times;2 experiment testing the exact same monolithic vs. split-and-veto rules across four completely different neural backbones &mdash; EmbeddingGemma&nbsp;2, 2.3B Gemma&nbsp;4&nbsp;E2B (using the verbatim same zero-shot prompts), BGE-small, and DeBERTa-v3 NLI.
+        </p>
+
+        <blockquote class="blog-pullquote">
+          <p>On strict 95%-precision moderation, a single &ldquo;is this toxic?&rdquo; prompt scored 7.7% F1. Splitting it into five atomic checks plus compiled rules jumped it to 79.5% (+71.9 points) &mdash; and the exact same trick lifted Gemma&nbsp;4&nbsp;E2B itself from 77.1% to 88.2%.</p>
+        </blockquote>
+
+        <p>
+          Every single backbone jumped. On Jigsaw high-precision moderation, EmbeddingGemma&nbsp;2 leaped <strong>+71.9 points</strong> (7.7% &rarr; 79.5%), BGE-small jumped <strong>+28.8 points</strong>, DeBERTa-v3 jumped <strong>+26.2 points</strong>, and 2.3B Gemma&nbsp;4&nbsp;E2B climbed <strong>+11.1 points</strong> to 88.2%. Even more telling, on negative-emotion moderation (GoEmotions), monolithic Gemma&nbsp;4&nbsp;E2B literally collapsed to <strong>0.0%</strong> at 95% precision &mdash; and our split-and-veto rules rescued it to <strong>27.6%</strong>. Even with full supervision, our hybrid split-question model (83.1%) beat a monolithic classifier trained directly on the overall <code>is_toxic</code> label (74.1%) by 9.1 points despite <em>never seeing the composite label during training</em>.
+        </p>
+        <p>
+          To make sure I wasn&rsquo;t fooling myself with an accidental ensembling trick, I ran a deliberate negative control on plain one-dimensional movie-review sentiment (SST-2). Sure enough, splitting a simple positive/negative review into three sub-questions added zero gain (&minus;1.8 points on EmbeddingGemma&nbsp;2, &minus;1.1 points on BGE, both statistical noise). Decomposition isn&rsquo;t magic pixie dust &mdash; it specifically solves <em>composite policies and look-alike sibling classes</em>.
+        </p>
+        <p>
+          And speaking of surprises: on zero-shot banking support routing (Banking77-10), our 270M embedding model beat 2.3B Gemma&nbsp;4&nbsp;E2B by <strong>+16.2 points</strong> (<strong>95.8% vs. 79.5%</strong>) while taking <strong>20&times; less disk space</strong> (157&nbsp;MB vs. 3.2&nbsp;GB), and hit a calibrated Decision Score of 97.0 (0.025 calibration error, matching Google&rsquo;s Gemini Decision&nbsp;1 benchmark [2]). On fine-grained <code>anger</code> detection, adding four sibling vetoes pushed zero-shot F1 to <strong>60.0%</strong> with <strong>zero false alarms out of 17</strong> tricky annoyance/disgust look-alikes.
+        </p>
 
         <figure class="paper-figure" id="fig-3">
           <button type="button" class="figure-frame" data-full-src="figures/fig-1-pareto-latency-quality.webp" data-caption-title="Figure 3: Quality–Latency Pareto Frontier Across Four Benchmarks">
@@ -233,7 +231,7 @@
             </picture>
           </button>
           <figcaption>
-            Quality&ndash;latency Pareto frontier across Jigsaw 2000 High-Precision F1, GoEmotions 2000 Max-F1, Banking77-10 Accuracy, and SST-2 Calibrated Decision Score on 2 Xeon vCPUs. Dashed arrows show the 53,224&times;&ndash;443,859&times; speedup from Cold Stage&nbsp;1 to Warm cached Stage&nbsp;2.
+            Quality vs. CPU latency across four benchmarks. Up and to the left is better &mdash; dashed arrows show the 53,000&times; to 443,000&times; jump when a document is already sitting in cache.
             <span class="figure-hint">(Click figure to zoom)</span>
           </figcaption>
         </figure>
@@ -246,30 +244,33 @@
             </picture>
           </button>
           <figcaption>
-            2&times;2 Backbone &times; Architecture factorial comparison: splitting composite policies into atomic sub-questions + vetoes + CEL rescues High-Precision F1 on EmbeddingGemma&nbsp;2 (+71.9&nbsp;pp), Gemma&nbsp;4&nbsp;E2B (+11.1&nbsp;pp Jigsaw, +27.6&nbsp;pp GoEmotions), BGE-small, and DeBERTa-v3 NLI, while properly leaving 1D sentiment (SST-2) unchanged.
+            The 2&times;2 experiment in one picture: splitting big policies into small checks + vetoes lifts high-precision F1 across every single model (including Gemma&nbsp;4&nbsp;E2B), while properly doing nothing on simple 1D movie reviews (SST-2).
             <span class="figure-hint">(Click figure to zoom)</span>
           </figcaption>
         </figure>
 
         <p class="deep-dive-link">
-          Deep dive: All 219 core runs, full 2&times;2 table, McNemar proofs &amp; calibration reliability diagrams &rarr; <a href="#app-core-results">Appendices&nbsp;D &amp; E</a>.
+          All 219 core benchmark runs, exact McNemar proofs, and calibration reliability curves &rarr; <a href="#app-core-results">Appendices&nbsp;D &amp; E</a>.
         </p>
       </section>
 
       <!-- ================================================================ -->
-      <!-- MAIN PAPER: SECTION 4                                            -->
+      <!-- SECTION 4                                                        -->
       <!-- ================================================================ -->
-      <section id="sec-speed-size" class="paper-section">
-        <h2>4. Speed &amp; Size: Why Caching Changes the Economics</h2>
+      <section id="sec-speed-size" class="blog-section">
+        <h2>What caching actually does to your CPU bill</h2>
         <p>
-          Measured head-to-head on a modest <strong>2-vCPU Intel Xeon VM (7.77&nbsp;GiB RAM, CPU-only)</strong>, decoupling flips multi-question scaling from linear \(O(Q)\) pain to flat \(O(1)\) speed:
+          Everything in this post was timed on the same modest <strong>2-vCPU Intel Xeon VM with 7.77&nbsp;GB of RAM and zero GPU</strong>. When you decouple reading from deciding, the scaling curves stop looking like a horror movie.
         </p>
-        <ul>
-          <li><strong>Flat cold latency (1.01&times; from Q = 1 to 40):</strong> Scaling \(Q = 1 \to 40\) drives uncached Gemma&nbsp;4&nbsp;E2B to <strong>105.5&nbsp;s/doc</strong> (40.4&times;) and KV-cached Gemma&nbsp;4&nbsp;E2B to <strong>41.6&nbsp;s/doc</strong> (15.9&times;), while DeBERTa-v3 hits 3.73&nbsp;s/doc. <code>gemma-decision</code> Cold Stage&nbsp;1 stays flat at <strong>264.8 &rarr; 266.2&nbsp;ms/doc</strong> (<strong>156&times;&ndash;396&times; faster</strong> cold).</li>
-          <li><strong>4.55M docs/s warm Stage&nbsp;2 &amp; 124&nbsp;MiB for 500k docs:</strong> Matryoshka <code>256d int8</code> compresses caches <strong>11.82&times;</strong> (3,072 &rarr; <strong>260&nbsp;B/doc</strong>; <strong>124.0&nbsp;MiB</strong> for 500,000 docs, 48.8&times; faster disk saves). Warm Stage&nbsp;2 scores all 500,000 docs in <strong>109.9&nbsp;ms</strong> (<strong>4.55M&nbsp;docs/s</strong>, 0.22&nbsp;&micro;s/doc) for an 8Q C99 CEL rule with <strong>0 / 500,000 diffs</strong> vs. Python (and 0.85&nbsp;&micro;s/doc even at \(Q=40\)).</li>
-          <li><strong>27&times;&ndash;369&times; faster few-shot training than SetFit:</strong> Fitting a cached head takes <code>&lt;50&nbsp;ms</code> (mean <strong>2.6&nbsp;s</strong> with CV + CEL) vs. SetFit&rsquo;s <strong>75.1&ndash;347.9&nbsp;s</strong> (up to 3,715&nbsp;MiB RAM), while beating SetFit on Jigsaw HP-F1 (+26.5&nbsp;pp) and Banking77-10 (+4.5&nbsp;pp).</li>
-          <li><strong>3,828&times;&ndash;5,586&times; policy amortization over 100 edits:</strong> Re-scoring full Jigsaw (159.6k) or GoEmotions (54.3k) across 100 policy revisions burns <strong>44,159&nbsp;h</strong> and <strong>7,215&nbsp;h</strong> on KV-cached Gemma&nbsp;4&nbsp;E2B. <code>gemma-decision</code> embeds once (11.53&nbsp;h / 1.29&nbsp;h) and spends <strong>&lt;0.06%</strong> of total compute on all 100 re-runs combined.</li>
-        </ul>
+        <p>
+          As you scale from 1 policy question to 40 on Jigsaw, uncached Gemma&nbsp;4&nbsp;E2B balloons to 105.5&nbsp;seconds per comment, prefix-cached Gemma&nbsp;4&nbsp;E2B still crawls to 41.6&nbsp;seconds, and DeBERTa-v3 hits 3.7&nbsp;seconds. Meanwhile, <code>gemma-decision</code> stays completely flat: <strong>264.8&nbsp;ms</strong> for 1 question and <strong>266.2&nbsp;ms</strong> for 40 questions &mdash; <strong>156&times; to 396&times; faster</strong> even when starting completely cold.
+        </p>
+        <p>
+          Once those 260-byte vectors are cached, things get genuinely surreal. On two CPUs, half a million compressed comments fit inside just <strong>124&nbsp;MB of RAM</strong> &mdash; roughly the memory footprint of three idle Slack tabs &mdash; and an 8-question compiled C99 rule scores all 500,000 of them in <strong>109.9&nbsp;milliseconds</strong> (<strong>4.55&nbsp;million documents per second</strong>, with literally zero prediction differences against the reference Python evaluator). Even fitting a brand-new few-shot head from scratch takes under 50&nbsp;milliseconds (averaging 2.6&nbsp;seconds end-to-end with cross-validation and threshold tuning), compared to 75 to 348&nbsp;seconds for SetFit contrastive fine-tuning.
+        </p>
+        <p>
+          And here&rsquo;s the part that actually matters in production: <strong>policies never stay still.</strong> Legal rewrites a rule, spam mutates, trust-and-safety adjusts a threshold, and you need to back-test your new policy against historical traffic. Re-evaluating 160,000 Jigsaw comments across 100 policy revisions burns <strong>44,159 CPU-hours</strong> (over five straight CPU-years!) on a prefix-cached 2B LLM. With cached embeddings, you pay 11.5&nbsp;hours once to embed the corpus, and every policy edit after that takes <strong>93&nbsp;milliseconds</strong> &mdash; saving <strong>3,828&times;</strong> compute on Jigsaw and <strong>5,586&times;</strong> on GoEmotions.
+        </p>
 
         <figure class="paper-figure" id="fig-5">
           <button type="button" class="figure-frame" data-full-src="figures/fig-4-question-scaling-o1-vs-oq.webp" data-caption-title="Figure 5: O(1) vs. O(Q) Multi-Question Latency Scaling on Jigsaw 2000">
@@ -279,7 +280,7 @@
             </picture>
           </button>
           <figcaption>
-            Multi-question latency scaling (Q = 1 &rarr; 77) on Jigsaw 2000. Embedding once keeps <code>gemma-decision</code> Cold latency flat at 1.01&times; (156&times;&ndash;396&times; faster than Gemma&nbsp;4&nbsp;E2B at Q = 40), while Warm Stage-2 C99 CEL runs at 0.043&ndash;0.847&nbsp;&micro;s/doc.
+            Asking 1 to 77 questions per comment on 2 Xeon CPUs. Language models and cross-encoders climb steeply; embedding once keeps cold time flat at 0.27&nbsp;s and warm cached rules under 1&nbsp;microsecond.
             <span class="figure-hint">(Click figure to zoom)</span>
           </figcaption>
         </figure>
@@ -292,29 +293,41 @@
             </picture>
           </button>
           <figcaption>
-            Enterprise-scale CPU systems validation: (left) real Stage-2 wall-clock scaling up to 500,000 documents; (center) exact 11.82&times; cache compression (124.0&nbsp;MiB for 500k docs); (right) cumulative 2-vCPU wall hours over 100 policy revisions, reaching 3,828&times;&ndash;5,586&times; amortization speedup over KV-cached Gemma&nbsp;4&nbsp;E2B.
+            Real-scale CPU stress test: (left) scoring up to 500,000 cached comments in 110&nbsp;ms; (center) 11.8&times; cache compression putting half a million vectors in 124&nbsp;MB; (right) 100 policy edits costing 3,828&times;&ndash;5,586&times; less compute than re-running Gemma&nbsp;4&nbsp;E2B.
             <span class="figure-hint">(Click figure to zoom)</span>
           </figcaption>
         </figure>
 
         <p class="deep-dive-link">
-          Deep dive: Footprints, Q = 1 &rarr; 77 tables, SetFit comparison &amp; 500k stress test &rarr; <a href="#app-systems">Appendix&nbsp;F</a> &amp; <a href="#app-scale">Appendix&nbsp;G.5</a>.
+          Full disk/RAM tables, 1-to-77 question timings, SetFit benchmarks, and the 500k stress test breakdown &rarr; <a href="#app-systems">Appendix&nbsp;F</a> &amp; <a href="#app-scale">Appendix&nbsp;G.5</a>.
         </p>
       </section>
 
       <!-- ================================================================ -->
-      <!-- MAIN PAPER: SECTION 5                                            -->
+      <!-- SECTION 5                                                        -->
       <!-- ================================================================ -->
-      <section id="sec-linear-vs-xgb" class="paper-section">
-        <h2>5. Why Simple Linear Heads Beat Trees on Embeddings</h2>
+      <section id="sec-linear-vs-xgb" class="blog-section">
+        <h2>Wait &mdash; why not just throw XGBoost at the cached vectors?</h2>
         <p>
-          Once vectors are cached, why fit L2-regularized linear heads + C99 CEL instead of XGBoost? It comes down to geometry: contrastive encoders pack concepts into smooth <strong>cones on a hypersphere</strong>. A linear head cuts a cone cleanly with one hyperplane in \(O(D)\) parameters, whereas decision trees can only make axis-aligned cuts (<code>dim_42 &gt; 0.03</code>), forcing a jagged staircase that starves for data.
+          Every experienced ML engineer asks this the instant they see cached embeddings. Why bother with plain L2-regularized linear heads and compiled CEL rules when gradient-boosted trees are famous for crushing tabular features?
         </p>
-        <ul>
-          <li><strong>Universal \(N_{\text{train}} / D\) rule of thumb:</strong> Across <strong>49 paired scale tests</strong> on EG2 (768d) and BGE-small (384d), linear heads win decisively whenever \(N_{\text{train}} / D \lesssim 4\) (<strong>+2.15 to +17.48&nbsp;pp</strong>, 17/23 Holm-significant). XGBoost only catches up to a tie past \(N_{\text{train}} / D \gtrsim 10\).</li>
-          <li><strong>12&times;&ndash;105&times; faster &amp; up to 338&times; smaller on disk:</strong> Even at parity, packed <code>SGEMM</code> linear heads run <strong>12&times;&ndash;59&times; faster</strong> (up to <strong>105.8&times;</strong> on full 77-way Banking77 BGE) and train 3.4&times;&ndash;10.5&times; faster. On 77-way routing, XGBoost builds 77 trees per round &mdash; ballooning to <strong>13.85&nbsp;MiB</strong> vs. our <strong>77.8&nbsp;KiB</strong> MRL head.</li>
-          <li><strong>Deterministic C99 CEL beats Meta-XGBoost:</strong> Swapping C99 CEL for an out-of-fold Meta-XGBoost combiner gives zero accuracy gain while running <strong>13.3&times; slower</strong>, needing composite labels, and sacrificing human-auditable <code>op.*</code> switches.</li>
-        </ul>
+        <p>
+          Honestly, I expected XGBoost to pull ahead once we gave it enough labels. So I ran 73 head-to-head experiments across all seven benchmarks on identical cached vectors &mdash; and then pushed them all the way out to full corpus scale. What came back was one of the cleanest geometric lessons I&rsquo;ve ever seen in applied ML.
+        </p>
+        <p>
+          Contrastive embedding models don&rsquo;t put concepts into tidy spreadsheet columns; they pack semantic ideas into <strong>smooth rotated cones on a hypersphere</strong>. A linear head slices a rotated cone cleanly with one hyperplane. A decision tree can only cut perpendicular to individual coordinates (<code>dim_42 &gt; 0.03</code>), forcing it to approximate a smooth diagonal slice with a jagged staircase that eats huge amounts of training data.
+        </p>
+
+        <blockquote class="blog-pullquote">
+          <p>Across 49 paired scale tests, linear heads beat XGBoost decisively whenever you have fewer than ~4 examples per embedding dimension. Past ~10&times;, XGBoost only reaches a statistical tie &mdash; while running 12&times; to 105&times; slower on CPU.</p>
+        </blockquote>
+
+        <p>
+          In the low-data regime (fewer than 4 training examples per dimension), linear heads beat XGBoost by <strong>+2 to +17.5 points</strong> across both EmbeddingGemma&nbsp;2 and BGE-small. Even once you throw thousands of labels at the problem and trees finally catch up to a tie, matrix multiplication runs <strong>12&times; to 59&times; faster</strong> (and up to <strong>105.8&times; faster</strong> on full 77-way Banking77!), trains 3&times; to 10&times; faster, and stays tiny on disk. Multiclass XGBoost has to build 77 separate trees per boosting round on Banking77, ballooning to <strong>13.85&nbsp;MB</strong> compared to <strong>77.8&nbsp;KB</strong> for our compact linear head.
+        </p>
+        <p>
+          I even tried replacing our deterministic C99 CEL rules with a black-box out-of-fold Meta-XGBoost combiner trained on the exact same atomic sub-question scores. It didn&rsquo;t gain a single point of accuracy &mdash; it just ran <strong>13.3&times; slower</strong>, needed overall composite labels, and threw away human-auditable policy switches.
+        </p>
 
         <figure class="paper-figure" id="fig-7">
           <button type="button" class="figure-frame" data-full-src="figures/fig-6-linear-head-vs-xgboost-embeddings.webp" data-caption-title="Figure 7: Fitted Linear Heads vs. XGBoost on Frozen Embeddings Across All 7 Locked Tasks">
@@ -324,7 +337,7 @@
             </picture>
           </button>
           <figcaption>
-            Fitted Linear Heads vs. XGBoost on identical cached embeddings across all 7 locked tasks: few-shot accuracy advantage (top-left), full-data quality on <code>768d</code> and <code>256d int8</code> (top-right), 19&times;&ndash;59&times; faster Stage-2 throughput at batch 10k (bottom-left), and 3.4&times;&ndash;10.5&times; faster offline training (bottom-right).
+            Linear heads vs. XGBoost on identical cached embeddings: stronger few-shot accuracy (top-left), parity or better at full supervision (top-right), 19&times;&ndash;59&times; higher CPU throughput (bottom-left), and 3&times;&ndash;10&times; faster training (bottom-right).
             <span class="figure-hint">(Click figure to zoom)</span>
           </figcaption>
         </figure>
@@ -337,29 +350,36 @@
             </picture>
           </button>
           <figcaption>
-            Universal \(N_{\text{train}}/D\) crossover map across 49 paired tests on EmbeddingGemma&nbsp;2 (768d) and BGE-small (384d). Linear hyperplanes win cleanly whenever \(N_{\text{train}}/D \lesssim 4\), tie past \(N_{\text{train}}/D \gtrsim 10\), and stay 18.4&times;&ndash;105.8&times; faster on CPU.
+            The universal sample-to-dimension crossover across 49 paired tests: simple linear heads dominate below ~4 examples per dimension, tie past ~10, and stay 18&times;&ndash;106&times; faster on CPU.
             <span class="figure-hint">(Click figure to zoom)</span>
           </figcaption>
         </figure>
 
         <p class="deep-dive-link">
-          Deep dive: All 73 Linear-vs-XGBoost runs &amp; formal \(N_{\text{train}}/D\) crossover table &rarr; <a href="#app-systems">Appendix&nbsp;F</a> &amp; <a href="#app-scale">Appendix&nbsp;G.4</a>.
+          Full 73-run Linear-vs-XGBoost tables and the formal crossover regime breakdown &rarr; <a href="#app-systems">Appendix&nbsp;F</a> &amp; <a href="#app-scale">Appendix&nbsp;G.4</a>.
         </p>
       </section>
 
       <!-- ================================================================ -->
-      <!-- MAIN PAPER: SECTION 6                                            -->
+      <!-- SECTION 6                                                        -->
       <!-- ================================================================ -->
-      <section id="sec-scale" class="paper-section">
-        <h2>6. Does This Hold Up at Real Scale?</h2>
+      <section id="sec-scale" class="blog-section">
+        <h2>Stress-testing every doubt on 422,537 real rows</h2>
         <p>
-          Small 200-to-400-row tests leave fair questions about wide CIs and artificial 25% toxicity prevalence. So we rebuilt all <strong>5 official corpora</strong> (<strong>422,537 clean rows</strong>, stripping 187 raw leaks for strict <code>0/0/0</code> overlap) and ran <strong>315 full-scale runs</strong> (\(N_{\text{train}} = 0 \to 139{,}614\)) with 147 Holm&ndash;Bonferroni McNemar tests:
+          If you&rsquo;re a skeptical reader, you should already be side-eyeing those first benchmarks. Two-hundred-row test sets have wide confidence intervals, and balanced 25%-toxic moderation slices are way easier than real internet traffic where only ~10% of comments are toxic.
         </p>
-        <ul>
-          <li><strong>1.5&times;&ndash;5.7&times; tighter CIs &amp; natural 10.15% Jigsaw prevalence:</strong> On 4,000 unresampled Jigsaw rows (406 toxic), zero-shot 5Q+CEL still delivers <strong>+39.1&nbsp;pp HP-F1</strong> (30.6% &rarr; 69.7%, \(p_{\text{Holm}} = 5.82 \times 10^{-21}\)), and 5k Hybrid 8Q beats a Direct Linear Head by <strong>+12.2&nbsp;pp</strong>.</li>
-          <li><strong>22&times;&ndash;279&times; label savings:</strong> On full <code>Banking77-77</code> (3,076 test), <strong>385 labels</strong> (\(k=5\), <strong>91.51%</strong>) beats both BGE FULL and TF-IDF+LinearSVC FULL trained on all <strong>8,500 labels</strong> (22&times; savings). On natural Jigsaw, <strong>500 atomic labels</strong> (<strong>78.75% F1 / 0.893 PR-AUC</strong>) matches TF-IDF+LR on <strong>139,614 labels</strong> (279&times; savings).</li>
-          <li><strong>&minus;55% anger sibling FPs &amp; zero <code>256d int8</code> collapse:</strong> On full <code>GoEmotions anger</code> (5,427 test, 624 sibling-only negatives), sibling-contrast CEL cuts sibling FPs by <strong>&minus;55.2%</strong> (<code>768d</code>) and <strong>&minus;41.7%</strong> (<code>256d int8</code>). The early small-eval <code>anger</code> dip vanished at full scale: 11.82&times;-compressed <code>256d int8</code> stays within <strong>[&minus;1.23, +1.70]&nbsp;pp</strong> of <code>768d fp32</code> across all 6 tasks.</li>
-        </ul>
+        <p>
+          Fair point. So I rebuilt all five official corpora from scratch &mdash; <strong>422,537 clean rows</strong> after stripping 187 accidental official train/test leaks &mdash; and ran <strong>315 more experiments</strong> all the way up to 139,614 training labels.
+        </p>
+        <p>
+          Scaling up shrank our 95% confidence intervals by <strong>1.5&times; to 5.7&times;</strong>, and every core story got stronger. At realistic 10.15% Jigsaw toxicity (4,000 unresampled test comments), splitting monolithic zero-shot rules still delivered a massive <strong>+39.1-point</strong> high-precision rescue (30.6% &rarr; 69.7%), and our 5k hybrid model beat a direct linear head by +12.2 points while setting the highest PR-AUC of any model tested.
+        </p>
+        <p>
+          The label efficiency was honestly wild to watch. On full 77-way Banking77 (3,076 test tickets), training <code>gemma-decision</code> on just <strong>385 labeled tickets</strong> (5 per class, 91.5%) beat both BGE-small and TF-IDF+LinearSVC trained on all <strong>8,500 labels</strong> &mdash; a 22&times; label savings. On natural Jigsaw toxicity, just <strong>500 atomic labels</strong> (78.8% F1) matched classic TF-IDF logistic regression trained on <strong>139,614 labels</strong> (279&times; fewer labels!).
+        </p>
+        <p>
+          Best of all, scaling up solved the one scary quirk from our small test. Earlier, on 200-row GoEmotions <code>anger</code> (which only had 12 positive examples), compressing vectors to <code>256d int8</code> caused an alarming F1 drop. On the full 5,427-row official test set (198 positives and 624 look-alike sibling negatives), that drop vanished completely: <code>256d int8</code> matched full <code>768d</code> floats (40.4% vs. 40.6% F1) while our sibling-contrast CEL rules cut close-sibling false alarms by <strong>55.2%</strong> on 768d and <strong>41.7%</strong> on 256d. Across all six full-scale tasks, 11.8&times; compression stayed within ~1 point of uncompressed floats with zero collapse.
+        </p>
 
         <figure class="paper-figure" id="fig-9">
           <button type="button" class="figure-frame" data-full-src="figures/fig-7-scale-learning-curves-all6.webp" data-caption-title="Figure 9: Full-Scale Learning Curves Across All Six Official Test Sets">
@@ -369,7 +389,7 @@
             </picture>
           </button>
           <figcaption>
-            Full-scale learning curves (\(N_{\text{train}} = 0 \to 139{,}614\)) across all six official test sets (315 runs). <code>gemma-decision</code> dominates from zero-shot through 5k&ndash;10k labels with 22&times;&ndash;279&times; label savings, while classic TF-IDF + LinearSVC catches up past 100k labels on keyword-heavy AG News and Jigsaw.
+            Learning curves from zero labels up to 139,614 labels across all six official full test sets. <code>gemma-decision</code> dominates the 0&ndash;10k regime with 22&times;&ndash;279&times; label savings, while classic word-count classifiers catch up past 100k labels on keyword-heavy corpora.
             <span class="figure-hint">(Click figure to zoom)</span>
           </figcaption>
         </figure>
@@ -382,64 +402,78 @@
             </picture>
           </button>
           <figcaption>
-            Full-scale sanity checks: (left) Jigsaw 10.15%-toxic HP-F1 rescue across EG2 and BGE-small; (center) GoEmotions <code>anger</code> close-sibling FP cuts on 624 sibling-only negatives with zero <code>256d int8</code> collapse; (right) 1.5&times;&ndash;5.7&times; narrower 95% confidence intervals on full official test sets.
+            Full-scale reality check: natural 10% toxicity precision rescue (left), 42%&ndash;55% cuts in anger sibling false alarms with zero 256d compression collapse (center), and 1.5&times;&ndash;5.7&times; narrower confidence intervals (right).
             <span class="figure-hint">(Click figure to zoom)</span>
           </figcaption>
         </figure>
 
         <p class="deep-dive-link">
-          Deep dive: Full corpus manifest, 315-run learning curves &amp; natural-prevalence tables &rarr; <a href="#app-scale">Appendix&nbsp;G</a>.
+          Full corpus manifest, all 315 scale runs, and natural-prevalence tables &rarr; <a href="#app-scale">Appendix&nbsp;G</a>.
         </p>
       </section>
 
       <!-- ================================================================ -->
-      <!-- MAIN PAPER: SECTION 7                                            -->
+      <!-- SECTION 7                                                        -->
       <!-- ================================================================ -->
-      <section id="sec-tradeoffs" class="paper-section">
-        <h2>7. When NOT to Use This (Honest Trade-Offs)</h2>
+      <section id="sec-tradeoffs" class="blog-section">
+        <h2>When you should skip this completely</h2>
         <p>
-          Every method has boundaries. Skip <code>gemma-decision</code> &mdash; or pair it with a baseline &mdash; in four specific regimes:
+          Nothing makes an engineering post less trustworthy than pretending one architecture wins everywhere. Here is where you should honestly reach for a different tool.
         </p>
-        <ol>
-          <li><strong>Simple 1D English sentiment (<code>SST-2</code>):</strong> English-only 33M <code>BGE-small</code> (89.8% locked / 87.9% full) and calibrated Gemma&nbsp;4&nbsp;E2B (88.0% F1, 91.6 DS) slightly edge out multilingual/multimodal EG2 (86.7% / 87.0%).</li>
-          <li><strong>Latency-free offline labeling:</strong> Paired with <em>our own</em> 8Q+veto CEL, Gemma&nbsp;4&nbsp;E2B sets the top locked Jigsaw HP-F1 ceiling (<strong>88.2%</strong> vs. 83.1%, n.s.). Use it as an <em>offline teacher</em> to distill atomic labels into <code>gemma-decision</code> for 37&times;&ndash;44M&times; faster serving.</li>
-          <li><strong>100k+ clean keyword-rich labels with fixed rules:</strong> Classic <strong><code>TF-IDF + LinearSVC</code></strong> scales past EG2 5k on full AG News (<strong>92.82%</strong> at 118k labels vs. 88.66%) and edges full Jigsaw (<strong>81.11%</strong> at 139.6k vs. 78.56%, n.s.); <code>TF-IDF + LR</code> hits 46.63% on 43.3k GoEmotions <code>anger</code>.</li>
-          <li><strong>Stage-1 CPU indexing &amp; three guardrails:</strong> One-time indexing of all 422,738 rows on 2 Xeon vCPUs takes <strong>20.8&nbsp;h</strong> with EG2 ONNX Q4 vs. <strong>6.2&nbsp;h</strong> with BGE-small and 0.07&nbsp;h for TF-IDF (still 8.3&times;&ndash;27.9&times; faster than one Gemma&nbsp;4&nbsp;E2B pass). In production: avoid uncalibrated <code>balanced=True</code> single heads on ultra-rare classes, chunk <code>&gt;512</code>-token documents, and never mix ONNX Q4 and LiteRT-LM 270M vectors in one cache (&minus;4.2&nbsp;pp on AG News).</li>
-        </ol>
+        <p>
+          First, <strong>plain English positive/negative sentiment</strong>. On short movie reviews (SST-2), a tiny English-only 33M encoder (<code>BGE-small</code>, 89.8% locked / 87.9% full) and a calibrated Gemma&nbsp;4&nbsp;E2B (88.0% F1, 91.6 Decision Score) both slightly edge out multilingual EmbeddingGemma&nbsp;2 (86.7% / 87.0%). If your entire app is English sentiment on short reviews, keep it simple.
+        </p>
+        <p>
+          Second, <strong>when you&rsquo;re already sitting on 100,000+ clean, keyword-rich labels and your rules barely change</strong>. Boring old <code>TF-IDF + LinearSVC</code> still climbs to <strong>92.8%</strong> on 118k AG News articles (beating our 5k embedding model by 4.2 points) and reaches <strong>81.1%</strong> on 140k Jigsaw comments in seconds. Respect the classics.
+        </p>
+        <p>
+          Third, <strong>latency-free offline batch labeling</strong>. Remember how our own split-and-veto rules lifted Gemma&nbsp;4&nbsp;E2B to 88.2% on high-precision Jigsaw? If nobody is waiting on a user request, use Gemma&nbsp;4&nbsp;E2B + split CEL as an <em>offline teacher</em> to label atomic sub-questions, then distill those labels into fast <code>gemma-decision</code> heads for production.
+        </p>
+        <p>
+          Finally, keep three practical sharp edges in mind. One-time CPU indexing of all 422,738 rows on two Xeon vCPUs takes about <strong>20.8&nbsp;hours</strong> with 270M EmbeddingGemma&nbsp;2 vs. 6.2&nbsp;hours with 33M BGE-small (still 28&times; faster than one pass of Gemma&nbsp;4&nbsp;E2B, but budget for that first pass). Very long documents past 512 tokens need chunking so a single pooled vector doesn&rsquo;t dilute a localized signal. And never mix vectors from ONNX Q4 and LiteRT-LM in the same cache &mdash; a subtle quantization mismatch quietly drops AG News accuracy by 4.2 points.
+        </p>
 
         <div class="decision-guide" role="region" aria-label="Quick Decision Guide">
-          <p class="decision-guide-title">Quick Decision Guide: Which Tool Fits Your Workload?</p>
+          <p class="decision-guide-title">The Short Version: Which Tool Should You Pick?</p>
           <div class="decision-row decision-row-highlight">
-            <div class="decision-when">Evolving policies, strict P/R SLAs, high-K routing, multimodal, or 0&ndash;10k labels</div>
-            <div><strong>Use <code>gemma-decision</code> (EG2 + Atomic Heads + C99 CEL).</strong> Sub-&micro;s CPU Stage&nbsp;2, 11.82&times; smaller cache, instant <code>op.*</code> swaps, 3,828&times;&ndash;5,586&times; revision amortization.</div>
+            <div class="decision-when">Evolving policies, strict 95% precision, 77-way routing, multimodal, or 0&ndash;10k labels</div>
+            <div><strong>Use <code>gemma-decision</code>.</strong> Embed once in 260 bytes, split rules + vetoes, compile to C99, and re-score 500k docs in 110&nbsp;ms on regular CPUs.</div>
           </div>
           <div class="decision-row">
-            <div class="decision-when">Offline batch labeling / dataset distillation</div>
-            <div><strong>Use Gemma&nbsp;4&nbsp;E2B + our Atomic/Veto CEL as an offline teacher</strong> (88.2% Jigsaw HP-F1), then distill into <code>gemma-decision</code> for serving.</div>
+            <div class="decision-when">Offline dataset labeling where speed doesn&rsquo;t matter</div>
+            <div><strong>Use Gemma&nbsp;4&nbsp;E2B + our split/veto CEL as a teacher</strong> (88.2% Jigsaw HP-F1), then distill into fast cached heads for serving.</div>
           </div>
           <div class="decision-row">
-            <div class="decision-when">100k+ labeled rows on static, keyword-rich text</div>
-            <div><strong>Use <code>TF-IDF + LinearSVC</code> / LR.</strong> 92.8% on 118k AG News and 81.1% on 139.6k Jigsaw with minimal compute.</div>
+            <div class="decision-when">100,000+ clean keyword labels and static rules</div>
+            <div><strong>Use <code>TF-IDF + LinearSVC</code> / Logistic Regression.</strong> 92.8% on AG News and 81.1% on Jigsaw for pennies.</div>
           </div>
           <div class="decision-row">
-            <div class="decision-when">Pure English 1D sentiment or tightest English indexing budget</div>
-            <div><strong>Use <code>BGE-small</code> (33M) + Linear Head</strong> (or calibrated Gemma&nbsp;4&nbsp;E2B on SST-2); 3.4&times; faster Stage-1 CPU indexing than 270M EG2.</div>
+            <div class="decision-when">Pure English 1D sentiment or ultra-tight CPU indexing</div>
+            <div><strong>Use <code>BGE-small</code> (33M) + Linear Head</strong> (or calibrated Gemma&nbsp;4&nbsp;E2B); 3.4&times; faster Stage-1 indexing than 270M EmbeddingGemma&nbsp;2.</div>
           </div>
           <div class="decision-row">
-            <div class="decision-when">Cached embeddings already exist: Linear vs. XGBoost?</div>
-            <div><strong>Default to Linear Head + C99 CEL.</strong> Wins for \(N_{\text{train}}/D \lesssim 4\), ties past ~10, and stays 12&times;&ndash;105.8&times; faster on CPU.</div>
+            <div class="decision-when">Already have cached embeddings &mdash; Linear vs. XGBoost?</div>
+            <div><strong>Default to a Linear Head + C99 CEL.</strong> Wins below ~4 examples/dim, ties past ~10, and stays 12&times;&ndash;105.8&times; faster on CPU.</div>
           </div>
         </div>
+
+        <h2>Final thoughts</h2>
+        <p>
+          Spending a few weeks inside 534 decision-model experiments left me with one conviction: most production AI engineering isn&rsquo;t about chasing a bigger model. It&rsquo;s about noticing when you&rsquo;re repeating the exact same expensive perception step over and over again for policy logic that belongs in small, readable, deterministic code.
+        </p>
+        <p>
+          Everything &mdash; the Python library, the C99 CEL compiler, and the evaluation harness &mdash; is open source on <a href="https://github.com/davidpham87/gemma-decision" rel="noopener">GitHub</a>. If you want the 90-second highlight reel, check out the <a href="video-script.html">210&nbsp;WPM video script</a>. And if you want to audit every single p-value, formal equation, and benchmark table, keep scrolling straight into the complete Technical Appendix below.
+        </p>
       </section>
 
       <!-- ================================================================ -->
       <!-- TECHNICAL APPENDIX DIVIDER                                       -->
       <!-- ================================================================ -->
       <div id="appendix" class="appendix-divider" role="region" aria-labelledby="appendix-heading">
-        <p class="appendix-kicker">Part II &mdash; Complete Scientific Dossier</p>
+        <p class="appendix-kicker">Complete Scientific Dossier</p>
         <h2 id="appendix-heading">Technical Appendix: Formal Definitions, Protocol, 15 Empirical Tables &amp; Reproducibility</h2>
         <p>
-          Every number, confidence interval, and architectural claim in Sections&nbsp;1&ndash;7 above is backed by the locked artifacts below: <strong>534 verified runs</strong> (219 locked core benchmarks + 315 full-size scale runs across 422,537 clean rows), <strong>314 paired exact McNemar + Holm&ndash;Bonferroni tests</strong>, 15 full empirical tables, and 9 downloadable LaTeX <code>booktabs</code> files.
+          Every number, confidence interval, and claim in the post above is backed by the locked evaluation artifacts below: <strong>534 verified runs</strong> (219 locked core benchmarks + 315 full-size scale runs across 422,537 clean rows), <strong>314 paired exact McNemar + Holm&ndash;Bonferroni tests</strong>, 15 full empirical tables, and 9 downloadable LaTeX <code>booktabs</code> files.
         </p>
         <nav class="appendix-jump no-print" aria-label="Technical Appendix Sections">
           <a href="#app-architecture">A. Formal Math</a>
