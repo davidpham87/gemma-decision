@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const s = localStorage.getItem('color-scheme');
+      if (s === 'light' || s === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = s;
+      }
+    } catch {}
+  </script>
+  <title>90-Second Video Script | gemma-decision</title>
+  <meta name="description" content="Rapid-fire 90-second (315-word, 210 WPM) John Oliver-style short-form video script, beat-by-beat storyboard with essential plain-English charts and animated GIFs, live rehearsal teleprompter, and verified fact-check card for gemma-decision.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="90-Second Video Script (210 WPM): Embed Once, Decide in Sub-Microseconds | gemma-decision">
+  <meta property="og:description" content="315 spoken words (exact 210 WPM) in rapid-fire satirical delivery summarizing 534 empirical runs of EmbeddingGemma 2 + C99 Parameterized CEL, with 4 plain-English charts, 2 animated GIFs, 90s timer, and fact-check card.">
+  <meta property="og:url" content="https://davidpham87.github.io/gemma-decision/video-script.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%231e3a5f'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Georgia,serif' font-size='38' font-weight='bold' fill='%23f8fafc'%3Eg%3C/text%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
+  <link rel="stylesheet" href="https://unpkg.com/latex.css@1.14.0/style.min.css">
+  <link rel="stylesheet" href="paper.css">
+
+  <style>
+    /* Page-specific styles for docs/video-script.html (never modifies paper.css) */
+    .script-subtitle {
+      max-width: 66ch;
+      margin: 0.55rem auto 0;
+      font-size: 0.96rem;
+      line-height: 1.55;
+      color: var(--muted-color);
+      text-align: center;
+    }
+
+    .section-lead {
+      color: var(--muted-color);
+      font-size: 0.93rem;
+      margin-top: 0.35rem;
+      text-align: left;
+    }
+
+    /* Storyboard beat cards */
+    ol.storyboard-list {
+      list-style: none;
+      padding-left: 0;
+      margin: 1.25rem 0 0;
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    .beat-card {
+      padding: 1rem 1.15rem;
+      background: var(--surface-subtle);
+      border: 1px solid var(--surface-border);
+      border-left: 4px solid var(--surface-border);
+      border-radius: 4px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .beat-card.is-active {
+      border-color: var(--accent-color);
+      border-left-color: var(--accent-color);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .beat-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.4rem 0.9rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .beat-title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.55rem;
+    }
+
+    .timecode-pill {
+      display: inline-block;
+      padding: 0.14rem 0.5rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-color);
+      background: var(--body-bg-color);
+      border: 1px solid var(--surface-border);
+      border-radius: 3px;
+    }
+
+    .beat-card.is-active .timecode-pill {
+      border-color: var(--accent-color);
+    }
+
+    .beat-header h3 {
+      margin: 0;
+      font-size: 1.08rem;
+      line-height: 1.3;
+    }
+
+    .beat-pacing {
+      font-size: 0.8rem;
+      color: var(--muted-color);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .beat-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 0.9rem 1.2rem;
+      align-items: start;
+    }
+
+    @media (max-width: 720px) {
+      .beat-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .vo-quote {
+      margin: 0;
+      padding: 0.7rem 0.9rem;
+      background: var(--body-bg-color);
+      border: 1px solid var(--surface-border);
+      border-left: 3px solid var(--accent-color);
+      border-radius: 0 3px 3px 0;
+      font-size: 0.98rem;
+      line-height: 1.62;
+      text-align: left;
+    }
+
+    .vo-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted-color);
+      margin-bottom: 0.3rem;
+    }
+
+    .vo-quote p {
+      margin: 0;
+      text-align: left;
+    }
+
+    .visual-cue {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .callout-box {
+      padding: 0.5rem 0.7rem;
+      background: var(--body-bg-color);
+      border: 1px dashed var(--surface-border);
+      border-radius: 3px;
+      font-size: 0.83rem;
+      line-height: 1.45;
+      text-align: left;
+    }
+
+    .callout-box > strong:first-child {
+      display: block;
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted-color);
+      margin-bottom: 0.15rem;
+    }
+
+    .cue-thumbs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.5rem;
+    }
+
+    .cue-thumb {
+      padding: 0.35rem;
+      text-align: left;
+    }
+
+    .cue-thumb img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 240px;
+      object-fit: contain;
+    }
+
+    .cue-caption {
+      display: block;
+      margin-top: 0.3rem;
+      font-size: 0.76rem;
+      line-height: 1.35;
+      color: #334155;
+    }
+
+    /* Full-width animated explainer GIF containers (never squished) */
+    .gif-showcase-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.35rem;
+      margin-top: 1rem;
+    }
+
+    .gif-card {
+      margin: 0;
+    }
+
+    .gif-card .figure-frame {
+      padding: 0.45rem;
+    }
+
+    .gif-card .figure-frame img,
+    .beat-gifs-wide .figure-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: none;
+    }
+
+    .gif-caption {
+      margin: 0.5rem 0 0;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: var(--body-color);
+      text-align: left;
+    }
+
+    .beat-gifs-wide {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.9rem;
+      margin-top: 0.95rem;
+    }
+
+    .beat-gifs-wide .cue-thumb {
+      padding: 0.45rem;
+    }
+
+    .beat-gifs-wide .cue-caption {
+      font-size: 0.82rem;
+      margin-top: 0.38rem;
+    }
+
+    /* Teleprompter & 90s Pacing Timer */
+    .teleprompter-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem 1rem;
+      padding: 0.75rem 0.9rem;
+      margin: 1rem 0 0.75rem;
+      background: var(--surface-subtle);
+      border: 1px solid var(--surface-border);
+      border-radius: 4px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-primary {
+      font-weight: 700;
+      border-color: var(--accent-color);
+    }
+
+    .toolbar-btn[aria-pressed="true"] {
+      background: var(--row-highlight);
+      border-color: var(--accent-color);
+    }
+
+    a.toolbar-btn {
+      text-decoration: none;
+      color: var(--body-color);
+    }
+
+    .timer-readout-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.8rem;
+      font-size: 0.85rem;
+    }
+
+    .timer-clock {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.96rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-color);
+    }
+
+    .timer-beat-label {
+      color: var(--muted-color);
+      font-size: 0.83rem;
+    }
+
+    .timer-progress-row {
+      margin: 0 0 0.9rem;
+    }
+
+    progress.timer-progress {
+      display: block;
+      width: 100%;
+      height: 0.55rem;
+      accent-color: var(--accent-color);
+    }
+
+    .copy-feedback {
+      font-size: 0.82rem;
+      color: var(--accent-color);
+      min-height: 1.1em;
+    }
+
+    .teleprompter-box {
+      padding: 1.25rem 1.4rem;
+      background: var(--body-bg-color);
+      border: 1px solid var(--surface-border);
+      border-radius: 4px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .teleprompter-beat {
+      position: relative;
+      margin: 0 0 1.05rem;
+      padding: 0.65rem 0.85rem 0.65rem 1rem;
+      border-left: 3px solid transparent;
+      border-radius: 0 3px 3px 0;
+      font-size: 1.09rem;
+      line-height: 1.72;
+      text-align: left;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .teleprompter-beat:last-child {
+      margin-bottom: 0;
+    }
+
+    .teleprompter-beat.is-active {
+      background: var(--row-highlight);
+      border-left-color: var(--accent-color);
+    }
+
+    .teleprompter-tc {
+      display: inline-block;
+      margin-right: 0.45rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted-color);
+      vertical-align: 0.08em;
+      user-select: none;
+    }
+
+    .teleprompter-beat.is-active .teleprompter-tc {
+      color: var(--accent-color);
+    }
+
+    /* Fact-check table tweaks */
+    .fact-table th,
+    .fact-table td {
+      vertical-align: top;
+      text-align: left;
+    }
+
+    .fact-table td:first-child,
+    .fact-table th:first-child {
+      white-space: normal;
+      min-width: 11rem;
+    }
+
+    .fact-table td:last-child {
+      white-space: nowrap;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .beat-card,
+      .teleprompter-beat {
+        transition: none;
+      }
+    }
+
+    @media print {
+      .teleprompter-controls,
+      .timer-progress-row {
+        display: none !important;
+      }
+
+      .beat-card,
+      .teleprompter-box {
+        break-inside: avoid;
+        box-shadow: none;
+      }
+    }
+  </style>
+
+  <script defer src="paper.js"></script>
+</head>
+<body>
+  <a href="#script-title" class="skip-link visually-hidden">Skip to main content</a>
+
+  <nav class="paper-toolbar" aria-label="Page navigation and display controls">
+    <div class="paper-toolbar-links">
+      <span><strong>gemma-decision</strong> &middot; 90s Video Script</span>
+      <a href="index.html">Main Paper</a>
+      <a href="index.html#appendix">Technical Appendix</a>
+      <a href="https://github.com/davidpham87/gemma-decision" rel="noopener">GitHub Repository</a>
+    </div>
+    <div class="paper-toolbar-actions">
+      <a href="video-script.txt" download="gemma-decision-video-script.txt" class="toolbar-btn">Download .txt</a>
+      <button type="button" id="print-paper-btn" class="toolbar-btn">Print / PDF</button>
+      <button type="button" id="theme-toggle" class="toolbar-btn theme-toggle">
+        <span class="label-to-dark">Dark Mode</span>
+        <span class="label-to-light">Light Mode</span>
+      </button>
+    </div>
+  </nav>
+
+  <header class="paper-header">
+    <h1 id="script-title" tabindex="-1">Embed Once, Decide in Sub-Microseconds: 90-Second Video Script</h1>
+    <p class="script-subtitle">
+      A rapid-fire, <strong>210&nbsp;WPM</strong> satirical summary of the <code>gemma-decision</code> evaluation paper (534 empirical runs across 422,537 clean rows) &mdash; written with escalating John&nbsp;Oliver energy, timed to exactly 1:30 with 4 plain-English charts, 2 animated explainer GIFs, a live rehearsal timer, and a verified fact-check card.
+    </p>
+    <nav class="paper-badges" aria-label="Script sections">
+      <a href="#visual-explainers">Visual Explainers (2 GIFs)</a>
+      <a href="#storyboard">1. Beat-by-Beat Storyboard</a>
+      <a href="#teleprompter">2. Teleprompter &amp; 90s Timer</a>
+      <a href="#fact-check">3. Verified Fact-Check Card</a>
+      <a href="video-script.txt" download="gemma-decision-video-script.txt">Plain-Text .txt</a>
+      <a href="index.html">Read Full Paper &rarr;</a>
+    </nav>
+  </header>
+
+  <main id="content">
+    <article>
+      <div class="metric-strip" aria-label="Script pacing and asset metadata">
+        <div class="metric-item">
+          <strong>90s (1:30)</strong>
+          <span>5 timecoded beats (0:00 &rarr; 1:30)</span>
+        </div>
+        <div class="metric-item">
+          <strong>315 Words</strong>
+          <span>Exact spoken voiceover word count</span>
+        </div>
+        <div class="metric-item">
+          <strong>210 WPM</strong>
+          <span>Rapid-fire satire (207&ndash;213 WPM/beat)</span>
+        </div>
+        <div class="metric-item">
+          <strong>6 Visuals</strong>
+          <span>4 Charts + 2 GIFs (click any visual to zoom)</span>
+        </div>
+      </div>
+
+      <!-- ================================================================ -->
+      <!-- VISUAL EXPLAINERS (ANIMATED GIFS)                                -->
+      <!-- ================================================================ -->
+      <section id="visual-explainers" class="paper-section">
+        <h2>Visual Explainers (Animated GIFs)</h2>
+        <p class="section-lead">
+          Two plain-English animations show the entire architecture at a glance &mdash; how Gemma Embedding turns text or images into a tiny reusable memory cache, and how Gemma Decision turns that cache into sub-microsecond compiled rules. Click either animation to inspect full-screen.
+        </p>
+
+        <div class="gif-showcase-grid">
+          <div class="gif-card">
+            <button type="button" class="figure-frame" data-full-src="figures/gif-1-gemma-embedding.gif" data-caption-title="Animated Explainer 1: How Gemma Embedding Works — Read Once, Map Meaning, Shrink 12× &amp; Cache">
+              <img src="figures/gif-1-gemma-embedding.gif" alt="Animated step-by-step explainer showing how Gemma Embedding reads a text comment or image once in 0.27 seconds on CPU, maps both into one shared meaning space, shrinks 768 numbers down to 256 core 8-bit numbers (260 bytes, 11.8x smaller), and caches 500,000 items in 124 MB of memory." width="1100" height="560" fetchpriority="high" decoding="async">
+            </button>
+            <p class="gif-caption">
+              <strong>1. How Gemma Embedding Works:</strong> Read text or images once (0.27&nbsp;s on CPU), map them into a shared meaning space, shrink 12&times; to 260&nbsp;bytes, and cache 500,000 items in 124&nbsp;MB of memory. <span class="figure-hint">(Click animation to zoom)</span>
+            </p>
+          </div>
+
+          <div class="gif-card">
+            <button type="button" class="figure-frame" data-full-src="figures/gif-2-gemma-decision.gif" data-caption-title="Animated Explainer 2: How Gemma Decision Works — Split Checks, Vetoes &amp; Compiled Native C Rules">
+              <img src="figures/gif-2-gemma-decision.gif" alt="Animated step-by-step explainer showing how Gemma Decision pulls a cached 260-byte vector without waking the neural model, scores four simple yes/no checks including a quoting veto in parallel, evaluates compiled native C rules in 0.22 microseconds to allow a benign quoted slur, and updates thresholds across 500,000 cached comments in 0.11 seconds." width="1100" height="560" loading="lazy" decoding="async">
+            </button>
+            <p class="gif-caption">
+              <strong>2. How Gemma Decision Works:</strong> Pull the cached 260-byte vector (neural model stays asleep), run split yes/no checks plus a quoting veto in parallel, and evaluate compiled native C rules in 0.22&nbsp;microseconds &mdash; re-scoring 500,000 comments in 0.11&nbsp;seconds whenever rules change. <span class="figure-hint">(Click animation to zoom)</span>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 1: STORYBOARD & VOICEOVER                                -->
+      <!-- ================================================================ -->
+      <section id="storyboard" class="paper-section">
+        <h2>1. Beat-by-Beat Storyboard &amp; Voiceover Script</h2>
+        <p class="section-lead">
+          Each beat pairs the exact 315-word (210&nbsp;WPM) rapid-fire voiceover with plain-English on-screen callouts and crisp video visuals (4 essential charts + 2 animated explainer GIFs). Click any visual to inspect it at full resolution.
+        </p>
+
+        <ol class="storyboard-list">
+          <!-- BEAT 1 -->
+          <li class="beat-card" data-beat="1" data-start="0" data-end="9">
+            <div class="beat-header">
+              <div class="beat-title-group">
+                <span class="timecode-pill">0:00&ndash;0:09</span>
+                <h3>Beat 1 &mdash; The Hook: The 40-Question Hostage Negotiation</h3>
+              </div>
+              <span class="beat-pacing">9s &middot; 31 words &middot; 207 WPM</span>
+            </div>
+            <div class="beat-grid">
+              <blockquote class="vo-quote">
+                <span class="vo-label">Spoken Voiceover</span>
+                <p>&ldquo;Right now, asking a 2B language model forty yes-or-no policy questions about a single comment takes 42 to 105 seconds on a CPU. That&rsquo;s not content moderation &mdash; that&rsquo;s a hostage negotiation!&rdquo;</p>
+              </blockquote>
+              <div class="visual-cue">
+                <div class="callout-box">
+                  <strong>On-Screen Text Callout</strong>
+                  <strong>40 policy checks</strong> on 1 comment &rarr; <strong>41.6&ndash;105.5 seconds</strong> on CPU (2B language model). Hard cut to <strong>0.27 seconds</strong> cold &mdash; and <strong>1 microsecond</strong> cached.
+                </div>
+                <div class="cue-thumbs">
+                  <button type="button" class="figure-frame cue-thumb" data-full-src="figures/video-beat-1-latency-cliff.png" data-caption-title="Beat 1 Visual — Asking 40 Yes/No Policy Questions on One Comment (2 Xeon CPUs)">
+                    <picture>
+                      <source srcset="figures/video-beat-1-latency-cliff.webp" type="image/webp">
+                      <img src="figures/video-beat-1-latency-cliff.png" alt="Horizontal log-scale bar chart comparing time per comment for 40 yes/no policy questions on 2 Xeon CPUs: 2B language model takes 105.5 seconds without cache or 41.6 seconds with prefix cache, cross-encoder takes 3.7 seconds, while Gemma Decision takes 0.27 seconds cold (156x to 396x faster) and 0.000001 seconds cached (1.18 million comments per second)." width="1934" height="995" loading="lazy" decoding="async">
+                    </picture>
+                    <span class="cue-caption">40 policy checks: 2B model latency cliff vs. 0.27s embed-once (click to zoom)</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </li>
+
+          <!-- BEAT 2 -->
+          <li class="beat-card" data-beat="2" data-start="9" data-end="28">
+            <div class="beat-header">
+              <div class="beat-title-group">
+                <span class="timecode-pill">0:09&ndash;0:28</span>
+                <h3>Beat 2 &mdash; The Core Idea: Stop Re-Reading the Soup</h3>
+              </div>
+              <span class="beat-pacing">19s &middot; 67 words &middot; 212 WPM</span>
+            </div>
+            <div class="beat-grid">
+              <blockquote class="vo-quote">
+                <span class="vo-label">Spoken Voiceover</span>
+                <p>&ldquo;Why on earth are we making a giant chatbot re-read the same furious paragraph forty times like an exhausted waiter checking whether the soup has gluten, nuts, dairy, or feelings? With gemma-decision, you embed each text or image once &mdash; 265 milliseconds flat, shrunk down to 260 bytes, smaller than a single petty tweet &mdash; split messy rules into simple yes-or-no checks plus vetoes, and compile straight to C99.&rdquo;</p>
+              </blockquote>
+              <div class="visual-cue">
+                <div class="callout-box">
+                  <strong>On-Screen Architecture Flow</strong>
+                  <strong>Text or Image</strong> &rarr; <strong>Embed Once</strong> (0.27&nbsp;s, shrunk 12&times; to 260&nbsp;bytes) &rarr; <strong>Simple Yes/No Checks + Vetoes</strong> &rarr; <strong>Compiled Native C Rules</strong>.
+                </div>
+              </div>
+            </div>
+            <div class="beat-gifs-wide">
+              <button type="button" class="figure-frame cue-thumb" data-full-src="figures/gif-1-gemma-embedding.gif" data-caption-title="Beat 2 Visual A — How Gemma Embedding Works: Read Once, Map Meaning, Shrink 12× &amp; Cache">
+                <img src="figures/gif-1-gemma-embedding.gif" alt="Animated diagram showing How Gemma Embedding Works: read text or image once in 0.27 seconds on CPU, map into shared meaning space, shrink 768 numbers to 256 8-bit numbers (260 bytes), and cache 500,000 items in 124 MB of memory." width="1100" height="560" loading="lazy" decoding="async">
+                <span class="cue-caption">Animated Explainer 1: How Gemma Embedding Works &mdash; read once, map meaning, shrink 12&times; &amp; cache (click to zoom)</span>
+              </button>
+              <button type="button" class="figure-frame cue-thumb" data-full-src="figures/gif-2-gemma-decision.gif" data-caption-title="Beat 2 Visual B — How Gemma Decision Works: Split Checks, Vetoes &amp; Compiled Native C Rules">
+                <img src="figures/gif-2-gemma-decision.gif" alt="Animated diagram showing How Gemma Decision Works: pull cached 260-byte vector, run four simple yes/no checks with a quoting veto, execute compiled native C rules in 0.22 microseconds to allow a benign quoted slur, and update rules across 500,000 cached comments in 0.11 seconds." width="1100" height="560" loading="lazy" decoding="async">
+                <span class="cue-caption">Animated Explainer 2: How Gemma Decision Works &mdash; split yes/no checks, vetoes &amp; compiled native C rules (click to zoom)</span>
+              </button>
+            </div>
+          </li>
+
+          <!-- BEAT 3 -->
+          <li class="beat-card" data-beat="3" data-start="28" data-end="52">
+            <div class="beat-header">
+              <div class="beat-title-group">
+                <span class="timecode-pill">0:28&ndash;0:52</span>
+                <h3>Beat 3 &mdash; Three Results That Made Us Laugh Out Loud</h3>
+              </div>
+              <span class="beat-pacing">24s &middot; 85 words &middot; 213 WPM</span>
+            </div>
+            <div class="beat-grid">
+              <blockquote class="vo-quote">
+                <span class="vo-label">Spoken Voiceover</span>
+                <p>&ldquo;Across 534 runs, three results made us genuinely laugh out loud. First: one vague &ldquo;is this toxic?&rdquo; prompt at 95% precision scored 8%. Eight! A coin flip with a concussion beats that. Splitting it into small checks plus vetoes jumped it 72 points &mdash; 39 points at real 10% toxicity &mdash; and lifted Gemma&nbsp;4&nbsp;E2B by 11 points. Second: on routing, our 270M encoder beat Gemma&nbsp;4&nbsp;E2B zero-shot by 16 points at 20x less disk. Third: simple linear heads smoked XGBoost 12x to 105x faster!&rdquo;</p>
+              </blockquote>
+              <div class="visual-cue">
+                <div class="callout-box">
+                  <strong>On-Screen Metric Pops (3 Rapid Cards)</strong>
+                  1) <strong>+72 pts</strong> at 95% precision (<strong>+39 pts</strong> at real 10% toxic rate; <strong>+11 pts</strong> even on a 2B model)<br>
+                  2) <strong>270M embedding</strong> beats 2B model on zero-shot routing by <strong>+16 pts</strong> at <strong>20&times;</strong> smaller disk<br>
+                  3) Simple linear heads beat boosted trees <strong>12&times;&ndash;106&times;</strong> faster on CPU
+                </div>
+                <div class="cue-thumbs">
+                  <button type="button" class="figure-frame cue-thumb" data-full-src="figures/video-beat-3-three-wins.png" data-caption-title="Beat 3 Visual — Three Surprising Wins Across 534 Experiments (2 Xeon CPUs)">
+                    <picture>
+                      <source srcset="figures/video-beat-3-three-wins.webp" type="image/webp">
+                      <img src="figures/video-beat-3-three-wins.png" alt="Three-panel summary chart across 534 CPU experiments: (1) split rules lift 95%-precision moderation F1 from 8% to 80% (+72 points, +39 points at real 10% toxic rate) and lift a 2B language model from 77% to 88% (+11 points); (2) a 270M embedding model (157 MB disk) beats a 2B language model (3.2 GB disk) 95.8% vs 79.5% (+16 points) on zero-shot banking routing; (3) simple linear heads run 19x to 106x faster than boosted trees on CPU." width="2197" height="949" loading="lazy" decoding="async">
+                    </picture>
+                    <span class="cue-caption">Three surprising wins: 95% precision, 270M routing &amp; linear CPU speed (click to zoom)</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </li>
+
+          <!-- BEAT 4 -->
+          <li class="beat-card" data-beat="4" data-start="52" data-end="72">
+            <div class="beat-header">
+              <div class="beat-title-group">
+                <span class="timecode-pill">0:52&ndash;1:12</span>
+                <h3>Beat 4 &mdash; The Scale Payoff: Tears of Joy on Your Cloud Bill</h3>
+              </div>
+              <span class="beat-pacing">20s &middot; 69 words &middot; 207 WPM</span>
+            </div>
+            <div class="beat-grid">
+              <blockquote class="vo-quote">
+                <span class="vo-label">Spoken Voiceover</span>
+                <p>&ldquo;And here&rsquo;s where your cloud bill starts weeping actual tears of joy. On two ordinary Xeon CPUs, half a million cached documents score in 110 milliseconds inside just 124 megabytes of RAM &mdash; basically three over-engineered Slack tabs. Tweak your policy a hundred times, tighten a threshold, or add a veto, and re-scoring takes milliseconds: 3,800x to 5,500x less compute than forcing an LLM through five straight CPU-years of busywork!&rdquo;</p>
+              </blockquote>
+              <div class="visual-cue">
+                <div class="callout-box">
+                  <strong>On-Screen Scale Ticker</strong>
+                  <strong>500,000 cached comments</strong> on 2 Xeon CPUs: scored in <strong>110 ms</strong> (4.55M/sec) inside <strong>124 MB</strong> of memory.<br>
+                  <strong>100 policy edits</strong> &rarr; <strong>3,828&times;&ndash;5,586&times;</strong> less compute than re-running a 2B language model.
+                </div>
+                <div class="cue-thumbs">
+                  <button type="button" class="figure-frame cue-thumb" data-full-src="figures/video-beat-4-scale-payoff.png" data-caption-title="Beat 4 Visual — Why Caching Changes the Economics at Real Scale (2 Xeon CPUs)">
+                    <picture>
+                      <source srcset="figures/video-beat-4-scale-payoff.webp" type="image/webp">
+                      <img src="figures/video-beat-4-scale-payoff.png" alt="Two-panel real-scale CPU chart: (left) scoring 500,000 cached comments takes 73 ms for a single linear rule or 110 ms (4.55M/sec) for 8 compiled rules versus 1,582 ms for boosted trees, with all 500,000 compressed vectors fitting in 124 MB of RAM; (right) across 100 policy edits on 160,000 comments, Gemma Decision uses 11.5 CPU hours versus 44,159 hours for a prefix-cached 2B language model (3,828x less compute, and 5,586x less on 54,000 emotion posts)." width="2210" height="982" loading="lazy" decoding="async">
+                    </picture>
+                    <span class="cue-caption">Real-scale payoff: 500k cached comments in 110 ms &amp; 100 policy edits (click to zoom)</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </li>
+
+          <!-- BEAT 5 -->
+          <li class="beat-card" data-beat="5" data-start="72" data-end="90">
+            <div class="beat-header">
+              <div class="beat-title-group">
+                <span class="timecode-pill">1:12&ndash;1:30</span>
+                <h3>Beat 5 &mdash; Please Calm Down: The Honest Caveat &amp; Sign-Off</h3>
+              </div>
+              <span class="beat-pacing">18s &middot; 63 words &middot; 210 WPM</span>
+            </div>
+            <div class="beat-grid">
+              <blockquote class="vo-quote">
+                <span class="vo-label">Spoken Voiceover</span>
+                <p>&ldquo;Now, should you hurl this at literally every problem on Earth? God, no! Please calm down! Skip it for simple positive-or-negative English reviews, or if you&rsquo;re already sitting on 100,000 clean keyword labels where boring old TF-IDF happily dominates. Use it when rules keep shifting, false alarms hurt, and you want sub-microsecond CPU decisions. Read the paper and grab the code on GitHub!&rdquo;</p>
+              </blockquote>
+              <div class="visual-cue">
+                <div class="callout-box">
+                  <strong>On-Screen End Card</strong>
+                  <strong>Skip for:</strong> simple positive/negative English reviews, or 100,000+ clean keyword labels.<br>
+                  <strong>Code &amp; Paper:</strong> <code>github.com/davidpham87/gemma-decision</code>
+                </div>
+                <div class="cue-thumbs">
+                  <button type="button" class="figure-frame cue-thumb" data-full-src="figures/video-beat-5-when-to-use.png" data-caption-title="Beat 5 Visual — Honest Builder's Cheat Sheet: When to Skip vs. Use Gemma Decision">
+                    <picture>
+                      <source srcset="figures/video-beat-5-when-to-use.webp" type="image/webp">
+                      <img src="figures/video-beat-5-when-to-use.png" alt="Two-column builder's cheat sheet comparing when to skip Gemma Decision (simple positive/negative English reviews, 100,000+ keyword labels where word-count classifiers hit 93% on news and 81% on moderation, or speed-free offline labeling) versus when to use it (evolving policies and thresholds, strict 95%+ precision, scarce 0 to 500 labels, and fast auditable CPU decisions at 500,000 comments in 0.11 seconds)." width="1844" height="890" loading="lazy" decoding="async">
+                    </picture>
+                    <span class="cue-caption">Honest builder&rsquo;s cheat sheet: when to skip vs. use Gemma Decision (click to zoom)</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 2: TELEPROMPTER VIEW & 90s PACING TIMER                  -->
+      <!-- ================================================================ -->
+      <section id="teleprompter" class="paper-section">
+        <h2>2. Clean Teleprompter View &amp; 90s Rehearsal Timer</h2>
+        <p class="section-lead">
+          Spoken voiceover only (315 words at 210&nbsp;WPM). Hit <strong>Start 90s Timer</strong> to rehearse live &mdash; the active beat highlights automatically in both this teleprompter and the storyboard above.
+        </p>
+
+        <div class="teleprompter-controls no-print" role="region" aria-label="Teleprompter copy and pacing timer controls">
+          <div class="control-group">
+            <button type="button" id="copy-script-btn" class="toolbar-btn btn-primary" command="--copy" commandfor="teleprompter-text">Copy Spoken Script</button>
+            <span id="copy-script-status" class="copy-feedback" role="status" aria-live="polite"></span>
+            <a href="video-script.txt" download="gemma-decision-video-script.txt" class="toolbar-btn">Download video-script.txt</a>
+          </div>
+          <div class="control-group">
+            <button type="button" id="timer-toggle" class="toolbar-btn btn-primary" aria-pressed="false">Start 90s Timer</button>
+            <button type="button" id="timer-reset" class="toolbar-btn">Reset</button>
+            <div class="timer-readout-wrap">
+              <span id="timer-clock" class="timer-clock">0:00 / 1:30</span>
+              <span id="timer-beat-label" class="timer-beat-label">Ready &mdash; Beat 1 of 5</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="timer-progress-row no-print">
+          <progress id="timer-progress" class="timer-progress" max="90" value="0" aria-label="90-second rehearsal timer progress"></progress>
+          <span id="timer-live-status" class="visually-hidden" role="status" aria-live="polite"></span>
+        </div>
+
+        <div id="teleprompter-text" class="teleprompter-box">
+          <p class="teleprompter-beat" data-beat="1" data-start="0" data-end="9" data-label="Beat 1 of 5: Hostage Negotiation Hook (0:00 to 0:09)">
+            <span class="teleprompter-tc" aria-hidden="true">0:00</span><span class="teleprompter-spoken">Right now, asking a 2B language model forty yes-or-no policy questions about a single comment takes 42 to 105 seconds on a CPU. That&rsquo;s not content moderation &mdash; that&rsquo;s a hostage negotiation!</span>
+          </p>
+          <p class="teleprompter-beat" data-beat="2" data-start="9" data-end="28" data-label="Beat 2 of 5: Stop Re-Reading the Soup (0:09 to 0:28)">
+            <span class="teleprompter-tc" aria-hidden="true">0:09</span><span class="teleprompter-spoken">Why on earth are we making a giant chatbot re-read the same furious paragraph forty times like an exhausted waiter checking whether the soup has gluten, nuts, dairy, or feelings? With gemma-decision, you embed each text or image once &mdash; 265 milliseconds flat, shrunk down to 260 bytes, smaller than a single petty tweet &mdash; split messy rules into simple yes-or-no checks plus vetoes, and compile straight to C99.</span>
+          </p>
+          <p class="teleprompter-beat" data-beat="3" data-start="28" data-end="52" data-label="Beat 3 of 5: Three Laugh-Out-Loud Results (0:28 to 0:52)">
+            <span class="teleprompter-tc" aria-hidden="true">0:28</span><span class="teleprompter-spoken">Across 534 runs, three results made us genuinely laugh out loud. First: one vague &ldquo;is this toxic?&rdquo; prompt at 95% precision scored 8%. Eight! A coin flip with a concussion beats that. Splitting it into small checks plus vetoes jumped it 72 points &mdash; 39 points at real 10% toxicity &mdash; and lifted Gemma 4 E2B by 11 points. Second: on routing, our 270M encoder beat Gemma 4 E2B zero-shot by 16 points at 20x less disk. Third: simple linear heads smoked XGBoost 12x to 105x faster!</span>
+          </p>
+          <p class="teleprompter-beat" data-beat="4" data-start="52" data-end="72" data-label="Beat 4 of 5: Cloud Bill Tears of Joy (0:52 to 1:12)">
+            <span class="teleprompter-tc" aria-hidden="true">0:52</span><span class="teleprompter-spoken">And here&rsquo;s where your cloud bill starts weeping actual tears of joy. On two ordinary Xeon CPUs, half a million cached documents score in 110 milliseconds inside just 124 megabytes of RAM &mdash; basically three over-engineered Slack tabs. Tweak your policy a hundred times, tighten a threshold, or add a veto, and re-scoring takes milliseconds: 3,800x to 5,500x less compute than forcing an LLM through five straight CPU-years of busywork!</span>
+          </p>
+          <p class="teleprompter-beat" data-beat="5" data-start="72" data-end="90" data-label="Beat 5 of 5: Please Calm Down Caveat (1:12 to 1:30)">
+            <span class="teleprompter-tc" aria-hidden="true">1:12</span><span class="teleprompter-spoken">Now, should you hurl this at literally every problem on Earth? God, no! Please calm down! Skip it for simple positive-or-negative English reviews, or if you&rsquo;re already sitting on 100,000 clean keyword labels where boring old TF-IDF happily dominates. Use it when rules keep shifting, false alarms hurt, and you want sub-microsecond CPU decisions. Read the paper and grab the code on GitHub!</span>
+          </p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 3: QUICK FACT-CHECK CARD                                 -->
+      <!-- ================================================================ -->
+      <section id="fact-check" class="paper-section">
+        <h2>3. Quick Fact-Check Card</h2>
+        <p class="section-lead">
+          Every spoken number in the 90-second script maps directly to a verified empirical measurement in the paper and its Technical Appendix (zero rounded-up or unverified claims).
+        </p>
+
+        <div class="scroll-wrapper" role="region" tabindex="0" aria-labelledby="cap-factcheck">
+          <table class="wrap-text fact-table">
+            <caption id="cap-factcheck">Line-by-line mapping of every spoken claim in the 90-second video script to its exact verified measurement in the main paper and Technical Appendix.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Spoken Claim (Beat)</th>
+                <th scope="col">Exact Verified Measurement &amp; Statistical Proof</th>
+                <th scope="col">Paper Reference</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">&ldquo;42 to 105 seconds on a CPU&rdquo; (Beat 1)</th>
+                <td>Gemma&nbsp;4&nbsp;E2B median latency at <code>Q = 40</code> on Jigsaw 2000 (2&times; Intel Xeon vCPUs): <strong>41,646 ms</strong> (41.6&nbsp;s, <code>--swa-full</code> KV-cached) to <strong>105,517 ms</strong> (105.5&nbsp;s, uncached).</td>
+                <td><a href="index.html">Main Paper</a> &middot; <a href="index.html#appendix">Appendix F</a></td>
+              </tr>
+              <tr>
+                <th scope="row">&ldquo;265 ms flat, 260 bytes in 256d int8&rdquo; (Beat 2)</th>
+                <td>EmbeddingGemma&nbsp;2 ONNX Q4 Cold Stage-1 stays <strong>264.8 &rarr; 266.2 ms/doc</strong> (<code>1.01&times;</code> across <code>Q = 1 &rarr; 40</code>). Matryoshka <code>256d int8</code> uses <strong>260 B/doc</strong> (<code>11.815&times;</code> smaller than <code>3,072 B/doc</code> <code>768d fp32</code>) with zero collapse across all 6 full-scale tasks.</td>
+                <td><a href="index.html">Main Paper</a> &middot; <a href="index.html#appendix">Appendix A &amp; F</a></td>
+              </tr>
+              <tr>
+                <th scope="row">&ldquo;Across 534 runs&rdquo; (Beat 3)</th>
+                <td><strong>219 core locked benchmarks</strong> (7 text tasks + 2 multimodal suites across 8 model families) + <strong>315 full-size scale runs</strong> across <strong>422,537 clean deduplicated rows</strong> (verified <code>0/0/0</code> split overlap).</td>
+                <td><a href="index.html">Main Paper</a> &middot; <a href="index.html#appendix">Appendix B &amp; G</a></td>
+              </tr>
+              <tr>
+                <th scope="row">&ldquo;+72 pts (+39 pts at natural 10%) &amp; +11 pts on E2B&rdquo; (Beat 3)</th>
+                <td>Jigsaw 2000 HP-F1 (<code>Eval P &ge; 0.95</code>): EG2 <strong>7.7% &rarr; 79.5%</strong> (<strong>+71.9 pp</strong>, <code>p_Holm = 7.50e-6</code>); Gemma&nbsp;4&nbsp;E2B <strong>77.1% &rarr; 88.2%</strong> (<strong>+11.1 pp</strong>, bootstrap <code>p = 0.002</code>). Natural <code>10.15%</code> Jigsaw (<code>N_test = 4,000</code>): EG2 <strong>30.6% &rarr; 69.7%</strong> (<strong>+39.1 pp</strong>, <code>p_Holm = 5.82e-21</code>).</td>
+                <td><a href="index.html">Main Paper</a> &middot; <a href="index.html#appendix">Appendix D &amp; G</a></td>
+              </tr>
+              <tr>
+                <th scope="row">&ldquo;270M encoder beats E2B by +16 pts at 20x less disk&rdquo; (Beat 3)</th>
+                <td>Banking77-10 zero-shot: EmbeddingGemma&nbsp;2 <strong>95.8%</strong> vs. Gemma&nbsp;4&nbsp;E2B <strong>79.5%</strong> (<strong>+16.2 pp</strong>, <code>p_Holm = 2.44e-15</code>). Disk footprint: LiteRT-LM 270M <strong>157.0 MiB</strong> vs. Gemma&nbsp;4&nbsp;E2B Q4_0 <strong>3,194 MiB</strong> (<strong>20.3&times;</strong> smaller; ONNX Q4 is <code>197.1 MiB</code>, <code>16.2&times;</code> smaller).</td>
+                <td><a href="index.html">Main Paper</a> &middot; <a href="index.html#appendix">Appendix D &amp; F</a></td>
+              </tr>
+              <tr>
+                <th scope="row">&ldquo;Linear heads beat XGBoost 12x to 105x faster&rdquo; (Beat 3)</th>
+                <td>Across 49 paired scale tests, L2 linear heads dominate for <code>N_train / D &lesssim; 4</code> (<code>+2.2</code> to <code>+17.5 pp</code>, Holm-sig.), match past <code>N / D &gtrsim; 10</code>, and run <strong>12&times;&ndash;59&times;</strong> (core) up to <strong>105.8&times;</strong> (full 77-way Banking77 BGE) faster at Stage-2.</td>
+                <td><a href="index.html">Main Paper</a> &middot; <a href="index.html#appendix">Appendix F &amp; G</a></td>
+              </tr>
+              <tr>
+                <th scope="row">&ldquo;500k docs in 110 ms inside 124 MB RAM cache&rdquo; (Beat 4)</th>
+                <td>Real <code>N = 500,000</code> stress test on 2 Xeon vCPUs: <code>256d</code> pre-dequantized 8Q+C99 CEL runs in <strong>109.9 ms</strong> (<code>4.55M docs/s</code>; <code>73.1 ms</code> single linear <code>768d</code>; <code>369.2 ms</code> streaming int8), with a <code>256d int8</code> cache of <strong>124.0 MiB</strong> (<code>0 / 500,000</code> C99-vs-NumPy diffs).</td>
+                <td><a href="index.html">Main Paper</a> &middot; <a href="index.html#appendix">Appendix G</a></td>
+              </tr>
+              <tr>
+                <th scope="row">&ldquo;100 policy edits = 3,800x to 5,500x less compute&rdquo; (Beat 4)</th>
+                <td>Re-scoring full corpora per policy revision takes <strong>92.6 ms</strong> (<code>159,571</code> Jigsaw) or <strong>27.5 ms</strong> (<code>54,263</code> GoEmotions). Over <code>R = 100</code> revisions, cumulative wall-clock savings reach <strong>3,828&times;</strong> (Jigsaw) and <strong>5,586&times;</strong> (GoEmotions) vs. KV-cached Gemma&nbsp;4&nbsp;E2B Decomp.</td>
+                <td><a href="index.html">Main Paper</a> &middot; <a href="index.html#appendix">Appendix G</a></td>
+              </tr>
+              <tr>
+                <th scope="row">&ldquo;Skip for simple sentiment or 100k+ TF-IDF labels&rdquo; (Beat 5)</th>
+                <td>SST-2 decomposition negative control yields <code>&minus;1.8 pp</code> (n.s., <code>p = 0.24</code>) and calibrated Gemma&nbsp;4&nbsp;E2B leads SST-2 (<code>DS 91.6</code> / <code>88.0%</code> F1). At <code>118k&ndash;139.6k</code> labels, <code>TF-IDF+LinearSVC</code> hits <strong>92.82%</strong> on AG News (<code>+4.16 pp</code> vs. EG2 <code>5k</code>, <code>p_Holm = 7.63e-37</code>) and <strong>81.11%</strong> on Jigsaw (n.s.).</td>
+                <td><a href="index.html">Main Paper</a> &middot; <a href="index.html#appendix">Appendix D &amp; G</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <footer class="paper-footer">
+    <p>
+      <strong>gemma-decision</strong> &middot; 90-Second Video Script &amp; Storyboard &middot;
+      <a href="index.html">Main Paper</a> &middot;
+      <a href="index.html#appendix">Technical Appendix</a> &middot;
+      <a href="video-script.txt" download="gemma-decision-video-script.txt">Plain-Text Teleprompter (.txt)</a> &middot;
+      <a href="https://github.com/davidpham87/gemma-decision" rel="noopener">GitHub</a>
+    </p>
+  </footer>
+
+  <!-- Shared native <dialog> lightbox wired automatically by paper.js -->
+  <dialog id="figure-lightbox" class="figure-lightbox" aria-labelledby="lightbox-title" closedby="any">
+    <div class="lightbox-header">
+      <p id="lightbox-title" class="lightbox-title">Figure</p>
+      <div class="lightbox-actions">
+        <a id="lightbox-full-link" href="#" target="_blank" rel="noopener" class="toolbar-btn">Open Image</a>
+        <form method="dialog" class="inline-form">
+          <button type="submit" class="toolbar-btn">Close</button>
+        </form>
+      </div>
+    </div>
+    <div class="lightbox-img-wrap">
+      <img id="lightbox-img" src="figures/video-beat-1-latency-cliff.png" alt="" width="1934" height="995" fetchpriority="low" loading="lazy" decoding="async">
+    </div>
+  </dialog>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =====================================================================
+      // 1. Copy Spoken Script (Invoker Commands + progressive fallback)
+      // =====================================================================
+      const copyStatus = document.getElementById('copy-script-status');
+      const copyTimers = new WeakMap();
+      let lastCopyAnnouncement = '';
+
+      function getCleanSpokenText(container) {
+        const parts = Array.from(container.querySelectorAll('.teleprompter-spoken'))
+          .map((el) => el.textContent.replace(/\s+/g, ' ').trim())
+          .filter(Boolean);
+        return parts.length ? parts.join('\n\n') : container.innerText.trim();
+      }
+
+      function legacyCopy(text) {
+        const previousFocus = document.activeElement;
+        const field = Object.assign(document.createElement('textarea'), { value: text });
+        field.setAttribute('readonly', '');
+        field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+        document.body.append(field);
+        field.select();
+        try {
+          return document.execCommand('copy');
+        } finally {
+          field.remove();
+          previousFocus?.focus({ preventScroll: true });
+        }
+      }
+
+      function reportCopy(button, ok) {
+        if (!copyStatus) return;
+        clearTimeout(copyTimers.get(button));
+        button.removeAttribute('data-copied');
+        button.removeAttribute('data-failed');
+        let message = ok ? 'Copied 315-word spoken script.' : 'Copy failed — download video-script.txt instead.';
+        if (message === lastCopyAnnouncement) message += '\u00A0';
+        lastCopyAnnouncement = message;
+        copyStatus.textContent = '';
+        button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+        requestAnimationFrame(() => {
+          copyStatus.textContent = message;
+        });
+        copyTimers.set(button, setTimeout(() => {
+          button.removeAttribute('data-copied');
+          button.removeAttribute('data-failed');
+          copyStatus.textContent = '';
+        }, 3000));
+      }
+
+      async function copyTarget(button, target) {
+        const text = getCleanSpokenText(target);
+        if (!text) return;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else if (!legacyCopy(text)) {
+            throw new Error('Clipboard unavailable');
+          }
+          reportCopy(button, true);
+        } catch {
+          try {
+            if (legacyCopy(text)) {
+              reportCopy(button, true);
+              return;
+            }
+          } catch {}
+          reportCopy(button, false);
+        }
+      }
+
+      if ('CommandEvent' in window) {
+        document.addEventListener('command', (event) => {
+          if (event.command === '--copy') {
+            copyTarget(event.source, event.target);
+          }
+        }, true);
+      } else {
+        document.addEventListener('click', (event) => {
+          if (event.defaultPrevented) return;
+          const button = event.target.closest('button[command="--copy"]');
+          if (!button) return;
+          const target = document.getElementById(button.getAttribute('commandfor'));
+          if (target) copyTarget(button, target);
+        });
+      }
+
+      // =====================================================================
+      // 2. 90-Second Pacing Timer with Beat Highlighting
+      // =====================================================================
+      const TOTAL_SECONDS = 90;
+      const toggleBtn = document.getElementById('timer-toggle');
+      const resetBtn = document.getElementById('timer-reset');
+      const clockEl = document.getElementById('timer-clock');
+      const beatLabelEl = document.getElementById('timer-beat-label');
+      const progressEl = document.getElementById('timer-progress');
+      const timerLiveEl = document.getElementById('timer-live-status');
+
+      const teleprompterBeats = Array.from(document.querySelectorAll('.teleprompter-beat'));
+      const storyboardCards = Array.from(document.querySelectorAll('.beat-card'));
+
+      let running = false;
+      let elapsedSec = 0;
+      let startPerfMs = 0;
+      let rafId = null;
+      let activeBeatNum = null;
+
+      function formatTime(sec) {
+        const clamped = Math.max(0, Math.min(TOTAL_SECONDS, Math.floor(sec)));
+        const mins = Math.floor(clamped / 60);
+        const secs = clamped % 60;
+        return `${mins}:${String(secs).padStart(2, '0')}`;
+      }
+
+      function findBeatForTime(sec) {
+        for (const el of teleprompterBeats) {
+          const s = Number(el.dataset.start);
+          const e = Number(el.dataset.end);
+          if (sec >= s && sec < e) return el;
+        }
+        return teleprompterBeats[teleprompterBeats.length - 1] || null;
+      }
+
+      function setActiveBeat(beatNum, announceText) {
+        if (activeBeatNum === beatNum && !announceText) return;
+        activeBeatNum = beatNum;
+
+        for (const el of teleprompterBeats) {
+          el.classList.toggle('is-active', beatNum !== null && Number(el.dataset.beat) === beatNum);
+        }
+        for (const el of storyboardCards) {
+          el.classList.toggle('is-active', beatNum !== null && Number(el.dataset.beat) === beatNum);
+        }
+        if (announceText && timerLiveEl) {
+          timerLiveEl.textContent = announceText;
+        }
+      }
+
+      function renderTimer(sec, isFinished = false) {
+        if (clockEl) clockEl.textContent = `${formatTime(sec)} / 1:30`;
+        if (progressEl) progressEl.value = Math.min(TOTAL_SECONDS, sec);
+
+        if (isFinished) {
+          if (beatLabelEl) beatLabelEl.textContent = 'Complete — 1:30 reached!';
+          setActiveBeat(5, '90-second script pacing complete.');
+          return;
+        }
+
+        if (sec === 0 && !running) {
+          if (beatLabelEl) beatLabelEl.textContent = 'Ready — Beat 1 of 5';
+          setActiveBeat(null, '');
+          return;
+        }
+
+        const currentBeatEl = findBeatForTime(sec);
+        if (currentBeatEl) {
+          const bNum = Number(currentBeatEl.dataset.beat);
+          const label = currentBeatEl.dataset.label || `Beat ${bNum} of 5`;
+          if (beatLabelEl) beatLabelEl.textContent = label;
+          if (bNum !== activeBeatNum) {
+            setActiveBeat(bNum, label);
+          }
+        }
+      }
+
+      function stopLoop() {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+
+      function tick(now) {
+        if (!running) return;
+        elapsedSec = (now - startPerfMs) / 1000;
+        if (elapsedSec >= TOTAL_SECONDS) {
+          elapsedSec = TOTAL_SECONDS;
+          running = false;
+          stopLoop();
+          if (toggleBtn) {
+            toggleBtn.textContent = 'Replay 90s Timer';
+            toggleBtn.setAttribute('aria-pressed', 'false');
+          }
+          renderTimer(TOTAL_SECONDS, true);
+          return;
+        }
+        renderTimer(elapsedSec, false);
+        rafId = requestAnimationFrame(tick);
+      }
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+          if (running) {
+            running = false;
+            stopLoop();
+            toggleBtn.textContent = 'Resume Timer';
+            toggleBtn.setAttribute('aria-pressed', 'false');
+          } else {
+            if (elapsedSec >= TOTAL_SECONDS) {
+              elapsedSec = 0;
+              activeBeatNum = null;
+            }
+            running = true;
+            startPerfMs = performance.now() - elapsedSec * 1000;
+            toggleBtn.textContent = 'Pause Timer';
+            toggleBtn.setAttribute('aria-pressed', 'true');
+            renderTimer(elapsedSec, false);
+            rafId = requestAnimationFrame(tick);
+          }
+        });
+      }
+
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          running = false;
+          stopLoop();
+          elapsedSec = 0;
+          if (toggleBtn) {
+            toggleBtn.textContent = 'Start 90s Timer';
+            toggleBtn.setAttribute('aria-pressed', 'false');
+          }
+          renderTimer(0, false);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

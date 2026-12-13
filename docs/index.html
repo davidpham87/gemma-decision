@@ -1,0 +1,2294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const s = localStorage.getItem('color-scheme');
+      if (s === 'light' || s === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = s;
+      }
+    } catch {}
+  </script>
+  <title>Why I Stopped Asking LLMs 40 Yes/No Questions (And Compiled My Decisions to C99 Instead) | gemma-decision</title>
+  <meta name="description" content="An engineering blog post on gemma-decision: why embedding once, splitting messy rules into small yes/no checks + vetoes, and compiling policies to C99 beats re-running LLMs by orders of magnitude on CPU — backed by 534 experiments and a full 15-table Technical Appendix.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Why I Stopped Asking LLMs 40 Yes/No Questions (And Compiled My Decisions to C99 Instead)">
+  <meta property="og:description" content="Embed each text or image once in 260 bytes, split composite policies into simple checks + vetoes, and evaluate 500,000 cached documents in 110 milliseconds on two Xeon CPUs.">
+  <meta property="og:url" content="https://davidpham87.github.io/gemma-decision/">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%231e3a5f'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Georgia,serif' font-size='38' font-weight='bold' fill='%23f8fafc'%3Eg%3C/text%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://unpkg.com/latex.css@1.14.0/style.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="paper.css">
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="paper.js"></script>
+</head>
+<body class="blog-post">
+  <a href="#paper-title" class="skip-link visually-hidden">Skip to main content</a>
+
+  <div class="paper-toolbar" role="region" aria-label="Blog navigation and display controls">
+    <div class="paper-toolbar-links">
+      <span><strong>gemma-decision</strong> &middot; Engineering Blog</span>
+      <a href="video-script.html" class="toolbar-cta">90s Video Script</a>
+      <a href="#appendix">Technical Appendix</a>
+      <a href="https://github.com/davidpham87/gemma-decision" rel="noopener">GitHub</a>
+    </div>
+    <div class="paper-toolbar-actions">
+      <button type="button" id="print-paper-btn" class="toolbar-btn">Print / PDF</button>
+      <button type="button" id="theme-toggle" class="toolbar-btn theme-toggle">
+        <span class="label-to-dark">Dark Mode</span>
+        <span class="label-to-light">Light Mode</span>
+      </button>
+    </div>
+  </div>
+
+  <header class="blog-header">
+    <p class="blog-kicker">Engineering Essay &middot; Applied ML &amp; Systems</p>
+    <h1 id="paper-title" tabindex="-1">Why I Stopped Asking LLMs 40 Yes/No Questions (And Compiled My Decisions to C99 Instead)</h1>
+    <p class="blog-standfirst">
+      What 534 experiments across 422,537 real-world documents taught me about content moderation, support routing, embedding geometry, and why caching meaning turns five CPU-years of busywork into milliseconds.
+    </p>
+    <div class="blog-byline">
+      <span>By <strong>David Pham</strong></span>
+      <span>&middot;</span>
+      <span>December 13, 2026</span>
+      <span>&middot;</span>
+      <span>7 min read (+ full Technical Appendix below)</span>
+    </div>
+    <div class="blog-header-actions">
+      <a href="video-script.html" class="badge-cta">Watch / Read the 90s Script &rarr;</a>
+      <a href="https://github.com/davidpham87/gemma-decision" rel="noopener">GitHub Repo</a>
+      <a href="#appendix">Skip to 15-Table Technical Appendix</a>
+    </div>
+  </header>
+
+  <main id="content">
+    <article>
+      <div class="blog-lede">
+        <p>
+          Most real-world AI systems aren&rsquo;t writing sonnets or summarizing hundred-page PDFs. They&rsquo;re making boring, high-stakes yes/no decisions all day long. <em>Should we auto-block this comment, or is the user just quoting someone else? Which of 77 billing queues should handle this support ticket? Is this customer genuinely furious, or just mildly annoyed?</em>
+        </p>
+        <p>
+          That exact workload sparked 2026&rsquo;s wave of &ldquo;System-1 Decision Models&rdquo; [1&ndash;11]. And when you first sit down to build one, the temptation is obvious: grab a capable, compact language model like 2.3-billion-parameter Gemma&nbsp;4&nbsp;E2B, ask it your policy questions, read the log-probabilities of <code>Yes</code> and <code>No</code>, and ship before lunch.
+        </p>
+        <p>
+          I tried that. Then I actually benchmarked it on two ordinary Xeon CPUs &mdash; and watched the whole thing fall apart in three embarrassingly predictable ways.
+        </p>
+      </div>
+
+      <div class="blog-note no-print">
+        <strong>How to read this post:</strong> Everything below is the plain-English story of what went wrong, the architecture that fixed it (<code>gemma-decision</code>), and the honest places where you shouldn&rsquo;t use it. Short on time? Grab the <a href="video-script.html">90-second video script</a>. Looking for exact p-values, equations, and all 15 benchmark tables? They&rsquo;re waiting in the <a href="#appendix">Technical Appendix</a> at the bottom.
+      </div>
+
+      <details class="blog-jump no-print">
+        <summary>Jump to a section (or skip straight to the Technical Appendix)</summary>
+        <div class="toc-grid">
+          <div class="toc-group">
+            <h3>The Story</h3>
+            <ol>
+              <li><a href="#sec-problem">Three ways LLMs stumble on real policies</a></li>
+              <li><a href="#sec-big-idea">A simpler mental model: embed once, split, compile</a></li>
+              <li><a href="#sec-decomposition">The plot twist: splitting questions fixes LLMs too</a></li>
+              <li><a href="#sec-speed-size">What caching actually does to your CPU bill</a></li>
+              <li><a href="#sec-linear-vs-xgb">Wait &mdash; why not just throw XGBoost at the vectors?</a></li>
+              <li><a href="#sec-scale">Stress-testing every doubt on 422,537 real rows</a></li>
+              <li><a href="#sec-tradeoffs">When you should skip this completely</a></li>
+            </ol>
+          </div>
+          <div class="toc-group">
+            <h3>Technical Appendix (Full Rigor)</h3>
+            <ol class="toc-alpha">
+              <li><a href="#app-architecture">Formal Architecture &amp; Calibration Definitions</a></li>
+              <li><a href="#app-taxonomy">Literature Taxonomy &amp; Evaluation Suite (Tables 1&ndash;2)</a></li>
+              <li><a href="#app-protocol">Experimental Protocol &amp; Six Fairness Invariants</a></li>
+              <li><a href="#app-core-results">Full Core Results &amp; Statistical Proofs (Tables 3&ndash;5)</a></li>
+              <li><a href="#app-calibration">Calibration &amp; Decision Index (Table 6 &amp; Fig. 11)</a></li>
+              <li><a href="#app-systems">Systems, SetFit &amp; Linear-vs-XGB Tables (Tables 7&ndash;10 &amp; Fig. 12)</a></li>
+              <li><a href="#app-scale">Full-Scale 422.5k-Row &amp; 500k Stress Tables (Tables 11&ndash;15)</a></li>
+              <li><a href="#reproducibility">Reproducibility, 9 LaTeX Tables, BibTeX &amp; References</a></li>
+            </ol>
+          </div>
+        </div>
+      </details>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 1                                                        -->
+      <!-- ================================================================ -->
+      <section id="sec-problem" class="blog-section">
+        <h2>Three ways LLMs stumble on real policies</h2>
+        <p>
+          The first wall is sheer latency. Asking a language model one yes/no question about a comment feels manageable &mdash; around 2.6 seconds on CPU. The trouble is that real trust-and-safety or compliance policies never stay at one question. Product wants five harm categories; legal adds ten edge cases; before long you&rsquo;re checking forty criteria on every incoming post. Because an LLM has to re-run attention for every single question, latency climbs linearly. At forty questions on two Xeon CPUs, Gemma&nbsp;4&nbsp;E2B takes <strong>105.5 seconds</strong> per comment uncached &mdash; and even with full prefix caching enabled, it still takes <strong>41.6 seconds</strong>. Forty-two seconds to moderate one comment isn&rsquo;t a classifier; it&rsquo;s a hostage negotiation.
+        </p>
+        <p>
+          &ldquo;Fine,&rdquo; you might think, &ldquo;I&rsquo;ll just cram all forty rules into one big <em>Is this toxic?</em> prompt.&rdquo; That&rsquo;s the second wall, and it hurts even worse. The moment your product demands high precision &mdash; say, 95% precision before auto-blocking a user &mdash; a single blurry score collapses. Benign edge cases like angry-but-harmless rants, sarcasm, or Wikipedia editors quoting a slur crowd into the top of the score distribution. Push your threshold high enough to keep false alarms below 5%, and your recall falls off a cliff.
+        </p>
+        <p>
+          The third wall is sneaky: zero-shot LLM probabilities are wildly overconfident [3, 4]. On plain movie-review sentiment (SST-2), Gemma&nbsp;4&nbsp;E2B actually ranks positive and negative reviews beautifully (0.972 ROC-AUC), yet its raw <code>Yes</code>/<code>No</code> probabilities are so aggressively skewed toward <code>Yes</code> that its raw calibration error hits 0.258 and its proper Decision Score crashes to 69.9 out of 100. If downstream code trusts those raw probabilities to route or abstain, you&rsquo;re flying blind.
+        </p>
+        <p class="deep-dive-link">
+          Want the 33-benchmark literature map and the strict zero-leakage protocol behind these numbers? See <a href="#app-taxonomy">Appendices&nbsp;B &amp; C</a>.
+        </p>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 2                                                        -->
+      <!-- ================================================================ -->
+      <section id="sec-big-idea" class="blog-section">
+        <h2>A simpler mental model: embed once, split the logic, compile to C</h2>
+        <p>
+          Once you see why re-reading the same comment forty times is backwards, the fix feels almost obvious: <strong>stop coupling perception and policy.</strong> Reading a document is expensive; evaluating a boolean rule is practically free. They shouldn&rsquo;t live inside the same forward pass.
+        </p>
+        <p>
+          That&rsquo;s the entire premise of <strong><code>gemma-decision</code></strong>. In Stage&nbsp;1, you pass each text comment or RGB image through <strong>EmbeddingGemma&nbsp;2</strong> (270M for text, 440M for text+vision) <em>exactly once</em>. That takes about a quarter of a second on CPU. Then we slice the 768-number embedding down to its first 256 core dimensions and quantize it to 8-bit integers &mdash; shrinking each document 12&times; to <strong>260 bytes</strong>, smaller than a single petty tweet &mdash; and cache it by content hash. Ask one question or seventy-seven, or rewrite your policy a hundred times next quarter: the neural network never has to read that document again.
+        </p>
+
+        <figure class="paper-figure" id="fig-1">
+          <button type="button" class="figure-frame" data-full-src="figures/gif-1-gemma-embedding.gif" data-caption-title="Figure 1: How Gemma Embedding Works — Read Once, Map Meaning, Shrink 12× &amp; Cache">
+            <img src="figures/gif-1-gemma-embedding.gif" alt="Animated step-by-step diagram showing how Gemma Embedding reads a text comment or image once in 0.27 seconds on CPU, maps both text and images into one shared meaning space, slices 768 numbers down to 256 core 8-bit integer numbers (260 bytes, 11.8x smaller), and stores them in a reusable memory cache where 500,000 items fit in 124 MB." width="1100" height="560" fetchpriority="high" decoding="async">
+          </button>
+          <figcaption>
+            <strong>How Gemma Embedding works:</strong> read any text or image once in 0.27&nbsp;seconds on CPU, drop both into the exact same meaning space, shrink 768 numbers 12&times; down to a 260-byte vector, and cache 500,000 documents in just 124&nbsp;MB of memory.
+            <span class="figure-hint">(Click animation to zoom)</span>
+          </figcaption>
+        </figure>
+
+        <p>
+          Stage&nbsp;2 is where the decisions happen, and it&rsquo;s refreshingly boring software engineering. Instead of asking one vague &ldquo;is this toxic?&rdquo; question, we break a messy policy into small, concrete atomic checks &mdash; <code>insult</code>, <code>threat</code>, <code>identity_hate</code>, <code>obscene</code> &mdash; alongside explicit <em>benign vetoes</em> like <code>quoted_discussion</code>. All of those checks score simultaneously in one packed matrix multiply against the cached 260-byte vector (either zero-shot using contrast prompts, or via tiny linear heads that fit in under 50 milliseconds).
+        </p>
+        <p>
+          Finally, those atomic scores feed a plain, human-readable Common Expression Language (CEL) rule whose threshold knobs (<code>op.*</code>) compile straight down to native C99:
+        </p>
+
+        <div class="example-box">
+          <p class="example-box-title">A real moderation rule you can actually read (and audit)</p>
+          <pre><code>(insult &gt;= op.t_insult || threat &gt;= op.t_threat || identity_hate &gt;= op.t_hate)
+  &amp;&amp; quoted_discussion &lt; op.v_quote</code></pre>
+          <p>
+            Need an aggressive auto-blocker (95%+ precision) on one endpoint and a wide-net human review queue (90%+ recall) on another? You don&rsquo;t retrain anything &mdash; you just swap the JSON <code>op.*</code> numbers at runtime, and the compiled C99 rule evaluates in <strong>4.5 to 80 nanoseconds</strong> per document.
+          </p>
+        </div>
+
+        <p>
+          The exact same veto pattern fixes fine-grained emotion detection too. When you ask a classifier to spot <code>anger</code>, it constantly misfires on close cousins like <code>annoyance</code>, <code>disapproval</code>, and <code>disgust</code>. Giving the rule explicit sibling vetoes lets it ask for strong anger <em>minus</em> sibling overlap &mdash; cutting sibling false alarms by more than half. Watch the whole Stage-2 pipeline handle a tricky quoted-slur comment below:
+        </p>
+
+        <figure class="paper-figure" id="fig-2">
+          <button type="button" class="figure-frame" data-full-src="figures/gif-2-gemma-decision.gif" data-caption-title="Figure 2: How Gemma Decision Works — Split Checks, Vetoes &amp; Compiled Native C Rules">
+            <img src="figures/gif-2-gemma-decision.gif" alt="Animated step-by-step diagram showing how Gemma Decision pulls a cached 260-byte vector while the neural model stays asleep, scores four simple yes/no checks in parallel (Personal Attack 12%, Threat or Violence 4%, Profanity or Slur 74%, and Quoting or Reporting Veto 86%), evaluates a compiled native C rule in 0.22 microseconds to allow a benign comment quoting a slur, and lets teams update thresholds across 500,000 cached comments in 0.11 seconds without retraining." width="1100" height="560" loading="lazy" decoding="async">
+          </button>
+          <figcaption>
+            <strong>How Gemma Decision works:</strong> pull the cached 260-byte vector while the neural model stays asleep, score split checks plus a quoting veto in parallel, and execute compiled native C rules in 0.22&nbsp;microseconds &mdash; letting a benign quote pass while re-scoring 500,000 cached comments in 0.11&nbsp;seconds whenever thresholds shift.
+            <span class="figure-hint">(Click animation to zoom)</span>
+          </figcaption>
+        </figure>
+
+        <p>
+          A nice bonus of EmbeddingGemma&nbsp;2: text and images live in the exact same 768-dimensional vector space (with literally <code>0.0</code> max difference on shared text across the 270M, 440M, and 740M checkpoints). That means the same Stage-2 rules engine also routes multi-turn visual QA chats (<strong>97.5% accuracy</strong> on <code>the_cauldron</code>) and food photos (<strong>35/35 = 100%</strong> on <code>Food-101</code>) with zero OCR.
+        </p>
+        <p class="deep-dive-link">
+          Exact Stage-1/Stage-2 equations, 8-bit quantization spec, and Decision Score formula &rarr; <a href="#app-architecture">Appendix&nbsp;A</a>.
+        </p>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 3                                                        -->
+      <!-- ================================================================ -->
+      <section id="sec-decomposition" class="blog-section">
+        <h2>The plot twist: splitting questions fixes LLMs too</h2>
+        <p>
+          Halfway through building this, a nagging doubt crept in: <em>Is breaking big rules into small checks + vetoes actually a fundamental architectural win, or is it just a crutch for a tiny 270M embedding model?</em>
+        </p>
+        <p>
+          There was only one honest way to find out. I ran a controlled 2&times;2 experiment testing the exact same monolithic vs. split-and-veto rules across four completely different neural backbones &mdash; EmbeddingGemma&nbsp;2, 2.3B Gemma&nbsp;4&nbsp;E2B (using the verbatim same zero-shot prompts), BGE-small, and DeBERTa-v3 NLI.
+        </p>
+
+        <blockquote class="blog-pullquote">
+          <p>On strict 95%-precision moderation, a single &ldquo;is this toxic?&rdquo; prompt scored 7.7% F1. Splitting it into five atomic checks plus compiled rules jumped it to 79.5% (+71.9 points) &mdash; and the exact same trick lifted Gemma&nbsp;4&nbsp;E2B itself from 77.1% to 88.2%.</p>
+        </blockquote>
+
+        <p>
+          Every single backbone jumped. On Jigsaw high-precision moderation, EmbeddingGemma&nbsp;2 leaped <strong>+71.9 points</strong> (7.7% &rarr; 79.5%), BGE-small jumped <strong>+28.8 points</strong>, DeBERTa-v3 jumped <strong>+26.2 points</strong>, and 2.3B Gemma&nbsp;4&nbsp;E2B climbed <strong>+11.1 points</strong> to 88.2%. Even more telling, on negative-emotion moderation (GoEmotions), monolithic Gemma&nbsp;4&nbsp;E2B literally collapsed to <strong>0.0%</strong> at 95% precision &mdash; and our split-and-veto rules rescued it to <strong>27.6%</strong>. Even with full supervision, our hybrid split-question model (83.1%) beat a monolithic classifier trained directly on the overall <code>is_toxic</code> label (74.1%) by 9.1 points despite <em>never seeing the composite label during training</em>.
+        </p>
+        <p>
+          To make sure I wasn&rsquo;t fooling myself with an accidental ensembling trick, I ran a deliberate negative control on plain one-dimensional movie-review sentiment (SST-2). Sure enough, splitting a simple positive/negative review into three sub-questions added zero gain (&minus;1.8 points on EmbeddingGemma&nbsp;2, &minus;1.1 points on BGE, both statistical noise). Decomposition isn&rsquo;t magic pixie dust &mdash; it specifically solves <em>composite policies and look-alike sibling classes</em>.
+        </p>
+        <p>
+          And speaking of surprises: on zero-shot banking support routing (Banking77-10), our 270M embedding model beat 2.3B Gemma&nbsp;4&nbsp;E2B by <strong>+16.2 points</strong> (<strong>95.8% vs. 79.5%</strong>) while taking <strong>20&times; less disk space</strong> (157&nbsp;MB vs. 3.2&nbsp;GB), and hit a calibrated Decision Score of 97.0 (0.025 calibration error, matching Google&rsquo;s Gemini Decision&nbsp;1 benchmark [2]). On fine-grained <code>anger</code> detection, adding four sibling vetoes pushed zero-shot F1 to <strong>60.0%</strong> with <strong>zero false alarms out of 17</strong> tricky annoyance/disgust look-alikes.
+        </p>
+
+        <figure class="paper-figure" id="fig-3">
+          <button type="button" class="figure-frame" data-full-src="figures/fig-1-pareto-latency-quality.webp" data-caption-title="Figure 3: Quality–Latency Pareto Frontier Across Four Benchmarks">
+            <picture>
+              <source srcset="figures/fig-1-pareto-latency-quality.webp" type="image/webp">
+              <img src="figures/fig-1-pareto-latency-quality.png" alt="Four-panel scatter plot comparing quality against log-scale per-document CPU latency across Jigsaw 2000 High-Precision F1, GoEmotions 2000 Max-F1, Banking77-10 Accuracy, and SST-2 Calibrated Decision Score, showing gemma-decision advancing the Pareto frontier with 53,224x to 443,859x cold-to-warm Stage-2 cache speedups." width="2200" height="1614" loading="lazy">
+            </picture>
+          </button>
+          <figcaption>
+            Quality vs. CPU latency across four benchmarks. Up and to the left is better &mdash; dashed arrows show the 53,000&times; to 443,000&times; jump when a document is already sitting in cache.
+            <span class="figure-hint">(Click figure to zoom)</span>
+          </figcaption>
+        </figure>
+
+        <figure class="paper-figure" id="fig-4">
+          <button type="button" class="figure-frame" data-full-src="figures/fig-2-factorial-operating-points.webp" data-caption-title="Figure 4: 2×2 Backbone × Architecture Factorial Operating-Point Gains">
+            <picture>
+              <source srcset="figures/fig-2-factorial-operating-points.webp" type="image/webp">
+              <img src="figures/fig-2-factorial-operating-points.png" alt="Grouped bar charts showing Pos-F1 improvements from monolithic prompting to atomic decomposition plus parameterized CEL across EmbeddingGemma 2, Gemma 4 E2B, BGE-small, and DeBERTa-v3 NLI on Jigsaw 2000 High-Precision, GoEmotions 2000 High-Precision, GoEmotions anger sibling separation, and the SST-2 negative control." width="2200" height="757" loading="lazy">
+            </picture>
+          </button>
+          <figcaption>
+            The 2&times;2 experiment in one picture: splitting big policies into small checks + vetoes lifts high-precision F1 across every single model (including Gemma&nbsp;4&nbsp;E2B), while properly doing nothing on simple 1D movie reviews (SST-2).
+            <span class="figure-hint">(Click figure to zoom)</span>
+          </figcaption>
+        </figure>
+
+        <p class="deep-dive-link">
+          All 219 core benchmark runs, exact McNemar proofs, and calibration reliability curves &rarr; <a href="#app-core-results">Appendices&nbsp;D &amp; E</a>.
+        </p>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 4                                                        -->
+      <!-- ================================================================ -->
+      <section id="sec-speed-size" class="blog-section">
+        <h2>What caching actually does to your CPU bill</h2>
+        <p>
+          Everything in this post was timed on the same modest <strong>2-vCPU Intel Xeon VM with 7.77&nbsp;GB of RAM and zero GPU</strong>. When you decouple reading from deciding, the scaling curves stop looking like a horror movie.
+        </p>
+        <p>
+          As you scale from 1 policy question to 40 on Jigsaw, uncached Gemma&nbsp;4&nbsp;E2B balloons to 105.5&nbsp;seconds per comment, prefix-cached Gemma&nbsp;4&nbsp;E2B still crawls to 41.6&nbsp;seconds, and DeBERTa-v3 hits 3.7&nbsp;seconds. Meanwhile, <code>gemma-decision</code> stays completely flat: <strong>264.8&nbsp;ms</strong> for 1 question and <strong>266.2&nbsp;ms</strong> for 40 questions &mdash; <strong>156&times; to 396&times; faster</strong> even when starting completely cold.
+        </p>
+        <p>
+          Once those 260-byte vectors are cached, things get genuinely surreal. On two CPUs, half a million compressed comments fit inside just <strong>124&nbsp;MB of RAM</strong> &mdash; roughly the memory footprint of three idle Slack tabs &mdash; and an 8-question compiled C99 rule scores all 500,000 of them in <strong>109.9&nbsp;milliseconds</strong> (<strong>4.55&nbsp;million documents per second</strong>, with literally zero prediction differences against the reference Python evaluator). Even fitting a brand-new few-shot head from scratch takes under 50&nbsp;milliseconds (averaging 2.6&nbsp;seconds end-to-end with cross-validation and threshold tuning), compared to 75 to 348&nbsp;seconds for SetFit contrastive fine-tuning.
+        </p>
+        <p>
+          And here&rsquo;s the part that actually matters in production: <strong>policies never stay still.</strong> Legal rewrites a rule, spam mutates, trust-and-safety adjusts a threshold, and you need to back-test your new policy against historical traffic. Re-evaluating 160,000 Jigsaw comments across 100 policy revisions burns <strong>44,159 CPU-hours</strong> (over five straight CPU-years!) on a prefix-cached 2B LLM. With cached embeddings, you pay 11.5&nbsp;hours once to embed the corpus, and every policy edit after that takes <strong>93&nbsp;milliseconds</strong> &mdash; saving <strong>3,828&times;</strong> compute on Jigsaw and <strong>5,586&times;</strong> on GoEmotions.
+        </p>
+
+        <figure class="paper-figure" id="fig-5">
+          <button type="button" class="figure-frame" data-full-src="figures/fig-4-question-scaling-o1-vs-oq.webp" data-caption-title="Figure 5: O(1) vs. O(Q) Multi-Question Latency Scaling on Jigsaw 2000">
+            <picture>
+              <source srcset="figures/fig-4-question-scaling-o1-vs-oq.webp" type="image/webp">
+              <img src="figures/fig-4-question-scaling-o1-vs-oq.png" alt="Log-scale latency scaling curves from Q=1 to Q=77 questions on Jigsaw 2000, showing Gemma 4 E2B uncached reaching 105.5 seconds and KV-cached reaching 41.6 seconds at Q=40, DeBERTa-v3 NLI climbing to 3.7 seconds, while gemma-decision Cold stays flat at 266 milliseconds and Warm Stage-2 executes under 1 microsecond per document." width="2200" height="1053" loading="lazy">
+            </picture>
+          </button>
+          <figcaption>
+            Asking 1 to 77 questions per comment on 2 Xeon CPUs. Language models and cross-encoders climb steeply; embedding once keeps cold time flat at 0.27&nbsp;s and warm cached rules under 1&nbsp;microsecond.
+            <span class="figure-hint">(Click figure to zoom)</span>
+          </figcaption>
+        </figure>
+
+        <figure class="paper-figure" id="fig-6">
+          <button type="button" class="figure-frame" data-full-src="figures/fig-9-scale-corpus-stress-amortization.webp" data-caption-title="Figure 6: Half-Million-Document Stage-2 Stress Test, Cache Compression, and Policy Amortization">
+            <picture>
+              <source srcset="figures/fig-9-scale-corpus-stress-amortization.webp" type="image/webp">
+              <img src="figures/fig-9-scale-corpus-stress-amortization.png" alt="Three-panel systems plot showing Stage-2 latency scaling up to 500,000 documents (73 ms linear, 110 ms 8Q C99 CEL, 1.06 s 77-way vs 15.8 s XGBoost), exact 11.815x cache compression (124 MiB for 500k docs), and cumulative wall-hour policy amortization across R=1 to 100 revisions reaching 3,828x to 5,586x speedup over Gemma 4 E2B." width="2200" height="692" loading="lazy">
+            </picture>
+          </button>
+          <figcaption>
+            Real-scale CPU stress test: (left) scoring up to 500,000 cached comments in 110&nbsp;ms; (center) 11.8&times; cache compression putting half a million vectors in 124&nbsp;MB; (right) 100 policy edits costing 3,828&times;&ndash;5,586&times; less compute than re-running Gemma&nbsp;4&nbsp;E2B.
+            <span class="figure-hint">(Click figure to zoom)</span>
+          </figcaption>
+        </figure>
+
+        <p class="deep-dive-link">
+          Full disk/RAM tables, 1-to-77 question timings, SetFit benchmarks, and the 500k stress test breakdown &rarr; <a href="#app-systems">Appendix&nbsp;F</a> &amp; <a href="#app-scale">Appendix&nbsp;G.5</a>.
+        </p>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 5                                                        -->
+      <!-- ================================================================ -->
+      <section id="sec-linear-vs-xgb" class="blog-section">
+        <h2>Wait &mdash; why not just throw XGBoost at the cached vectors?</h2>
+        <p>
+          Every experienced ML engineer asks this the instant they see cached embeddings. Why bother with plain L2-regularized linear heads and compiled CEL rules when gradient-boosted trees are famous for crushing tabular features?
+        </p>
+        <p>
+          Honestly, I expected XGBoost to pull ahead once we gave it enough labels. So I ran 73 head-to-head experiments across all seven benchmarks on identical cached vectors &mdash; and then pushed them all the way out to full corpus scale. What came back was one of the cleanest geometric lessons I&rsquo;ve ever seen in applied ML.
+        </p>
+        <p>
+          Contrastive embedding models don&rsquo;t put concepts into tidy spreadsheet columns; they pack semantic ideas into <strong>smooth rotated cones on a hypersphere</strong>. A linear head slices a rotated cone cleanly with one hyperplane. A decision tree can only cut perpendicular to individual coordinates (<code>dim_42 &gt; 0.03</code>), forcing it to approximate a smooth diagonal slice with a jagged staircase that eats huge amounts of training data.
+        </p>
+
+        <blockquote class="blog-pullquote">
+          <p>Across 49 paired scale tests, linear heads beat XGBoost decisively whenever you have fewer than ~4 examples per embedding dimension. Past ~10&times;, XGBoost only reaches a statistical tie &mdash; while running 12&times; to 105&times; slower on CPU.</p>
+        </blockquote>
+
+        <p>
+          In the low-data regime (fewer than 4 training examples per dimension), linear heads beat XGBoost by <strong>+2 to +17.5 points</strong> across both EmbeddingGemma&nbsp;2 and BGE-small. Even once you throw thousands of labels at the problem and trees finally catch up to a tie, matrix multiplication runs <strong>12&times; to 59&times; faster</strong> (and up to <strong>105.8&times; faster</strong> on full 77-way Banking77!), trains 3&times; to 10&times; faster, and stays tiny on disk. Multiclass XGBoost has to build 77 separate trees per boosting round on Banking77, ballooning to <strong>13.85&nbsp;MB</strong> compared to <strong>77.8&nbsp;KB</strong> for our compact linear head.
+        </p>
+        <p>
+          I even tried replacing our deterministic C99 CEL rules with a black-box out-of-fold Meta-XGBoost combiner trained on the exact same atomic sub-question scores. It didn&rsquo;t gain a single point of accuracy &mdash; it just ran <strong>13.3&times; slower</strong>, needed overall composite labels, and threw away human-auditable policy switches.
+        </p>
+
+        <figure class="paper-figure" id="fig-7">
+          <button type="button" class="figure-frame" data-full-src="figures/fig-6-linear-head-vs-xgboost-embeddings.webp" data-caption-title="Figure 7: Fitted Linear Heads vs. XGBoost on Frozen Embeddings Across All 7 Locked Tasks">
+            <picture>
+              <source srcset="figures/fig-6-linear-head-vs-xgboost-embeddings.webp" type="image/webp">
+              <img src="figures/fig-6-linear-head-vs-xgboost-embeddings.png" alt="Four-panel comparison of Fitted Linear Heads versus XGBoost on identical cached embeddings showing few-shot accuracy wins, full-data quality parity or wins, 19x to 59x Stage-2 throughput advantage, and 3.4x to 10.5x faster training wall time." width="2200" height="1596" loading="lazy">
+            </picture>
+          </button>
+          <figcaption>
+            Linear heads vs. XGBoost on identical cached embeddings: stronger few-shot accuracy (top-left), parity or better at full supervision (top-right), 19&times;&ndash;59&times; higher CPU throughput (bottom-left), and 3&times;&ndash;10&times; faster training (bottom-right).
+            <span class="figure-hint">(Click figure to zoom)</span>
+          </figcaption>
+        </figure>
+
+        <figure class="paper-figure" id="fig-8">
+          <button type="button" class="figure-frame" data-full-src="figures/fig-10-scale-linear-vs-xgb-crossover.webp" data-caption-title="Figure 8: Universal N_train/D Bias–Variance Crossover Map (Linear Heads vs. XGBoost)">
+            <picture>
+              <source srcset="figures/fig-10-scale-linear-vs-xgb-crossover.webp" type="image/webp">
+              <img src="figures/fig-10-scale-linear-vs-xgb-crossover.png" alt="Scatter plot mapping accuracy and F1 difference between Fitted Linear Heads and XGBoost against log-scale sample-to-dimension ratio N_train/D across both EmbeddingGemma 2 (D=768) and BGE-small (D=384) on all six full tasks, paired with Stage-2 speedup bars showing 18x to 105.8x linear speedups." width="2200" height="834" loading="lazy">
+            </picture>
+          </button>
+          <figcaption>
+            The universal sample-to-dimension crossover across 49 paired tests: simple linear heads dominate below ~4 examples per dimension, tie past ~10, and stay 18&times;&ndash;106&times; faster on CPU.
+            <span class="figure-hint">(Click figure to zoom)</span>
+          </figcaption>
+        </figure>
+
+        <p class="deep-dive-link">
+          Full 73-run Linear-vs-XGBoost tables and the formal crossover regime breakdown &rarr; <a href="#app-systems">Appendix&nbsp;F</a> &amp; <a href="#app-scale">Appendix&nbsp;G.4</a>.
+        </p>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 6                                                        -->
+      <!-- ================================================================ -->
+      <section id="sec-scale" class="blog-section">
+        <h2>Stress-testing every doubt on 422,537 real rows</h2>
+        <p>
+          If you&rsquo;re a skeptical reader, you should already be side-eyeing those first benchmarks. Two-hundred-row test sets have wide confidence intervals, and balanced 25%-toxic moderation slices are way easier than real internet traffic where only ~10% of comments are toxic.
+        </p>
+        <p>
+          Fair point. So I rebuilt all five official corpora from scratch &mdash; <strong>422,537 clean rows</strong> after stripping 187 accidental official train/test leaks &mdash; and ran <strong>315 more experiments</strong> all the way up to 139,614 training labels.
+        </p>
+        <p>
+          Scaling up shrank our 95% confidence intervals by <strong>1.5&times; to 5.7&times;</strong>, and every core story got stronger. At realistic 10.15% Jigsaw toxicity (4,000 unresampled test comments), splitting monolithic zero-shot rules still delivered a massive <strong>+39.1-point</strong> high-precision rescue (30.6% &rarr; 69.7%), and our 5k hybrid model beat a direct linear head by +12.2 points while setting the highest PR-AUC of any model tested.
+        </p>
+        <p>
+          The label efficiency was honestly wild to watch. On full 77-way Banking77 (3,076 test tickets), training <code>gemma-decision</code> on just <strong>385 labeled tickets</strong> (5 per class, 91.5%) beat both BGE-small and TF-IDF+LinearSVC trained on all <strong>8,500 labels</strong> &mdash; a 22&times; label savings. On natural Jigsaw toxicity, just <strong>500 atomic labels</strong> (78.8% F1) matched classic TF-IDF logistic regression trained on <strong>139,614 labels</strong> (279&times; fewer labels!).
+        </p>
+        <p>
+          Best of all, scaling up solved the one scary quirk from our small test. Earlier, on 200-row GoEmotions <code>anger</code> (which only had 12 positive examples), compressing vectors to <code>256d int8</code> caused an alarming F1 drop. On the full 5,427-row official test set (198 positives and 624 look-alike sibling negatives), that drop vanished completely: <code>256d int8</code> matched full <code>768d</code> floats (40.4% vs. 40.6% F1) while our sibling-contrast CEL rules cut close-sibling false alarms by <strong>55.2%</strong> on 768d and <strong>41.7%</strong> on 256d. Across all six full-scale tasks, 11.8&times; compression stayed within ~1 point of uncompressed floats with zero collapse.
+        </p>
+
+        <figure class="paper-figure" id="fig-9">
+          <button type="button" class="figure-frame" data-full-src="figures/fig-7-scale-learning-curves-all6.webp" data-caption-title="Figure 9: Full-Scale Learning Curves Across All Six Official Test Sets">
+            <picture>
+              <source srcset="figures/fig-7-scale-learning-curves-all6.webp" type="image/webp">
+              <img src="figures/fig-7-scale-learning-curves-all6.png" alt="Six-panel learning curve plot showing test accuracy and F1 from N_train=0 to 139,614 across SST-2, Banking77-77, AG News, GoEmotions Composite, GoEmotions anger, and natural-prevalence Jigsaw 4,000 for gemma-decision EG2 768d and 256d int8, BGE-small, XGBoost, and TF-IDF baselines." width="2200" height="1340" loading="lazy">
+            </picture>
+          </button>
+          <figcaption>
+            Learning curves from zero labels up to 139,614 labels across all six official full test sets. <code>gemma-decision</code> dominates the 0&ndash;10k regime with 22&times;&ndash;279&times; label savings, while classic word-count classifiers catch up past 100k labels on keyword-heavy corpora.
+            <span class="figure-hint">(Click figure to zoom)</span>
+          </figcaption>
+        </figure>
+
+        <figure class="paper-figure" id="fig-10">
+          <button type="button" class="figure-frame" data-full-src="figures/fig-8-scale-natural-prevalence-ci-shrinkage.webp" data-caption-title="Figure 10: Natural-Prevalence CEL Rescue, Sibling-FP Reduction, and CI Half-Width Shrinkage">
+            <picture>
+              <source srcset="figures/fig-8-scale-natural-prevalence-ci-shrinkage.webp" type="image/webp">
+              <img src="figures/fig-8-scale-natural-prevalence-ci-shrinkage.png" alt="Three-panel scale validation figure showing natural 10.15% prevalence Jigsaw HP-F1 rescue (+39.1 pp zero-shot and +12.2 pp fitted), full GoEmotions anger close-sibling false-positive cuts (-55.2% on 768d and -41.7% on 256d int8), and 1.5x to 5.7x 95% confidence interval half-width shrinkage." width="2200" height="740" loading="lazy">
+            </picture>
+          </button>
+          <figcaption>
+            Full-scale reality check: natural 10% toxicity precision rescue (left), 42%&ndash;55% cuts in anger sibling false alarms with zero 256d compression collapse (center), and 1.5&times;&ndash;5.7&times; narrower confidence intervals (right).
+            <span class="figure-hint">(Click figure to zoom)</span>
+          </figcaption>
+        </figure>
+
+        <p class="deep-dive-link">
+          Full corpus manifest, all 315 scale runs, and natural-prevalence tables &rarr; <a href="#app-scale">Appendix&nbsp;G</a>.
+        </p>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 7                                                        -->
+      <!-- ================================================================ -->
+      <section id="sec-tradeoffs" class="blog-section">
+        <h2>When you should skip this completely</h2>
+        <p>
+          Nothing makes an engineering post less trustworthy than pretending one architecture wins everywhere. Here is where you should honestly reach for a different tool.
+        </p>
+        <p>
+          First, <strong>plain English positive/negative sentiment</strong>. On short movie reviews (SST-2), a tiny English-only 33M encoder (<code>BGE-small</code>, 89.8% locked / 87.9% full) and a calibrated Gemma&nbsp;4&nbsp;E2B (88.0% F1, 91.6 Decision Score) both slightly edge out multilingual EmbeddingGemma&nbsp;2 (86.7% / 87.0%). If your entire app is English sentiment on short reviews, keep it simple.
+        </p>
+        <p>
+          Second, <strong>when you&rsquo;re already sitting on 100,000+ clean, keyword-rich labels and your rules barely change</strong>. Boring old <code>TF-IDF + LinearSVC</code> still climbs to <strong>92.8%</strong> on 118k AG News articles (beating our 5k embedding model by 4.2 points) and reaches <strong>81.1%</strong> on 140k Jigsaw comments in seconds. Respect the classics.
+        </p>
+        <p>
+          Third, <strong>latency-free offline batch labeling</strong>. Remember how our own split-and-veto rules lifted Gemma&nbsp;4&nbsp;E2B to 88.2% on high-precision Jigsaw? If nobody is waiting on a user request, use Gemma&nbsp;4&nbsp;E2B + split CEL as an <em>offline teacher</em> to label atomic sub-questions, then distill those labels into fast <code>gemma-decision</code> heads for production.
+        </p>
+        <p>
+          Finally, keep three practical sharp edges in mind. One-time CPU indexing of all 422,738 rows on two Xeon vCPUs takes about <strong>20.8&nbsp;hours</strong> with 270M EmbeddingGemma&nbsp;2 vs. 6.2&nbsp;hours with 33M BGE-small (still 28&times; faster than one pass of Gemma&nbsp;4&nbsp;E2B, but budget for that first pass). Very long documents past 512 tokens need chunking so a single pooled vector doesn&rsquo;t dilute a localized signal. And never mix vectors from ONNX Q4 and LiteRT-LM in the same cache &mdash; a subtle quantization mismatch quietly drops AG News accuracy by 4.2 points.
+        </p>
+
+        <div class="decision-guide" role="region" aria-label="Quick Decision Guide">
+          <p class="decision-guide-title">The Short Version: Which Tool Should You Pick?</p>
+          <div class="decision-row decision-row-highlight">
+            <div class="decision-when">Evolving policies, strict 95% precision, 77-way routing, multimodal, or 0&ndash;10k labels</div>
+            <div><strong>Use <code>gemma-decision</code>.</strong> Embed once in 260 bytes, split rules + vetoes, compile to C99, and re-score 500k docs in 110&nbsp;ms on regular CPUs.</div>
+          </div>
+          <div class="decision-row">
+            <div class="decision-when">Offline dataset labeling where speed doesn&rsquo;t matter</div>
+            <div><strong>Use Gemma&nbsp;4&nbsp;E2B + our split/veto CEL as a teacher</strong> (88.2% Jigsaw HP-F1), then distill into fast cached heads for serving.</div>
+          </div>
+          <div class="decision-row">
+            <div class="decision-when">100,000+ clean keyword labels and static rules</div>
+            <div><strong>Use <code>TF-IDF + LinearSVC</code> / Logistic Regression.</strong> 92.8% on AG News and 81.1% on Jigsaw for pennies.</div>
+          </div>
+          <div class="decision-row">
+            <div class="decision-when">Pure English 1D sentiment or ultra-tight CPU indexing</div>
+            <div><strong>Use <code>BGE-small</code> (33M) + Linear Head</strong> (or calibrated Gemma&nbsp;4&nbsp;E2B); 3.4&times; faster Stage-1 indexing than 270M EmbeddingGemma&nbsp;2.</div>
+          </div>
+          <div class="decision-row">
+            <div class="decision-when">Already have cached embeddings &mdash; Linear vs. XGBoost?</div>
+            <div><strong>Default to a Linear Head + C99 CEL.</strong> Wins below ~4 examples/dim, ties past ~10, and stays 12&times;&ndash;105.8&times; faster on CPU.</div>
+          </div>
+        </div>
+
+        <h2>Final thoughts</h2>
+        <p>
+          Spending a few weeks inside 534 decision-model experiments left me with one conviction: most production AI engineering isn&rsquo;t about chasing a bigger model. It&rsquo;s about noticing when you&rsquo;re repeating the exact same expensive perception step over and over again for policy logic that belongs in small, readable, deterministic code.
+        </p>
+        <p>
+          Everything &mdash; the Python library, the C99 CEL compiler, and the evaluation harness &mdash; is open source on <a href="https://github.com/davidpham87/gemma-decision" rel="noopener">GitHub</a>. If you want the 90-second highlight reel, check out the <a href="video-script.html">210&nbsp;WPM video script</a>. And if you want to audit every single p-value, formal equation, and benchmark table, keep scrolling straight into the complete Technical Appendix below.
+        </p>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- TECHNICAL APPENDIX DIVIDER                                       -->
+      <!-- ================================================================ -->
+      <div id="appendix" class="appendix-divider" role="region" aria-labelledby="appendix-heading">
+        <p class="appendix-kicker">Complete Scientific Dossier</p>
+        <h2 id="appendix-heading">Technical Appendix: Formal Definitions, Protocol, 15 Empirical Tables &amp; Reproducibility</h2>
+        <p>
+          Every number, confidence interval, and claim in the post above is backed by the locked evaluation artifacts below: <strong>534 verified runs</strong> (219 locked core benchmarks + 315 full-size scale runs across 422,537 clean rows), <strong>314 paired exact McNemar + Holm&ndash;Bonferroni tests</strong>, 15 full empirical tables, and 9 downloadable LaTeX <code>booktabs</code> files.
+        </p>
+        <nav class="appendix-jump no-print" aria-label="Technical Appendix Sections">
+          <a href="#app-architecture">A. Formal Math</a>
+          <a href="#app-taxonomy">B. Taxonomy (T1&ndash;2)</a>
+          <a href="#app-protocol">C. Protocol</a>
+          <a href="#app-core-results">D. Core 219 Runs (T3&ndash;5)</a>
+          <a href="#app-calibration">E. Calibration (T6, Fig. 11)</a>
+          <a href="#app-systems">F. Systems &amp; XGB (T7&ndash;10, Fig. 12)</a>
+          <a href="#app-scale">G. Scale 315 Runs (T11&ndash;15)</a>
+          <a href="#reproducibility">H. LaTeX, BibTeX &amp; Refs</a>
+        </nav>
+      </div>
+
+      <!-- ================================================================ -->
+      <!-- APPENDIX A                                                       -->
+      <!-- ================================================================ -->
+      <section id="app-architecture" class="paper-section appendix-section">
+        <h3>Appendix A: Formal Architecture &amp; Calibration Definitions</h3>
+
+        <div class="definition">
+          <strong>Decoupled Decision Architecture (<code>gemma-decision</code>).</strong> Given a document \(x\) (text or RGB image), Stage&nbsp;1 maps \(x\) once into a content-addressed, L2-normalized embedding \(e(x) \in \mathbb{S}^{D-1}\) using EmbeddingGemma&nbsp;2 (\(D=768\) <code>fp32</code> or Matryoshka-truncated symmetric <code>256d int8</code>, \(260\,\text{B/doc}\)). Stage&nbsp;2 evaluates \(Q\) atomic sub-questions or \(K\) routing classes in a single packed OpenBLAS <code>SGEMM</code> pass and compiles deterministic policy logic over operating-point parameters \(\boldsymbol{\theta} = \text{op}.*\) directly to native C99:
+          <div class="equation-block">
+            \[
+              \mathbf{s}(x) = \sigma\!\left(\frac{\mathbf{W}\, e(x) + \mathbf{b}}{\tau}\right) \in [0,1]^Q,
+              \qquad
+              \hat{y}(x;\, \boldsymbol{\theta}) = \mathrm{CEL}_{\mathrm{C99}}\!\left(\mathbf{s}(x),\, \boldsymbol{\theta}\right) \in \{0,1\}.
+            \]
+          </div>
+          Because perception is executed once per document and cached by content hash, multi-question inference scales as \(O(1)\) in Stage&nbsp;1 and executes Stage&nbsp;2 at sub-microsecond speed on commodity CPUs while preserving runtime-swappable, human-auditable operating points (<code>Max-F1</code>, <code>P &ge; 0.95</code>, <code>R &ge; 0.90</code>).
+        </div>
+
+        <h4>Matryoshka <code>256d int8</code> Quantization Specification</h4>
+        <p>
+          Full <code>768d fp32</code> embeddings occupy \(768 \times 4 = 3{,}072\,\text{B/doc}\). Matryoshka truncation retains the leading \(D=256\) dimensions, re-normalizes to unit L2 norm on \(\mathbb{S}^{255}\), and applies per-vector symmetric <code>int8</code> quantization with a single 4-byte <code>fp32</code> scale factor (\(256 \times 1 + 4 = 260\,\text{B/doc}\)) &mdash; yielding an exact <strong>11.815&times;</strong> cache compression ratio (124.0&nbsp;MiB for \(N = 500{,}000\) documents vs. 1,465&nbsp;MiB for <code>768d fp32</code>). Caches must never mix vectors generated by different Stage-1 runtimes: ONNX Q4 and LiteRT-LM 270M share a mean pairwise cosine of 0.9745 and drop AG News accuracy by 4.2&nbsp;pp if mixed across training and serving.
+        </p>
+
+        <h4>Proper Calibration &amp; Artificial Analysis Decision Score</h4>
+        <p>
+          Following Artificial Analysis Decision Index v2.1 [1], we evaluate 15-bin Expected Calibration Error (ECE-15), Top-1 Brier Score, Negative Log-Likelihood (NLL), and the proper Decision Score:
+        </p>
+        <div class="equation-block">
+          \[
+            \mathrm{Decision\ Score} = 50\left(1 + \mathrm{Acc} - \mathrm{Brier}_{\mathrm{top1}}\right) \in [0, 100].
+          \]
+        </div>
+        <p>
+          Every system is reported both <strong>Raw</strong> and <strong>Eval-Calibrated</strong> (2-parameter Platt scaling fit exclusively on <code>Eval</code> for binary tasks; 1-parameter NLL temperature scaling fit on <code>Eval</code> for multiclass tasks).
+        </p>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- APPENDIX B                                                       -->
+      <!-- ================================================================ -->
+      <section id="app-taxonomy" class="paper-section appendix-section">
+        <h3>Appendix B: Literature Taxonomy (33 Benchmarks) &amp; Locked Evaluation Suite</h3>
+        <p>
+          Our literature survey synthesizes <strong>33 benchmarks and evaluation suites across 7 categories</strong> spanning 2025&ndash;2026 System-1 Decision Model leaderboards and classical NLP/multimodal classification suites [1&ndash;14]. Table&nbsp;1 organizes this landscape by core decision challenge, and Table&nbsp;2 details our locked 7-text + 2-multimodal evaluation suite (all 7 text tasks constructed with deterministic stratified sampling, <code>seed=42</code>, and programmatically verified <code>0/0/0</code> cross-split text overlap).
+        </p>
+
+        <div class="scroll-wrapper" role="region" tabindex="0" aria-labelledby="cap-tab1">
+          <table class="wrap-text">
+            <caption id="cap-tab1">Taxonomy of 33 Decision Model and classification benchmarks across seven evaluation categories (2025&ndash;2026 literature synthesis).</caption>
+            <thead>
+              <tr>
+                <th scope="col">Category</th>
+                <th scope="col">Representative Benchmarks &amp; Literature</th>
+                <th scope="col">Core Decision Challenge Exposed</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><code>decision_index</code></th>
+                <td>Artificial Analysis Decision Index v2.1 [1], Google Gemini Decision&nbsp;1 [2], Deu&szlig;er et al. [3], System1-Arena [4], Small Heads Strong Decisions [5], T-Decision-1 [7], Chrome/MediaPipe audits [11]</td>
+                <td>Proper calibration (\(S = 50(1+\text{Acc}-\text{Brier})\)), raw LLM overconfidence (ECE 0.18&ndash;0.21), fixed-0.5 F1 collapse, and naive zero-shot bi-encoder margin collapse.</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>composite_policy</code></th>
+                <td><strong>Jigsaw Toxic Comments</strong>, Civil Comments, WildGuardMix, BeaverTails, UNFAIR-ToS, TweetEval</td>
+                <td>Logical composition of atomic harms and benign vetoes under asymmetric operating costs (<code>P &ge; 0.95</code> auto-block vs. <code>R &ge; 0.90</code> triage).</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>sibling_multilabel</code></th>
+                <td><strong>GoEmotions</strong> (28 emotions), Emotion/CARER (6), SemEval-2018 Task&nbsp;1 (11), HelpSteer2 (5 ordinal)</td>
+                <td>Fine-grained sibling overlap (<code>anger</code> vs. <code>annoyance</code>/<code>disapproval</code>/<code>disgust</code>) &mdash; the #1 documented failure mode of zero-shot System-1 models (0.21&ndash;0.25 Macro-F1).</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>intent_routing</code></th>
+                <td><strong>Banking77</strong> (77 intents), CLINC150 (151), MASSIVE (60), HWU64 (64), When2Call (4)</td>
+                <td>Flagship production System-1 routing workload; high \(K\) induces prompt bloat and \(O(K)\) cliffs in LLMs/NLI, while embeddings shine (COLM 2026 [13]).</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>multiclass_topic</code></th>
+                <td><strong>AG News</strong> (4 classes), DBpedia-14, Yahoo Answers Topics</td>
+                <td>Canonical multiclass <code>ChoiceQuestion</code> / linear head benchmark, Matryoshka compression, and OOD comparability (SetFit, BTZSC ICLR 2026 [12], Rastogi [5]).</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>sentiment</code></th>
+                <td><strong>SST-2</strong>, IMDB, AmazonPolarity, Customer Reviews, SST-5</td>
+                <td>Clean 1D binary ceiling where generative LLMs excel &mdash; serving as an honest baseline comparison, LLM calibration stress test, and decomposition negative control.</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>multimodal</code></th>
+                <td><strong><code>the_cauldron</code></strong> (<code>chartqa</code>, <code>docvqa</code>, <code>ai2d</code>, <code>aokvqa</code>), <strong>Food-101</strong>, <strong>Flickr8k</strong>, Hateful Memes, RVL-CDIP</td>
+                <td>Shared text+vision 768d embedding space (<code>440M</code>/<code>270M</code> bit-exact 0.0 cross-model diff) for OCR-free multimodal CEL routing.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="scroll-wrapper" role="region" tabindex="0" aria-labelledby="cap-tab2">
+          <table class="col-4-c col-5-r col-6-r col-7-r">
+            <caption id="cap-tab2">Locked core evaluation suite across seven text benchmarks (219 runs; verified 0/0/0 cross-split overlap, <code>seed=42</code>) and two repository multimodal suites.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Benchmark</th>
+                <th scope="col">Domain</th>
+                <th scope="col">Task Type</th>
+                <th scope="col">Sub-Q / \(K\)</th>
+                <th scope="col">Train</th>
+                <th scope="col">Eval</th>
+                <th scope="col">Test</th>
+                <th scope="col">Scientific Property Tested</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Jigsaw 2000</th>
+                <td>Moderation</td>
+                <td>Binary Composite (25% pos)</td>
+                <td>5&ndash;8 Q</td>
+                <td>1,600</td>
+                <td>200</td>
+                <td>200</td>
+                <td>Atomic decomposition &amp; runtime <code>op.*</code> operating-point control</td>
+              </tr>
+              <tr>
+                <th scope="row">GoEmotions 2000</th>
+                <td>Affect</td>
+                <td>Binary Composite (25% pos)</td>
+                <td>7&ndash;10 Q</td>
+                <td>1,600</td>
+                <td>200</td>
+                <td>200</td>
+                <td>Composite negative-emotion policy &amp; positive-emotion vetoes</td>
+              </tr>
+              <tr>
+                <th scope="row">GoEmotions <code>anger</code></th>
+                <td>Affect (Fine)</td>
+                <td>Binary (6% pos)</td>
+                <td>4&ndash;8 Q</td>
+                <td>1,600</td>
+                <td>200</td>
+                <td>200</td>
+                <td>Close-sibling separation (17 unique non-anger sibling rows)</td>
+              </tr>
+              <tr>
+                <th scope="row">SST-2</th>
+                <td>Sentiment</td>
+                <td>Binary Balanced (50% pos)</td>
+                <td>1&ndash;3 Q</td>
+                <td>1,600</td>
+                <td>200</td>
+                <td>400</td>
+                <td>1D ceiling, negative control for decomposition, LLM calibration</td>
+              </tr>
+              <tr>
+                <th scope="row">AG News</th>
+                <td>News Topic</td>
+                <td>4-Way Choice</td>
+                <td>\(K=4\)</td>
+                <td>1,600</td>
+                <td>200</td>
+                <td>400</td>
+                <td>Multiclass <code>ChoiceQuestion</code>, linear heads &amp; MRL <code>256d int8</code></td>
+              </tr>
+              <tr>
+                <th scope="row">Banking77-10</th>
+                <td>Intent Routing</td>
+                <td>10-Way Choice</td>
+                <td>\(K=10\)</td>
+                <td>1,400</td>
+                <td>200</td>
+                <td>400</td>
+                <td>Confusable fee/card/transfer routing (CPU-tractable for LLM/NLI)</td>
+              </tr>
+              <tr>
+                <th scope="row">Banking77-77</th>
+                <td>Intent (Full)</td>
+                <td>77-Way Choice</td>
+                <td>\(K=77\)</td>
+                <td>1,540</td>
+                <td>385</td>
+                <td>385</td>
+                <td>High-cardinality \(O(1)\) vs. \(O(Q)\) routing &amp; few-shot \(k=5\)</td>
+              </tr>
+              <tr class="midrule-top">
+                <th scope="row"><code>the_cauldron</code>&dagger;</th>
+                <td>Visual QA</td>
+                <td>4-Way Multimodal</td>
+                <td>5 Q + CEL</td>
+                <td>24</td>
+                <td>&mdash;</td>
+                <td>40</td>
+                <td>Unified 768d text+vision space (64 RGB JPEGs, 262 turns)</td>
+              </tr>
+              <tr>
+                <th scope="row">Food-101 / Flickr8k&dagger;</th>
+                <td>Vision / Retrieval</td>
+                <td>35-img / Cross-Modal</td>
+                <td>MRL 256d</td>
+                <td>&mdash;</td>
+                <td>&mdash;</td>
+                <td>35 / 20</td>
+                <td>Cross-model <code>270M</code>/<code>440M</code>/<code>740M</code> exact parity (0.0 diff)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">&dagger;Verified multimodal suites from the repository benchmark suite; all seven text tasks were freshly evaluated end-to-end across all applicable baseline families on identical locked splits, and subsequently expanded to full official corpus scale in Appendix&nbsp;G.</p>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- APPENDIX C                                                       -->
+      <!-- ================================================================ -->
+      <section id="app-protocol" class="paper-section appendix-section">
+        <h3>Appendix C: Experimental Protocol &amp; Six Fairness Invariants</h3>
+        <p>
+          To ensure airtight peer-review comparability across generative LLMs, cross-encoders, bi-encoders, sparse linear models, and gradient-boosted trees on identical hardware (2&times; Intel Xeon vCPUs @ 2.30&nbsp;GHz, 7.77&nbsp;GiB RAM, CPU-only), we enforced six strict fairness invariants:
+        </p>
+        <ol>
+          <li><strong>Zero-Leakage Split Discipline (<code>0/0/0</code> Overlap):</strong> <code>Train</code> is used exclusively for fitting supervised weights (linear/sibling heads, TF-IDF vocabularies, LR/LinearSVC/LightGBM, SetFit, and XGBoost internal 85/15 Train-only validation or 3-fold Train CV). <code>Eval</code> is used exclusively for operating-point threshold/CEL optimization (<code>op.*</code> or scalar \(t\)), group-dispersion shrinkage \(\lambda\) selection, and post-hoc calibration. <code>Test</code> is locked and scored once with frozen weights, thresholds, and calibrators.</li>
+          <li><strong>Verbatim 1-to-1 Zero-Shot Prompt Alignment:</strong> Every <code>gemma-decision</code> zero-shot <code>ContrastQuestion(positive=P, negative=N)</code> and <code>ChoiceQuestion(instructions=I, criteria={k: C_k})</code> was translated mechanically and verbatim into: (i)&nbsp;<strong>Gemma&nbsp;4&nbsp;E2B</strong> (<code>google/gemma-4-E2B-it-qat-q4_0-gguf</code> via <code>llama.cpp b13141</code>, <code>--swa-full --reasoning-budget 0</code>, <code>enable_thinking: false</code>, <code>temperature=0.0</code>, <code>max_tokens=1</code>, <code>top_logprobs=10</code>) using exact log-sum-exp probability over canonical affirmative/negative tokens or option letters; (ii)&nbsp;<strong>DeBERTa-v3-xsmall NLI</strong> (<code>MoritzLaurer/DeBERTa-v3-xsmall-mnli-fever-anli-ling-binary</code>); and (iii)&nbsp;<strong>BGE-small-en-v1.5</strong> (33M, 384d) using the exact same centroid-whitened cosine contrast/choice math and <code>ParameterizedCEL</code> trees.</li>
+          <li><strong>Doc-First KV-Caching Parity Check for Gemma&nbsp;4&nbsp;E2B:</strong> Placing the document before the sub-question unlocks <code>--swa-full</code> KV-prefix caching across sub-questions on Jigsaw (1.94&times;&ndash;2.53&times; speedup, mean 144.9 cached prefix tokens on Q2+). A controlled 20-document Eval parity check verified Pearson \(r = 0.8503\), Spearman \(\rho = 0.9128\), MAE \(= 0.1211\), and 90.0% binary agreement@0.5 (18/20). All single-question tasks and GoEmotions used standard instruction-first prompts, and both uncached and KV-cached latencies are reported side by side in Table&nbsp;8.</li>
+          <li><strong>Unified Operating-Point Optimizer:</strong> Every binary baseline &mdash; including single-score Gemma&nbsp;4&nbsp;E2B, DeBERTa NLI, BGE probes, SetFit, TF-IDF, and XGBoost &mdash; tunes its scalar threshold or CEL <code>op.*</code> vector on <code>Eval</code> with the identical <code>ParameterizedCEL</code> objective across three regimes: <strong>Max-F1</strong>, <strong>High-Precision (HP)</strong> (maximize Recall s.t. Eval \(P \ge 0.95\)), and <strong>High-Recall (HR)</strong> (maximize Precision s.t. Eval \(R \ge 0.90\)).</li>
+          <li><strong>Dual Calibration Reporting:</strong> Because raw probabilities can be distorted by LLM overconfidence, sharp cosine softmax temperatures (\(\tau = 0.05\)), or class balancing, we report both <strong>Raw</strong> and <strong>Eval-Calibrated</strong> (2-parameter Platt scaling for binary; 1-parameter NLL temperature scaling for multiclass) ECE-15, Top-1 Brier, NLL, and Artificial Analysis Decision Score.</li>
+          <li><strong>Paired Statistical Inference:</strong> For every dataset, we draw \(B = 1{,}000\) shared bootstrap index arrays (<code>seed=42</code>) to form paired 95% percentile CIs, paired with exact two-sided binomial McNemar tests and per-family <strong>Holm&ndash;Bonferroni</strong> correction (167 core tests + 147 full-scale tests = <strong>314 total tests</strong>).</li>
+        </ol>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- APPENDIX D                                                       -->
+      <!-- ================================================================ -->
+      <section id="app-core-results" class="paper-section appendix-section">
+        <h3>Appendix D: Full Core Benchmark Results &amp; Statistical Proofs (219 Locked Runs)</h3>
+        <p>
+          Table&nbsp;3 reports locked-test Pos-F1 (<code>% &plusmn; 95% CI half-width</code>) at <code>Max-F1</code> and <code>High-Precision (HP)</code> for binary benchmarks and Top-1 Accuracy for multiclass benchmarks across all 8 model families. <strong>Bold</strong> marks column best; <em>italics</em> mark second best. Table&nbsp;4 summarizes key Holm&ndash;Bonferroni exact McNemar significance tests (35 of 83 headline paired comparisons are significant at \(\alpha = 0.05\)), and Table&nbsp;5 presents the complete 2&times;2 Backbone &times; Architecture factorial ablation corresponding to Figure&nbsp;4.
+        </p>
+
+        <div class="scroll-wrapper" role="region" tabindex="0" aria-labelledby="cap-tab3">
+          <table class="col-2-c col-3-c col-4-c col-5-c col-6-c col-7-c col-8-c col-9-c col-10-c">
+            <caption id="cap-tab3">Master cross-method comparison across all seven locked text tasks (219 runs; paired bootstrap 95% CI half-widths, \(B=1{,}000\), <code>seed=42</code>). Bold = column best; italics = second best.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Regime &amp; Method</th>
+                <th scope="col">Jig. F1</th>
+                <th scope="col">Jig. HP</th>
+                <th scope="col">GoE. F1</th>
+                <th scope="col">GoE. HP</th>
+                <th scope="col">Ang. F1</th>
+                <th scope="col">SST-2 F1</th>
+                <th scope="col">AG Acc</th>
+                <th scope="col">B77-10</th>
+                <th scope="col">B77-77</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="group-row"><td colspan="10">Zero-Shot (\(N_{\text{train}} = 0\))</td></tr>
+              <tr>
+                <th scope="row">Gemma 4 E2B ZS (Monolithic)</th>
+                <td>81.4<span class="ci">&plusmn;8.7</span></td>
+                <td>77.1<span class="ci">&plusmn;9.7</span></td>
+                <td>56.3<span class="ci">&plusmn;9.7</span></td>
+                <td>0.0<span class="ci">&plusmn;0.0</span></td>
+                <td>47.6<span class="ci">&plusmn;28.3</span></td>
+                <td>88.0<span class="ci">&plusmn;3.2</span></td>
+                <td>82.5<span class="ci">&plusmn;3.8</span></td>
+                <td>79.5<span class="ci">&plusmn;3.9</span></td>
+                <td>&mdash;</td>
+              </tr>
+              <tr>
+                <th scope="row">Gemma 4 E2B ZS (Decomp.+CEL)</th>
+                <td>85.7<span class="ci">&plusmn;7.4</span></td>
+                <td><strong>88.2<span class="ci">&plusmn;6.7</span></strong></td>
+                <td>54.0<span class="ci">&plusmn;12.0</span></td>
+                <td>27.6<span class="ci">&plusmn;15.0</span></td>
+                <td>47.1<span class="ci">&plusmn;29.7</span></td>
+                <td>&mdash;</td>
+                <td>&mdash;</td>
+                <td>&mdash;</td>
+                <td>&mdash;</td>
+              </tr>
+              <tr>
+                <th scope="row">DeBERTa-v3 NLI ZS (Mono)</th>
+                <td>45.8<span class="ci">&plusmn;8.8</span></td>
+                <td>7.4<span class="ci">&plusmn;8.5</span></td>
+                <td>50.0<span class="ci">&plusmn;10.3</span></td>
+                <td>30.6<span class="ci">&plusmn;13.0</span></td>
+                <td>0.0<span class="ci">&plusmn;0.0</span></td>
+                <td>68.3<span class="ci">&plusmn;4.2</span></td>
+                <td>39.0<span class="ci">&plusmn;4.8</span></td>
+                <td>40.2<span class="ci">&plusmn;4.9</span></td>
+                <td>&mdash;</td>
+              </tr>
+              <tr>
+                <th scope="row">DeBERTa-v3 NLI ZS (Decomp.+CEL)</th>
+                <td>47.2<span class="ci">&plusmn;9.6</span></td>
+                <td>33.6<span class="ci">&plusmn;10.6</span></td>
+                <td>46.4<span class="ci">&plusmn;9.2</span></td>
+                <td>14.0<span class="ci">&plusmn;12.4</span></td>
+                <td>11.1<span class="ci">&plusmn;16.7</span></td>
+                <td>73.5<span class="ci">&plusmn;4.7</span></td>
+                <td>&mdash;</td>
+                <td>&mdash;</td>
+                <td>&mdash;</td>
+              </tr>
+              <tr>
+                <th scope="row">BGE-small ZS (Mono / Choice)</th>
+                <td>55.5<span class="ci">&plusmn;10.0</span></td>
+                <td>48.0<span class="ci">&plusmn;14.2</span></td>
+                <td>59.6<span class="ci">&plusmn;11.0</span></td>
+                <td>38.1<span class="ci">&plusmn;15.3</span></td>
+                <td>27.5<span class="ci">&plusmn;16.2</span></td>
+                <td>87.4<span class="ci">&plusmn;3.5</span></td>
+                <td>80.0<span class="ci">&plusmn;3.9</span></td>
+                <td>82.0<span class="ci">&plusmn;3.9</span></td>
+                <td>65.7<span class="ci">&plusmn;4.7</span></td>
+              </tr>
+              <tr>
+                <th scope="row">BGE-small ZS (Decomp.+CEL)</th>
+                <td>63.2<span class="ci">&plusmn;10.3</span></td>
+                <td>50.0<span class="ci">&plusmn;14.1</span></td>
+                <td>65.0<span class="ci">&plusmn;9.8</span></td>
+                <td>47.9<span class="ci">&plusmn;14.8</span></td>
+                <td>53.8<span class="ci">&plusmn;24.2</span></td>
+                <td>86.3<span class="ci">&plusmn;3.8</span></td>
+                <td>&mdash;</td>
+                <td>&mdash;</td>
+                <td>&mdash;</td>
+              </tr>
+              <tr class="highlight-row">
+                <th scope="row"><code>gemma-decision</code> ZS (Mono/Choice)</th>
+                <td>84.6<span class="ci">&plusmn;7.4</span></td>
+                <td>7.7<span class="ci">&plusmn;8.8</span></td>
+                <td>68.3<span class="ci">&plusmn;8.8</span></td>
+                <td>14.8<span class="ci">&plusmn;12.3</span></td>
+                <td>50.0<span class="ci">&plusmn;29.2</span></td>
+                <td>85.4<span class="ci">&plusmn;3.7</span></td>
+                <td>84.5<span class="ci">&plusmn;3.6</span></td>
+                <td>95.8<span class="ci">&plusmn;1.9</span></td>
+                <td>80.8<span class="ci">&plusmn;4.0</span></td>
+              </tr>
+              <tr class="highlight-row">
+                <th scope="row"><code>gemma-decision</code> ZS (Decomp.+CEL)</th>
+                <td>81.4<span class="ci">&plusmn;7.8</span></td>
+                <td>79.5<span class="ci">&plusmn;9.2</span></td>
+                <td>65.0<span class="ci">&plusmn;9.6</span></td>
+                <td>47.1<span class="ci">&plusmn;15.1</span></td>
+                <td><strong>60.0<span class="ci">&plusmn;26.6</span></strong></td>
+                <td>83.6<span class="ci">&plusmn;3.8</span></td>
+                <td>&mdash;</td>
+                <td>&mdash;</td>
+                <td>&mdash;</td>
+              </tr>
+              <tr class="group-row"><td colspan="10">Few-Shot (\(N_{\text{train}} = 100\), or \(k=5\)/cls on B77-77)</td></tr>
+              <tr>
+                <th scope="row">TF-IDF + LR (Few-Shot)</th>
+                <td>69.1<span class="ci">&plusmn;9.9</span></td>
+                <td>55.6<span class="ci">&plusmn;14.0</span></td>
+                <td>43.2<span class="ci">&plusmn;8.4</span></td>
+                <td>32.3<span class="ci">&plusmn;11.9</span></td>
+                <td>8.7<span class="ci">&plusmn;10.3</span></td>
+                <td>66.7<span class="ci">&plusmn;4.2</span></td>
+                <td>71.2<span class="ci">&plusmn;4.5</span></td>
+                <td>85.5<span class="ci">&plusmn;3.4</span></td>
+                <td>60.0<span class="ci">&plusmn;4.5</span></td>
+              </tr>
+              <tr>
+                <th scope="row">BGE-small Probe (Few-Shot)</th>
+                <td>78.2<span class="ci">&plusmn;8.3</span></td>
+                <td>67.5<span class="ci">&plusmn;11.8</span></td>
+                <td>66.7<span class="ci">&plusmn;10.0</span></td>
+                <td>27.6<span class="ci">&plusmn;15.2</span></td>
+                <td>44.4<span class="ci">&plusmn;29.0</span></td>
+                <td><em>88.5<span class="ci">&plusmn;3.3</span></em></td>
+                <td>88.0<span class="ci">&plusmn;3.3</span></td>
+                <td>93.8<span class="ci">&plusmn;2.4</span></td>
+                <td>79.7<span class="ci">&plusmn;4.4</span></td>
+              </tr>
+              <tr>
+                <th scope="row">SetFit BGE-small (\(N=100\))</th>
+                <td>77.7<span class="ci">&plusmn;9.2</span></td>
+                <td>48.5<span class="ci">&plusmn;14.9</span></td>
+                <td>59.8<span class="ci">&plusmn;10.5</span></td>
+                <td>30.0<span class="ci">&plusmn;15.7</span></td>
+                <td>&mdash;</td>
+                <td>88.3<span class="ci">&plusmn;3.3</span></td>
+                <td><em>89.5<span class="ci">&plusmn;2.9</span></em></td>
+                <td>92.2<span class="ci">&plusmn;2.8</span></td>
+                <td>&mdash;</td>
+              </tr>
+              <tr class="highlight-row">
+                <th scope="row"><code>gemma-decision</code> Few-Shot (\(N=100\))</th>
+                <td>84.8<span class="ci">&plusmn;7.6</span></td>
+                <td>75.0<span class="ci">&plusmn;10.7</span></td>
+                <td>58.7<span class="ci">&plusmn;9.9</span></td>
+                <td>27.1<span class="ci">&plusmn;15.7</span></td>
+                <td>&mdash;</td>
+                <td>85.6<span class="ci">&plusmn;3.7</span></td>
+                <td>86.0<span class="ci">&plusmn;3.5</span></td>
+                <td><em>96.8<span class="ci">&plusmn;1.6</span></em></td>
+                <td>91.7<span class="ci">&plusmn;2.7</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Fitted Linear Head EG2 (Few-Shot)</th>
+                <td>84.8<span class="ci">&plusmn;8.1</span></td>
+                <td>73.4<span class="ci">&plusmn;11.1</span></td>
+                <td>68.4<span class="ci">&plusmn;9.4</span></td>
+                <td>18.2<span class="ci">&plusmn;14.7</span></td>
+                <td>0.0<span class="ci">&plusmn;0.0</span></td>
+                <td>85.9<span class="ci">&plusmn;3.7</span></td>
+                <td>86.0<span class="ci">&plusmn;3.5</span></td>
+                <td><em>96.8<span class="ci">&plusmn;1.6</span></em></td>
+                <td>91.7<span class="ci">&plusmn;2.7</span></td>
+              </tr>
+              <tr>
+                <th scope="row">XGBoost on EG2 768d (Few-Shot)</th>
+                <td>83.3<span class="ci">&plusmn;8.3</span></td>
+                <td>75.0<span class="ci">&plusmn;10.5</span></td>
+                <td>62.4<span class="ci">&plusmn;11.9</span></td>
+                <td>11.3<span class="ci">&plusmn;11.1</span></td>
+                <td>27.0<span class="ci">&plusmn;19.1</span></td>
+                <td>84.7<span class="ci">&plusmn;3.7</span></td>
+                <td>76.0<span class="ci">&plusmn;4.2</span></td>
+                <td>92.2<span class="ci">&plusmn;2.6</span></td>
+                <td>84.7<span class="ci">&plusmn;3.8</span></td>
+              </tr>
+              <tr class="group-row"><td colspan="10">Full Supervision (\(N_{\text{train}} = 1{,}400\text{&ndash;}1{,}600\))</td></tr>
+              <tr>
+                <th scope="row">TF-IDF + LR (Full)</th>
+                <td>78.8<span class="ci">&plusmn;8.7</span></td>
+                <td>69.2<span class="ci">&plusmn;11.8</span></td>
+                <td>54.1<span class="ci">&plusmn;10.1</span></td>
+                <td>3.9<span class="ci">&plusmn;6.2</span></td>
+                <td><em>54.5<span class="ci">&plusmn;25.6</span></em></td>
+                <td>75.7<span class="ci">&plusmn;4.5</span></td>
+                <td>88.0<span class="ci">&plusmn;3.5</span></td>
+                <td><strong>97.2<span class="ci">&plusmn;1.6</span></strong></td>
+                <td>79.5<span class="ci">&plusmn;4.0</span></td>
+              </tr>
+              <tr>
+                <th scope="row">TF-IDF + LinearSVC (Full)</th>
+                <td>78.1<span class="ci">&plusmn;8.9</span></td>
+                <td>72.5<span class="ci">&plusmn;11.2</span></td>
+                <td>54.0<span class="ci">&plusmn;10.5</span></td>
+                <td>3.9<span class="ci">&plusmn;6.2</span></td>
+                <td>48.3<span class="ci">&plusmn;22.8</span></td>
+                <td>77.5<span class="ci">&plusmn;4.2</span></td>
+                <td>87.8<span class="ci">&plusmn;3.3</span></td>
+                <td><em>96.8<span class="ci">&plusmn;1.6</span></em></td>
+                <td>77.7<span class="ci">&plusmn;4.2</span></td>
+              </tr>
+              <tr>
+                <th scope="row">TF-IDF + LightGBM (Full)</th>
+                <td>71.5<span class="ci">&plusmn;9.0</span></td>
+                <td>62.2<span class="ci">&plusmn;12.9</span></td>
+                <td>50.0<span class="ci">&plusmn;10.5</span></td>
+                <td>21.9<span class="ci">&plusmn;14.0</span></td>
+                <td>28.6<span class="ci">&plusmn;28.6</span></td>
+                <td>70.6<span class="ci">&plusmn;4.4</span></td>
+                <td>81.8<span class="ci">&plusmn;3.6</span></td>
+                <td>93.8<span class="ci">&plusmn;2.1</span></td>
+                <td>&mdash;</td>
+              </tr>
+              <tr>
+                <th scope="row">BGE-small Full (Direct / Hybrid)</th>
+                <td>81.2<span class="ci">&plusmn;8.3</span></td>
+                <td>78.0<span class="ci">&plusmn;9.6</span></td>
+                <td>69.4<span class="ci">&plusmn;8.6</span></td>
+                <td>35.8<span class="ci">&plusmn;14.6</span></td>
+                <td>47.1<span class="ci">&plusmn;29.7</span></td>
+                <td><strong>89.8<span class="ci">&plusmn;3.2</span></strong></td>
+                <td><strong>90.8<span class="ci">&plusmn;3.0</span></strong></td>
+                <td>96.0<span class="ci">&plusmn;1.9</span></td>
+                <td>84.7<span class="ci">&plusmn;3.8</span></td>
+              </tr>
+              <tr>
+                <th scope="row">XGBoost on EG2 768d (Full)</th>
+                <td>86.3<span class="ci">&plusmn;7.2</span></td>
+                <td>82.8<span class="ci">&plusmn;8.5</span></td>
+                <td><em>72.1<span class="ci">&plusmn;9.5</span></em></td>
+                <td>24.1<span class="ci">&plusmn;14.7</span></td>
+                <td>52.6<span class="ci">&plusmn;30.1</span></td>
+                <td>85.4<span class="ci">&plusmn;3.9</span></td>
+                <td>88.5<span class="ci">&plusmn;3.4</span></td>
+                <td>95.5<span class="ci">&plusmn;1.9</span></td>
+                <td>90.9<span class="ci">&plusmn;2.9</span></td>
+              </tr>
+              <tr>
+                <th scope="row">XGBoost on EG2 <code>256d int8</code> (Full)</th>
+                <td><em>87.5<span class="ci">&plusmn;6.8</span></em></td>
+                <td><em>85.7<span class="ci">&plusmn;7.6</span></em></td>
+                <td>67.9<span class="ci">&plusmn;9.8</span></td>
+                <td>21.4<span class="ci">&plusmn;14.7</span></td>
+                <td>0.0<span class="ci">&plusmn;0.0</span></td>
+                <td>85.4<span class="ci">&plusmn;3.6</span></td>
+                <td>87.2<span class="ci">&plusmn;3.4</span></td>
+                <td>95.0<span class="ci">&plusmn;2.1</span></td>
+                <td>89.1<span class="ci">&plusmn;3.1</span></td>
+              </tr>
+              <tr>
+                <th scope="row">XGBoost Meta-Atomic (EG2 768d OOF)</th>
+                <td>86.0<span class="ci">&plusmn;7.1</span></td>
+                <td>82.4<span class="ci">&plusmn;8.5</span></td>
+                <td>68.0<span class="ci">&plusmn;10.4</span></td>
+                <td>45.5<span class="ci">&plusmn;15.7</span></td>
+                <td>40.0<span class="ci">&plusmn;33.3</span></td>
+                <td>&mdash;</td>
+                <td>&mdash;</td>
+                <td>&mdash;</td>
+                <td>&mdash;</td>
+              </tr>
+              <tr class="highlight-row">
+                <th scope="row"><code>gemma-decision</code> Full Atomic/Hybrid (768d)</th>
+                <td>85.1<span class="ci">&plusmn;7.2</span></td>
+                <td>83.1<span class="ci">&plusmn;8.3</span></td>
+                <td>71.6<span class="ci">&plusmn;9.4</span></td>
+                <td><strong>51.4<span class="ci">&plusmn;14.4</span></strong></td>
+                <td>40.0<span class="ci">&plusmn;33.3</span></td>
+                <td>86.7<span class="ci">&plusmn;3.6</span></td>
+                <td>89.0<span class="ci">&plusmn;3.1</span></td>
+                <td>96.5<span class="ci">&plusmn;1.6</span></td>
+                <td><strong>92.7<span class="ci">&plusmn;2.5</span></strong></td>
+              </tr>
+              <tr>
+                <th scope="row">Fitted Linear Head EG2 (Full 768d)</th>
+                <td>86.6<span class="ci">&plusmn;6.9</span></td>
+                <td>81.4<span class="ci">&plusmn;8.8</span></td>
+                <td><strong>76.2<span class="ci">&plusmn;8.8</span></strong></td>
+                <td>21.4<span class="ci">&plusmn;14.9</span></td>
+                <td>15.4<span class="ci">&plusmn;21.4</span></td>
+                <td>86.5<span class="ci">&plusmn;3.7</span></td>
+                <td>89.0<span class="ci">&plusmn;3.1</span></td>
+                <td>96.5<span class="ci">&plusmn;1.6</span></td>
+                <td><strong>92.7<span class="ci">&plusmn;2.5</span></strong></td>
+              </tr>
+              <tr class="highlight-row">
+                <th scope="row">Fitted Linear Head EG2 (<code>256d int8</code>)</th>
+                <td><strong>90.0<span class="ci">&plusmn;6.0</span></strong></td>
+                <td>78.6<span class="ci">&plusmn;9.4</span></td>
+                <td>70.9<span class="ci">&plusmn;8.7</span></td>
+                <td>14.8<span class="ci">&plusmn;12.8</span></td>
+                <td>15.4<span class="ci">&plusmn;21.4</span></td>
+                <td>86.4<span class="ci">&plusmn;3.7</span></td>
+                <td>88.5<span class="ci">&plusmn;3.1</span></td>
+                <td><em>96.8<span class="ci">&plusmn;1.6</span></em></td>
+                <td><em>92.2<span class="ci">&plusmn;2.7</span></em></td>
+              </tr>
+              <tr class="highlight-row">
+                <th scope="row"><code>gemma-decision</code> MRL <code>256d int8</code> (11.8&times;)</th>
+                <td>87.0<span class="ci">&plusmn;7.1</span></td>
+                <td>81.0<span class="ci">&plusmn;8.9</span></td>
+                <td>68.7<span class="ci">&plusmn;10.4</span></td>
+                <td>27.7<span class="ci">&plusmn;14.9</span></td>
+                <td>15.4<span class="ci">&plusmn;21.4</span></td>
+                <td>86.1<span class="ci">&plusmn;3.7</span></td>
+                <td>88.5<span class="ci">&plusmn;3.1</span></td>
+                <td><em>96.8<span class="ci">&plusmn;1.6</span></em></td>
+                <td><em>92.2<span class="ci">&plusmn;2.7</span></em></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="scroll-wrapper" role="region" tabindex="0" aria-labelledby="cap-tab4">
+          <table class="col-3-c col-4-c col-5-c col-6-c">
+            <caption id="cap-tab4">Selected Holm&ndash;Bonferroni exact two-sided McNemar significance tests across headline cross-method comparisons (35 of 83 tests significant at \(\alpha = 0.05\)).</caption>
+            <thead>
+              <tr>
+                <th scope="col">Task</th>
+                <th scope="col">Comparison (<code>gemma-decision</code> vs. Baseline)</th>
+                <th scope="col">Op</th>
+                <th scope="col">\(\Delta\) Metric (95% CI)</th>
+                <th scope="col">\(p_{\text{raw}}\)</th>
+                <th scope="col">\(p_{\text{Holm}}\)</th>
+                <th scope="col">Verdict</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Banking77-10</th>
+                <td><code>gd_zs_choice_768d</code> vs. Gemma 4 E2B ZS Choice</td>
+                <td>Argmax</td>
+                <td><strong>+16.2%</strong> Acc</td>
+                <td>\(2.44\times10^{-16}\)</td>
+                <td><strong>\(2.44\times10^{-15}\)</strong></td>
+                <td>Sig. (***)</td>
+              </tr>
+              <tr>
+                <th scope="row">Banking77-10</th>
+                <td><code>gd_zs_choice_768d</code> vs. BGE-small ZS Choice</td>
+                <td>Argmax</td>
+                <td><strong>+13.8%</strong> Acc</td>
+                <td>\(1.38\times10^{-13}\)</td>
+                <td><strong>\(1.11\times10^{-12}\)</strong></td>
+                <td>Sig. (***)</td>
+              </tr>
+              <tr>
+                <th scope="row">Banking77-10</th>
+                <td><code>gd_fewshot_n100</code> vs. SetFit BGE-small (\(N=100\))</td>
+                <td>Argmax</td>
+                <td><strong>+4.5%</strong> Acc</td>
+                <td>0.00143</td>
+                <td><strong>0.00859</strong></td>
+                <td>Sig. (**)</td>
+              </tr>
+              <tr>
+                <th scope="row">Banking77-77</th>
+                <td><code>gd_zs_choice_768d</code> vs. BGE-small ZS Choice</td>
+                <td>Argmax</td>
+                <td><strong>+15.1%</strong> Acc</td>
+                <td>\(4.39\times10^{-10}\)</td>
+                <td><strong>\(1.75\times10^{-9}\)</strong></td>
+                <td>Sig. (***)</td>
+              </tr>
+              <tr>
+                <th scope="row">Banking77-77</th>
+                <td><code>gd_fewshot_k5</code> vs. BGE-small \(k=5\)</td>
+                <td>Argmax</td>
+                <td><strong>+11.9%</strong> Acc</td>
+                <td>\(3.16\times10^{-10}\)</td>
+                <td><strong>\(1.58\times10^{-9}\)</strong></td>
+                <td>Sig. (***)</td>
+              </tr>
+              <tr>
+                <th scope="row">Banking77-77</th>
+                <td><code>gd_full_fitted_768d</code> vs. BGE-small / TF-IDF+LR Full</td>
+                <td>Argmax</td>
+                <td><strong>+8.1% / +13.2%</strong></td>
+                <td>\(\le 1.23\times10^{-7}\)</td>
+                <td><strong>\(\le 3.70\times10^{-7}\)</strong></td>
+                <td>Sig. (***)</td>
+              </tr>
+              <tr>
+                <th scope="row">GoEmotions 2000</th>
+                <td><code>gd_full_fitted_7q</code> vs. Gemma 4 E2B ZS Mono</td>
+                <td>Max-F1 / HP</td>
+                <td><strong>+15.2% / +51.4%</strong></td>
+                <td>\(3.3\times10^{-5}\) / \(0.0066\)</td>
+                <td><strong>\(3.3\times10^{-4}\) / 0.046</strong></td>
+                <td>Sig. (***/ *)</td>
+              </tr>
+              <tr>
+                <th scope="row">GoEmotions 2000</th>
+                <td><code>gd_full_fitted_7q_2dof</code> vs. TF-IDF + LR Full</td>
+                <td>Max-F1</td>
+                <td><strong>+17.4%</strong> F1 \([+7.8, +27.3]\)</td>
+                <td>\(3.59\times10^{-5}\)</td>
+                <td><strong>\(3.31\times10^{-4}\)</strong></td>
+                <td>Sig. (***)</td>
+              </tr>
+              <tr>
+                <th scope="row">Jigsaw 2000</th>
+                <td><code>gd_hybrid_8q_4dof</code> vs. SetFit BGE-small (\(N=100\))</td>
+                <td>HP</td>
+                <td><strong>+34.7%</strong> F1 \([+22.0, +50.8]\)</td>
+                <td>\(6.60\times10^{-5}\)</td>
+                <td><strong>0.00126</strong></td>
+                <td>Sig. (**)</td>
+              </tr>
+              <tr>
+                <th scope="row">Jigsaw 2000</th>
+                <td><code>gd_zs_5q_6dof_cv</code> vs. BGE-small ZS 5Q</td>
+                <td>HP</td>
+                <td><strong>+32.3%</strong> F1 \([+17.4, +48.7]\)</td>
+                <td>\(5.35\times10^{-4}\)</td>
+                <td><strong>0.00915</strong></td>
+                <td>Sig. (**)</td>
+              </tr>
+              <tr>
+                <th scope="row">Jigsaw 2000</th>
+                <td><code>gd_hybrid_8q_4dof</code> vs. Gemma 4 E2B ZS 5Q / 8Q</td>
+                <td>Max-F1 / HP</td>
+                <td>&minus;0.6% / &minus;5.0% (n.s.)</td>
+                <td>1.00 / 0.45</td>
+                <td>1.00</td>
+                <td>Parity (37&times;&ndash;44M&times; faster)</td>
+              </tr>
+              <tr>
+                <th scope="row">AG News</th>
+                <td><code>gd_full_fitted_768d</code> vs. Gemma 4 E2B ZS Choice</td>
+                <td>Argmax</td>
+                <td><strong>+6.5%</strong> Acc</td>
+                <td>\(4.10\times10^{-4}\)</td>
+                <td><strong>0.00369</strong></td>
+                <td>Sig. (**)</td>
+              </tr>
+              <tr>
+                <th scope="row">SST-2</th>
+                <td><code>gd_full_fitted_768d</code> vs. TF-IDF+LR / Gemma 4 E2B</td>
+                <td>Max-F1</td>
+                <td><strong>+11.0%</strong> / &minus;1.2% (n.s.)</td>
+                <td>\(9.3\times10^{-7}\) / 1.00</td>
+                <td><strong>\(8.4\times10^{-6}\)</strong> / 1.00</td>
+                <td>Sig. (***) / Parity</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="scroll-wrapper" role="region" tabindex="0" aria-labelledby="cap-tab5">
+          <table class="col-3-c col-4-c col-5-c col-6-c col-7-c col-8-c col-9-c col-10-c">
+            <caption id="cap-tab5">2&times;2 Backbone &times; Architecture factorial ablation on locked test splits (Pos-F1 %, with Precision/Recall in parentheses, plus close-sibling false positives on GoEmotions <code>anger</code> out of 17 sibling-only negatives).</caption>
+            <thead>
+              <tr>
+                <th scope="col">Backbone</th>
+                <th scope="col">Architecture</th>
+                <th scope="col">Jig. F1</th>
+                <th scope="col">Jig. HP (P/R)</th>
+                <th scope="col">Jig. HR (P/R)</th>
+                <th scope="col">GoE. F1</th>
+                <th scope="col">GoE. HP (P/R)</th>
+                <th scope="col">GoE. HR (P/R)</th>
+                <th scope="col">Ang. F1</th>
+                <th scope="col">Sib FP</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">EmbeddingGemma 2 (270M)</th>
+                <td>Monolithic ZS</td>
+                <td>84.6</td>
+                <td>7.7 <span class="ci">(100/4)</span></td>
+                <td>86.3 <span class="ci">(85/88)</span></td>
+                <td>68.3</td>
+                <td>14.8 <span class="ci">(100/8)</span></td>
+                <td>60.5 <span class="ci">(45/92)</span></td>
+                <td>50.0</td>
+                <td>0/17</td>
+              </tr>
+              <tr>
+                <th scope="row">EmbeddingGemma 2 (270M)</th>
+                <td>Decomp. CEL (2&ndash;4 DoF)</td>
+                <td>81.4</td>
+                <td>69.2 <span class="ci">(96/54)</span></td>
+                <td>86.5 <span class="ci">(83/90)</span></td>
+                <td>62.5</td>
+                <td>21.4 <span class="ci">(100/12)</span></td>
+                <td>50.8 <span class="ci">(35/96)</span></td>
+                <td>48.0</td>
+                <td>3/17</td>
+              </tr>
+              <tr class="highlight-row">
+                <th scope="row">EmbeddingGemma 2 (270M)</th>
+                <td>Decomp. + Veto/CV CEL</td>
+                <td>80.0</td>
+                <td><strong>79.5</strong> <span class="ci">(92/70)</span></td>
+                <td><strong>87.4</strong> <span class="ci">(85/90)</span></td>
+                <td>65.0</td>
+                <td><strong>47.1</strong> <span class="ci">(89/32)</span></td>
+                <td>57.0 <span class="ci">(42/90)</span></td>
+                <td><strong>60.0</strong></td>
+                <td><strong>0/17</strong></td>
+              </tr>
+              <tr class="midrule-top">
+                <th scope="row">Gemma 4 E2B (QAT Q4_0)</th>
+                <td>Monolithic ZS</td>
+                <td>81.4</td>
+                <td>77.1 <span class="ci">(97/64)</span></td>
+                <td>82.8 <span class="ci">(84/82)</span></td>
+                <td>56.3</td>
+                <td>0.0 <span class="ci">(0/0)</span></td>
+                <td>57.3 <span class="ci">(42/90)</span></td>
+                <td>47.6</td>
+                <td>1/17</td>
+              </tr>
+              <tr>
+                <th scope="row">Gemma 4 E2B (QAT Q4_0)</th>
+                <td>Decomp. CEL (2 DoF / 4F)</td>
+                <td><strong>85.7</strong></td>
+                <td>84.4 <span class="ci">(95/76)</span></td>
+                <td>84.4 <span class="ci">(95/76)</span></td>
+                <td>54.0</td>
+                <td>0.0 <span class="ci">(0/0)</span></td>
+                <td>50.3 <span class="ci">(35/90)</span></td>
+                <td>47.1</td>
+                <td>1/17</td>
+              </tr>
+              <tr>
+                <th scope="row">Gemma 4 E2B (QAT Q4_0)</th>
+                <td>Decomp. + Veto/CV CEL</td>
+                <td>82.1</td>
+                <td><strong>88.2</strong> <span class="ci">(95/82)</span></td>
+                <td>82.8 <span class="ci">(97/72)</span></td>
+                <td>47.3</td>
+                <td><strong>27.6</strong> <span class="ci">(100/16)</span></td>
+                <td>53.3 <span class="ci">(38/90)</span></td>
+                <td>47.1</td>
+                <td>1/17</td>
+              </tr>
+              <tr class="midrule-top">
+                <th scope="row">BGE-small-en-v1.5 (33M)</th>
+                <td>Monolithic ZS</td>
+                <td>55.5</td>
+                <td>48.0 <span class="ci">(72/36)</span></td>
+                <td>48.9 <span class="ci">(34/88)</span></td>
+                <td>59.6</td>
+                <td>38.1 <span class="ci">(92/24)</span></td>
+                <td>60.8 <span class="ci">(46/90)</span></td>
+                <td>27.5</td>
+                <td>4/17</td>
+              </tr>
+              <tr>
+                <th scope="row">BGE-small-en-v1.5 (33M)</th>
+                <td>Decomp. CEL (2 DoF / 4F)</td>
+                <td>63.2</td>
+                <td>34.4 <span class="ci">(79/22)</span></td>
+                <td>52.4 <span class="ci">(37/88)</span></td>
+                <td>61.7</td>
+                <td>26.7 <span class="ci">(80/16)</span></td>
+                <td>50.5 <span class="ci">(34/98)</span></td>
+                <td>38.7</td>
+                <td>2/17</td>
+              </tr>
+              <tr>
+                <th scope="row">BGE-small-en-v1.5 (33M)</th>
+                <td>Decomp. + Veto CEL</td>
+                <td>61.5</td>
+                <td>50.0 <span class="ci">(82/36)</span></td>
+                <td>52.8 <span class="ci">(38/86)</span></td>
+                <td>65.0</td>
+                <td><strong>47.9</strong> <span class="ci">(81/34)</span></td>
+                <td>56.4 <span class="ci">(41/92)</span></td>
+                <td><strong>53.8</strong></td>
+                <td>1/17</td>
+              </tr>
+              <tr class="midrule-top">
+                <th scope="row">DeBERTa-v3-xsmall NLI</th>
+                <td>Monolithic ZS</td>
+                <td>45.8</td>
+                <td>7.4 <span class="ci">(50/4)</span></td>
+                <td>46.0 <span class="ci">(31/92)</span></td>
+                <td>50.0</td>
+                <td>30.6 <span class="ci">(37/26)</span></td>
+                <td>46.1 <span class="ci">(31/94)</span></td>
+                <td>0.0</td>
+                <td>0/17</td>
+              </tr>
+              <tr>
+                <th scope="row">DeBERTa-v3-xsmall NLI</th>
+                <td>Decomp. + Veto/CV CEL</td>
+                <td>47.2</td>
+                <td>30.8 <span class="ci">(34/28)</span></td>
+                <td>42.1 <span class="ci">(27/96)</span></td>
+                <td>46.4</td>
+                <td>14.0 <span class="ci">(57/8)</span></td>
+                <td>41.9 <span class="ci">(28/88)</span></td>
+                <td>11.1</td>
+                <td>2/17</td>
+              </tr>
+              <tr class="midrule-top">
+                <th scope="row">EmbeddingGemma 2 (Fitted)</th>
+                <td>Direct Monolithic Ref.</td>
+                <td>86.6</td>
+                <td>74.1 <span class="ci">(97/60)</span></td>
+                <td>86.6 <span class="ci">(89/84)</span></td>
+                <td>76.2</td>
+                <td>55.6 <span class="ci">(91/40)</span></td>
+                <td>73.0 <span class="ci">(61/92)</span></td>
+                <td>40.0</td>
+                <td>0/17</td>
+              </tr>
+              <tr class="highlight-row">
+                <th scope="row">EmbeddingGemma 2 (Fitted)</th>
+                <td>Hybrid / Sib-Contrast CEL</td>
+                <td>85.1</td>
+                <td><strong>83.1</strong> <span class="ci">(95/74)</span></td>
+                <td>85.1 <span class="ci">(91/80)</span></td>
+                <td>69.6</td>
+                <td>51.4 <span class="ci">(79/38)</span></td>
+                <td>69.0 <span class="ci">(61/80)</span></td>
+                <td>40.0</td>
+                <td><strong>0/17</strong></td>
+              </tr>
+              <tr>
+                <th scope="row">BGE-small (Fitted)</th>
+                <td>Direct / Hybrid CEL</td>
+                <td>80.8</td>
+                <td>78.0 / 75.6</td>
+                <td>80.8</td>
+                <td>69.4 / 63.0</td>
+                <td>30.5 / 35.8</td>
+                <td>58.2 / 59.1</td>
+                <td>42.1 / 47.1</td>
+                <td>1/17</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          <strong>Threshold-Independent Ranking &amp; Multimodal Verification:</strong> On <code>Jigsaw 2000</code>, <code>gd_hybrid_8q_4dof_768d</code> reaches <strong>0.9785 ROC-AUC / 0.9502 PR-AUC</strong> (<code>256d int8</code>: <strong>0.9783 / 0.9508</strong>), matching Gemma&nbsp;4&nbsp;E2B ZS 8Q+Veto (0.9799 / 0.9500) and ahead of BGE-small Full (0.9580 / 0.9127), TF-IDF+LR (0.9476 / 0.9012), and SetFit (0.9340 / 0.8861). On <code>GoEmotions 2000</code>, <code>gemma-decision</code> leads every baseline (0.9223 / 0.8233 direct; 0.9145 / 0.8094 7Q). On <code>Banking77-10</code> and <code>Banking77-77</code>, <code>gemma-decision</code> achieves <strong>0.9992 / 0.9936</strong> and <strong>0.9986 / 0.9536</strong> Macro ROC/PR-AUC. On the repository&rsquo;s multimodal <code>the_cauldron</code> multi-turn visual conversations (24 train / 40 test, 64 RGB JPEGs, 262 turns), Hybrid <code>gemma-decision</code> reaches <strong>97.5% Accuracy / 0.9749 Macro-F1</strong> (37/37 = 100% SubQ precision vs. 36.7% terse ZS F1); on <code>Food-101</code> (35 images), both <code>768d fp32</code> and <code>256d int8</code> reach <strong>35/35 (100%)</strong> with 11,948&times; Stage-2 speedup and <strong>0.0 max embedding diff</strong> across <code>270M</code>/<code>440M</code>/<code>740M</code> backbones on shared text.
+        </p>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- APPENDIX E                                                       -->
+      <!-- ================================================================ -->
+      <section id="app-calibration" class="paper-section appendix-section">
+        <h3>Appendix E: Calibration &amp; Proper Decision Index Tables</h3>
+        <p>
+          Table&nbsp;6 and Figure&nbsp;11 compare Raw vs. Eval-Calibrated ECE-15, Top-1 Brier, NLL, and Artificial Analysis Decision Score across five locked benchmarks.
+        </p>
+
+        <div class="scroll-wrapper" role="region" tabindex="0" aria-labelledby="cap-tab6">
+          <table class="col-3-c col-4-c col-5-c col-6-c col-7-c col-8-c col-9-c col-10-c">
+            <caption id="cap-tab6">Raw vs. Eval-Calibrated ECE-15 (\(\downarrow\)), Top-1 Brier (\(\downarrow\)), NLL (\(\downarrow\)), and Artificial Analysis Decision Score (\(\uparrow\)) across five locked benchmarks.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Dataset</th>
+                <th scope="col">Method</th>
+                <th scope="col">ECE Raw</th>
+                <th scope="col">ECE Cal</th>
+                <th scope="col">Brier Raw</th>
+                <th scope="col">Brier Cal</th>
+                <th scope="col">NLL Raw</th>
+                <th scope="col">NLL Cal</th>
+                <th scope="col">DS Raw</th>
+                <th scope="col">DS Cal</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Jigsaw 2000</th>
+                <td><code>gemma-decision</code> ZS (Mono)</td>
+                <td>0.044</td><td>0.050</td><td>0.061</td><td>0.054</td><td>0.209</td><td>0.194</td><td><strong>93.7</strong></td><td>93.3</td>
+              </tr>
+              <tr class="highlight-row">
+                <th scope="row">Jigsaw 2000</th>
+                <td><code>gemma-decision</code> Hybrid 8Q</td>
+                <td>0.070</td><td>0.045</td><td>0.079</td><td><strong>0.053</strong></td><td>0.289</td><td><strong>0.174</strong></td><td>91.0</td><td><strong>93.8</strong></td>
+              </tr>
+              <tr>
+                <th scope="row">Jigsaw 2000</th>
+                <td>Gemma 4 E2B ZS (Mono)</td>
+                <td>0.085</td><td>0.034</td><td>0.093</td><td>0.058</td><td>0.282</td><td>0.214</td><td>88.1</td><td>93.4</td>
+              </tr>
+              <tr>
+                <th scope="row">Jigsaw 2000</th>
+                <td>BGE-small Full / SetFit / TF-IDF+LR</td>
+                <td>0.111 / 0.115 / 0.044</td><td><strong>0.025</strong> / 0.028 / 0.034</td><td>0.086 / 0.107 / 0.072</td><td>0.066 / 0.074 / 0.070</td><td>0.301 / 0.365 / 0.242</td><td>0.211 / 0.254 / 0.230</td><td>90.4 / 86.9 / 91.6</td><td>92.0 / 91.8 / 91.3</td>
+              </tr>
+              <tr class="midrule-top highlight-row">
+                <th scope="row">GoEmotions 2000</th>
+                <td><code>gemma-decision</code> Full 7Q</td>
+                <td>0.056</td><td>0.066</td><td>0.105</td><td><strong>0.099</strong></td><td>0.331</td><td><strong>0.313</strong></td><td><strong>86.7</strong></td><td><strong>87.3</strong></td>
+              </tr>
+              <tr>
+                <th scope="row">GoEmotions 2000</th>
+                <td>Gemma 4 E2B ZS (Mono)</td>
+                <td><em>0.225</em></td><td>0.094</td><td><em>0.235</em></td><td>0.135</td><td><em>0.844</em></td><td>0.435</td><td><em>73.8</em></td><td>84.5</td>
+              </tr>
+              <tr>
+                <th scope="row">GoEmotions 2000</th>
+                <td>BGE-small Full / SetFit / TF-IDF+LR</td>
+                <td>0.101 / 0.101 / 0.049</td><td>0.041 / 0.062 / 0.043</td><td>0.140 / 0.144 / 0.147</td><td>0.105 / 0.122 / 0.146</td><td>0.442 / 0.446 / 0.456</td><td>0.336 / 0.386 / 0.454</td><td>83.5 / 81.6 / 83.2</td><td>86.7 / 85.6 / 82.2</td>
+              </tr>
+              <tr class="midrule-top">
+                <th scope="row">SST-2</th>
+                <td><code>gemma-decision</code> Full Fitted</td>
+                <td>0.074</td><td>0.072</td><td>0.106</td><td>0.105</td><td>0.349</td><td>0.373</td><td>88.1</td><td>88.1</td>
+              </tr>
+              <tr>
+                <th scope="row">SST-2</th>
+                <td>Gemma 4 E2B ZS (Mono)</td>
+                <td><strong>0.258</strong></td><td>0.031</td><td><strong>0.272</strong></td><td><strong>0.070</strong></td><td><strong>0.981</strong></td><td><strong>0.226</strong></td><td><strong>69.9</strong></td><td><strong>91.6</strong></td>
+              </tr>
+              <tr>
+                <th scope="row">SST-2</th>
+                <td>BGE-small Full / SetFit / TF-IDF+LR</td>
+                <td>0.086 / 0.117 / 0.031</td><td>0.024 / 0.033 / <strong>0.019</strong></td><td>0.084 / 0.091 / 0.157</td><td>0.077 / 0.080 / 0.158</td><td>0.294 / 0.326 / 0.478</td><td>0.270 / 0.272 / 0.480</td><td><strong>90.5</strong> / 90.2 / 80.5</td><td>90.9 / 90.6 / 80.5</td>
+              </tr>
+              <tr class="midrule-top highlight-row">
+                <th scope="row">AG News (4-Way)</th>
+                <td><code>gemma-decision</code> Full Fitted</td>
+                <td>0.247</td><td><strong>0.031</strong></td><td>0.146</td><td>0.080</td><td>0.544</td><td>0.342</td><td>87.2</td><td>90.5</td>
+              </tr>
+              <tr>
+                <th scope="row">AG News (4-Way)</th>
+                <td>Gemma 4 E2B ZS Choice</td>
+                <td>0.145</td><td>0.045</td><td>0.156</td><td>0.131</td><td>0.839</td><td>0.570</td><td>83.4</td><td>84.7</td>
+              </tr>
+              <tr>
+                <th scope="row">AG News (4-Way)</th>
+                <td>BGE-small Full / SetFit / TF-IDF+LR</td>
+                <td>0.176 / 0.382 / 0.104</td><td>0.043 / 0.052 / 0.051</td><td>0.105 / 0.230 / 0.102</td><td><strong>0.068</strong> / 0.081 / 0.087</td><td>0.420 / 0.736 / 0.421</td><td><strong>0.286</strong> / 0.331 / 0.380</td><td><strong>90.1</strong> / 83.3 / 88.9</td><td><strong>92.0</strong> / 90.7 / 89.6</td>
+              </tr>
+              <tr class="midrule-top highlight-row">
+                <th scope="row">Banking77-10</th>
+                <td><code>gemma-decision</code> ZS / Full Fitted</td>
+                <td>0.139 / 0.201</td><td>0.027 / 0.025</td><td>0.054 / 0.075</td><td>0.027 / <strong>0.025</strong></td><td>0.252 / 0.324</td><td><strong>0.119</strong> / 0.122</td><td>95.2 / 94.5</td><td>96.5 / 97.0</td>
+              </tr>
+              <tr>
+                <th scope="row">Banking77-10</th>
+                <td>Gemma 4 E2B ZS Choice</td>
+                <td>0.143</td><td>0.077</td><td>0.151</td><td>0.119</td><td>0.890</td><td>0.705</td><td>82.2</td><td>83.8</td>
+              </tr>
+              <tr>
+                <th scope="row">Banking77-10</th>
+                <td>BGE-small Full / SetFit / TF-IDF+LR</td>
+                <td>0.303 / 0.556 / 0.085</td><td><strong>0.015</strong> / 0.030 / 0.026</td><td>0.131 / 0.371 / 0.043</td><td>0.029 / 0.049 / 0.027</td><td>0.481 / 1.065 / 0.188</td><td>0.121 / 0.208 / 0.130</td><td>91.4 / 77.6 / <strong>96.5</strong></td><td>96.6 / 93.7 / <strong>97.3</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          <strong>Direct Empirical Confirmation of LLM Overconfidence &amp; Symmetric Embedding Diagnosis:</strong> Zero-shot Gemma&nbsp;4&nbsp;E2B reproduces the exact raw overconfidence documented on Gemma-4-E4B/31B in [3, 4]: on <code>SST-2</code> it reaches 0.9721 ROC-AUC yet only <strong>69.9 raw Decision Score</strong> (<code>ECE-15 = 0.258</code>, NLL 0.981) because single-token <code>Yes</code>/<code>No</code> logprobs are sharply overconfident and skewed toward <code>Yes</code> (97.0% recall, 80.5% precision at 0.5). Conversely, multiclass embedding heads (<code>gemma-decision</code>, BGE-small, SetFit) are <em>underconfident</em> raw due to L2 regularization and cosine softmax temperatures; a single 1-parameter Eval temperature scalar drops <code>gemma-decision</code> ECE-15 to <strong>0.031</strong> on AG News and <strong>0.025</strong> on Banking77-10 (DS <strong>97.0</strong>, matching Gemini Decision&nbsp;1&rsquo;s headline 0.025 Top-1 ECE benchmark [2]).
+        </p>
+
+        <figure class="paper-figure" id="fig-11">
+          <button type="button" class="figure-frame" data-full-src="figures/fig-3-calibration-reliability.webp" data-caption-title="Figure 11: Reliability Diagrams and Raw vs. Calibrated Decision Scores">
+            <picture>
+              <source srcset="figures/fig-3-calibration-reliability.webp" type="image/webp">
+              <img src="figures/fig-3-calibration-reliability.png" alt="Multi-panel calibration visualization comparing reliability curves on SST-2, Jigsaw 2000, and Banking77-10 alongside Raw versus Eval-Calibrated ECE-15 and Artificial Analysis Decision Score bars across five benchmarks." width="2200" height="1307" loading="lazy">
+            </picture>
+          </button>
+          <figcaption>
+            Reliability diagrams on SST-2, Jigsaw 2000, and Banking77-10 alongside Raw vs. Eval-Calibrated ECE-15 and proper Artificial Analysis Decision Score bars across five tasks. Raw Gemma&nbsp;4&nbsp;E2B exhibits sharp overconfidence on SST-2 (ECE 0.258) and GoEmotions (0.225), whereas Eval-calibrated <code>gemma-decision</code> achieves top Decision Score on Jigsaw (93.8) and GoEmotions (87.3) and 97.0 (ECE 0.025) on Banking77-10.
+            <span class="figure-hint">(Click figure to zoom)</span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- APPENDIX F                                                       -->
+      <!-- ================================================================ -->
+      <section id="app-systems" class="paper-section appendix-section">
+        <h3>Appendix F: Systems Efficiency, Adaptation Speed &amp; Linear-vs-XGBoost Full Tables</h3>
+        <p>
+          All systems footprints, adaptation wall times, multi-question latencies, and Linear-vs-XGBoost benchmarks were measured on the identical 2-vCPU Xeon environment (7.77&nbsp;GiB RAM, CPU-only). Table&nbsp;7 compares disk, RAM, few-shot adaptation time, and Jigsaw latency; Table&nbsp;8 tracks median latency from \(Q = 1 \to 77\) sub-questions (plotted in Figure&nbsp;5); Figure&nbsp;12 summarizes few-shot adaptation speed vs. SetFit and locked Matryoshka retention; and Tables&nbsp;9 and 10 present the complete 73-run Linear-vs-XGBoost evaluation (35 uniform Fitted Linear Heads + 38 XGBoost <code>hist</code> models, including 3 OOF Meta-XGBoost atomic combiners, with zero-copy C++ <code>inplace_predict</code> benchmarking).
+        </p>
+
+        <div class="scroll-wrapper" role="region" tabindex="0" aria-labelledby="cap-tab7">
+          <table class="col-2-r col-3-r col-4-c col-5-r col-6-r col-7-r">
+            <caption id="cap-tab7">System disk footprint, peak RSS, few-shot adaptation wall time (\(N=100\)), and Jigsaw 2000 Cold Stage-1 vs. Warm Stage-2 latency on 2 Intel Xeon vCPUs.</caption>
+            <thead>
+              <tr>
+                <th scope="col">System / Runtime</th>
+                <th scope="col">Disk (MiB)</th>
+                <th scope="col">Peak RSS (MiB)</th>
+                <th scope="col">Adapt (\(N=100\))</th>
+                <th scope="col">Cold S1 (med)</th>
+                <th scope="col">Warm S2 (\(B=1\))</th>
+                <th scope="col">Warm S2 (\(B=10\text{k}\))</th>
+                <th scope="col">Scaling</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="highlight-row">
+                <th scope="row"><code>gemma-decision</code> (ONNX Q4, 768d)</th>
+                <td>197.1</td>
+                <td>158* / 2,482</td>
+                <td>0.94 s <span class="ci">(5Q CV)</span></td>
+                <td>264.8 ms</td>
+                <td>233.4 &micro;s</td>
+                <td><strong>0.68 &micro;s</strong> <span class="ci">(1.46M/s)</span></td>
+                <td>\(O(1)\) S1 + SGEMM</td>
+              </tr>
+              <tr class="highlight-row">
+                <th scope="row"><code>gemma-decision</code> (ONNX Q4, <code>256d int8</code>)</th>
+                <td>197.1</td>
+                <td>159* <span class="ci">(260 B/doc)</span></td>
+                <td>4.55 s <span class="ci">(Full 8Q)</span></td>
+                <td>264.8 ms</td>
+                <td>227.0 &micro;s</td>
+                <td><strong>0.22 &micro;s</strong> <span class="ci">(4.54M/s)</span></td>
+                <td>\(O(1)\) S1 + MRL</td>
+              </tr>
+              <tr class="highlight-row">
+                <th scope="row"><code>gemma-decision</code> (LiteRT-LM 270M)</th>
+                <td><strong>157.0</strong></td>
+                <td><strong>644</strong></td>
+                <td><strong>&lt;50 ms</strong> / head</td>
+                <td>416.0 ms</td>
+                <td>233.4 &micro;s</td>
+                <td><strong>0.68 &micro;s</strong> <span class="ci">(1.46M/s)</span></td>
+                <td>\(O(1)\) S1 + SGEMM</td>
+              </tr>
+              <tr>
+                <th scope="row">Gemma 4 E2B (QAT Q4_0, <code>llama.cpp</code>)</th>
+                <td>3,194</td>
+                <td>5,093</td>
+                <td>0 s <span class="ci">(ZS)</span></td>
+                <td>2,159 ms <span class="ci">(1Q)</span></td>
+                <td>N/A</td>
+                <td>N/A</td>
+                <td>\(O(Q)\) / KV-prefix</td>
+              </tr>
+              <tr>
+                <th scope="row">DeBERTa-v3-xsmall NLI (8Q)</th>
+                <td>280.8</td>
+                <td>1,325</td>
+                <td>0 s <span class="ci">(ZS)</span></td>
+                <td>577.0 ms</td>
+                <td>N/A</td>
+                <td>N/A</td>
+                <td>\(O(Q)\) cross-enc</td>
+              </tr>
+              <tr>
+                <th scope="row">BGE-small-en-v1.5 (8Q Hybrid)</th>
+                <td>128.3</td>
+                <td>1,282</td>
+                <td>0.33&ndash;1.01 s</td>
+                <td>46.2 ms</td>
+                <td>228.6 &micro;s</td>
+                <td>&mdash;</td>
+                <td>\(O(1)\) S1 + SGEMM</td>
+              </tr>
+              <tr>
+                <th scope="row">SetFit (<code>BGE-small</code>, \(N=100\))</th>
+                <td>128.3</td>
+                <td>3,715</td>
+                <td><strong>347.9 s</strong></td>
+                <td>53.5 ms</td>
+                <td>N/A</td>
+                <td>N/A</td>
+                <td>Fine-tuned bi-enc</td>
+              </tr>
+              <tr>
+                <th scope="row">TF-IDF + Logistic Reg. (Full)</th>
+                <td>1.77</td>
+                <td>269</td>
+                <td>0.95 s</td>
+                <td>3.3 ms</td>
+                <td>N/A</td>
+                <td>N/A</td>
+                <td>Sparse linear</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">*Stage-2-only serving RSS (158&ndash;223&nbsp;MiB) requires zero neural runtime after Stage-1 embedding. LiteRT-LM 270M peaks at 644&nbsp;MiB RAM (7.9&times; less than Gemma&nbsp;4&nbsp;E2B&rsquo;s 5,093&nbsp;MiB) and 157&nbsp;MiB disk (20.3&times; smaller than 3,194&nbsp;MiB).</p>
+
+        <div class="scroll-wrapper" role="region" tabindex="0" aria-labelledby="cap-tab8">
+          <table class="col-2-r col-3-r col-4-r col-5-r col-6-r col-7-r col-8-c">
+            <caption id="cap-tab8">Multi-question inference latency scaling on Jigsaw 2000 (\(Q \in \{1, 5, 8, 10, 40, 77\}\), 2 Intel Xeon vCPUs).</caption>
+            <thead>
+              <tr>
+                <th scope="col">Method / Mode</th>
+                <th scope="col">\(Q=1\)</th>
+                <th scope="col">\(Q=5\)</th>
+                <th scope="col">\(Q=8\)</th>
+                <th scope="col">\(Q=10\)</th>
+                <th scope="col">\(Q=40\)</th>
+                <th scope="col">\(Q=77\)</th>
+                <th scope="col">\(Q=1\to 40\) Ratio / Rate</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Gemma 4 E2B (Uncached \(O(Q)\))</th>
+                <td>2,612 ms</td><td>13,353 ms</td><td>21,100 ms</td><td>26,168 ms</td><td><strong>105,517 ms</strong></td><td>&mdash;</td><td>40.40&times; (0.009 doc/s)</td>
+              </tr>
+              <tr>
+                <th scope="row">Gemma 4 E2B (<code>--swa-full</code> KV-Cached)</th>
+                <td>2,625 ms</td><td>6,887 ms</td><td>9,963 ms</td><td>11,942 ms</td><td><strong>41,646 ms</strong></td><td>&mdash;</td><td>15.87&times; (0.024 doc/s)</td>
+              </tr>
+              <tr>
+                <th scope="row">DeBERTa-v3-xsmall NLI (\(O(Q)\))</th>
+                <td>142.0 ms</td><td>393.4 ms</td><td>689.6 ms</td><td>886.5 ms</td><td><strong>3,727 ms</strong></td><td>&mdash;</td><td>26.25&times; (0.22 doc/s)</td>
+              </tr>
+              <tr class="highlight-row">
+                <th scope="row"><code>gemma-decision</code> Cold (ONNX Q4)</th>
+                <td>264.8 ms</td><td>264.9 ms</td><td>265.0 ms</td><td>265.0 ms</td><td><strong>266.2 ms</strong></td><td>266.7 ms</td><td><strong>1.01&times;</strong></td>
+              </tr>
+              <tr>
+                <th scope="row"><code>gemma-decision</code> Cold (LiteRT-LM 270M)</th>
+                <td>416.0 ms</td><td>416.1 ms</td><td>416.2 ms</td><td>416.2 ms</td><td><strong>417.4 ms</strong></td><td>417.9 ms</td><td><strong>1.00&times;</strong></td>
+              </tr>
+              <tr>
+                <th scope="row">BGE-small Stage-1 Cold (\(O(1)\))</th>
+                <td>58.9 ms</td><td>53.1 ms</td><td>53.1 ms</td><td>56.4 ms</td><td>57.3 ms</td><td>&mdash;</td><td>0.97&times;</td>
+              </tr>
+              <tr class="highlight-row">
+                <th scope="row"><code>gemma-decision</code> Warm S2 (768d, \(B=10\text{k}\))</th>
+                <td>0.12 &micro;s</td><td>0.56 &micro;s</td><td>0.68 &micro;s</td><td>0.72 &micro;s</td><td><strong>1.62 &micro;s</strong></td><td>2.93 &micro;s</td><td>0.62M doc/s</td>
+              </tr>
+              <tr class="highlight-row">
+                <th scope="row"><code>gemma-decision</code> Warm S2 (<code>256d i8</code>, \(B=10\text{k}\))</th>
+                <td><strong>0.04 &micro;s</strong></td><td><strong>0.22 &micro;s</strong></td><td><strong>0.22 &micro;s</strong></td><td><strong>0.28 &micro;s</strong></td><td><strong>0.85 &micro;s</strong></td><td><strong>1.99 &micro;s</strong></td><td><strong>1.18M doc/s</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          <strong>Bit-Exact C99 CEL Verification:</strong> Across all 12 <code>(representation, Q)</code> configurations, <code>ParameterizedCEL.compile_c()</code> achieves <strong>0 / 200 differences</strong> vs. reference <code>cel-python</code>, executing the CEL policy kernel itself in <strong>4.5&nbsp;ns/doc</strong> (\(Q=1\)) to <strong>19.8&nbsp;ns/doc</strong> (\(Q=8\)) to <strong>80.2&nbsp;ns/doc</strong> (\(Q=40\)) to <strong>126.0&nbsp;ns/doc</strong> (\(Q=77\)) &mdash; <strong>60,452&times; to 416,250&times; faster</strong> than <code>cel-python</code>. KV-prefix caching alone cannot escape the \(O(Q)\) cliff on Gemma&nbsp;4&nbsp;E2B because every additional sub-question still incurs a ~55-token suffix prefill and full attention over the cached prefix KV tensors, pushing \(Q=40\) to 41.65&nbsp;s/doc.
+        </p>
+
+        <figure class="paper-figure" id="fig-12">
+          <button type="button" class="figure-frame" data-full-src="figures/fig-5-fewshot-and-mrl.webp" data-caption-title="Figure 12: Few-Shot Adaptation Speed vs. SetFit and Matryoshka 256d int8 Retention">
+            <picture>
+              <source srcset="figures/fig-5-fewshot-and-mrl.webp" type="image/webp">
+              <img src="figures/fig-5-fewshot-and-mrl.png" alt="Two-panel plot comparing few-shot adaptation wall time versus accuracy against SetFit (27x to 369x faster) on the left, and 768d fp32 versus 256d int8 Matryoshka compression quality retention across all seven locked tasks on the right." width="2200" height="865" loading="lazy">
+            </picture>
+          </button>
+          <figcaption>
+            (Left) Few-shot adaptation speed vs. SetFit across 5 shared benchmarks: <code>gemma-decision</code> averages 82.4% quality in 2.6&nbsp;s vs. SetFit&rsquo;s 81.5% in 177.7&nbsp;s (68&times; mean speedup, 369&times; on Jigsaw). (Right) Matryoshka <code>256d int8</code> (11.82&times; cache compression) preserves accuracy within \([-0.6, +2.7]\,\text{pp}\) on 6/7 locked tasks; Section&nbsp;6 and Appendix&nbsp;G.3 confirm the lone <code>anger</code> drop disappears on the full 5,427-row official test set.
+            <span class="figure-hint">(Click figure to zoom)</span>
+          </figcaption>
+        </figure>
+
+        <div class="scroll-wrapper" role="region" tabindex="0" aria-labelledby="cap-tab9">
+          <table class="col-2-c col-3-c col-4-c col-5-c col-6-c col-7-c col-8-c col-9-c">
+            <caption id="cap-tab9">Predictive quality of uniform Fitted Linear Heads vs. XGBoost (<code>hist</code>) on identical cached embeddings across all seven locked tasks, plus Auditable C99 CEL vs. Black-Box OOF Meta-XGBoost.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Regime &amp; Model / Representation</th>
+                <th scope="col">Jig. F1</th>
+                <th scope="col">Jig. HP</th>
+                <th scope="col">GoE. F1</th>
+                <th scope="col">Ang. F1</th>
+                <th scope="col">SST-2 F1</th>
+                <th scope="col">AG Acc</th>
+                <th scope="col">B77-10</th>
+                <th scope="col">B77-77</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="group-row"><td colspan="9">Few-Shot (\(N_{\text{train}} = 100\), or \(k=5\)/cls on B77-77)</td></tr>
+              <tr class="highlight-row">
+                <th scope="row">Fitted Linear Head (EG2 768d)</th>
+                <td>84.8<span class="ci">&plusmn;8.1</span></td><td>73.4<span class="ci">&plusmn;11.1</span></td><td>68.4<span class="ci">&plusmn;9.4</span></td><td>0.0<span class="ci">&plusmn;0.0</span></td><td>85.9<span class="ci">&plusmn;3.7</span></td><td>86.0<span class="ci">&plusmn;3.5</span></td><td><strong>96.8<span class="ci">&plusmn;1.6</span></strong></td><td>91.7<span class="ci">&plusmn;2.7</span></td>
+              </tr>
+              <tr>
+                <th scope="row">XGBoost on Emb (EG2 768d)</th>
+                <td>83.3<span class="ci">&plusmn;8.3</span></td><td>75.0<span class="ci">&plusmn;10.5</span></td><td>62.4<span class="ci">&plusmn;11.9</span></td><td>27.0<span class="ci">&plusmn;19.1</span></td><td>84.7<span class="ci">&plusmn;3.7</span></td><td>76.0<span class="ci">&plusmn;4.2</span></td><td>92.2<span class="ci">&plusmn;2.6</span></td><td>84.7<span class="ci">&plusmn;3.8</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Fitted Linear Head (BGE 384d)</th>
+                <td>77.6<span class="ci">&plusmn;9.4</span></td><td>43.8<span class="ci">&plusmn;15.1</span></td><td>62.6<span class="ci">&plusmn;10.2</span></td><td>9.5<span class="ci">&plusmn;14.3</span></td><td>85.0<span class="ci">&plusmn;4.0</span></td><td>88.0<span class="ci">&plusmn;3.3</span></td><td>94.8<span class="ci">&plusmn;2.1</span></td><td>79.7<span class="ci">&plusmn;4.4</span></td>
+              </tr>
+              <tr>
+                <th scope="row">XGBoost on Emb (BGE 384d)</th>
+                <td>71.3<span class="ci">&plusmn;9.8</span></td><td>33.3<span class="ci">&plusmn;14.9</span></td><td>52.8<span class="ci">&plusmn;10.5</span></td><td>15.0<span class="ci">&plusmn;15.4</span></td><td>84.9<span class="ci">&plusmn;4.1</span></td><td>79.5<span class="ci">&plusmn;4.1</span></td><td>84.8<span class="ci">&plusmn;3.4</span></td><td>73.0<span class="ci">&plusmn;4.5</span></td>
+              </tr>
+              <tr class="group-row"><td colspan="9">Full Supervision (\(N_{\text{train}} = 1{,}400\text{&ndash;}1{,}600\))</td></tr>
+              <tr class="highlight-row">
+                <th scope="row">Fitted Linear Head (EG2 768d)</th>
+                <td>86.6<span class="ci">&plusmn;6.9</span></td><td>81.4<span class="ci">&plusmn;8.8</span></td><td><strong>76.2<span class="ci">&plusmn;8.8</span></strong></td><td>15.4<span class="ci">&plusmn;21.4</span></td><td>86.5<span class="ci">&plusmn;3.7</span></td><td><em>89.0<span class="ci">&plusmn;3.1</span></em></td><td><em>96.5<span class="ci">&plusmn;1.6</span></em></td><td><strong>92.7<span class="ci">&plusmn;2.5</span></strong></td>
+              </tr>
+              <tr>
+                <th scope="row">XGBoost on Emb (EG2 768d)</th>
+                <td>86.3<span class="ci">&plusmn;7.2</span></td><td>82.8<span class="ci">&plusmn;8.5</span></td><td><em>72.1<span class="ci">&plusmn;9.5</span></em></td><td><em>52.6<span class="ci">&plusmn;30.1</span></em></td><td>85.4<span class="ci">&plusmn;3.9</span></td><td>88.5<span class="ci">&plusmn;3.4</span></td><td>95.5<span class="ci">&plusmn;1.9</span></td><td>90.9<span class="ci">&plusmn;2.9</span></td>
+              </tr>
+              <tr class="highlight-row">
+                <th scope="row">Fitted Linear Head (EG2 <code>256d int8</code>)</th>
+                <td><strong>90.0<span class="ci">&plusmn;6.0</span></strong></td><td>78.6<span class="ci">&plusmn;9.4</span></td><td>70.9<span class="ci">&plusmn;8.7</span></td><td>15.4<span class="ci">&plusmn;21.4</span></td><td>86.4<span class="ci">&plusmn;3.7</span></td><td>88.5<span class="ci">&plusmn;3.1</span></td><td><strong>96.8<span class="ci">&plusmn;1.6</span></strong></td><td><em>92.2<span class="ci">&plusmn;2.7</span></em></td>
+              </tr>
+              <tr>
+                <th scope="row">XGBoost on Emb (EG2 <code>256d int8</code>)</th>
+                <td><em>87.5<span class="ci">&plusmn;6.8</span></em></td><td><strong>85.7<span class="ci">&plusmn;7.6</span></strong></td><td>67.9<span class="ci">&plusmn;9.8</span></td><td>0.0<span class="ci">&plusmn;0.0</span></td><td>85.4<span class="ci">&plusmn;3.6</span></td><td>87.2<span class="ci">&plusmn;3.4</span></td><td>95.0<span class="ci">&plusmn;2.1</span></td><td>89.1<span class="ci">&plusmn;3.1</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Fitted Linear Head / XGBoost (BGE 384d)</th>
+                <td>80.8 / 78.0</td><td>79.5 / 72.5</td><td>69.4 / 64.4</td><td>42.1 / 33.3</td><td>88.7 / <strong>88.8</strong></td><td><strong>90.8</strong> / <strong>90.8</strong></td><td>96.0 / 96.0</td><td>84.7 / 86.0</td>
+              </tr>
+              <tr class="group-row"><td colspan="9">Atomic Sub-Question Combiners (Auditable C99 CEL vs. Black-Box Meta-XGBoost)</td></tr>
+              <tr class="highlight-row">
+                <th scope="row"><code>gemma-decision</code> Atomic + C99 CEL (768d)</th>
+                <td>85.1<span class="ci">&plusmn;7.2</span></td><td><em>83.1<span class="ci">&plusmn;8.3</span></em></td><td>71.6<span class="ci">&plusmn;9.4</span></td><td><strong>60.0<span class="ci">&plusmn;26.6</span></strong></td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td>
+              </tr>
+              <tr>
+                <th scope="row">XGBoost Meta-Atomic (EG2 768d OOF)</th>
+                <td>86.0<span class="ci">&plusmn;7.1</span></td><td>82.4<span class="ci">&plusmn;8.5</span></td><td>68.0<span class="ci">&plusmn;10.4</span></td><td>40.0<span class="ci">&plusmn;33.3</span></td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="scroll-wrapper" role="region" tabindex="0" aria-labelledby="cap-tab10">
+          <table class="col-2-c col-3-r col-4-r col-5-r col-6-r col-7-r col-8-c">
+            <caption id="cap-tab10">Offline fit time, serialized head disk footprint (<code>.npz</code> vs. <code>.ubj</code>), and Warm Stage-2 throughput (<code>B=10,000</code>, 2 Xeon vCPUs; XGBoost measured with zero-copy C++ <code>inplace_predict</code>).</caption>
+            <thead>
+              <tr>
+                <th scope="col">Task (\(K\)) &amp; Model</th>
+                <th scope="col">Rep.</th>
+                <th scope="col">Fit Time</th>
+                <th scope="col">Head Disk</th>
+                <th scope="col">\(B=1\) (&micro;s)</th>
+                <th scope="col">\(B=10\text{k}\) (&micro;s)</th>
+                <th scope="col">Docs/s</th>
+                <th scope="col">Speedup vs. XGB</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="highlight-row">
+                <th scope="row">Jigsaw (\(K=2\)): Linear Head MRL</th>
+                <td><code>256d i8</code></td><td><strong>874 ms</strong></td><td><strong>1.5 KiB</strong></td><td>69.7</td><td><strong>0.05</strong></td><td><strong>21.36M</strong></td><td><strong>58.9&times;</strong></td>
+              </tr>
+              <tr>
+                <th scope="row">Jigsaw (\(K=2\)): Linear Head</th>
+                <td>768d</td><td>1.35 s</td><td>3.5 KiB</td><td>71.3</td><td>0.15</td><td>6.75M</td><td><strong>18.6&times;</strong></td>
+              </tr>
+              <tr class="highlight-row">
+                <th scope="row">Jigsaw (\(K=2\)): Atomic 8Q + C99 CEL MRL</th>
+                <td><code>256d i8</code></td><td>4.45 s</td><td>8.5 KiB</td><td>237.6</td><td>0.21</td><td><strong>4.74M</strong></td><td><strong>13.1&times;</strong></td>
+              </tr>
+              <tr>
+                <th scope="row">Jigsaw (\(K=2\)): XGBoost (Emb) / Meta-Atomic</th>
+                <td>768d</td><td>10.79 s / 28.47 s</td><td>174.1 / 99.1 KiB</td><td>665.7 / 549.8</td><td>2.76 / 2.80</td><td>362.5k / 357.1k</td><td>1.0&times; / 0.99&times;</td>
+              </tr>
+              <tr class="midrule-top highlight-row">
+                <th scope="row">AG News (\(K=4\)): Linear Head MRL / 768d</th>
+                <td><code>256d</code> / 768d</td><td><strong>3.55 s</strong> / 7.19 s</td><td><strong>4.5</strong> / 12.5 KiB</td><td>52.1 / 65.2</td><td><strong>0.52</strong> / 0.85</td><td><strong>1.93M</strong> / 1.17M</td><td><strong>19.3&times; / 11.7&times;</strong></td>
+              </tr>
+              <tr>
+                <th scope="row">AG News (\(K=4\)): XGBoost (Emb)</th>
+                <td>768d</td><td>76.03 s</td><td>1.49 MiB</td><td>3,414.3</td><td>9.96</td><td>100.4k</td><td>1.0&times;</td>
+              </tr>
+              <tr class="midrule-top highlight-row">
+                <th scope="row">B77-10 (\(K=10\)): Linear Head MRL / 768d</th>
+                <td><code>256d</code> / 768d</td><td><strong>2.90 s</strong> / 7.74 s</td><td><strong>10.5</strong> / 30.5 KiB</td><td>61.7 / 64.9</td><td><strong>0.61</strong> / 0.98</td><td><strong>1.63M</strong> / 1.02M</td><td><strong>20.0&times; / 12.5&times;</strong></td>
+              </tr>
+              <tr>
+                <th scope="row">B77-10 (\(K=10\)): XGBoost (Emb)</th>
+                <td>768d</td><td>69.52 s</td><td>1.73 MiB</td><td>1,011.8</td><td>12.30</td><td>81.3k</td><td>1.0&times;</td>
+              </tr>
+              <tr class="midrule-top highlight-row">
+                <th scope="row">B77-77 (\(K=77\)): Linear Head MRL / 768d</th>
+                <td><code>256d</code> / 768d</td><td><strong>10.72 s</strong> / 22.71 s</td><td><strong>77.8</strong> / 231.8 KiB</td><td>137.1 / 176.3</td><td><strong>1.52</strong> / 2.43</td><td><strong>657.1k</strong> / 411.6k</td><td><strong>51.0&times; / 31.9&times;</strong></td>
+              </tr>
+              <tr>
+                <th scope="row">B77-77 (\(K=77\)): XGBoost (Emb) / MRL</th>
+                <td>768d / <code>256d</code></td><td>173.11 s / 53.51 s</td><td>13.62 / 13.85 MiB</td><td>4,894 / 3,162</td><td>77.55 / 78.31</td><td>12.9k / 12.8k</td><td>1.0&times; / 0.99&times;</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- APPENDIX G                                                       -->
+      <!-- ================================================================ -->
+      <section id="app-scale" class="paper-section appendix-section">
+        <h3>Appendix G: Full-Size Scale Analysis Tables (315 Runs, 422,537 Rows, 500k Stress Test)</h3>
+        <p>
+          To validate every locked finding at full corpus scale and natural prevalence, we rebuilt all <strong>5 official source corpora</strong> (<strong>422,537 clean deduplicated rows</strong>, removing 187 raw official cross-split leaks to guarantee <code>0/0/0</code> overlap) and executed <strong>315 additional full-scale classification runs</strong> spanning \(N_{\text{train}} = 0 \to 139{,}614\) plus a real \(N = 1{,}000 \to 500{,}000\) document Stage-2 stress test, verified with \(B=1{,}000\) paired bootstrap CIs and <strong>147 exact two-sided McNemar + Holm&ndash;Bonferroni tests</strong> (77 significant at \(\alpha = 0.05\)).
+        </p>
+
+        <h4>G.1 Full-Corpus Manifest &amp; 95% CI Half-Width Shrinkage (1.5&times;&ndash;5.7&times;)</h4>
+        <div class="scroll-wrapper" role="region" tabindex="0" aria-labelledby="cap-tab11">
+          <table class="col-3-r col-4-c col-5-r col-6-r col-7-c col-8-c col-9-c">
+            <caption id="cap-tab11">Full-scale deduplicated corpus manifest (422,537 clean rows; 0/0/0 overlap) and empirical 95% bootstrap CI half-width shrinkage from small locked tests to full official test sets.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Task</th>
+                <th scope="col">Source Corpus</th>
+                <th scope="col">Clean Rows</th>
+                <th scope="col">Train Pool (EG2/BGE/Sparse)</th>
+                <th scope="col">Eval</th>
+                <th scope="col">Full Test</th>
+                <th scope="col">Prev.</th>
+                <th scope="col">Small &rarr; Full HW</th>
+                <th scope="col">Shrinkage (Theory)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">SST-2</th>
+                <td><code>stanfordnlp/sst2</code></td>
+                <td>68,221</td><td>10k / 65.3k / 65.3k</td><td>2,000</td><td><strong>872</strong></td><td>50.92%</td><td>&plusmn;3.70 &rarr; <strong>&plusmn;2.53 pp</strong></td><td><strong>1.47&times;</strong> <span class="ci">(1.48&times;)</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Banking77-77</th>
+                <td><code>mteb/banking77</code></td>
+                <td>13,062</td><td>8.5k / 8.5k / 8.5k</td><td>1,486</td><td><strong>3,076</strong></td><td>77-way</td><td>&plusmn;3.77 &rarr; <strong>&plusmn;1.06 pp</strong></td><td><strong>3.56&times;</strong> <span class="ci">(2.83&times;)</span></td>
+              </tr>
+              <tr>
+                <th scope="row">AG News</th>
+                <td><code>fancyzhx/ag_news</code></td>
+                <td>127,590</td><td>5k / 25k / 118.0k</td><td>1k&ndash;2k</td><td><strong>7,600</strong></td><td>4-way</td><td>&plusmn;3.38 &rarr; <strong>&plusmn;0.73 pp</strong></td><td><strong>4.63&times;</strong> <span class="ci">(4.36&times;)</span></td>
+              </tr>
+              <tr>
+                <th scope="row">GoEmotions Comp.</th>
+                <td><code>go_emotions</code></td>
+                <td>54,093</td><td>10k / 43.3k / 43.3k</td><td>2k&ndash;5.4k</td><td><strong>5,427</strong></td><td>21.37%</td><td>&plusmn;10.20 &rarr; <strong>&plusmn;2.14 pp</strong></td><td><strong>4.77&times;</strong> <span class="ci">(5.21&times;)</span></td>
+              </tr>
+              <tr>
+                <th scope="row">GoEmotions <code>anger</code></th>
+                <td><code>go_emotions</code></td>
+                <td>54,093</td><td>10k / 43.3k / 43.3k</td><td>2k&ndash;5.4k</td><td><strong>5,427</strong></td><td>3.65% <span class="ci">(198 pos, 624 sib)</span></td><td>&plusmn;25.60 &rarr; <strong>&plusmn;5.81 pp</strong></td><td><strong>4.40&times;</strong> <span class="ci">(5.21&times;)</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Jigsaw Natural</th>
+                <td>Kaggle <code>train.csv</code></td>
+                <td>159,571</td><td>5k / 10k / 139.6k</td><td>1k&ndash;4k</td><td><strong>4,000</strong> <span class="ci">(15,957 sparse)</span></td><td><strong>10.15%</strong> <span class="ci">(406 pos)</span></td><td>&plusmn;8.24 &rarr; <strong>&plusmn;3.39 pp</strong> <span class="ci">(&plusmn;1.44)</span></td><td><strong>2.43&times;</strong> <span class="ci">(5.72&times; @15.9k)</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>G.2 Full-Scale Learning Curves Across All 6 Official Test Sets</h4>
+        <div class="scroll-wrapper" role="region" tabindex="0" aria-labelledby="cap-tab12">
+          <table class="col-2-c col-3-c col-4-c col-5-c col-6-c col-7-c col-8-c">
+            <caption id="cap-tab12">Full-scale learning curves across all six official test sets (315 runs; % &plusmn; 95% paired bootstrap CI half-width). Bold = column best; italics = second best.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Regime &amp; Method</th>
+                <th scope="col">SST-2 (872)</th>
+                <th scope="col">B77-77 (3,076)</th>
+                <th scope="col">AG News (7,600)</th>
+                <th scope="col">GoE. Comp (5,427)</th>
+                <th scope="col">GoE. Ang (5,427)</th>
+                <th scope="col">Jig. F1 (4,000)</th>
+                <th scope="col">Jig. HP (10.15%)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="group-row"><td colspan="8">Zero-Shot (\(N_{\text{train}} = 0\))</td></tr>
+              <tr>
+                <th scope="row">BGE-small ZS (Mono / Decomp.+CEL)</th>
+                <td>85.2 / 84.4</td><td>66.7<span class="ci">&plusmn;1.5</span></td><td>76.1<span class="ci">&plusmn;1.0</span></td><td>53.4 / 52.8</td><td>12.6 / 14.3</td><td>30.5 / 50.1</td><td>30.5 / 30.0</td>
+              </tr>
+              <tr class="highlight-row">
+                <th scope="row"><code>gemma-decision</code> EG2 768d ZS (Mono/Choice)</th>
+                <td>85.0<span class="ci">&plusmn;2.6</span></td><td>83.6<span class="ci">&plusmn;1.3</span></td><td>82.0<span class="ci">&plusmn;0.9</span></td><td>60.7<span class="ci">&plusmn;2.1</span></td><td>35.3<span class="ci">&plusmn;5.6</span></td><td>71.0<span class="ci">&plusmn;3.5</span></td><td>30.6<span class="ci">&plusmn;5.4</span></td>
+              </tr>
+              <tr class="highlight-row">
+                <th scope="row"><code>gemma-decision</code> EG2 768d ZS (Decomp.+CEL)</th>
+                <td>84.3<span class="ci">&plusmn;2.6</span></td><td>&mdash;</td><td>&mdash;</td><td>56.5<span class="ci">&plusmn;2.3</span></td><td>39.6<span class="ci">&plusmn;5.9</span></td><td>74.1<span class="ci">&plusmn;3.4</span></td><td>69.7<span class="ci">&plusmn;3.8</span></td>
+              </tr>
+              <tr class="group-row"><td colspan="8">Few-Shot (\(N_{\text{train}} = 100\), or \(385\) [\(k=5\)] on B77-77)</td></tr>
+              <tr>
+                <th scope="row">TF-IDF + LR (<code>N=100/385</code>)</th>
+                <td>67.6<span class="ci">&plusmn;2.9</span></td><td>63.1<span class="ci">&plusmn;1.8</span></td><td>71.0<span class="ci">&plusmn;1.0</span></td><td>37.1<span class="ci">&plusmn;2.0</span></td><td>7.9<span class="ci">&plusmn;2.0</span></td><td>40.6<span class="ci">&plusmn;3.7</span></td><td>1.5<span class="ci">&plusmn;1.6</span></td>
+              </tr>
+              <tr>
+                <th scope="row">BGE-small Linear / XGBoost (<code>N=100/385</code>)</th>
+                <td>85.9 / 82.1</td><td>82.8 / 73.7</td><td>85.5 / 78.0</td><td>52.0 / 44.6</td><td>14.6 / 9.0</td><td>64.3 / 46.8</td><td>24.9 / 2.0</td>
+              </tr>
+              <tr>
+                <th scope="row">EG2 XGBoost 768d (<code>N=100/385</code>)</th>
+                <td>82.9<span class="ci">&plusmn;2.7</span></td><td>86.0<span class="ci">&plusmn;1.2</span></td><td>77.6<span class="ci">&plusmn;0.9</span></td><td>58.3<span class="ci">&plusmn;2.0</span></td><td>&mdash;</td><td>74.7<span class="ci">&plusmn;3.3</span></td><td>33.4<span class="ci">&plusmn;5.3</span></td>
+              </tr>
+              <tr class="highlight-row">
+                <th scope="row"><code>gemma-decision</code> EG2 768d (<code>N=100/385</code>)</th>
+                <td>86.0<span class="ci">&plusmn;2.5</span></td><td>91.5<span class="ci">&plusmn;1.0</span></td><td>84.9<span class="ci">&plusmn;0.8</span></td><td>60.4<span class="ci">&plusmn;2.1</span></td><td>&mdash;</td><td>76.9<span class="ci">&plusmn;3.3</span></td><td>67.9<span class="ci">&plusmn;4.1</span></td>
+              </tr>
+              <tr class="group-row"><td colspan="8">Medium Supervision (\(N_{\text{train}} = 1{,}600 / 1{,}540\))</td></tr>
+              <tr>
+                <th scope="row">TF-IDF + LinearSVC (1.6k / 1.54k)</th>
+                <td>76.1<span class="ci">&plusmn;3.1</span></td><td>80.4<span class="ci">&plusmn;1.5</span></td><td>86.8<span class="ci">&plusmn;0.7</span></td><td>44.8<span class="ci">&plusmn;2.2</span></td><td>28.7<span class="ci">&plusmn;6.1</span></td><td>68.5<span class="ci">&plusmn;3.7</span></td><td>56.9<span class="ci">&plusmn;4.8</span></td>
+              </tr>
+              <tr>
+                <th scope="row">BGE-small Linear / CEL (1.6k / 1.54k)</th>
+                <td>87.2<span class="ci">&plusmn;2.3</span></td><td>89.0<span class="ci">&plusmn;1.1</span></td><td>89.0<span class="ci">&plusmn;0.7</span></td><td>58.1<span class="ci">&plusmn;2.1</span></td><td>28.9<span class="ci">&plusmn;6.3</span></td><td>70.9<span class="ci">&plusmn;3.6</span></td><td>56.8<span class="ci">&plusmn;4.7</span></td>
+              </tr>
+              <tr>
+                <th scope="row">EG2 XGBoost 768d (1.6k / 1.54k)</th>
+                <td>86.2<span class="ci">&plusmn;2.5</span></td><td>89.2<span class="ci">&plusmn;1.1</span></td><td>88.0<span class="ci">&plusmn;0.7</span></td><td>60.6<span class="ci">&plusmn;2.1</span></td><td>35.4<span class="ci">&plusmn;6.5</span></td><td>77.3<span class="ci">&plusmn;3.2</span></td><td>72.2<span class="ci">&plusmn;3.8</span></td>
+              </tr>
+              <tr class="highlight-row">
+                <th scope="row"><code>gemma-decision</code> EG2 768d / <code>256d i8</code></th>
+                <td>86.3 / 86.0</td><td>91.9 / 91.8</td><td>88.4 / 88.2</td><td>62.4 / 62.7</td><td>40.7 / 38.9</td><td>78.4 / <em>78.9</em></td><td>71.4 / 71.3</td>
+              </tr>
+              <tr class="group-row"><td colspan="8">Large &amp; Full-Corpus Supervision</td></tr>
+              <tr class="highlight-row">
+                <th scope="row"><code>gemma-decision</code> EG2 768d (5k/8.5k/10k)</th>
+                <td>87.0<span class="ci">&plusmn;2.3</span></td><td><em>92.3<span class="ci">&plusmn;1.0</span></em></td><td>88.7<span class="ci">&plusmn;0.7</span></td><td><em>62.8<span class="ci">&plusmn;2.1</span></em></td><td>40.6<span class="ci">&plusmn;6.3</span></td><td>78.8<span class="ci">&plusmn;3.1</span></td><td><em>73.5<span class="ci">&plusmn;3.7</span></em></td>
+              </tr>
+              <tr class="highlight-row">
+                <th scope="row"><code>gemma-decision</code> EG2 <code>256d i8</code> (5k/8.5k/10k)</th>
+                <td>85.7<span class="ci">&plusmn;2.5</span></td><td><strong>92.4<span class="ci">&plusmn;0.9</span></strong></td><td>88.4<span class="ci">&plusmn;0.7</span></td><td><strong>62.9<span class="ci">&plusmn;2.1</span></strong></td><td>40.4<span class="ci">&plusmn;5.8</span></td><td>78.0<span class="ci">&plusmn;3.2</span></td><td>69.7<span class="ci">&plusmn;4.0</span></td>
+              </tr>
+              <tr>
+                <th scope="row">EG2 XGBoost 768d (5k/8.5k/10k)</th>
+                <td>87.3<span class="ci">&plusmn;2.4</span></td><td>91.5<span class="ci">&plusmn;1.0</span></td><td>89.2<span class="ci">&plusmn;0.7</span></td><td>62.2<span class="ci">&plusmn;2.1</span></td><td>43.0<span class="ci">&plusmn;6.2</span></td><td>78.6<span class="ci">&plusmn;3.1</span></td><td>71.9<span class="ci">&plusmn;3.6</span></td>
+              </tr>
+              <tr>
+                <th scope="row">BGE-small Linear / XGB (10k&ndash;65.3k)</th>
+                <td><em>87.7</em> / <strong>87.9</strong></td><td>91.2 / 91.6</td><td>90.1 / 90.5</td><td>61.3 / 60.8</td><td>32.4 / 32.1</td><td>72.7 / 70.6</td><td>63.2 / 38.5</td>
+              </tr>
+              <tr>
+                <th scope="row">TF-IDF + LR (FULL 8.5k&ndash;139.6k)</th>
+                <td>83.6<span class="ci">&plusmn;2.6</span></td><td>91.1<span class="ci">&plusmn;1.0</span></td><td><em>90.6<span class="ci">&plusmn;0.7</span></em></td><td>59.9<span class="ci">&plusmn;2.1</span></td><td><strong>46.6<span class="ci">&plusmn;5.8</span></strong></td><td>78.6<span class="ci">&plusmn;3.2</span></td><td>72.6<span class="ci">&plusmn;3.8</span></td>
+              </tr>
+              <tr>
+                <th scope="row">TF-IDF + LinearSVC (FULL 8.5k&ndash;139.6k)</th>
+                <td>83.5<span class="ci">&plusmn;2.6</span></td><td>91.2<span class="ci">&plusmn;1.0</span></td><td><strong>92.8<span class="ci">&plusmn;0.6</span></strong></td><td>59.0<span class="ci">&plusmn;2.3</span></td><td><em>43.8<span class="ci">&plusmn;6.3</span></em></td><td><strong>81.1<span class="ci">&plusmn;2.8</span></strong></td><td><strong>75.1<span class="ci">&plusmn;3.7</span></strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>G.3 Natural-Prevalence Validation &amp; Zero Matryoshka Rare-Class Collapse</h4>
+        <div class="scroll-wrapper" role="region" tabindex="0" aria-labelledby="cap-tab13">
+          <table class="col-2-r col-3-c col-4-c col-5-c col-6-c col-7-c">
+            <caption id="cap-tab13">Natural-prevalence validation on Jigsaw (10.15% toxic, \(N_{\text{test}}=4{,}000\)) and full GoEmotions (\(N_{\text{test}}=5{,}427\): composite 21.37% pos. and <code>anger</code> 3.65% pos., 198 positives, 624 close-sibling-only negatives).</caption>
+            <thead>
+              <tr>
+                <th scope="col">Task &amp; Method</th>
+                <th scope="col">\(N_{\text{train}}\)</th>
+                <th scope="col">Max-F1 (%)</th>
+                <th scope="col">HP / HR F1 (%)</th>
+                <th scope="col">HP P/R or Sib FP</th>
+                <th scope="col">ROC-AUC</th>
+                <th scope="col">PR-AUC</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="group-row"><td colspan="7">Panel A: Natural-Prevalence Jigsaw Toxicity (\(N_{\text{test}}=4{,}000\), 10.15% toxic, 406 positives)</td></tr>
+              <tr>
+                <th scope="row">EG2 768d ZS Monolithic</th>
+                <td>0</td><td>71.0<span class="ci">&plusmn;3.5</span></td><td>30.6<span class="ci">&plusmn;5.4</span></td><td>96.1 / 18.2</td><td>0.961</td><td>0.784</td>
+              </tr>
+              <tr class="highlight-row">
+                <th scope="row">EG2 768d ZS 5Q + 6-DoF CV CEL (<strong>+39.1 pp HP***</strong>)</th>
+                <td>0</td><td>74.1<span class="ci">&plusmn;3.4</span></td><td><strong>69.7<span class="ci">&plusmn;3.8</span></strong></td><td>87.7 / 57.9</td><td>0.959</td><td>0.798</td>
+              </tr>
+              <tr class="highlight-row">
+                <th scope="row">EG2 768d Atomic 5Q + C99 CEL (no overall label)</th>
+                <td>500</td><td>78.7<span class="ci">&plusmn;3.1</span></td><td>71.8<span class="ci">&plusmn;3.7</span></td><td>94.4 / 57.9</td><td>0.983</td><td>0.893</td>
+              </tr>
+              <tr>
+                <th scope="row">EG2 768d Direct Linear Head</th>
+                <td>5,000</td><td>77.5<span class="ci">&plusmn;3.3</span></td><td>61.4<span class="ci">&plusmn;4.7</span></td><td>97.3 / 44.8</td><td>0.981</td><td>0.879</td>
+              </tr>
+              <tr class="highlight-row">
+                <th scope="row">EG2 768d Hybrid 8Q + C99 CEL (<strong>+12.2 pp HP***</strong>)</th>
+                <td>5,000</td><td>78.6<span class="ci">&plusmn;3.0</span></td><td><strong>73.5<span class="ci">&plusmn;3.7</span></strong></td><td>93.5 / 60.6</td><td><strong>0.983</strong></td><td><strong>0.895</strong></td>
+              </tr>
+              <tr>
+                <th scope="row">EG2 <code>256d int8</code> Hybrid 8Q + C99 CEL (11.8&times;)</th>
+                <td>5,000</td><td>78.0<span class="ci">&plusmn;3.2</span></td><td>69.7<span class="ci">&plusmn;4.0</span></td><td>91.9 / 56.2</td><td>0.982</td><td>0.888</td>
+              </tr>
+              <tr>
+                <th scope="row">EG2 XGBoost (Emb) / Meta-Atomic (OOF)</th>
+                <td>5,000</td><td>78.6 / 79.1</td><td>71.9 / 68.9</td><td>93.0/58.6 &middot; 96.0/53.7</td><td>0.980 / 0.983</td><td>0.880 / 0.891</td>
+              </tr>
+              <tr>
+                <th scope="row">BGE-small Direct / Hybrid 8Q CEL (<strong>+13.7 pp HP***</strong>)</th>
+                <td>10,000</td><td>71.9 / 72.7</td><td>49.5 / <strong>63.2</strong></td><td>93.2/33.7 &middot; 91.6/48.3</td><td>0.962 / 0.960</td><td>0.806 / 0.808</td>
+              </tr>
+              <tr>
+                <th scope="row">TF-IDF + LR / LinearSVC (FULL Corpus)</th>
+                <td>139,614</td><td>78.6 / <strong>81.1</strong></td><td>72.6 / <strong>75.1</strong></td><td>96.0/58.4 &middot; 95.1/62.1</td><td>0.970 / 0.973</td><td>0.875 / 0.892</td>
+              </tr>
+              <tr class="group-row"><td colspan="7">Panel B: Full GoEmotions Composite <code>is_negative_7</code> (\(N_{\text{test}}=5{,}427\), 21.37% pos., 1,160 positives)</td></tr>
+              <tr>
+                <th scope="row">EG2 768d Direct Linear Head</th>
+                <td>10,000</td><td>61.7<span class="ci">&plusmn;2.0</span></td><td>2.2<span class="ci">&plusmn;1.2</span></td><td>100.0 / 1.1</td><td>0.879</td><td>0.667</td>
+              </tr>
+              <tr class="highlight-row">
+                <th scope="row">EG2 768d / <code>256d i8</code> Hybrid 10Q + Pos-Veto CEL (<strong>+13.9 pp HP***</strong>)</th>
+                <td>10,000</td><td>62.7 / <strong>62.9</strong></td><td><strong>16.1</strong> / 14.8</td><td>87.3/8.9 &middot; 86.2/8.1</td><td><strong>0.884</strong> / 0.882</td><td><strong>0.683</strong> / 0.679</td>
+              </tr>
+              <tr>
+                <th scope="row">BGE-small Direct / Atomic 7Q CEL (<strong>+11.0 pp HP***</strong>)</th>
+                <td>43,252</td><td>61.3 / 60.0</td><td>3.4 / 14.4</td><td>90.9/1.7 &middot; 84.3/7.8</td><td>0.869 / 0.861</td><td>0.624 / 0.614</td>
+              </tr>
+              <tr class="group-row"><td colspan="7">Panel C: Full GoEmotions <code>anger</code> (\(N_{\text{test}}=5{,}427\), 198 pos., 624 close-sibling-only negatives) &mdash; Col.&nbsp;4 = HR-F1</td></tr>
+              <tr>
+                <th scope="row">EG2 768d M1 Mono ZS / M3 Split ZS 4F+4V</th>
+                <td>0</td><td>35.3 / 39.6</td><td>15.1 / 21.0</td><td>89/624 &rarr; 73/624</td><td>0.880 / 0.876</td><td>0.303 / 0.266</td>
+              </tr>
+              <tr>
+                <th scope="row">EG2 768d M4 Monolithic Linear Head</th>
+                <td>10,000</td><td>37.9<span class="ci">&plusmn;5.3</span></td><td>22.4<span class="ci">&plusmn;2.7</span></td><td>116 / 624</td><td>0.909</td><td>0.340</td>
+              </tr>
+              <tr class="highlight-row">
+                <th scope="row">EG2 768d M5a Sib-Contrast 3-DoF CEL (<strong>&minus;55.2% Sib FP***</strong>)</th>
+                <td>10,000</td><td>40.6<span class="ci">&plusmn;6.3</span></td><td>25.2<span class="ci">&plusmn;3.1</span></td><td><strong>52 / 624</strong></td><td>0.888</td><td><strong>0.382</strong></td>
+              </tr>
+              <tr class="highlight-row">
+                <th scope="row">EG2 <code>256d int8</code> M5a Sib-Contrast CEL (<strong>&minus;41.7% Sib FP***, 0 collapse</strong>)</th>
+                <td>10,000</td><td><strong>40.4<span class="ci">&plusmn;5.8</span></strong></td><td><strong>26.9<span class="ci">&plusmn;3.3</span></strong></td><td><strong>60 / 624</strong> <span class="ci">(vs 103)</span></td><td>0.864</td><td>0.353</td>
+              </tr>
+              <tr>
+                <th scope="row">EG2 XGBoost 10k / BGE M5 FULL / TF-IDF+LR FULL</th>
+                <td>10k / 43.3k</td><td>43.0 / 32.4 / <strong>46.6</strong></td><td>24.9 / 17.2 / 17.6</td><td>55 / 28 / 56 (/624)</td><td>0.907 / 0.869 / 0.906</td><td>0.356 / 0.286 / 0.399</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <strong>Resolving the Small-Eval <code>256d int8</code> Artifact:</strong> Earlier on \(N_{\text{test}}=200\) (12 <code>anger</code> positives), <code>256d int8</code> dropped from 40.0% &rarr; 15.4%. On the full 5,427-row official <code>GoEmotions anger</code> test set (198 positives, 2,000 eval), <code>M5a 256d int8</code> achieves <strong>41.05%</strong> (\(N=5\text{k}\)) and <strong>40.37%</strong> (\(N=10\text{k}\)) vs. <code>768d</code>&rsquo;s 40.56% / 40.61% (&minus;0.24&nbsp;pp at 10k, +0.49&nbsp;pp at 5k), while cutting close-sibling FPs by <strong>&minus;41.7%</strong> (\(p_{\text{Holm}}=1.45\times 10^{-9}\); 8/8 sibling-FP McNemar tests are Holm-significant). Across all 6 supervised full-test tasks, <code>256d int8</code> incurs <strong>zero collapse</strong> at exact 11.815&times; RAM/disk compression.
+        </p>
+
+        <h4>G.4 Universal \(N_{\text{train}} / D\) Bias&ndash;Variance Crossover Law</h4>
+        <div class="theorem">
+          <strong>Empirical \(N_{\text{train}}/D\) Crossover Law (49 Paired Scale Tests).</strong> Let \(\rho = N_{\text{train}} / D\) denote the sample-to-dimension ratio on L2-normalized contrastive embeddings (\(D=768\) for EmbeddingGemma&nbsp;2; \(D=384\) for BGE-small). Across all six full-scale tasks: (i)&nbsp;for \(\rho \lesssim 4\), L2-regularized linear heads decisively outperform axis-aligned XGBoost trees (+2.15 to +17.48&nbsp;pp, 17/23 Holm-significant wins); (ii)&nbsp;for \(\rho \gtrsim 10\), XGBoost converges into a near-parity band (median \(\Delta \in [-0.5, +0.5]\,\text{pp}\)) while incurring an <strong>18.4&times;&ndash;105.8&times;</strong> Stage-2 CPU latency penalty.
+        </div>
+        <div class="scroll-wrapper" role="region" tabindex="0" aria-labelledby="cap-tab14">
+          <table class="col-2-c col-3-c col-4-c col-5-c col-6-c">
+            <caption id="cap-tab14">Summary of the dimensionless \(\rho = N_{\text{train}}/D\) crossover regimes across 41 paired <code>768d</code>/<code>384d</code> Linear-vs-XGBoost evaluations (49 total including <code>256d int8</code>).</caption>
+            <thead>
+              <tr>
+                <th scope="col">Regime (\(\rho = N_{\text{train}}/D\))</th>
+                <th scope="col">Pairs</th>
+                <th scope="col">Median \(\Delta\) (Lin&minus;XGB)</th>
+                <th scope="col">Range of \(\Delta\)</th>
+                <th scope="col">Holm-Sig. Linear Wins</th>
+                <th scope="col">Stage-2 Speedup</th>
+                <th scope="col">Architectural Prescription</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="highlight-row">
+                <th scope="row">Few-Shot (\(\rho &lt; 1.5\))</th>
+                <td>11</td><td><strong>+5.66 pp</strong></td><td>\([+2.15, +17.48]\)</td><td><strong>10 / 11</strong> (***)</td><td><strong>8.1&times;&ndash;63.2&times;</strong></td><td>Always use Linear Head / CEL</td>
+              </tr>
+              <tr class="highlight-row">
+                <th scope="row">Moderate (\(1.5 \le \rho &lt; 5\))</th>
+                <td>12</td><td><strong>+1.35 pp</strong></td><td>\([-1.08, +5.71]\)</td><td><strong>7 / 12</strong> (**)</td><td><strong>12.8&times;&ndash;78.6&times;</strong></td><td>Linear Head / CEL strongly preferred</td>
+              </tr>
+              <tr>
+                <th scope="row">Crossover (\(5 \le \rho &lt; 16\))</th>
+                <td>9</td><td>+0.00 pp</td><td>\([-5.10, +3.30]\)</td><td>2 / 9 <span class="ci">(1 XGB on M4)</span></td><td><strong>18.4&times;&ndash;52.1&times;</strong></td><td>Linear + CEL (parity at 18&times;&ndash;52&times; speed)</td>
+              </tr>
+              <tr>
+                <th scope="row">Asymptotic (\(\rho \ge 16\))</th>
+                <td>9</td><td>&minus;0.21 pp</td><td>\([-2.92, +1.99]\)</td><td>0 / 9 <span class="ci">(0 XGB Holm)</span></td><td><strong>28.2&times;&ndash;105.8&times;</strong></td><td>Linear + CEL unless offline-only</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>G.5 Real \(N = 500{,}000\)-Document Stress Test &amp; Policy Amortization</h4>
+        <p>
+          Table&nbsp;15 (plotted in Figure&nbsp;6) reports empirical wall-clock timings on 2 Xeon vCPUs (7.77&nbsp;GiB RAM) from \(N = 1{,}000 \to 500{,}000\) documents, multi-revision policy amortization (\(R = 1 \to 100\) revisions), and total Stage-1 indexing hours across all 422,738 official corpus rows. Every C99 CEL kernel execution achieves <strong>0 differences</strong> against reference NumPy/Python evaluation across all scales.
+        </p>
+        <div class="scroll-wrapper" role="region" tabindex="0" aria-labelledby="cap-tab15">
+          <table class="col-2-r col-3-c col-4-c col-5-c col-6-c col-7-c col-8-c col-9-r">
+            <caption id="cap-tab15">Real Stage-2 full-corpus stress test (\(N=1{,}000 \to 500{,}000\) docs, 0-diff C99 CEL vs. XGBoost <code>inplace_predict</code>), policy re-evaluation amortization (\(R=1\to 100\)), and total Stage-1 2-vCPU wall-clock hours across all 422,738 official corpus rows.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Scale / Corpus</th>
+                <th scope="col">\(N\) / \(R\)</th>
+                <th scope="col">Cache 768d/256d</th>
+                <th scope="col">Lin. 768d</th>
+                <th scope="col">8Q+C99 768d</th>
+                <th scope="col">8Q+C99 256d*</th>
+                <th scope="col">77w 256d&dagger;</th>
+                <th scope="col">XGB Bin / 77w</th>
+                <th scope="col">Peak RSS</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="group-row"><td colspan="9">Panel A: Real Stage-2 Full-Corpus Stress Test (ms / throughput; 0 / 500,000 C99 CEL diffs)</td></tr>
+              <tr>
+                <th scope="row">Banking77 Full</th>
+                <td>13,083</td><td>38.3 / <strong>3.2 MiB</strong></td><td>2.1 ms <span class="ci">(6.25M/s)</span></td><td>6.3 ms <span class="ci">(2.07M/s)</span></td><td>2.7 ms <span class="ci">(4.80M/s)</span></td><td>24.7 ms <span class="ci">(530k/s)</span></td><td>39 / 393 ms</td><td>342 MiB</td>
+              </tr>
+              <tr>
+                <th scope="row">GoEmotions Full</th>
+                <td>54,263</td><td>159.0 / <strong>13.5 MiB</strong></td><td>8.1 ms <span class="ci">(6.72M/s)</span></td><td>27.5 ms <span class="ci">(1.97M/s)</span></td><td>11.9 ms <span class="ci">(4.56M/s)</span></td><td>140.8 ms <span class="ci">(385k/s)</span></td><td>163 / 1,647 ms</td><td>589 MiB</td>
+              </tr>
+              <tr>
+                <th scope="row">AG News Full</th>
+                <td>127,600</td><td>373.8 / <strong>31.6 MiB</strong></td><td>18.9 ms <span class="ci">(6.75M/s)</span></td><td>66.3 ms <span class="ci">(1.93M/s)</span></td><td>26.3 ms <span class="ci">(4.85M/s)</span></td><td>276.0 ms <span class="ci">(462k/s)</span></td><td>382 / 4,009 ms</td><td>1,014 MiB</td>
+              </tr>
+              <tr>
+                <th scope="row">Jigsaw Full</th>
+                <td>159,571</td><td>467.5 / <strong>39.6 MiB</strong></td><td>23.1 ms <span class="ci">(6.90M/s)</span></td><td>92.6 ms <span class="ci">(1.72M/s)</span></td><td>32.4 ms <span class="ci">(4.93M/s)</span></td><td>316.0 ms <span class="ci">(505k/s)</span></td><td>468 / 4,693 ms</td><td>1,173 MiB</td>
+              </tr>
+              <tr class="highlight-row">
+                <th scope="row">Enterprise 500k</th>
+                <td><strong>500,000</strong></td><td>1,465 / <strong>124.0 MiB</strong></td><td><strong>73.1 ms</strong> <span class="ci">(6.84M/s)</span></td><td>257.7 ms <span class="ci">(1.94M/s)</span></td><td><strong>109.9 ms</strong> <span class="ci">(4.55M/s)</span></td><td><strong>1,058 ms</strong> <span class="ci">(473k/s)</span></td><td>1,582 / 15,776 ms</td><td>2,812 MiB</td>
+              </tr>
+              <tr class="group-row"><td colspan="9">Panel B: Policy Amortization Across \(R\) Revisions (Cumulative 2-vCPU Wall Hours) &amp; Stage-1 Accounting</td></tr>
+              <tr>
+                <th scope="row">Jigsaw (159.6k)</th>
+                <td>\(R=1 \to 100\)</td>
+                <td>EG2: <strong>11.53 &rarr; 11.54 h</strong></td>
+                <td>S2 Share: <strong>0.022%</strong></td>
+                <td>BGE: 4.54 h</td>
+                <td>DeBERTa Decomp: 3,730 h</td>
+                <td>Gemma 4 Mono: 9,572 h</td>
+                <td>Gemma 4 Decomp: 44,159 h</td>
+                <td><strong>3,828&times;</strong></td>
+              </tr>
+              <tr class="highlight-row">
+                <th scope="row">GoEmotions (54.3k)</th>
+                <td>\(R=1 \to 100\)</td>
+                <td>EG2: <strong>1.29 &rarr; 1.29 h</strong></td>
+                <td>S2 Share: <strong>0.059%</strong></td>
+                <td>BGE: 0.16 h</td>
+                <td>DeBERTa Decomp: 444 h</td>
+                <td>Gemma 4 Mono: 1,003 h</td>
+                <td>Gemma 4 Decomp: 7,215 h</td>
+                <td><strong>5,586&times;</strong></td>
+              </tr>
+              <tr>
+                <th scope="row">All 5 Corpora (Stage-1)</th>
+                <td>422,738 rows</td>
+                <td>EG2 Q4: <strong>20.8 h</strong></td>
+                <td>BGE-small: <strong>6.2 h</strong></td>
+                <td>TF-IDF: 0.07 h</td>
+                <td>DeBERTa Mono/Dec: 16.8 / 63.5 h</td>
+                <td>Gemma 4 Mono: 172.1 h</td>
+                <td>Gemma 4 Decomp: <strong>580.0 h</strong></td>
+                <td>27.9&times;</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">*Pre-dequantized <code>256d</code> SGEMM + C99 CEL (streaming <code>int8</code> dequantization achieves 1.18&ndash;1.67M&nbsp;docs/s; <code>500k</code> cache saves in 197&nbsp;ms vs. 9.62&nbsp;s for <code>768d fp32</code>, 48.8&times; faster serialization). &dagger;Streaming <code>256d int8</code> 77-way routing (14.5&times; faster than 77-way XGBoost at 500k).</p>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- APPENDIX H: REPRODUCIBILITY, LATEX TABLES, BIBTEX & REFERENCES   -->
+      <!-- ================================================================ -->
+      <section id="reproducibility" class="paper-section appendix-section">
+        <h3>Appendix H: Reproducibility, 9 Downloadable LaTeX Tables, BibTeX &amp; References</h3>
+        <p>
+          Every metric, confidence interval, Holm&ndash;Bonferroni McNemar test, LaTeX <code>booktabs</code> table, and 300-DPI figure in this paper is deterministically generated from disk artifacts with <code>seed=42</code>. Download any of the nine publication-ready LaTeX tables directly:
+        </p>
+
+        <h4>Downloadable LaTeX Tables</h4>
+        <ul class="tex-grid">
+          <li><a href="tables/tab1_datasets_taxonomy.tex"><code>tab1_datasets_taxonomy.tex</code><br>Dataset Taxonomy &amp; Splits</a></li>
+          <li><a href="tables/tab2_main_comparison.tex"><code>tab2_main_comparison.tex</code><br>Master 7-Task Comparison (219 Runs)</a></li>
+          <li><a href="tables/tab3_factorial_2x2_operating_points.tex"><code>tab3_factorial_2x2_operating_points.tex</code><br>2&times;2 Factorial Operating Points</a></li>
+          <li><a href="tables/tab4_calibration_decision_score.tex"><code>tab4_calibration_decision_score.tex</code><br>Calibration &amp; Decision Score</a></li>
+          <li><a href="tables/tab5_systems_efficiency_scaling.tex"><code>tab5_systems_efficiency_scaling.tex</code><br>Systems Efficiency &amp; \(O(Q)\) Scaling</a></li>
+          <li><a href="tables/tab6_embeddings_linear_vs_xgboost.tex"><code>tab6_embeddings_linear_vs_xgboost.tex</code><br>Linear Heads vs. XGBoost (Locked)</a></li>
+          <li><a href="tables/tab_scale1_learning_curves.tex"><code>tab_scale1_learning_curves.tex</code><br>Full-Scale Learning Curves (315 Runs)</a></li>
+          <li><a href="tables/tab_scale2_natural_prevalence_and_siblings.tex"><code>tab_scale2_natural_prevalence_and_siblings.tex</code><br>Natural Prevalence &amp; CI Shrinkage</a></li>
+          <li><a href="tables/tab_scale3_full_corpus_systems_and_amortization.tex"><code>tab_scale3_full_corpus_systems_and_amortization.tex</code><br>500k Stress Test &amp; Amortization</a></li>
+        </ul>
+
+        <h4>Deterministic Regeneration &amp; Citation</h4>
+        <div class="code-block-wrap">
+          <div class="code-block-header">
+            <span id="repro-cmd-label"><strong>Deterministic Artifact Regeneration Commands</strong></span>
+          </div>
+          <pre role="region" aria-labelledby="repro-cmd-label" tabindex="0"><code># Core 219-run benchmark statistics, tables, and figures
+python paper_eval/scripts/build_paper_artifacts.py --bootstrap 1000 --seed 42
+
+# Full-size 315-run scale analysis statistics, tables, and figures
+OMP_NUM_THREADS=1 python paper_eval/scale_analysis/scripts/build_scale_artifacts.py --bootstrap 1000 --seed 42</code></pre>
+        </div>
+
+        <div class="code-block-wrap">
+          <div class="code-block-header">
+            <span id="bibtex-label"><strong>BibTeX Citation</strong></span>
+            <div>
+              <button type="button" id="copy-bibtex-btn" class="toolbar-btn">Copy BibTeX</button>
+              <span id="copy-bibtex-status" class="copy-status" aria-live="polite"></span>
+            </div>
+          </div>
+          <pre role="region" aria-labelledby="bibtex-label" tabindex="0"><code id="bibtex-code">@misc{pham2026gemmadecision,
+  title        = {Decoupled Decision Models: Atomic Decomposition, Cached EmbeddingGemma 2 Heads, and C99-Compiled Parameterized CEL for Sub-Microsecond Calibrated Classification},
+  author       = {Pham, David},
+  year         = {2026},
+  month        = dec,
+  howpublished = {\url{https://davidpham87.github.io/gemma-decision/}},
+  note         = {Open-source library and 534-run empirical evaluation dossier: \url{https://github.com/davidpham87/gemma-decision}}
+}</code></pre>
+        </div>
+
+        <h4 id="sec-references">References</h4>
+        <ol class="references">
+          <li>Artificial Analysis (Nov 2026). <cite>Artificial Analysis Decision Index v2 / v2.1 Methodology &amp; Launch.</cite> <a href="https://artificialanalysis.ai/methodology/decision-index" rel="noopener">artificialanalysis.ai/methodology/decision-index</a>.</li>
+          <li>Google DeepMind (Nov 2026). <cite>Gemini Decisions API: Fast, Calibrated Multimodal Decisions (Gemini Decision 1).</cite> <a href="https://blog.google/innovation-and-ai/technology/developers-tools/gemini-decisions-api/" rel="noopener">blog.google/.../gemini-decisions-api</a>.</li>
+          <li>Deu&szlig;er, T., Sparrenberg, L., &amp; Sifa, R. (Sep 2026). <cite>Evaluating and Benchmarking the System One Model Jev.</cite> <code>arXiv:2609.37647</code> (37 datasets, 346,009 requests).</li>
+          <li>System1-Arena Authors (Oct 2026). <cite>System1-Arena: Which Decisions Can Be Left to System 1?</cite> <code>arXiv:2610.21244</code> (92,125 questions, 105 tasks, 30 models).</li>
+          <li>Rastogi, R. (Nov 2026). <cite>Small Heads, Strong Decisions: A Controlled Study of Typed-Decision Models.</cite> <code>arXiv:2611.15592v2</code>.</li>
+          <li>Many Decisions, One Interface Authors (Dec 2026). <cite>Many Decisions, One Interface: Evaluating and Adapting Multimodal Decision Models for Industrial Classification.</cite> <code>arXiv:2612.08250</code>.</li>
+          <li>T-Tech (Dec 2026). <cite>T-Decision-1: Open Models for Decisions in Russian and English (T Decision Index).</cite> <a href="https://huggingface.co/blog/t-tech/t-decision-1" rel="noopener">huggingface.co/blog/t-tech/t-decision-1</a>.</li>
+          <li>TypeSafe AI &amp; Community (Sep&ndash;Dec 2026). <cite>Jev System One Model, 4-Workflow Evals &amp; Jev Decision Index.</cite> <a href="https://huggingface.co/spaces/multimodalart/jev-decision-index" rel="noopener">huggingface.co/spaces/multimodalart/jev-decision-index</a>.</li>
+          <li>AIMultiple (Dec 2026). <cite>AIM-Decision &amp; AIM System One Index.</cite> <a href="https://aimultiple.com/decision-models" rel="noopener">aimultiple.com/decision-models</a>.</li>
+          <li>Gradually AI (Nov 2026). <cite>GraduallyBench Decision v1.</cite> <a href="https://www.gradually.ai/en/ai-decision-model-comparison/" rel="noopener">gradually.ai/en/ai-decision-model-comparison</a>.</li>
+          <li>Chrome Platform Status &amp; Resoneo (Oct&ndash;Dec 2026). <cite>Chrome Built-in Decisions API (<code>window.DecisionModel</code>) &amp; MediaPipe <code>DecisionMaker</code> Audits.</cite> <a href="https://think.resoneo.com/chrome-decisions-api/" rel="noopener">think.resoneo.com/chrome-decisions-api</a>.</li>
+          <li>Aarab, I., et al. (ICLR 2026). <cite>BTZSC: A Benchmark for Zero-Shot Text Classification Across Cross-Encoders, Embedding Models, Rerankers, and Instruction-Tuned LLMs.</cite> <code>arXiv:2603.11991</code>.</li>
+          <li>COLM 2026. <cite>The Embedder&rsquo;s Dilemma: LLMs Are Better, but at What Cost?</cite> Proceedings of COLM 2026.</li>
+          <li>Foundational Benchmarks &amp; Baselines: Yin et al. (EMNLP 2019, Zero-Shot NLI); Tunstall et al. (2022, SetFit, <code>arXiv:2209.11055</code>); Muennighoff et al. (EACL 2023, MTEB); Demszky et al. (ACL 2020, GoEmotions); Casanueva et al. (ACL 2020, Banking77); Socher et al. (EMNLP 2013, SST-2); Zhang et al. (NeurIPS 2015, AG News); Lauren&ccedil;on et al. (2024, <code>the_cauldron</code>); Bossard et al. (ECCV 2014, Food-101).</li>
+        </ol>
+      </section>
+    </article>
+  </main>
+
+  <footer class="paper-footer">
+    Typeset with <a href="https://latex.vercel.app/" rel="noopener">LaTeX.css</a> &amp; <a href="https://katex.org/" rel="noopener">KaTeX</a> &middot; <a href="video-script.html">90s Video Script</a> &middot; Published from <a href="https://github.com/davidpham87/gemma-decision" rel="noopener">davidpham87/gemma-decision</a>
+  </footer>
+
+  <!-- Native modal dialog lightbox for full-resolution figure inspection -->
+  <dialog id="figure-lightbox" class="figure-lightbox" closedby="any" aria-labelledby="lightbox-title">
+    <div class="lightbox-header">
+      <p id="lightbox-title" class="lightbox-title"></p>
+      <div class="lightbox-actions">
+        <a id="lightbox-full-link" href="#" target="_blank" rel="noopener" class="toolbar-btn">Open Image</a>
+        <form method="dialog" class="inline-form">
+          <button type="submit" class="toolbar-btn">Close</button>
+        </form>
+      </div>
+    </div>
+    <div class="lightbox-img-wrap">
+      <img id="lightbox-img" src="figures/gif-1-gemma-embedding.gif" alt="" width="1100" height="560" fetchpriority="low" loading="lazy" decoding="async">
+    </div>
+  </dialog>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: '\\[', right: '\\]', display: true },
+            { left: '\\(', right: '\\)', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    });
+  </script>
+</body>
+</html>
