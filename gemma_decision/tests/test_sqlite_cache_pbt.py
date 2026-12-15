@@ -19,6 +19,7 @@ from gemma_decision import (
     ContrastQuestion,
     DatasetBatch,
     ExampleRef,
+    GemmaEmbedder,
     MultimodalInput,
     SqliteAssetCache,
     clear_managed_cache_pool,
@@ -122,10 +123,10 @@ def test_pbt_dataset_batch_shuffle_slab_and_zero_copy_slice(
         assert b1.ids == b2.ids and b1.X_cls is not None and b2.X_cls is not None
         np.testing.assert_allclose(b1.X_cls, b2.X_cls, atol=0.0)
         np.testing.assert_array_equal(b1.labels, b2.labels)
-        assert [f"doc_{int(x)}" for x in b1.labels] == list(b1.ids)
+        assert [c2.get(aid).description for aid in b1.ids] == [f"doc_{int(x)}" for x in b1.labels]
         assert np.shares_memory(b2.slice(2, 7).X_cls, b2.X_cls)
         with pytest.raises(KeyError), SqliteAssetCache(db, model_id=emb.model_id) as c3:
-            c3.materialize_batch(None, items[:-1], dim=dim, use_int8=use_int8, shuffle_seed=seed, slab_name="s0")
+            c3.materialize_batch(None, items[:-1] + ["uncached_doc"], dim=dim, use_int8=use_int8, shuffle_seed=seed, slab_name="s0")
 
 
 def test_multimodel_coexistence_and_wal_restart() -> None:
@@ -176,3 +177,56 @@ def test_export_input_cache_prune_and_zero_mediapipe_import() -> None:
         ic = cache.export_input_cache()
         assert len(ic) == 4 and cache.prune_lru(2) == 2
         assert cache.stats()["embeddings"] == 2
+
+
+@settings(max_examples=20, deadline=None)
+@given(n=st.integers(min_value=1, max_value=24), batch_size=st.integers(min_value=1, max_value=9))
+def test_pbt_dataset_batch_iter_minibatches_zero_copy(n: int, batch_size: int) -> None:
+    """DatasetBatch.iter_minibatches returns zero-copy views covering all elements."""
+    rng = np.random.default_rng(n * 31 + batch_size)
+    x_cls = rng.standard_normal((n, 16)).astype(np.float32)
+    x_qa = rng.standard_normal((n, 16)).astype(np.float32)
+    batch = DatasetBatch(tuple(f"id_{i}" for i in range(n)), x_cls, x_qa, np.arange(n))
+    mbs = batch.iter_minibatches(batch_size)
+    assert sum(len(mb) for mb in mbs) == n and all(1 <= len(mb) <= batch_size for mb in mbs)
+    assert tuple(aid for mb in mbs for aid in mb.ids) == batch.ids
+    assert all(np.shares_memory(mb.X_cls, batch.X_cls) for mb in mbs)
+    assert all(np.shares_memory(mb.X_qa, batch.X_qa) for mb in mbs)
+    assert all(np.shares_memory(mb.labels, batch.labels) for mb in mbs)
+    np.testing.assert_allclose(np.concatenate([mb.X_cls for mb in mbs], axis=0), batch.X_cls, atol=0.0)
+    with pytest.raises(ValueError):
+        batch.iter_minibatches(0)
+
+
+def test_get_rows_from_db_only_bypasses_l1() -> None:
+    """SqliteAssetCache.get_rows_from_db_only fetches directly from SQLite without populating L1."""
+    with tempfile.TemporaryDirectory() as tmp:
+        db, emb = Path(tmp) / "rows.sqlite", _CountingFakeEmbedder("m-rows")
+        items = ["row_a", "row_b", "row_c"]
+        with SqliteAssetCache(db, model_id=emb.model_id) as c1:
+            x_f32, _ = c1.get_or_embed_examples(emb, items, dim=768, use_int8=False)
+            x_i8, _ = c1.get_or_embed_examples(emb, items, dim=256, use_int8=True)
+            keys = [c1.resolve_example(it)[0].content_key("cls") for it in items]
+        with SqliteAssetCache(db, model_id=emb.model_id) as c2:
+            assert len(c2._vec_l1) == 0
+            got_f32 = c2.get_rows_from_db_only([keys[2], keys[0]], dim=768, use_int8=False)
+            got_i8 = c2.get_rows_from_db_only([keys[1], keys[2]], dim=256, use_int8=True)
+            assert len(c2._vec_l1) == 0
+            np.testing.assert_allclose(got_f32, x_f32[[2, 0]], atol=0.0)
+            np.testing.assert_allclose(got_i8, x_i8[[1, 2]], atol=0.0)
+            with pytest.raises(KeyError):
+                c2.get_rows_from_db_only(["nonexistent-key"])
+
+
+def test_gemma_embedder_model_id_formatting_without_mediapipe() -> None:
+    """GemmaEmbedder.model_id appends :vt<N> only when vision_tokens_per_image is set."""
+    emb_vt = object.__new__(GemmaEmbedder)
+    emb_vt.model_path = Path("/models/embeddinggemma-440m.litertlm")
+    emb_vt.vision_tokens_per_image = 70
+    emb_none = object.__new__(GemmaEmbedder)
+    emb_none.model_path = Path("/models/embeddinggemma-270m.litertlm")
+    emb_none.vision_tokens_per_image = None
+    assert emb_vt.model_id == "embeddinggemma-440m.litertlm:vt70"
+    assert emb_none.model_id == "embeddinggemma-270m.litertlm"
+    assert "mediapipe" not in sys.modules
+
