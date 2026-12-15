@@ -16,8 +16,21 @@ from typing import TYPE_CHECKING, Any, Mapping, Sequence
 import numpy as np
 
 from ._math import MultimodalInput, normalize_l2
+from .assets import AssetCache, ExampleInput
 from .cache import InputCache, _atomic_savez, _atomic_write_text
 from .heads import FittedLinearHead, parse_mediapipe_head
+from .schema_compile import (
+    BinaryExamplesQuestion,
+    CacheSpec,
+    ChoiceExamplesQuestion,
+    SchemaCache,
+    compile_question_spec,
+    fetch_examples_with_stats,
+    new_compile_stats,
+    resolve_schema_cache,
+    verify_cache_model,
+)
+from .sqlite_cache import SqliteAssetCache
 
 if TYPE_CHECKING:
     from .embedder import GemmaEmbedder
@@ -29,10 +42,10 @@ DEFAULT_CONTRAST_TEMP = 0.05
 
 @dataclass(frozen=True)
 class ContrastQuestion:
-    """Zero-shot binary sub-question defined by positive vs. negative prototype descriptions."""
+    """Zero-shot binary sub-question defined by positive vs. negative prototypes."""
 
-    positive: str
-    negative: str
+    positive: ExampleInput
+    negative: ExampleInput
     temperature: float = DEFAULT_CONTRAST_TEMP
     prompt_mode: str = "cls"
 
@@ -86,38 +99,66 @@ def _sigmoid(logits: np.ndarray) -> np.ndarray:
     return (1.0 / (1.0 + np.exp(-np.clip(logits, -30.0, 30.0)))).astype(np.float32)
 
 
-def _require_embedder(embedder: GemmaEmbedder | None, qname: str) -> GemmaEmbedder:
-    if embedder is None:
-        raise ValueError(f"Zero-shot question '{qname}' requires a GemmaEmbedder.")
-    return embedder
-
-
-def _compile_zeroshot_contrast(
-    embedder: GemmaEmbedder,
-    positive: str,
-    negative: str,
-) -> tuple[np.ndarray, np.ndarray]:
-    """Within-question centroid-whitened binary contrast vector: 2 * norm(v_pos - v_neg)."""
-    vp = embedder.embed_option(positive, title="yes")
-    vn = embedder.embed_option(negative, title="no")
-    diff = normalize_l2(vp - vn)
-    return (2.0 * diff)[None, :].astype(np.float32), np.zeros(1, dtype=np.float32)
-
-
-def _compile_zeroshot_rubric(
-    embedder: GemmaEmbedder,
-    descriptions: Sequence[str],
-) -> tuple[np.ndarray, np.ndarray]:
-    """Within-question centroid-whitened multi-option matrix matching MediaPipe DecisionMaker."""
-    vecs = np.stack([embedder.embed_option(d, title="none") for d in descriptions], axis=0)
-    centered = normalize_l2(vecs - np.mean(vecs, axis=0, keepdims=True))
-    return centered.astype(np.float32), np.zeros(len(descriptions), dtype=np.float32)
+def _resolve_compile_mid(
+    model_id: str, embedder: GemmaEmbedder | None, cache: SchemaCache | None
+) -> str:
+    if model_id:
+        return model_id
+    if embedder is not None:
+        return embedder.model_id
+    if isinstance(cache, SqliteAssetCache):
+        return cache._effective_model_id(None)
+    return cache.model_id if cache is not None else ""
 
 
 def _readonly(arr: np.ndarray) -> np.ndarray:
     c = np.ascontiguousarray(arr, dtype=np.float32)
     c.setflags(write=False)
     return c
+
+
+def _append_spec(
+    sp: dict[str, Any], buckets: dict[str, tuple[list[np.ndarray], list[np.ndarray]]],
+    dim: int | None,
+) -> tuple[_QuestionSlot, int]:
+    mode = sp["prompt_mode"]
+    if mode not in buckets:
+        raise ValueError(f"Invalid prompt_mode={mode!r}; expected cls/qa.")
+    W_f = np.ascontiguousarray(sp["W"], dtype=np.float32)
+    b_f = np.ascontiguousarray(sp["b"], dtype=np.float32)
+    if dim is not None and W_f.shape[1] != dim:
+        raise ValueError(f"Dim mismatch: {W_f.shape[1]} vs {dim}")
+    W_list, b_list = buckets[mode]
+    start = sum(x.shape[0] for x in W_list)
+    W_list.append(W_f)
+    b_list.append(b_f)
+    slot = _QuestionSlot(
+        sp["name"], sp["kind"], mode, start, start + W_f.shape[0],
+        sp["class_names"], sp["temperature"], sp["threshold"], sp["is_zeroshot"],
+    )
+    return slot, int(W_f.shape[1])
+
+
+def _pack_question_specs(
+    specs: Sequence[dict[str, Any]],
+) -> tuple[list[_QuestionSlot], np.ndarray, np.ndarray, np.ndarray, np.ndarray, int]:
+    """Pack per-question weight blocks into contiguous cls/qa matrices."""
+    buckets: dict[str, tuple[list[np.ndarray], list[np.ndarray]]] = {
+        "cls": ([], []), "qa": ([], []),
+    }
+    slots: list[_QuestionSlot] = []
+    dim: int | None = None
+    for sp in specs:
+        slot, dim = _append_spec(sp, buckets, dim)
+        slots.append(slot)
+    d = dim if dim is not None else 768
+    cW, cb = buckets["cls"]
+    qW, qb = buckets["qa"]
+    Wc = np.vstack(cW) if cW else np.zeros((0, d), np.float32)
+    bc = np.concatenate(cb) if cb else np.zeros((0,), np.float32)
+    Wq = np.vstack(qW) if qW else np.zeros((0, d), np.float32)
+    bq = np.concatenate(qb) if qb else np.zeros((0,), np.float32)
+    return slots, Wc, bc, Wq, bq, d
 
 
 class CompiledSchema:
@@ -158,133 +199,38 @@ class CompiledSchema:
         return self.W_qa.shape[0] > 0
 
     @classmethod
+    def compile_with_stats(
+        cls, questions: Mapping[str, Any], embedder: GemmaEmbedder | None = None,
+        model_id: str = "", cache: CacheSpec = None,
+        dim: int = 768, use_int8: bool = False,
+    ) -> tuple["CompiledSchema", dict[str, Any]]:
+        """Compile questions with optional/managed cache and return stats."""
+        stats = new_compile_stats()
+        mid_hint = model_id or (embedder.model_id if embedder else "")
+        resolved = resolve_schema_cache(cache, model_id=mid_hint)
+        dflts = (DEFAULT_CHOICE_TEMP, DEFAULT_SCORE_TEMP, DEFAULT_CONTRAST_TEMP)
+        specs = [
+            compile_question_spec(
+                n, q, ContrastQuestion, embedder, resolved, dim, use_int8, stats, dflts
+            )
+            for n, q in questions.items()
+        ]
+        slots, Wc, bc, Wq, bq, final_dim = _pack_question_specs(specs)
+        mid = _resolve_compile_mid(model_id, embedder, resolved)
+        return cls(slots, Wc, bc, Wq, bq, dim=final_dim, model_id=mid), stats
+
+    @classmethod
     def compile(
-        cls,
-        questions: Mapping[str, Any],
-        embedder: GemmaEmbedder | None = None,
-        model_id: str = "",
+        cls, questions: Mapping[str, Any], embedder: GemmaEmbedder | None = None,
+        model_id: str = "", cache: CacheSpec = None,
+        dim: int = 768, use_int8: bool = False,
     ) -> "CompiledSchema":
-        """Compile MediaPipe / contrast / fitted questions into packed BLAS weight matrices."""
-        cls_W: list[np.ndarray] = []
-        cls_b: list[np.ndarray] = []
-        qa_W: list[np.ndarray] = []
-        qa_b: list[np.ndarray] = []
-        slots: list[_QuestionSlot] = []
-        dim: int | None = None
-
-        # Lazy import MediaPipe question dataclasses only if needed
-        mp_types: tuple[type, type, type] | None = None
-
-        def get_mp_types() -> tuple[type, type, type]:
-            nonlocal mp_types
-            if mp_types is None:
-                from mediapipe.tasks.python.decision import BooleanQuestion, ChoiceQuestion, ScoreQuestion
-                mp_types = (BooleanQuestion, ChoiceQuestion, ScoreQuestion)
-            return mp_types
-
-        def add_block(mode: str, W_blk: np.ndarray, b_blk: np.ndarray) -> tuple[int, int]:
-            nonlocal dim
-            if mode not in ("cls", "qa"):
-                raise ValueError(f"Invalid prompt_mode={mode!r}; expected 'cls' or 'qa'.")
-            W_f = np.ascontiguousarray(W_blk, dtype=np.float32)
-            b_f = np.ascontiguousarray(b_blk, dtype=np.float32)
-            if dim is None:
-                dim = int(W_f.shape[1])
-            elif W_f.shape[1] != dim:
-                raise ValueError(f"Dimension mismatch in schema: got {W_f.shape[1]}, expected {dim}")
-            W_list, b_list = (cls_W, cls_b) if mode == "cls" else (qa_W, qa_b)
-            start = sum(x.shape[0] for x in W_list)
-            W_list.append(W_f)
-            b_list.append(b_f)
-            return start, start + W_f.shape[0]
-
-        for name, q in questions.items():
-            if isinstance(q, FittedLinearHead):
-                rs, re = add_block(q.prompt_mode, q.weights, q.biases)
-                kind = "binary_sigmoid" if q.is_binary_sigmoid else "choice"
-                slots.append(_QuestionSlot(
-                    name=name, kind=kind, prompt_mode=q.prompt_mode,
-                    row_start=rs, row_end=re, class_names=q.class_names,
-                    temperature=q.temperature, is_zeroshot=False,
-                ))
-                continue
-
-            if isinstance(q, ContrastQuestion):
-                emb = _require_embedder(embedder, name)
-                W_blk, b_blk = _compile_zeroshot_contrast(emb, q.positive, q.negative)
-                rs, re = add_block(q.prompt_mode, W_blk, b_blk)
-                slots.append(_QuestionSlot(
-                    name=name, kind="binary_sigmoid", prompt_mode=q.prompt_mode,
-                    row_start=rs, row_end=re, class_names=("true",),
-                    temperature=q.temperature, is_zeroshot=True,
-                ))
-                continue
-
-            BooleanQuestion, ChoiceQuestion, ScoreQuestion = get_mp_types()
-            if isinstance(q, ChoiceQuestion):
-                if q.fitted_head is not None:
-                    hd = parse_mediapipe_head(q.fitted_head)
-                    temp = q.temperature if q.temperature > 0 else hd.temperature
-                    rs, re = add_block("cls", hd.weights, hd.biases)
-                    slots.append(_QuestionSlot(
-                        name=name, kind="choice", prompt_mode="cls",
-                        row_start=rs, row_end=re, class_names=hd.class_names,
-                        temperature=temp, is_zeroshot=False,
-                    ))
-                else:
-                    emb = _require_embedder(embedder, name)
-                    keys = tuple(q.criteria.keys())
-                    W_blk, b_blk = _compile_zeroshot_rubric(emb, [q.criteria[k] for k in keys])
-                    temp = q.temperature if q.temperature > 0 else DEFAULT_CHOICE_TEMP
-                    rs, re = add_block("qa", W_blk, b_blk)
-                    slots.append(_QuestionSlot(
-                        name=name, kind="choice", prompt_mode="qa",
-                        row_start=rs, row_end=re, class_names=keys,
-                        temperature=temp, is_zeroshot=True,
-                    ))
-            elif isinstance(q, ScoreQuestion):
-                emb = _require_embedder(embedder, name)
-                keys = tuple(str(i + 1) for i in range(len(q.rubric)))
-                W_blk, b_blk = _compile_zeroshot_rubric(emb, q.rubric)
-                temp = q.temperature if q.temperature > 0 else DEFAULT_SCORE_TEMP
-                rs, re = add_block("cls", W_blk, b_blk)
-                slots.append(_QuestionSlot(
-                    name=name, kind="score", prompt_mode="cls",
-                    row_start=rs, row_end=re, class_names=keys,
-                    temperature=temp, is_zeroshot=True,
-                ))
-            elif isinstance(q, BooleanQuestion):
-                if q.fitted_head is not None:
-                    hd = parse_mediapipe_head(q.fitted_head)
-                    temp = q.temperature if q.temperature > 0 else hd.temperature
-                    rs, re = add_block("cls", hd.weights, hd.biases)
-                    slots.append(_QuestionSlot(
-                        name=name, kind="binary_softmax", prompt_mode="cls",
-                        row_start=rs, row_end=re, class_names=hd.class_names,
-                        temperature=temp, threshold=q.threshold, is_zeroshot=False,
-                    ))
-                else:
-                    emb = _require_embedder(embedder, name)
-                    W_blk, b_blk = _compile_zeroshot_contrast(emb, q.condition, f"Not: {q.condition}")
-                    temp = q.temperature if q.temperature > 0 else DEFAULT_CONTRAST_TEMP
-                    rs, re = add_block("qa", W_blk, b_blk)
-                    slots.append(_QuestionSlot(
-                        name=name, kind="binary_sigmoid", prompt_mode="qa",
-                        row_start=rs, row_end=re, class_names=("true",),
-                        temperature=temp, threshold=q.threshold, is_zeroshot=True,
-                    ))
-            else:
-                raise TypeError(f"Unsupported question type for '{name}': {type(q)}")
-
-        final_dim = dim if dim is not None else 768
-        W_cls_arr = np.vstack(cls_W) if cls_W else np.zeros((0, final_dim), dtype=np.float32)
-        b_cls_arr = np.concatenate(cls_b) if cls_b else np.zeros((0,), dtype=np.float32)
-        W_qa_arr = np.vstack(qa_W) if qa_W else np.zeros((0, final_dim), dtype=np.float32)
-        b_qa_arr = np.concatenate(qa_b) if qa_b else np.zeros((0,), dtype=np.float32)
-        return cls(
-            slots=slots, W_cls=W_cls_arr, b_cls=b_cls_arr, W_qa=W_qa_arr, b_qa=b_qa_arr,
-            dim=final_dim, model_id=model_id or (embedder.model_id if embedder else ""),
+        """Compile MediaPipe / contrast / fitted / example questions into BLAS weights."""
+        schema, _ = cls.compile_with_stats(
+            questions, embedder=embedder, model_id=model_id,
+            cache=cache, dim=dim, use_int8=use_int8,
         )
+        return schema
 
     def _get_transposed_weights(self, target_dim: int) -> tuple[np.ndarray, np.ndarray]:
         if target_dim == self.dim:
@@ -392,24 +338,23 @@ class CompiledSchema:
         )
 
     def evaluate(
-        self,
-        items: Sequence[str | MultimodalInput],
-        cache: InputCache,
-        embedder: GemmaEmbedder | None = None,
-        dim: int = 768,
+        self, items: Sequence[ExampleInput], cache: CacheSpec,
+        embedder: GemmaEmbedder | None = None, dim: int = 768,
         use_int8: bool = False,
     ) -> tuple[BatchDecisionResult, dict[str, Any]]:
-        """End-to-end cached inference with provenance check: embed misses, score via NumPy BLAS."""
-        cache.verify_model_id(self.model_id)
+        """End-to-end cached inference supporting InputCache, AssetCache, and SQLite."""
+        mid_hint = self.model_id or (embedder.model_id if embedder else "")
+        resolved = resolve_schema_cache(cache, model_id=mid_hint)
+        if resolved is None:
+            raise ValueError("evaluate() requires a cache instance, 'auto', or SQLite path.")
+        verify_cache_model(resolved, self.model_id)
         stats: dict[str, Any] = {}
-        X_cls = None
-        X_qa = None
+        Xc, Xq = None, None
         if self.needs_cls:
-            X_cls, stats["cls"] = cache.get_or_embed(embedder, items, mode="cls", dim=dim, use_int8=use_int8)
+            Xc, stats["cls"] = fetch_examples_with_stats(embedder, resolved, items, "cls", dim, use_int8)
         if self.needs_qa:
-            X_qa, stats["qa"] = cache.get_or_embed(embedder, items, mode="qa", dim=dim, use_int8=use_int8)
-        res = self.evaluate_embeddings(X_cls=X_cls, X_qa=X_qa)
-        return res, stats
+            Xq, stats["qa"] = fetch_examples_with_stats(embedder, resolved, items, "qa", dim, use_int8)
+        return self.evaluate_embeddings(X_cls=Xc, X_qa=Xq), stats
 
     def save(self, path: str | Path) -> Path:
         """Atomically persist compiled schema matrices & manifest to `<path>.npz` + `<path>.json`."""

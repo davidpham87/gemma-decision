@@ -7,7 +7,7 @@ zero MediaPipe / LiteRT runtime import cost.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Sequence
+from typing import Any, Sequence
 
 import numpy as np
 
@@ -31,6 +31,22 @@ __all__ = [
 ]
 
 
+def _init_mp_embedder(
+    model_path: Path, l2_normalize: bool, vision_tokens_per_image: int | None
+) -> tuple[Any, Any, Any]:
+    from mediapipe.tasks.python.core.base_options import BaseOptions
+    from mediapipe.tasks.python.retrieval import (
+        ImagePart, TextPart, UniversalEmbedder, UniversalEmbedderOptions,
+    )
+
+    opts = UniversalEmbedderOptions(
+        base_options=BaseOptions(model_asset_path=str(model_path)),
+        l2_normalize=l2_normalize,
+        vision_tokens_per_image=vision_tokens_per_image,
+    )
+    return UniversalEmbedder.create_from_options(opts), TextPart, ImagePart
+
+
 class GemmaEmbedder:
     """Thin MediaPipe UniversalEmbedder boundary for EmbeddingGemma 2 `.litertlm` models."""
 
@@ -38,31 +54,23 @@ class GemmaEmbedder:
         self,
         model_path: str | Path,
         l2_normalize: bool = True,
+        vision_tokens_per_image: int | None = None,
     ) -> None:
-        from mediapipe.tasks.python.core.base_options import BaseOptions
-        from mediapipe.tasks.python.retrieval import (
-            ImagePart,
-            TextPart,
-            UniversalEmbedder,
-            UniversalEmbedderOptions,
-        )
-
         self.model_path = Path(model_path)
         if not self.model_path.exists():
-            raise FileNotFoundError(f"EmbeddingGemma 2 model not found: {self.model_path}")
+            raise FileNotFoundError(f"Model not found: {self.model_path}")
         self.l2_normalize = l2_normalize
-        self._TextPart = TextPart
-        self._ImagePart = ImagePart
-        self._embedder = UniversalEmbedder.create_from_options(
-            UniversalEmbedderOptions(
-                base_options=BaseOptions(model_asset_path=str(self.model_path)),
-                l2_normalize=l2_normalize,
-            )
+        self.vision_tokens_per_image = vision_tokens_per_image
+        emb, tp, ip = _init_mp_embedder(
+            self.model_path, l2_normalize, vision_tokens_per_image
         )
+        self._embedder, self._TextPart, self._ImagePart = emb, tp, ip
         self._closed = False
 
     @property
     def model_id(self) -> str:
+        if self.vision_tokens_per_image is not None:
+            return f"{self.model_path.name}:vt{self.vision_tokens_per_image}"
         return self.model_path.name
 
     def _check_open(self) -> None:

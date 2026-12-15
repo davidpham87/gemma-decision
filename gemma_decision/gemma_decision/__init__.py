@@ -5,6 +5,17 @@ MediaPipe runtimes (`GemmaEmbedder`, `NativeCachedDecisionPipe`) load lazily on 
 """
 
 from ._math import MultimodalInput, compress_mrl, dequantize_int8, normalize_l2
+from .asset_types import DatasetBatch
+from .assets import (
+    AssetCache,
+    ExampleInput,
+    ExampleRef,
+    MediaAsset,
+    asset_content_key,
+    hash_bytes,
+    normalize_example_ref,
+    option_content_key,
+)
 from .cache import InputCache
 from .cel import (
     ParamBound,
@@ -26,13 +37,37 @@ from .heads import (
 )
 from .native_pipe import NativeCachedDecisionPipe
 from .schema import BatchDecisionResult, CompiledSchema, ContrastQuestion
+from .schema_compile import BinaryExamplesQuestion, ChoiceExamplesQuestion
+from .sqlite_cache import (
+    DEFAULT_CACHE_DB,
+    SqliteAssetCache,
+    clear_managed_cache_pool,
+    default_cache_db_path,
+    open_managed_cache,
+)
 
 __all__ = [
     "GemmaEmbedder",
     "MultimodalInput",
     "InputCache",
+    "AssetCache",
+    "SqliteAssetCache",
+    "DatasetBatch",
+    "DEFAULT_CACHE_DB",
+    "default_cache_db_path",
+    "open_managed_cache",
+    "clear_managed_cache_pool",
+    "MediaAsset",
+    "ExampleRef",
+    "ExampleInput",
+    "hash_bytes",
+    "asset_content_key",
+    "option_content_key",
+    "normalize_example_ref",
     "CompiledSchema",
     "ContrastQuestion",
+    "BinaryExamplesQuestion",
+    "ChoiceExamplesQuestion",
     "BatchDecisionResult",
     "FittedLinearHead",
     "parse_mediapipe_head",

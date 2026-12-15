@@ -1,0 +1,90 @@
+{
+  "model": "embeddinggemma-2-text-vision-440m.litertlm",
+  "schema_summary": "12 train PNGs (3 classes) + ChoiceExamples + BinaryExamples + Image/Text Contrast",
+  "uncached_1iter": {
+    "total_ms": 159098.8,
+    "embed_ms": 159066.1,
+    "fit_ms": 31.93,
+    "example_embeds": 26,
+    "projected_10iter_ms": 1590988.4
+  },
+  "cached_cold_1iter": {
+    "total_ms": 72277.3,
+    "unique_example_embeds": 12,
+    "example_hits_within_iter1": 14
+  },
+  "cached_warm_10iter_loops": {
+    "id": {
+      "mode": "id",
+      "iterations": 10,
+      "total_ms": 469.82,
+      "mean_iter_ms": 46.982,
+      "median_iter_ms": 38.01,
+      "mean_fit_ms": 46.379,
+      "total_hits": 280,
+      "total_misses": 0
+    },
+    "path": {
+      "mode": "path",
+      "iterations": 10,
+      "total_ms": 492.745,
+      "mean_iter_ms": 49.275,
+      "median_iter_ms": 39.186,
+      "mean_fit_ms": 46.286,
+      "total_hits": 280,
+      "total_misses": 0
+    },
+    "bytes": {
+      "mode": "bytes",
+      "iterations": 10,
+      "total_ms": 486.389,
+      "mean_iter_ms": 48.639,
+      "median_iter_ms": 39.66,
+      "mean_fit_ms": 46.432,
+      "total_hits": 280,
+      "total_misses": 0
+    }
+  },
+  "disk_reloaded_zero_mediapipe_10iter": {
+    "mode": "id",
+    "iterations": 10,
+    "total_ms": 470.361,
+    "mean_iter_ms": 47.036,
+    "median_iter_ms": 37.887,
+    "mean_fit_ms": 46.474,
+    "total_hits": 280,
+    "total_misses": 0,
+    "reload_ms": 3.373,
+    "cache_disk_kb": 46.65
+  },
+  "speedups": {
+    "cold_iter1_dedup_x": 2.2,
+    "warm_10iter_id_x": 3386.4,
+    "warm_10iter_path_x": 3228.8,
+    "warm_10iter_bytes_x": 3271.0,
+    "total_10iter_cold_plus_9warm_id_x": 21.9
+  },
+  "parity_and_dedup": {
+    "max_weight_diff_vs_uncached": {
+      "id": 0.0,
+      "path": 0.0,
+      "bytes": 0.0
+    },
+    "cross_ref_hits_4of4": true
+  },
+  "resolution_microbench": {
+    "png_kb": 13.9,
+    "jpeg_1080p_kb": 1530.5,
+    "id_lookup_us": 0.31,
+    "path_stat_hit_us": 68.25,
+    "bytes_png_sha256_us": 54.8,
+    "bytes_1080p_jpeg_sha256_us": 4876.94
+  },
+  "heldout_test_6imgs": {
+    "choice_acc": 1.0,
+    "binary_acc": 1.0,
+    "cold_eval_ms": 35408.4,
+    "warm_eval_ms": 1.015,
+    "warm_hits": 6
+  }
+}
