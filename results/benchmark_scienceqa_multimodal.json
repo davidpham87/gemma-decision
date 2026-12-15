@@ -1,0 +1,162 @@
+{
+  "dataset": "derek-thomas/ScienceQA (180 real image+text, 6 confusable topics)",
+  "topics": [
+    "biology",
+    "physics",
+    "chemistry",
+    "earth-science",
+    "science-and-engineering-practices",
+    "geography"
+  ],
+  "stage1_caching": {
+    "model": "embeddinggemma-2-text-vision-440m.litertlm",
+    "vision_tokens_per_image": 70,
+    "num_samples": 180,
+    "unique_images_embedded": 167,
+    "img_total_s": 462.01,
+    "img_ms_per_unique_img": 2766.5,
+    "img_per_sec": 0.361,
+    "txt_total_s": 75.46,
+    "txt_ms_per_sample": 419.2,
+    "cache_full_kb": 1006.1,
+    "cache_compact_256i8_kb": 62.8,
+    "compression_ratio": 16.02,
+    "disk_reload_ms": 19.29
+  },
+  "results": [
+    {
+      "method": "ZS_VisualSubQ_Only_768d",
+      "fit_ms": 0.0,
+      "accuracy": 54.17,
+      "macro_f1": 0.5138,
+      "correct": 26,
+      "total": 48
+    },
+    {
+      "method": "ZS_TextSubQ_Only_768d",
+      "fit_ms": 0.0,
+      "accuracy": 77.08,
+      "macro_f1": 0.7338,
+      "correct": 37,
+      "total": 48
+    },
+    {
+      "method": "ZS_Visual+Text_SubQ_768d",
+      "fit_ms": 0.0,
+      "accuracy": 72.92,
+      "macro_f1": 0.7055,
+      "correct": 35,
+      "total": 48
+    },
+    {
+      "method": "ZS_Visual+Text_SubQ_256i8",
+      "fit_ms": 0.0,
+      "accuracy": 72.92,
+      "macro_f1": 0.7032,
+      "correct": 35,
+      "total": 48
+    },
+    {
+      "method": "Fit_ImageOnly_768d",
+      "fit_ms": 115.3,
+      "accuracy": 95.83,
+      "macro_f1": 0.9583,
+      "correct": 46,
+      "total": 48
+    },
+    {
+      "method": "Fit_ImageOnly_256i8",
+      "fit_ms": 105.3,
+      "accuracy": 95.83,
+      "macro_f1": 0.9583,
+      "correct": 46,
+      "total": 48
+    },
+    {
+      "method": "Fit_TextOnly_768d",
+      "fit_ms": 90.7,
+      "accuracy": 97.92,
+      "macro_f1": 0.9791,
+      "correct": 47,
+      "total": 48
+    },
+    {
+      "method": "Fit_TextOnly_256i8",
+      "fit_ms": 45.3,
+      "accuracy": 95.83,
+      "macro_f1": 0.9593,
+      "correct": 46,
+      "total": 48
+    },
+    {
+      "method": "Fit_LateFusion_Img+Txt_1536d",
+      "fit_ms": 129.3,
+      "accuracy": 100.0,
+      "macro_f1": 1.0,
+      "correct": 48,
+      "total": 48
+    },
+    {
+      "method": "Fit_LateFusion_Img+Txt_512i8",
+      "fit_ms": 144.8,
+      "accuracy": 100.0,
+      "macro_f1": 1.0,
+      "correct": 48,
+      "total": 48
+    },
+    {
+      "method": "Hybrid_AtomicSubQ_C99_CEL_768d",
+      "fit_ms": 4041.7,
+      "tuned_op": {
+        "t_hi": 0.6659,
+        "t_cor": 0.8249,
+        "t_zs_cor": 0.5968,
+        "t_zs": 0.8821
+      },
+      "accuracy": 100.0,
+      "macro_f1": 1.0,
+      "correct": 48,
+      "total": 48
+    },
+    {
+      "method": "Hybrid_AtomicSubQ_C99_CEL_256i8",
+      "fit_ms": 2308.1,
+      "tuned_op": {
+        "t_hi": 0.573,
+        "t_cor": 0.6057,
+        "t_zs_cor": 0.6057,
+        "t_zs": 0.6057
+      },
+      "accuracy": 95.83,
+      "macro_f1": 0.9577,
+      "correct": 46,
+      "total": 48
+    }
+  ],
+  "fewshot_curve": [
+    {
+      "k_per_class": 2,
+      "total_train_imgs": 12,
+      "image_only_test_acc": 61.11,
+      "late_fusion_test_acc": 72.22
+    },
+    {
+      "k_per_class": 4,
+      "total_train_imgs": 24,
+      "image_only_test_acc": 77.08,
+      "late_fusion_test_acc": 90.97
+    },
+    {
+      "k_per_class": 8,
+      "total_train_imgs": 48,
+      "image_only_test_acc": 90.28,
+      "late_fusion_test_acc": 98.61
+    },
+    {
+      "k_per_class": 16,
+      "total_train_imgs": 96,
+      "image_only_test_acc": 95.83,
+      "late_fusion_test_acc": 100.0
+    }
+  ]
+}
