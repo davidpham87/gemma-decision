@@ -249,7 +249,7 @@ def _populate_part_b_db(
     db_path: Path, base_vecs: np.ndarray, base_labels: list[str], n_max: int
 ) -> tuple[SqliteAssetCache, list[str], list[str], np.ndarray]:
     remove_sqlite_files(db_path)
-    bc = SqliteAssetCache(db_path=db_path, model_id="bench_440m", store_256_int8=True)
+    bc = SqliteAssetCache(db_path=db_path, model_id="bench_440m", store_256_int8=True, embedding_dim=768, embedding_dtype="float32")
     ids: list[str] = []
     labels: list[str] = []
     for i in range(n_max):

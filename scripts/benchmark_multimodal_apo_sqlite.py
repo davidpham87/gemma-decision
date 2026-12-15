@@ -84,7 +84,7 @@ def main() -> None:
     remove_sqlite_files(db_path)
     with (
         GemmaEmbedder(model_p, l2_normalize=True, vision_tokens_per_image=70) as emb,
-        SqliteAssetCache(db_path=db_path, store_256_int8=True) as cache,
+        SqliteAssetCache(db_path=db_path, store_256_int8=True, embedding_dim=768, embedding_dtype="float32") as cache,
     ):
         body = _run_pipeline(emb, cache, items, data_dir)
     report = {
