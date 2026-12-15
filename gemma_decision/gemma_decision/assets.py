@@ -85,16 +85,21 @@ class AssetCache:
         return self._by_id.get(aid) if aid is not None else None
 
     def _index_asset(self, asset: MediaAsset) -> MediaAsset:
+        old = self._by_id.get(asset.id)
+        if old is not None:
+            old_sig = (old.description, old.bytes_sha256)
+            if self._sig_to_id.get(old_sig) == asset.id:
+                del self._sig_to_id[old_sig]
+            if old.bytes_sha256 is not None and old.bytes_sha256 != asset.bytes_sha256:
+                if self._bytes_sha_to_id.get(old.bytes_sha256) == asset.id:
+                    del self._bytes_sha_to_id[old.bytes_sha256]
         self._by_id[asset.id] = asset
         if asset.description is not None or asset.bytes_sha256 is not None:
             self._sig_to_id[(asset.description, asset.bytes_sha256)] = asset.id
         if asset.bytes_sha256 is not None:
             self._bytes_sha_to_id.setdefault(asset.bytes_sha256, asset.id)
-        if asset.path and asset.mtime_ns is not None and asset.bytes_sha256:
-            assert asset.size_bytes is not None
-            self._path_stat[asset.path] = (
-                asset.mtime_ns, asset.size_bytes, asset.bytes_sha256,
-            )
+        if asset.path and asset.mtime_ns is not None and asset.size_bytes is not None and asset.bytes_sha256:
+            self._path_stat[asset.path] = (asset.mtime_ns, asset.size_bytes, asset.bytes_sha256)
         return asset
 
     def _resolve_path_sha(

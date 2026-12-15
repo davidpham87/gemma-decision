@@ -280,7 +280,8 @@ class CompiledSchema:
         """Compile questions with optional/managed cache and return stats."""
         stats = new_compile_stats()
         mid_hint = model_id or (embedder.model_id if embedder else "")
-        resolved = resolve_schema_cache(cache, model_id=mid_hint)
+        cache_dtype: EmbeddingDtype | None = "int8" if (use_int8 and dtype is None) else dtype
+        resolved = resolve_schema_cache(cache, mid_hint, dim, cache_dtype)
         eff_dim, eff_dtype = cls._resolve_dim_dtype(resolved, dim, dtype)
         dflts = (DEFAULT_CHOICE_TEMP, DEFAULT_SCORE_TEMP, DEFAULT_CONTRAST_TEMP)
         specs = [
@@ -353,18 +354,19 @@ class CompiledSchema:
         use_int8: bool = False, dtype: EmbeddingDtype | None = None,
     ) -> tuple[BatchDecisionResult, dict[str, Any]]:
         """End-to-end cached inference supporting InputCache, AssetCache, and SQLite."""
+        eff_dim = self.dim if dim is None else int(dim)
+        cache_dtype: EmbeddingDtype | None = "int8" if (use_int8 and dtype is None) else dtype
         mid_hint = self.model_id or (embedder.model_id if embedder else "")
-        resolved = resolve_schema_cache(cache, model_id=mid_hint)
+        resolved = resolve_schema_cache(cache, mid_hint, eff_dim, cache_dtype)
         if resolved is None:
             raise ValueError("evaluate() requires a cache instance, 'auto', or SQLite path.")
         verify_cache_model(resolved, self.model_id)
-        eff_dim, eff_dtype = self._resolve_dim_dtype(resolved, dim, dtype)
         stats: dict[str, Any] = {}
         Xc, Xq = None, None
         if self.needs_cls:
-            Xc, stats["cls"] = fetch_examples_with_stats(embedder, resolved, items, "cls", eff_dim, use_int8, dtype=eff_dtype)
+            Xc, stats["cls"] = fetch_examples_with_stats(embedder, resolved, items, "cls", eff_dim, use_int8, dtype=dtype)
         if self.needs_qa:
-            Xq, stats["qa"] = fetch_examples_with_stats(embedder, resolved, items, "qa", eff_dim, use_int8, dtype=eff_dtype)
+            Xq, stats["qa"] = fetch_examples_with_stats(embedder, resolved, items, "qa", eff_dim, use_int8, dtype=dtype)
         return self.evaluate_embeddings(X_cls=Xc, X_qa=Xq), stats
 
     def save(self, path: str | Path) -> Path:

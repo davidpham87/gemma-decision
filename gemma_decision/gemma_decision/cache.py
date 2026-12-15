@@ -79,32 +79,38 @@ class InputCache:
     def key_for(self, item: str | MultimodalInput, mode: PromptMode = "cls") -> str:
         return _to_multimodal(item).content_key(mode=mode)
 
+    def index_of(self, key: str) -> int | None:
+        """Return the integer row index for `key`, or None if absent."""
+        return self._key_to_idx.get(key)
+
     def contains(self, item: str | MultimodalInput, mode: PromptMode = "cls") -> bool:
         return self.key_for(item, mode=mode) in self._key_to_idx
 
+    def _set_256_slot(self, idx: int, v: np.ndarray, append: bool) -> None:
+        if not self.store_256_int8:
+            return
+        q, sc = compress_mrl(v, dim=256, quantize_int8=True)
+        if append:
+            self._vecs_256_i8.append(q)
+            self._scales_256.append(float(sc[0]))
+        else:
+            self._vecs_256_i8[idx] = q
+            self._scales_256[idx] = float(sc[0])
+
     def _insert_one_unlocked(self, key: str, vec_768: np.ndarray) -> int:
         if not self.has_768:
-            raise RuntimeError(
-                "Cannot insert 768d vectors into a compact_only (256d int8-only) reloaded InputCache."
-            )
+            raise RuntimeError("Cannot insert 768d into compact_only InputCache.")
         v = np.ascontiguousarray(vec_768, dtype=np.float32).reshape(-1)
         if key in self._key_to_idx:
             idx = self._key_to_idx[key]
             self._vecs_768[idx] = v
-            if self.store_256_int8:
-                q, sc = compress_mrl(v, dim=256, quantize_int8=True)
-                self._vecs_256_i8[idx] = q
-                self._scales_256[idx] = float(sc[0])
+            self._set_256_slot(idx, v, append=False)
             return idx
-
         idx = len(self._keys)
         self._key_to_idx[key] = idx
         self._keys.append(key)
         self._vecs_768.append(v)
-        if self.store_256_int8:
-            q, sc = compress_mrl(v, dim=256, quantize_int8=True)
-            self._vecs_256_i8.append(q)
-            self._scales_256.append(float(sc[0]))
+        self._set_256_slot(idx, v, append=True)
         return idx
 
     def put_vector(self, key: str, vec_768: np.ndarray) -> int:
@@ -120,70 +126,60 @@ class InputCache:
             self._invalidate_arrays()
         return indices
 
+    def _plan_misses(
+        self, items: Sequence[str | MultimodalInput], keys: Sequence[str]
+    ) -> tuple[list[tuple[str, str | MultimodalInput]], int]:
+        seen: set[str] = set()
+        unique: list[tuple[str, str | MultimodalInput]] = []
+        misses = 0
+        for it, key in zip(items, keys):
+            if key not in self._key_to_idx:
+                misses += 1
+                if key not in seen:
+                    seen.add(key)
+                    unique.append((key, it))
+        return unique, misses
+
     def get_or_embed(
-        self,
-        embedder: GemmaEmbedder | None,
-        items: Sequence[str | MultimodalInput],
-        mode: PromptMode = "cls",
-        dim: int = 768,
-        use_int8: bool = False,
+        self, embedder: GemmaEmbedder | None, items: Sequence[str | MultimodalInput],
+        mode: PromptMode = "cls", dim: int = 768, use_int8: bool = False,
     ) -> tuple[np.ndarray, dict[str, int]]:
-        """Return contiguous `[N, dim]` float32 matrix, embedding only misses in one atomic commit."""
+        """Return contiguous `[N, dim]` float32 matrix, embedding misses atomically."""
         if embedder is not None:
             self.verify_model_id(embedder.model_id)
-
         keys = [self.key_for(it, mode=mode) for it in items]
-        miss_positions: list[tuple[int, str, str | MultimodalInput]] = []
-        seen_miss_keys: dict[str, int] = {}
-        unique_misses: list[tuple[str, str | MultimodalInput]] = []
-
-        for pos, (it, key) in enumerate(zip(items, keys)):
-            if key not in self._key_to_idx:
-                if key not in seen_miss_keys:
-                    seen_miss_keys[key] = len(unique_misses)
-                    unique_misses.append((key, it))
-                miss_positions.append((pos, key, it))
-
-        if unique_misses:
+        unique, misses = self._plan_misses(items, keys)
+        if unique:
             if embedder is None:
-                raise KeyError(f"Cache miss for {len(unique_misses)} item(s) and no embedder was provided.")
-            # Compute all embeddings BEFORE mutating cache state (all-or-nothing epochal transition)
-            computed = [(k, embedder.embed_item(it, mode=mode)) for k, it in unique_misses]
+                raise KeyError(f"Cache miss for {len(unique)} item(s) without embedder.")
+            computed = [(k, embedder.embed_item(it, mode=mode)) for k, it in unique]
             if not self.model_id:
                 self.model_id = embedder.model_id
             self.put_vectors_batch(computed)
+        mat = self.get_matrix_by_indices([self._key_to_idx[k] for k in keys], dim=dim, use_int8=use_int8)
+        return mat, {"hits": len(items) - misses, "misses": misses}
 
-        indices = [self._key_to_idx[k] for k in keys]
-        misses = len(miss_positions)
-        hits = len(items) - misses
-        mat = self.get_matrix_by_indices(indices, dim=dim, use_int8=use_int8)
-        return mat, {"hits": hits, "misses": misses}
+    def _slice_int8(self, idx_arr: np.ndarray, dim: int) -> np.ndarray:
+        if dim != 256 or not self.store_256_int8:
+            raise ValueError("int8 cache storage requires dim=256 and store_256_int8=True.")
+        if self._mat_256_i8_cache is None:
+            self._mat_256_i8_cache = np.stack(self._vecs_256_i8, axis=0)
+            self._scales_256_cache = np.asarray(self._scales_256, dtype=np.float32)
+        assert self._scales_256_cache is not None
+        deq = dequantize_int8(self._mat_256_i8_cache[idx_arr], self._scales_256_cache[idx_arr])
+        return np.ascontiguousarray(deq, dtype=np.float32)
 
     def get_matrix_by_indices(
-        self,
-        indices: Sequence[int],
-        dim: int = 768,
-        use_int8: bool = False,
+        self, indices: Sequence[int], dim: int = 768, use_int8: bool = False,
     ) -> np.ndarray:
         """Fast contiguous slice `[N, dim]` float32 from cached storage."""
         if len(indices) == 0:
             return np.zeros((0, dim), dtype=np.float32)
-
         idx_arr = np.asarray(indices, dtype=np.int64)
         if use_int8:
-            if dim != 256 or not self.store_256_int8:
-                raise ValueError("int8 cache storage requires dim=256 and store_256_int8=True.")
-            if self._mat_256_i8_cache is None:
-                self._mat_256_i8_cache = np.stack(self._vecs_256_i8, axis=0)
-                self._scales_256_cache = np.asarray(self._scales_256, dtype=np.float32)
-            assert self._scales_256_cache is not None
-            return np.ascontiguousarray(
-                dequantize_int8(self._mat_256_i8_cache[idx_arr], self._scales_256_cache[idx_arr]),
-                dtype=np.float32,
-            )
-
+            return self._slice_int8(idx_arr, dim)
         if not self.has_768:
-            raise ValueError("This InputCache was loaded as compact_only (256d int8); pass dim=256, use_int8=True.")
+            raise ValueError("InputCache is compact_only (256d int8); pass dim=256, use_int8=True.")
         if self._mat_768_cache is None:
             self._mat_768_cache = np.stack(self._vecs_768, axis=0)
         mat = self._mat_768_cache[idx_arr]
@@ -192,40 +188,67 @@ class InputCache:
         trunc, _ = compress_mrl(mat, dim=dim, quantize_int8=False)
         return np.ascontiguousarray(trunc, dtype=np.float32)
 
+    @classmethod
+    def from_compact_256_int8(
+        cls,
+        keys: Sequence[str],
+        vecs_256_i8: Sequence[np.ndarray],
+        scales_256: Sequence[float],
+        model_id: str = "",
+    ) -> "InputCache":
+        """Construct a compact_only (256d int8) InputCache from pre-quantized vectors."""
+        if not (len(keys) == len(vecs_256_i8) == len(scales_256)):
+            raise ValueError("keys, vecs_256_i8, and scales_256 must have equal length.")
+        ic = cls(store_256_int8=True, model_id=model_id)
+        ic.has_768 = False
+        ic._keys = list(keys)
+        ic._key_to_idx = {k: i for i, k in enumerate(keys)}
+        ic._vecs_256_i8 = [np.ascontiguousarray(v, dtype=np.int8) for v in vecs_256_i8]
+        ic._scales_256 = [float(s) for s in scales_256]
+        ic._invalidate_arrays()
+        return ic
+
     def save(self, path: str | Path, compact_only: bool = False) -> Path:
         """Atomically persist cache to `<path>.npz` + `<path>.json`."""
         p = Path(path)
         npz_path = p if p.suffix == ".npz" else p.with_suffix(".npz")
-        meta_path = npz_path.with_suffix(".json")
         npz_path.parent.mkdir(parents=True, exist_ok=True)
-
         arrays: dict[str, np.ndarray] = {}
         if not compact_only and self.has_768 and self._vecs_768:
             arrays["embs_768"] = np.stack(self._vecs_768, axis=0).astype(np.float32)
         if self.store_256_int8 and self._vecs_256_i8:
             arrays["embs_256_i8"] = np.stack(self._vecs_256_i8, axis=0).astype(np.int8)
             arrays["scales_256"] = np.asarray(self._scales_256, dtype=np.float32)
-
         _atomic_savez(npz_path, **arrays)
         meta = {
-            "version": 1,
-            "model_id": self.model_id,
+            "version": 1, "model_id": self.model_id, "keys": self._keys,
             "store_256_int8": self.store_256_int8,
             "compact_only": compact_only or (not self.has_768),
-            "keys": self._keys,
         }
-        _atomic_write_text(meta_path, json.dumps(meta))
+        _atomic_write_text(npz_path.with_suffix(".json"), json.dumps(meta))
         return npz_path
+
+    def _populate_loaded_arrays(self, npz: Any, n_keys: int) -> None:
+        self.has_768 = "embs_768" in npz
+        if self.has_768:
+            arr768 = npz["embs_768"].astype(np.float32)
+            self._vecs_768 = [arr768[i] for i in range(n_keys)]
+            self._mat_768_cache = np.ascontiguousarray(arr768, dtype=np.float32)
+        if "embs_256_i8" in npz:
+            arr256 = npz["embs_256_i8"].astype(np.int8)
+            sc256 = npz["scales_256"].astype(np.float32)
+            self._vecs_256_i8 = [arr256[i] for i in range(n_keys)]
+            self._scales_256 = [float(x) for x in sc256]
+            self._mat_256_i8_cache = np.ascontiguousarray(arr256, dtype=np.int8)
+            self._scales_256_cache = sc256
 
     @classmethod
     def load(cls, path: str | Path) -> "InputCache":
         """Reload a persisted InputCache from disk in milliseconds."""
         p = Path(path)
         npz_path = p if p.suffix == ".npz" else p.with_suffix(".npz")
-        meta_path = npz_path.with_suffix(".json")
-        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        meta = json.loads(npz_path.with_suffix(".json").read_text(encoding="utf-8"))
         npz = np.load(npz_path)
-
         cache = cls(
             store_256_int8=bool(meta.get("store_256_int8", "embs_256_i8" in npz)),
             model_id=str(meta.get("model_id", "")),
@@ -233,16 +256,5 @@ class InputCache:
         keys: list[str] = meta["keys"]
         cache._keys = list(keys)
         cache._key_to_idx = {k: i for i, k in enumerate(keys)}
-        cache.has_768 = "embs_768" in npz
-        if cache.has_768:
-            arr768 = npz["embs_768"].astype(np.float32)
-            cache._vecs_768 = [arr768[i] for i in range(len(keys))]
-            cache._mat_768_cache = np.ascontiguousarray(arr768, dtype=np.float32)
-        if "embs_256_i8" in npz:
-            arr256 = npz["embs_256_i8"].astype(np.int8)
-            sc256 = npz["scales_256"].astype(np.float32)
-            cache._vecs_256_i8 = [arr256[i] for i in range(len(keys))]
-            cache._scales_256 = [float(x) for x in sc256]
-            cache._mat_256_i8_cache = np.ascontiguousarray(arr256, dtype=np.int8)
-            cache._scales_256_cache = sc256
+        cache._populate_loaded_arrays(npz, len(keys))
         return cache

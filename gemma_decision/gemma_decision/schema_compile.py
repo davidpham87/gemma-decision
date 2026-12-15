@@ -14,7 +14,9 @@ from typing import TYPE_CHECKING, Any, Mapping, Sequence
 
 import numpy as np
 
-from ._math import EmbeddingDtype, MultimodalInput, PromptMode, normalize_l2
+from ._math import (
+    EmbeddingDtype, MultimodalInput, PromptMode, adapt_matrix, adapt_vector, normalize_l2,
+)
 from .asset_types import ExampleInput, ExampleRef
 from .assets import AssetCache, normalize_example_ref, option_content_key
 from .cache import InputCache
@@ -31,10 +33,20 @@ SchemaCache = AssetCache | SqliteAssetCache | InputCache
 CacheSpec = SchemaCache | str | Path | None
 
 
-def resolve_schema_cache(cache: CacheSpec, model_id: str = "") -> SchemaCache | None:
+def resolve_schema_cache(
+    cache: CacheSpec,
+    model_id: str = "",
+    embedding_dim: int | None = None,
+    embedding_dtype: EmbeddingDtype | None = None,
+) -> SchemaCache | None:
     """Resolve `'auto'` or a SQLite path into a pooled `SqliteAssetCache`."""
     if isinstance(cache, (str, Path)):
-        return open_managed_cache(cache, model_id=model_id)
+        eff_dim = 256 if embedding_dim is None else int(embedding_dim)
+        eff_dtype: EmbeddingDtype = "int8" if embedding_dtype is None else embedding_dtype
+        return open_managed_cache(
+            cache, model_id=model_id,
+            embedding_dim=eff_dim, embedding_dtype=eff_dtype,
+        )
     return cache
 
 
@@ -82,10 +94,10 @@ def new_compile_stats() -> dict[str, Any]:
 
 def _embed_option_input_cache(
     cache: InputCache, embedder: GemmaEmbedder | None, text: str, title: str,
-    dim: int = 768,
+    dim: int = 768, dtype: EmbeddingDtype = "float32",
 ) -> tuple[np.ndarray, bool]:
     key = option_content_key(text=text, title=title)
-    idx = cache._key_to_idx.get(key)
+    idx = cache.index_of(key)
     if idx is not None:
         return cache.get_matrix_by_indices([idx], dim=dim)[0], True
     if embedder is None:
@@ -94,7 +106,7 @@ def _embed_option_input_cache(
     if not cache.model_id:
         cache.model_id = embedder.model_id
     cache.put_vector(key, vec)
-    return _adapt_direct_vec(vec, dim), False
+    return _adapt_direct_vec(vec, dim, dtype), False
 
 
 def embed_option_cached(
@@ -102,17 +114,17 @@ def embed_option_cached(
     title: str, stats: dict[str, Any], dim: int = 768, dtype: EmbeddingDtype | None = None,
 ) -> np.ndarray:
     """Fetch or compute a zero-shot option vector, updating cache stats."""
-    t0 = time.perf_counter()
+    t0, eff_dt = time.perf_counter(), dtype or "float32"
     if isinstance(cache, SqliteAssetCache):
         vec, hit = cache.get_or_embed_option(embedder, text, title=title, dim=dim, dtype=dtype)
     elif isinstance(cache, AssetCache):
         vec, hit = cache.get_or_embed_option(embedder, text, title=title, dim=dim)
     elif isinstance(cache, InputCache):
-        vec, hit = _embed_option_input_cache(cache, embedder, text, title, dim=dim)
+        vec, hit = _embed_option_input_cache(cache, embedder, text, title, dim=dim, dtype=eff_dt)
     elif embedder is None:
         raise ValueError("Zero-shot question requires a GemmaEmbedder.")
     else:
-        vec, hit = _adapt_direct_vec(embedder.embed_option(text, title=title), dim), False
+        vec, hit = _adapt_direct_vec(embedder.embed_option(text, title=title), dim, eff_dt), False
     stats["embed_ms"] += (time.perf_counter() - t0) * 1000.0
     k = "option_hits" if hit else "option_misses"
     stats[k] = stats.get(k, 0) + 1
@@ -143,13 +155,10 @@ def _extract_direct_vec(item: ExampleInput) -> np.ndarray | None:
     return None
 
 
-def _adapt_direct_vec(vec: np.ndarray, dim: int) -> np.ndarray:
-    v = np.asarray(vec, dtype=np.float32).reshape(-1)
-    if v.size == dim:
-        return v
-    if v.size > dim:
-        return normalize_l2(v[:dim].copy())
-    raise ValueError(f"Direct embedding dim {v.size} < target dim {dim}.")
+def _adapt_direct_vec(
+    vec: np.ndarray, dim: int, dtype: EmbeddingDtype = "float32"
+) -> np.ndarray:
+    return adapt_vector(vec, dim, dtype)
 
 
 def _fetch_examples_matrix(
@@ -167,7 +176,9 @@ def _fetch_examples_matrix(
         return X, {**st, "unique_misses": st["misses"]}
     if embedder is None:
         raise ValueError("Example question requires an embedder or cache.")
-    return embedder.embed_batch(mm, mode=mode), {
+    eff_dt: EmbeddingDtype = dtype if dtype is not None else ("int8" if use_int8 else "float32")
+    raw_mat = embedder.embed_batch(mm, mode=mode)
+    return adapt_matrix(raw_mat, dim, eff_dt), {
         "hits": 0, "misses": len(items), "unique_misses": len(items),
     }
 
@@ -175,10 +186,11 @@ def _fetch_examples_matrix(
 def _merge_direct_and_fetched(
     n_total: int, direct: Sequence[tuple[int, np.ndarray]],
     fetch: Sequence[tuple[int, ExampleInput]], X_f: np.ndarray,
+    dtype: EmbeddingDtype = "float32",
 ) -> np.ndarray:
     out = np.empty((n_total, X_f.shape[1]), dtype=np.float32)
     for pos, vec in direct:
-        out[pos] = _adapt_direct_vec(vec, X_f.shape[1])
+        out[pos] = _adapt_direct_vec(vec, X_f.shape[1], dtype)
     for idx, (pos, _) in enumerate(fetch):
         out[pos] = X_f[idx]
     return out
@@ -190,20 +202,17 @@ def fetch_examples_with_stats(
     dtype: EmbeddingDtype | None = None,
 ) -> tuple[np.ndarray, dict[str, int]]:
     """Resolve direct embeddings + cached/embedded items into `[N, D]` + stats."""
+    eff_dt: EmbeddingDtype = dtype if dtype is not None else ("int8" if use_int8 else "float32")
     direct = [(i, v) for i, it in enumerate(items) if (v := _extract_direct_vec(it)) is not None]
     fetch = [(i, it) for i, it in enumerate(items) if _extract_direct_vec(it) is None]
     if not fetch:
-        mat = np.stack([_adapt_direct_vec(v, dim) for _, v in direct], axis=0) if direct else np.zeros((0, dim), np.float32)
-        return np.ascontiguousarray(mat, np.float32), {
-            "hits": 0, "misses": 0, "unique_misses": 0, "direct_embeddings": len(direct),
-        }
+        mat = np.stack([_adapt_direct_vec(v, dim, eff_dt) for _, v in direct], axis=0) if direct else np.zeros((0, dim), np.float32)
+        return np.ascontiguousarray(mat, np.float32), {"hits": 0, "misses": 0, "unique_misses": 0, "direct_embeddings": len(direct)}
     if not direct:
         X, st = _fetch_examples_matrix(embedder, cache, items, mode, dim, use_int8, dtype=dtype)
         return X, {**st, "direct_embeddings": 0}
     X_f, st = _fetch_examples_matrix(embedder, cache, [it for _, it in fetch], mode, dim, use_int8, dtype=dtype)
-    return _merge_direct_and_fetched(len(items), direct, fetch, X_f), {
-        **st, "direct_embeddings": len(direct),
-    }
+    return _merge_direct_and_fetched(len(items), direct, fetch, X_f, dtype=eff_dt), {**st, "direct_embeddings": len(direct)}
 
 
 def embed_examples_cached(

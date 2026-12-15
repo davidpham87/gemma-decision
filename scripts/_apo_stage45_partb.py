@@ -211,7 +211,7 @@ def run_s5_hybrid_cel(
     Xi_e, Xt_e, y_e = fetch_split_matrices(cache, splits["eval"], "cls")
     Xi_t, Xt_t, y_t = fetch_split_matrices(cache, splits["test"], "cls")
     sc_e, sc_t = _blended_scores_for_cel(sc, Xi_e, Xt_e, w_img), _blended_scores_for_cel(sc, Xi_t, Xt_t, w_img)
-    cels, p_cls, mismatches = _fit_and_verify_cels(sc_e, sc_t, y_e, y_t)
+    cels, p_cls, mismatches = _fit_and_verify_cels(sc_e, sc_t, y_e)
     pred_e, ev_ms = _predict_multiclass_cel(cels, p_cls, sc_e)
     acc_e, f1_e = compute_acc_macro_f1(y_e, pred_e)
     acc_t, f1_t = compute_acc_macro_f1(y_t, _predict_multiclass_cel(cels, p_cls, sc_t)[0])
@@ -227,7 +227,6 @@ def _fit_and_verify_cels(
     sc_e: dict[str, np.ndarray],
     sc_t: dict[str, np.ndarray],
     y_e: list[str],
-    y_t: list[str],
 ) -> tuple[dict[str, ParameterizedCEL], dict[str, dict[str, float]], int]:
     cels: dict[str, ParameterizedCEL] = {}
     params_by_cls: dict[str, dict[str, float]] = {}
@@ -299,15 +298,15 @@ def _bench_retrieval_n(
     for _ in range(n_passes):
         bc.get_rows_from_db_only(sub_keys, model_id="bench_440m")
     per_row_ms = ((time.perf_counter() - t0) * 1000.0) / n_passes
-    s768_ms, x768 = _time_slab_passes(bc, sub_ids, sub_lbl, 768, False, f"s768_{n_rows}", n_passes)
+    s768_ms, _ = _time_slab_passes(bc, sub_ids, sub_lbl, 768, False, f"s768_{n_rows}", n_passes)
     s256_ms, _ = _time_slab_passes(bc, sub_ids, sub_lbl, 256, True, f"s256_{n_rows}", n_passes)
     t0 = time.perf_counter()
     for _ in range(n_passes):
-        _ = x768.shape if x768 is not None else None
+        bc.get_or_embed_examples(None, sub_ids, mode="cls")
     return {
         "n": n_rows, "passes": n_passes, "per_row_sqlite_ms": round(per_row_ms, 3),
         "slab_768_fp32_ms": round(s768_ms, 3), "slab_256_int8_ms": round(s256_ms, 3),
-        "l1_ram_ms": round(((time.perf_counter() - t0) * 1000.0) / n_passes, 5),
+        "l1_ram_ms": round(((time.perf_counter() - t0) * 1000.0) / n_passes, 4),
         "slab_768_disk_kb": _slab_disk_kb(bc, "cls", 768, False), "slab_256_disk_kb": _slab_disk_kb(bc, "cls", 256, True),
     }
 

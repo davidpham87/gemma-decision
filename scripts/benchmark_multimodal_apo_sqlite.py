@@ -39,8 +39,6 @@ from scripts._apo_stage45_partb import (
     run_s5_hybrid_cel,
 )
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-
 
 def _print_summary(report: dict[str, Any]) -> None:
     s1 = report["stage1_cold_population"]

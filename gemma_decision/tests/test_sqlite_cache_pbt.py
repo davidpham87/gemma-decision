@@ -6,6 +6,7 @@ import hashlib
 from pathlib import Path
 import sys
 import tempfile
+import threading
 from typing import Sequence
 
 from hypothesis import given, settings, strategies as st
@@ -327,6 +328,102 @@ def test_default_256d_int8_cache_and_schema_autocompile(monkeypatch: pytest.Monk
         s = CompiledSchema.compile(q, embedder=emb, cache="auto")
         assert s.dim == 256 and s.W_cls.shape == (4, 256)
         clear_managed_cache_pool()
+
+
+def test_managed_cache_forwards_dim_and_evaluate_preserves_schema_dim() -> None:
+    """Managed cache honors compile dim=512, and schema_768.evaluate preserves 768d."""
+    clear_managed_cache_pool()
+    with tempfile.TemporaryDirectory() as tmp:
+        db, emb = Path(tmp) / "managed_dim.sqlite", _CountingFakeEmbedder("m-managed-dim")
+        q = {"bin": BinaryExamplesQuestion(["p1", "p2"], ["n1", "n2"], reg_grid=(0.01,)),
+             "ctr": ContrastQuestion("yes", "no")}
+        s512 = CompiledSchema.compile(q, embedder=emb, cache=db, dim=512)
+        assert s512.dim == 512 and s512.W_cls.shape == (2, 512)
+        s768 = CompiledSchema.compile(q, embedder=emb, cache=db, dim=768, dtype="float32")
+        assert s768.dim == 768 and s768.W_cls.shape == (2, 768)
+        res, _ = s768.evaluate(["p1", "n2"], cache=db, embedder=emb)
+        assert res.num_samples == 2 and s768._sliced_cache == {}
+        clear_managed_cache_pool()
+
+
+def test_mixed_spec_db_upgrades_and_never_downgrades() -> None:
+    """256d-int8 DB upgrades to 768d-fp32 cleanly; 256d-int8 never downgrades 768d-fp32."""
+    with tempfile.TemporaryDirectory() as tmp:
+        db, emb = Path(tmp) / "mixed.sqlite", _CountingFakeEmbedder("m-mixed")
+        with SqliteAssetCache(db, model_id=emb.model_id, embedding_dim=256, embedding_dtype="int8") as c256:
+            c256.get_or_embed_examples(emb, ["k1"])
+        with SqliteAssetCache(db, model_id=emb.model_id, embedding_dim=768, embedding_dtype="float32") as c768:
+            x768, st = c768.get_or_embed_examples(emb, ["k1"])
+            assert x768.shape == (1, 768) and st["misses"] == 1
+        with SqliteAssetCache(db, model_id=emb.model_id, embedding_dim=256, embedding_dtype="int8") as c256_b:
+            c256_b.get_or_embed_examples(emb, ["k1"])
+        with SqliteAssetCache(db, model_id=emb.model_id, embedding_dim=768, embedding_dtype="float32") as c768_b:
+            got, st_b = c768_b.get_or_embed_examples(None, ["k1"])
+            assert st_b["l2_hits"] == 1
+            np.testing.assert_allclose(got, x768, atol=0.0)
+
+
+def test_uncached_compile_honors_dim_and_dtype() -> None:
+    """cache=None with dim=256 adapts both BinaryExamplesQuestion and ContrastQuestion."""
+    emb = _CountingFakeEmbedder("m-uncached-dim")
+    v768 = normalize_l2(np.random.default_rng(11).standard_normal(768).astype(np.float32))
+    q = {"bin": BinaryExamplesQuestion(["p1", v768], ["n1", "n2"], reg_grid=(0.01,)),
+         "ctr": ContrastQuestion("yes", "no")}
+    s = CompiledSchema.compile(q, embedder=emb, cache=None, dim=256, dtype="int8")
+    assert s.dim == 256 and s.W_cls.shape == (2, 256)
+
+
+class _FailingMidBatchEmbedder(_CountingFakeEmbedder):
+    def embed_item(self, item: MultimodalInput, mode: str = "cls") -> np.ndarray:
+        if item.text == "boom":
+            raise RuntimeError("mid-batch failure")
+        return super().embed_item(item, mode=mode)
+
+
+def _run_prune_race(c: SqliteAssetCache) -> list[Exception]:
+    errs: list[Exception] = []
+    def _reader() -> None:
+        try:
+            for _ in range(30):
+                c.get_or_embed_examples(None, [f"item_{i}" for i in range(4)])
+        except Exception as exc:
+            errs.append(exc)
+    t1 = threading.Thread(target=_reader)
+    t2 = threading.Thread(target=lambda: [c.prune_lru(4) for _ in range(30)])
+    t1.start()
+    t2.start()
+    t1.join()
+    t2.join()
+    return errs
+
+
+def test_concurrency_prune_race_and_atomic_commit_misses() -> None:
+    """Concurrent get_or_embed vs prune_lru never raises KeyError; mid-batch fail leaves 0 ghosts."""
+    emb = _FailingMidBatchEmbedder("m-race")
+    with SqliteAssetCache(":memory:", model_id=emb.model_id, embedding_dim=256, embedding_dtype="int8") as c:
+        c.get_or_embed_examples(emb, [f"item_{i}" for i in range(8)])
+        assert not _run_prune_race(c)
+        with pytest.raises(RuntimeError, match="mid-batch failure"):
+            c.get_or_embed_examples(emb, ["ok_new", "boom"])
+        assert c.stats()["l1_entries"] == 0 and c.stats()["embeddings"] == 4
+
+
+def test_reregister_cleans_sig_to_id_and_matches_reopened_sqlite() -> None:
+    """Re-registering id='hero' v1->v2 cleans _sig_to_id and matches reopened DB."""
+    with tempfile.TemporaryDirectory() as tmp:
+        db = Path(tmp) / "rereg.sqlite"
+        img = Path(tmp) / "a.png"
+        img.write_bytes(b"fake-png-bytes")
+        with SqliteAssetCache(db, model_id="m-rereg") as c1:
+            c1.register(id="hero", description="v1", path=img)
+            c1.register(id="hero", description="v2")
+            assert ("v1", c1._by_id["hero"].bytes_sha256) not in c1._sig_to_id
+            a_res, _ = c1.resolve_example("v1")
+            assert a_res.id != "hero" and c1.get("hero").description == "v2"
+            live_hero = c1.get("hero")
+        with SqliteAssetCache(db, model_id="m-rereg") as c2:
+            assert c2.get("hero") == live_hero
+
 
 
 

@@ -5,6 +5,7 @@ Zero MediaPipe imports. Every function is <=20 lines for clean auditing.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 import hashlib
 import json
 import os
@@ -19,6 +20,7 @@ from ._math import (
     compress_mrl,
     decode_embedding,
     dequantize_int8,
+    dtype_precision_rank,
     encode_embedding,
 )
 from .asset_types import MediaAsset
@@ -128,11 +130,11 @@ _UPSERT_ASSET_SQL = (
     "INSERT INTO assets (id, description, bytes_sha256, path, mtime_ns, size_bytes, last_used_at) "
     "VALUES (?, ?, ?, ?, ?, ?, ?) "
     "ON CONFLICT(id) DO UPDATE SET "
-    "description=COALESCE(excluded.description, assets.description), "
-    "bytes_sha256=COALESCE(excluded.bytes_sha256, assets.bytes_sha256), "
-    "path=COALESCE(excluded.path, assets.path), "
-    "mtime_ns=COALESCE(excluded.mtime_ns, assets.mtime_ns), "
-    "size_bytes=COALESCE(excluded.size_bytes, assets.size_bytes), "
+    "description=excluded.description, "
+    "bytes_sha256=excluded.bytes_sha256, "
+    "path=excluded.path, "
+    "mtime_ns=excluded.mtime_ns, "
+    "size_bytes=excluded.size_bytes, "
     "last_used_at=excluded.last_used_at"
 )
 
@@ -141,29 +143,47 @@ _UPSERT_EMB_SQL = (
     "scale_256, stored_dim, stored_dtype, vec_blob, scale_main, created_at, last_used_at) "
     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
     "ON CONFLICT(model_id, content_key) DO UPDATE SET "
+    "mode=excluded.mode, "
     "vec_768=excluded.vec_768, vec_256_i8=excluded.vec_256_i8, "
     "scale_256=excluded.scale_256, stored_dim=excluded.stored_dim, "
     "stored_dtype=excluded.stored_dtype, vec_blob=excluded.vec_blob, "
-    "scale_main=excluded.scale_main, last_used_at=excluded.last_used_at"
+    "scale_main=excluded.scale_main, last_used_at=excluded.last_used_at "
+    "WHERE excluded.stored_dim > embeddings.stored_dim "
+    "OR (excluded.stored_dim = embeddings.stored_dim "
+    "AND (CASE excluded.stored_dtype WHEN 'float32' THEN 3 WHEN 'float16' THEN 2 ELSE 1 END) "
+    ">= (CASE embeddings.stored_dtype WHEN 'float32' THEN 3 WHEN 'float16' THEN 2 ELSE 1 END))"
 )
 
-L1Entry = tuple[int, EmbeddingDtype, bytes, float | None, np.ndarray | None, float]
+
+@dataclass(frozen=True)
+class StoredEmbedding:
+    """Decoded L1/L2 embedding entry with storage metadata."""
+
+    stored_dim: int
+    stored_dtype: EmbeddingDtype
+    blob: bytes
+    scale_main: float | None
+    vec_256_i8: np.ndarray | None
+    scale_256: float
 
 
 def prepare_embedding_entry(
     vec: np.ndarray, embedding_dim: int, embedding_dtype: EmbeddingDtype,
     store_256_int8: bool,
-) -> tuple[L1Entry, tuple[Any, ...]]:
-    """Encode vector per zero-double-storage rule into L1 entry and SQL row tuple."""
+) -> tuple[StoredEmbedding, tuple[Any, ...]]:
+    """Encode vector per zero-double-storage rule into StoredEmbedding and SQL row."""
     if embedding_dim == 768 and embedding_dtype == "float32":
         v768 = np.ascontiguousarray(vec, dtype=np.float32).reshape(-1)
+        if v768.size != 768:
+            raise ValueError(f"Expected 768d vector, got {v768.size}.")
         b768 = v768.tobytes()
         q256, sc256 = compress_mrl(v768, dim=256, quantize_int8=True) if store_256_int8 else (None, None)
         sc_f = float(sc256[0]) if sc256 is not None else None
-        l1: L1Entry = (768, "float32", b768, None, np.ascontiguousarray(q256, np.int8) if q256 is not None else None, sc_f or 0.0)
+        q_arr = np.ascontiguousarray(q256, np.int8) if q256 is not None else None
+        l1 = StoredEmbedding(768, "float32", b768, None, q_arr, sc_f or 0.0)
         return l1, (b768, q256, sc_f, 768, "float32", None, None)
     blob, sc = encode_embedding(vec, embedding_dim, embedding_dtype)
-    l1 = (embedding_dim, embedding_dtype, blob, sc, None, 0.0)
+    l1 = StoredEmbedding(embedding_dim, embedding_dtype, blob, sc, None, 0.0)
     return l1, (b"", None, None, embedding_dim, embedding_dtype, blob, sc)
 
 
@@ -191,20 +211,20 @@ def fetch_blob(conn: sqlite3.Connection, sha: str) -> bytes | None:
     return bytes(row[0]) if row is not None else None
 
 
-def _decode_row(row: tuple[Any, ...]) -> L1Entry:
+def _decode_row(row: tuple[Any, ...]) -> StoredEmbedding:
     q256 = np.frombuffer(row[2], dtype=np.int8).copy() if row[2] is not None else None
     sc256 = float(row[3]) if row[3] is not None else 0.0
     s_dim, s_dtype = int(row[4]), str(row[5])
     main_blob = bytes(row[6]) if row[6] is not None else bytes(row[1])
     sc_main = float(row[7]) if row[7] is not None else None
-    return s_dim, s_dtype, main_blob, sc_main, q256, sc256  # type: ignore[return-value]
+    return StoredEmbedding(s_dim, s_dtype, main_blob, sc_main, q256, sc256)  # type: ignore[arg-type]
 
 
 def fetch_embeddings_batch(
     conn: sqlite3.Connection, model_id: str, keys: Sequence[str]
-) -> dict[str, L1Entry]:
+) -> dict[str, StoredEmbedding]:
     """Batch-select embedding vectors by `(model_id, content_key)` in chunks."""
-    out: dict[str, L1Entry] = {}
+    out: dict[str, StoredEmbedding] = {}
     unique = list(dict.fromkeys(keys))
     for i in range(0, len(unique), 400):
         chunk = unique[i : i + 400]
@@ -235,16 +255,19 @@ def upsert_embeddings_batch(
 
 
 def decode_vector_matrix(
-    entries: Sequence[L1Entry], dim: int, dtype: EmbeddingDtype = "float32",
+    entries: Sequence[StoredEmbedding], dim: int, dtype: EmbeddingDtype = "float32",
 ) -> np.ndarray:
     """Materialize contiguous `[N, dim]` float32 matrix from cached entries."""
     if not entries:
         return np.zeros((0, dim), dtype=np.float32)
-    if dim == 256 and dtype == "int8" and all(e[4] is not None for e in entries):
-        q = np.stack([e[4] for e in entries if e[4] is not None], axis=0)
-        sc = np.asarray([e[5] for e in entries], dtype=np.float32)
+    if dim == 256 and dtype == "int8" and all(e.vec_256_i8 is not None for e in entries):
+        q = np.stack([e.vec_256_i8 for e in entries if e.vec_256_i8 is not None], axis=0)
+        sc = np.asarray([e.scale_256 for e in entries], dtype=np.float32)
         return np.ascontiguousarray(dequantize_int8(q, sc), dtype=np.float32)
-    vecs = [decode_embedding(e[2], e[0], e[1], e[3], dim, dtype) for e in entries]
+    vecs = [
+        decode_embedding(e.blob, e.stored_dim, e.stored_dtype, e.scale_main, dim, dtype)
+        for e in entries
+    ]
     return np.ascontiguousarray(np.stack(vecs, axis=0), dtype=np.float32)
 
 
@@ -299,7 +322,7 @@ def write_slab(
 
 
 def encode_slab_data(
-    entries: Sequence[L1Entry], mat: np.ndarray, dim: int, dtype: EmbeddingDtype
+    entries: Sequence[StoredEmbedding], mat: np.ndarray, dim: int, dtype: EmbeddingDtype
 ) -> tuple[np.ndarray, np.ndarray | None]:
     """Encode slab matrix as float32, float16, or lossless-passthrough int8."""
     if dtype == "float16":
@@ -308,10 +331,12 @@ def encode_slab_data(
         return mat, None
     if not entries:
         return np.zeros((0, dim), dtype=np.int8), np.zeros((0,), dtype=np.float32)
-    if dim == 256 and all(e[4] is not None for e in entries):
-        return np.stack([e[4] for e in entries if e[4] is not None], axis=0), np.asarray([e[5] for e in entries], np.float32)
-    if all(e[0] == dim and e[1] == "int8" for e in entries):
-        return np.stack([np.frombuffer(e[2], dtype=np.int8) for e in entries], axis=0), np.asarray([e[3] or 0.0 for e in entries], np.float32)
+    if dim == 256 and all(e.vec_256_i8 is not None for e in entries):
+        q = np.stack([e.vec_256_i8 for e in entries if e.vec_256_i8 is not None], axis=0)
+        return q, np.asarray([e.scale_256 for e in entries], np.float32)
+    if all(e.stored_dim == dim and e.stored_dtype == "int8" for e in entries):
+        q = np.stack([np.frombuffer(e.blob, dtype=np.int8) for e in entries], axis=0)
+        return q, np.asarray([e.scale_main or 0.0 for e in entries], np.float32)
     scales = np.maximum(np.max(np.abs(mat), axis=1) / 127.0, 1e-8).astype(np.float32)
     return np.ascontiguousarray(np.clip(np.round(mat / scales[:, None]), -127, 127), np.int8), scales
 
@@ -358,20 +383,53 @@ def fetch_export_rows(
 
 
 def populate_input_cache_from_rows(
-    ic: Any, rows: Sequence[tuple[str, int, EmbeddingDtype, bytes, float | None]],
-) -> None:
-    """Populate `InputCache` in 768d or compact 256d-int8 mode without assuming 768d."""
+    ic_cls: type[Any],
+    rows: Sequence[tuple[str, int, EmbeddingDtype, bytes, float | None]],
+    store_256_int8: bool = True,
+    model_id: str = "",
+) -> Any:
+    """Build `InputCache` in 768d or compact 256d-int8 mode via public APIs."""
     if rows and all(sd == 256 and sdt == "int8" for _, sd, sdt, _, _ in rows):
-        ic.has_768, ic.store_256_int8 = False, True
-        for idx, (k, _, _, blob, sm) in enumerate(rows):
-            ic._key_to_idx[k] = idx
-            ic._keys.append(k)
-            ic._vecs_256_i8.append(np.frombuffer(blob, dtype=np.int8).copy())
-            ic._scales_256.append(float(sm or 0.0))
-        ic._invalidate_arrays()
-        return
-    if any(sd < 256 for _, sd, _, _, _ in rows):
-        ic.store_256_int8 = False
-    batch = [(k, decode_embedding(blob, sd, sdt, sm, sd, "float32")) for k, sd, sdt, blob, sm in rows]
+        keys = [k for k, _, _, _, _ in rows]
+        vecs = [np.frombuffer(blob, dtype=np.int8).copy() for _, _, _, blob, _ in rows]
+        scales = [float(sm or 0.0) for _, _, _, _, sm in rows]
+        return ic_cls.from_compact_256_int8(keys, vecs, scales, model_id=model_id)
+    bad = [sd for _, sd, _, _, _ in rows if sd != 768]
+    if bad:
+        raise ValueError(f"InputCache export requires 768d or 256d-int8 rows; got stored_dim={bad[0]}.")
+    ic = ic_cls(store_256_int8=store_256_int8, model_id=model_id)
+    batch = [(k, decode_embedding(blob, sd, sdt, sm, 768, "float32")) for k, sd, sdt, blob, sm in rows]
     ic.put_vectors_batch(batch)
+    return ic
+
+
+def entry_satisfies(
+    entry: StoredEmbedding, req_dim: int, req_dtype: EmbeddingDtype, has_embedder: bool,
+) -> bool:
+    """Return True if stored entry meets requested dim/precision; raise if embedder absent."""
+    if entry.stored_dim < req_dim:
+        if not has_embedder:
+            raise ValueError(f"Requested dim {req_dim} > stored dim {entry.stored_dim}")
+        return False
+    if has_embedder and dtype_precision_rank(entry.stored_dtype) < dtype_precision_rank(req_dtype):
+        return False
+    return True
+
+
+def entry_is_better_or_equal(new: StoredEmbedding, old: StoredEmbedding | None) -> bool:
+    """Return True if `new` has higher dim or >= precision rank than `old`."""
+    if old is None:
+        return True
+    if new.stored_dim != old.stored_dim:
+        return new.stored_dim > old.stored_dim
+    return dtype_precision_rank(new.stored_dtype) >= dtype_precision_rank(old.stored_dtype)
+
+
+def max_store_spec(
+    base_dim: int, base_dtype: EmbeddingDtype, req_dim: int, req_dtype: EmbeddingDtype,
+) -> tuple[int, EmbeddingDtype]:
+    """Return the higher dim and precision between cache default and caller request."""
+    dim = max(base_dim, req_dim)
+    dtype = req_dtype if dtype_precision_rank(req_dtype) > dtype_precision_rank(base_dtype) else base_dtype
+    return dim, dtype
 

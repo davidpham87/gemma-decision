@@ -24,11 +24,20 @@ TASK_PREFIXES: dict[PromptMode, str] = {
 }
 
 
+DTYPE_PRECISION_RANK: dict[str, int] = {"int8": 1, "float16": 2, "float32": 3}
+
+
 def validate_embedding_dtype(dtype: str) -> EmbeddingDtype:
     """Validate embedding storage/eval dtype against supported codecs."""
     if dtype not in VALID_EMBEDDING_DTYPES:
         raise ValueError(f"Unsupported embedding_dtype={dtype!r}; expected {VALID_EMBEDDING_DTYPES}.")
     return dtype  # type: ignore[return-value]
+
+
+def dtype_precision_rank(dtype: str) -> int:
+    """Return monotonic precision rank (int8=1 < float16=2 < float32=3)."""
+    validate_embedding_dtype(dtype)
+    return DTYPE_PRECISION_RANK[dtype]
 
 
 @dataclass(frozen=True)
@@ -139,3 +148,32 @@ def decode_embedding(
         sc = max(float(np.max(np.abs(v))) / 127.0, 1e-8)
         v = np.clip(np.round(v / sc), -127, 127).astype(np.int8).astype(np.float32) * sc
     return np.ascontiguousarray(v, dtype=np.float32)
+
+
+def adapt_vector(
+    vec: np.ndarray, dim: int, dtype: EmbeddingDtype = "float32"
+) -> np.ndarray:
+    """MRL-truncate/normalize `vec` to `dim` and apply `dtype` quantization."""
+    validate_embedding_dtype(dtype)
+    v = np.asarray(vec, dtype=np.float32).reshape(-1)
+    if v.size < dim:
+        raise ValueError(f"Embedding dim {v.size} < target dim {dim}.")
+    if v.size > dim:
+        v = normalize_l2(v[:dim].copy())
+    if dtype == "float16":
+        return np.ascontiguousarray(v.astype(np.float16), dtype=np.float32)
+    if dtype == "int8":
+        sc = max(float(np.max(np.abs(v))) / 127.0, 1e-8)
+        q = np.clip(np.round(v / sc), -127, 127).astype(np.int8)
+        return np.ascontiguousarray(q.astype(np.float32) * sc, dtype=np.float32)
+    return np.ascontiguousarray(v, dtype=np.float32)
+
+
+def adapt_matrix(
+    mat: np.ndarray, dim: int, dtype: EmbeddingDtype = "float32"
+) -> np.ndarray:
+    """Adapt `[N, D]` float32 matrix to `(dim, dtype)` via MRL + quantization."""
+    if mat.shape[0] == 0:
+        return np.zeros((0, dim), dtype=np.float32)
+    rows = [adapt_vector(row, dim, dtype) for row in mat]
+    return np.ascontiguousarray(np.stack(rows, axis=0), dtype=np.float32)
