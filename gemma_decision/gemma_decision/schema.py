@@ -161,28 +161,93 @@ def _pack_question_specs(
     return slots, Wc, bc, Wq, bq, d
 
 
+def _to_2d_embeddings(arr: np.ndarray | None, label: str) -> np.ndarray | None:
+    if arr is None:
+        return None
+    a = np.asarray(arr, dtype=np.float32)
+    if a.ndim == 1:
+        a = a[None, :]
+    elif a.ndim != 2:
+        raise ValueError(f"{label} must be 1D or 2D, got shape {a.shape}")
+    return np.ascontiguousarray(a, dtype=np.float32)
+
+
+def _score_choice_or_score(
+    s: _QuestionSlot, z: np.ndarray, probs: dict[str, np.ndarray],
+    selected: dict[str, Any], scores_for_cel: dict[str, np.ndarray],
+) -> None:
+    pk = _softmax_2d(z)
+    probs[s.name] = pk
+    if s.kind == "choice":
+        selected[s.name] = [s.class_names[int(j)] for j in np.argmax(pk, axis=1)]
+        for j, cname in enumerate(s.class_names):
+            scores_for_cel[f"{s.name}_{cname}"] = pk[:, j]
+        return
+    exp_score = pk @ np.linspace(0.0, 1.0, pk.shape[1], dtype=np.float32)
+    selected[s.name], scores_for_cel[s.name] = exp_score, exp_score
+
+
+def _score_slot(
+    s: _QuestionSlot, z: np.ndarray, probs: dict[str, np.ndarray],
+    selected: dict[str, Any], scores_for_cel: dict[str, np.ndarray],
+) -> None:
+    if s.kind == "binary_sigmoid":
+        p = _sigmoid(z[:, 0])
+        probs[s.name], selected[s.name], scores_for_cel[s.name] = p, p >= s.threshold, p
+    elif s.kind == "binary_softmax":
+        p2 = _softmax_2d(z)
+        idx = s.class_names.index("true") if "true" in s.class_names else (1 if p2.shape[1] > 1 else 0)
+        pt = p2[:, idx]
+        probs[s.name], selected[s.name], scores_for_cel[s.name] = pt, pt >= s.threshold, pt
+    else:
+        _score_choice_or_score(s, z, probs, selected, scores_for_cel)
+
+
+def _slice_renorm_weights(
+    slots: Sequence[_QuestionSlot], W_cls: np.ndarray, W_qa: np.ndarray, target_dim: int
+) -> tuple[np.ndarray, np.ndarray]:
+    W_cls_d = W_cls[:, :target_dim].copy()
+    W_qa_d = W_qa[:, :target_dim].copy()
+    for s in slots:
+        if not s.is_zeroshot:
+            continue
+        mat = W_cls_d if s.prompt_mode == "cls" else W_qa_d
+        blk = mat[s.row_start : s.row_end]
+        scale = 2.0 if s.kind == "binary_sigmoid" else 1.0
+        mat[s.row_start : s.row_end] = scale * normalize_l2(blk)
+    return (_readonly(W_cls_d.T), _readonly(W_qa_d.T))
+
+
+def _slot_to_dict(s: _QuestionSlot) -> dict[str, Any]:
+    return {
+        "name": s.name, "kind": s.kind, "prompt_mode": s.prompt_mode,
+        "row_start": s.row_start, "row_end": s.row_end,
+        "class_names": list(s.class_names), "temperature": s.temperature,
+        "threshold": s.threshold, "is_zeroshot": s.is_zeroshot,
+    }
+
+
+def _dict_to_slot(d: Mapping[str, Any]) -> _QuestionSlot:
+    return _QuestionSlot(
+        name=d["name"], kind=d["kind"], prompt_mode=d["prompt_mode"],
+        row_start=int(d["row_start"]), row_end=int(d["row_end"]),
+        class_names=tuple(d["class_names"]), temperature=float(d["temperature"]),
+        threshold=float(d["threshold"]), is_zeroshot=bool(d["is_zeroshot"]),
+    )
+
+
 class CompiledSchema:
     """Packed, immutable, disk-cacheable schema scored via OpenBLAS NumPy matrix multiplication."""
 
     def __init__(
-        self,
-        slots: Sequence[_QuestionSlot],
-        W_cls: np.ndarray,
-        b_cls: np.ndarray,
-        W_qa: np.ndarray,
-        b_qa: np.ndarray,
-        dim: int = 768,
-        model_id: str = "",
+        self, slots: Sequence[_QuestionSlot], W_cls: np.ndarray, b_cls: np.ndarray,
+        W_qa: np.ndarray, b_qa: np.ndarray, dim: int = 768, model_id: str = "",
     ) -> None:
         self._slots: tuple[_QuestionSlot, ...] = tuple(slots)
-        self.W_cls = _readonly(W_cls)
-        self.b_cls = _readonly(b_cls)
-        self.W_qa = _readonly(W_qa)
-        self.b_qa = _readonly(b_qa)
-        self.W_cls_T = _readonly(self.W_cls.T)
-        self.W_qa_T = _readonly(self.W_qa.T)
-        self.dim = dim
-        self.model_id = model_id
+        self.W_cls, self.b_cls = _readonly(W_cls), _readonly(b_cls)
+        self.W_qa, self.b_qa = _readonly(W_qa), _readonly(b_qa)
+        self.W_cls_T, self.W_qa_T = _readonly(self.W_cls.T), _readonly(self.W_qa.T)
+        self.dim, self.model_id = dim, model_id
         self._sliced_lock = threading.Lock()
         self._sliced_cache: dict[int, tuple[np.ndarray, np.ndarray]] = {}
 
@@ -240,102 +305,39 @@ class CompiledSchema:
                 return self._sliced_cache[target_dim]
             if target_dim > self.dim:
                 raise ValueError(f"Input dim {target_dim} exceeds compiled schema dim {self.dim}")
-
-            W_cls_d = self.W_cls[:, :target_dim].copy()
-            W_qa_d = self.W_qa[:, :target_dim].copy()
-            for s in self._slots:
-                if not s.is_zeroshot:
-                    continue
-                mat = W_cls_d if s.prompt_mode == "cls" else W_qa_d
-                blk = mat[s.row_start : s.row_end]
-                scale = 2.0 if s.kind == "binary_sigmoid" else 1.0
-                mat[s.row_start : s.row_end] = scale * normalize_l2(blk)
-
-            pair = (_readonly(W_cls_d.T), _readonly(W_qa_d.T))
+            pair = _slice_renorm_weights(self._slots, self.W_cls, self.W_qa, target_dim)
             self._sliced_cache[target_dim] = pair
             return pair
 
-    def evaluate_embeddings(
-        self,
-        X_cls: np.ndarray | None = None,
-        X_qa: np.ndarray | None = None,
-    ) -> BatchDecisionResult:
-        """Ultra-fast OpenBLAS NumPy matmul inference over precomputed `[N, D]` embeddings."""
+    def _prepare_eval_matrices(
+        self, X_cls: np.ndarray | None, X_qa: np.ndarray | None,
+    ) -> tuple[np.ndarray | None, np.ndarray | None, int, int]:
         if self.needs_cls and X_cls is None:
             raise ValueError("Schema contains `cls`-mode questions; pass `X_cls`.")
         if self.needs_qa and X_qa is None:
             raise ValueError("Schema contains `qa`-mode questions; pass `X_qa`.")
-
-        # Validate shapes independently so mismatched 1D/2D inputs never silently broadcast
-        def _to_2d(arr: np.ndarray | None, label: str) -> np.ndarray | None:
-            if arr is None:
-                return None
-            a = np.asarray(arr, dtype=np.float32)
-            if a.ndim == 1:
-                a = a[None, :]
-            elif a.ndim != 2:
-                raise ValueError(f"{label} must be 1D or 2D, got shape {a.shape}")
-            return np.ascontiguousarray(a, dtype=np.float32)
-
-        Xc = _to_2d(X_cls, "X_cls")
-        Xq = _to_2d(X_qa, "X_qa")
+        Xc, Xq = _to_2d_embeddings(X_cls, "X_cls"), _to_2d_embeddings(X_qa, "X_qa")
         if Xc is not None and Xq is not None and Xc.shape != Xq.shape:
             raise ValueError(f"Shape mismatch: X_cls={Xc.shape} vs X_qa={Xq.shape}")
+        ref = Xc if Xc is not None else Xq
+        assert ref is not None
+        return Xc, Xq, ref.shape[0], ref.shape[1]
 
-        ref_arr = Xc if Xc is not None else Xq
-        assert ref_arr is not None
-        N, D = ref_arr.shape
-        W_cls_T, W_qa_T = self._get_transposed_weights(D)
-
+    def evaluate_embeddings(
+        self, X_cls: np.ndarray | None = None, X_qa: np.ndarray | None = None,
+    ) -> BatchDecisionResult:
+        """Ultra-fast OpenBLAS NumPy matmul inference over precomputed `[N, D]` embeddings."""
+        Xc, Xq, n_samples, dim = self._prepare_eval_matrices(X_cls, X_qa)
+        W_cls_T, W_qa_T = self._get_transposed_weights(dim)
         L_cls = (Xc @ W_cls_T + self.b_cls) if (self.needs_cls and Xc is not None) else None
         L_qa = (Xq @ W_qa_T + self.b_qa) if (self.needs_qa and Xq is not None) else None
-
-        probs: dict[str, np.ndarray] = {}
-        selected: dict[str, Any] = {}
-        scores_for_cel: dict[str, np.ndarray] = {}
-        kinds: dict[str, str] = {}
-
+        probs, selected, scores_for_cel, kinds = {}, {}, {}, {}
         for s in self._slots:
             L = L_cls if s.prompt_mode == "cls" else L_qa
             assert L is not None
-            z = L[:, s.row_start : s.row_end] / s.temperature
             kinds[s.name] = s.kind
-
-            if s.kind == "binary_sigmoid":
-                p = _sigmoid(z[:, 0])
-                probs[s.name] = p
-                selected[s.name] = p >= s.threshold
-                scores_for_cel[s.name] = p
-            elif s.kind == "binary_softmax":
-                p2 = _softmax_2d(z)
-                true_idx = s.class_names.index("true") if "true" in s.class_names else (1 if p2.shape[1] > 1 else 0)
-                p_true = p2[:, true_idx]
-                probs[s.name] = p_true
-                selected[s.name] = p_true >= s.threshold
-                scores_for_cel[s.name] = p_true
-            elif s.kind == "choice":
-                pk = _softmax_2d(z)
-                arg = np.argmax(pk, axis=1)
-                probs[s.name] = pk
-                selected[s.name] = [s.class_names[int(j)] for j in arg]
-                for j, cname in enumerate(s.class_names):
-                    scores_for_cel[f"{s.name}_{cname}"] = pk[:, j]
-            elif s.kind == "score":
-                pk = _softmax_2d(z)
-                k = pk.shape[1]
-                weights = np.linspace(0.0, 1.0, k, dtype=np.float32)
-                exp_score = pk @ weights
-                probs[s.name] = pk
-                selected[s.name] = exp_score
-                scores_for_cel[s.name] = exp_score
-
-        return BatchDecisionResult(
-            num_samples=N,
-            probs=probs,
-            selected=selected,
-            scores_for_cel=scores_for_cel,
-            kinds=kinds,
-        )
+            _score_slot(s, L[:, s.row_start : s.row_end] / s.temperature, probs, selected, scores_for_cel)
+        return BatchDecisionResult(n_samples, probs, selected, scores_for_cel, kinds)
 
     def evaluate(
         self, items: Sequence[ExampleInput], cache: CacheSpec,
@@ -360,30 +362,13 @@ class CompiledSchema:
         """Atomically persist compiled schema matrices & manifest to `<path>.npz` + `<path>.json`."""
         p = Path(path)
         npz_path = p if p.suffix == ".npz" else p.with_suffix(".npz")
-        meta_path = npz_path.with_suffix(".json")
         npz_path.parent.mkdir(parents=True, exist_ok=True)
-
         _atomic_savez(npz_path, W_cls=self.W_cls, b_cls=self.b_cls, W_qa=self.W_qa, b_qa=self.b_qa)
         manifest = {
-            "version": 1,
-            "dim": self.dim,
-            "model_id": self.model_id,
-            "slots": [
-                {
-                    "name": s.name,
-                    "kind": s.kind,
-                    "prompt_mode": s.prompt_mode,
-                    "row_start": s.row_start,
-                    "row_end": s.row_end,
-                    "class_names": list(s.class_names),
-                    "temperature": s.temperature,
-                    "threshold": s.threshold,
-                    "is_zeroshot": s.is_zeroshot,
-                }
-                for s in self._slots
-            ],
+            "version": 1, "dim": self.dim, "model_id": self.model_id,
+            "slots": [_slot_to_dict(s) for s in self._slots],
         }
-        _atomic_write_text(meta_path, json.dumps(manifest, indent=2))
+        _atomic_write_text(npz_path.with_suffix(".json"), json.dumps(manifest, indent=2))
         return npz_path
 
     @classmethod
@@ -391,30 +376,11 @@ class CompiledSchema:
         """Reload a compiled schema from disk in <1 ms (zero MediaPipe imports)."""
         p = Path(path)
         npz_path = p if p.suffix == ".npz" else p.with_suffix(".npz")
-        meta_path = npz_path.with_suffix(".json")
-        manifest = json.loads(meta_path.read_text(encoding="utf-8"))
+        manifest = json.loads(npz_path.with_suffix(".json").read_text(encoding="utf-8"))
         npz = np.load(npz_path)
-
-        slots = [
-            _QuestionSlot(
-                name=d["name"],
-                kind=d["kind"],
-                prompt_mode=d["prompt_mode"],
-                row_start=int(d["row_start"]),
-                row_end=int(d["row_end"]),
-                class_names=tuple(d["class_names"]),
-                temperature=float(d["temperature"]),
-                threshold=float(d["threshold"]),
-                is_zeroshot=bool(d["is_zeroshot"]),
-            )
-            for d in manifest["slots"]
-        ]
+        slots = [_dict_to_slot(d) for d in manifest["slots"]]
         return cls(
-            slots=slots,
-            W_cls=npz["W_cls"],
-            b_cls=npz["b_cls"],
-            W_qa=npz["W_qa"],
-            b_qa=npz["b_qa"],
-            dim=int(manifest["dim"]),
-            model_id=str(manifest.get("model_id", "")),
+            slots=slots, W_cls=npz["W_cls"], b_cls=npz["b_cls"],
+            W_qa=npz["W_qa"], b_qa=npz["b_qa"],
+            dim=int(manifest["dim"]), model_id=str(manifest.get("model_id", "")),
         )

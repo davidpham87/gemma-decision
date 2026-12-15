@@ -81,35 +81,36 @@ def new_compile_stats() -> dict[str, Any]:
 
 
 def _embed_option_input_cache(
-    cache: InputCache, embedder: GemmaEmbedder | None, text: str, title: str
+    cache: InputCache, embedder: GemmaEmbedder | None, text: str, title: str,
+    dim: int = 768,
 ) -> tuple[np.ndarray, bool]:
     key = option_content_key(text=text, title=title)
     idx = cache._key_to_idx.get(key)
     if idx is not None:
-        return cache.get_matrix_by_indices([idx], dim=768)[0], True
+        return cache.get_matrix_by_indices([idx], dim=dim)[0], True
     if embedder is None:
         raise KeyError(f"Option cache miss for {text!r} with no embedder.")
     vec = embedder.embed_option(text, title=title)
     if not cache.model_id:
         cache.model_id = embedder.model_id
     cache.put_vector(key, vec)
-    return vec, False
+    return _adapt_direct_vec(vec, dim), False
 
 
 def embed_option_cached(
     embedder: GemmaEmbedder | None, cache: SchemaCache | None,
-    text: str, title: str, stats: dict[str, Any],
+    text: str, title: str, stats: dict[str, Any], dim: int = 768,
 ) -> np.ndarray:
     """Fetch or compute a zero-shot option vector, updating cache stats."""
     t0 = time.perf_counter()
     if isinstance(cache, (AssetCache, SqliteAssetCache)):
-        vec, hit = cache.get_or_embed_option(embedder, text, title=title)
+        vec, hit = cache.get_or_embed_option(embedder, text, title=title, dim=dim)
     elif isinstance(cache, InputCache):
-        vec, hit = _embed_option_input_cache(cache, embedder, text, title)
+        vec, hit = _embed_option_input_cache(cache, embedder, text, title, dim=dim)
     else:
         if embedder is None:
             raise ValueError("Zero-shot question requires a GemmaEmbedder.")
-        vec, hit = embedder.embed_option(text, title=title), False
+        vec, hit = _adapt_direct_vec(embedder.embed_option(text, title=title), dim), False
     stats["embed_ms"] += (time.perf_counter() - t0) * 1000.0
     k = "option_hits" if hit else "option_misses"
     stats[k] = stats.get(k, 0) + 1
@@ -221,7 +222,7 @@ def _embed_proto(
     dim: int, use_int8: bool, stats: dict[str, Any],
 ) -> np.ndarray:
     if _is_plain_text_proto(proto, cache):
-        return embed_option_cached(embedder, cache, str(proto), title, stats)
+        return embed_option_cached(embedder, cache, str(proto), title, stats, dim=dim)
     return embed_examples_cached(embedder, cache, [proto], mode, dim, use_int8, stats)[0]
 
 
@@ -239,11 +240,11 @@ def compile_contrast_cached(
 
 def compile_rubric_cached(
     embedder: GemmaEmbedder | None, cache: SchemaCache | None,
-    descriptions: Sequence[str], stats: dict[str, Any],
+    descriptions: Sequence[str], stats: dict[str, Any], dim: int = 768,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Compile zero-shot choice/score options with optional cache reuse."""
     vecs = np.stack(
-        [embed_option_cached(embedder, cache, d, "none", stats) for d in descriptions],
+        [embed_option_cached(embedder, cache, d, "none", stats, dim=dim) for d in descriptions],
         axis=0,
     )
     centered = normalize_l2(vecs - np.mean(vecs, axis=0, keepdims=True))
@@ -337,13 +338,14 @@ def _fitted_spec(name: str, hd: FittedLinearHead, thresh: float = 0.5) -> dict[s
 def _compile_mp_choice(
     name: str, q: Any, embedder: GemmaEmbedder | None,
     cache: SchemaCache | None, stats: dict[str, Any], d_choice: float,
+    dim: int = 768,
 ) -> dict[str, Any]:
     if q.fitted_head is not None:
         hd = parse_mediapipe_head(q.fitted_head)
         temp = q.temperature if q.temperature > 0 else hd.temperature
         return _spec(name, "choice", "cls", hd.weights, hd.biases, hd.class_names, temp, 0.5, False)
     keys = tuple(q.criteria.keys())
-    W, b = compile_rubric_cached(embedder, cache, [q.criteria[k] for k in keys], stats)
+    W, b = compile_rubric_cached(embedder, cache, [q.criteria[k] for k in keys], stats, dim=dim)
     temp = q.temperature if q.temperature > 0 else d_choice
     return _spec(name, "choice", "qa", W, b, keys, temp, 0.5, True)
 
@@ -351,32 +353,33 @@ def _compile_mp_choice(
 def _compile_mp_boolean(
     name: str, q: Any, embedder: GemmaEmbedder | None,
     cache: SchemaCache | None, stats: dict[str, Any], d_contrast: float,
+    dim: int = 768,
 ) -> dict[str, Any]:
     if q.fitted_head is not None:
         hd = parse_mediapipe_head(q.fitted_head)
         temp = q.temperature if q.temperature > 0 else hd.temperature
         return _spec(name, "binary_softmax", "cls", hd.weights, hd.biases, hd.class_names, temp, q.threshold, False)
-    W, b = compile_contrast_cached(embedder, cache, q.condition, f"Not: {q.condition}", "qa", 768, False, stats)
+    W, b = compile_contrast_cached(embedder, cache, q.condition, f"Not: {q.condition}", "qa", dim, False, stats)
     temp = q.temperature if q.temperature > 0 else d_contrast
     return _spec(name, "binary_sigmoid", "qa", W, b, ("true",), temp, q.threshold, True)
 
 
 def _compile_mediapipe_question(
     name: str, q: Any, embedder: GemmaEmbedder | None, cache: SchemaCache | None,
-    stats: dict[str, Any], defaults: tuple[float, float, float],
+    stats: dict[str, Any], defaults: tuple[float, float, float], dim: int = 768,
 ) -> dict[str, Any]:
     from mediapipe.tasks.python.decision import BooleanQuestion, ChoiceQuestion, ScoreQuestion
 
     d_choice, d_score, d_contrast = defaults
     if isinstance(q, ChoiceQuestion):
-        return _compile_mp_choice(name, q, embedder, cache, stats, d_choice)
+        return _compile_mp_choice(name, q, embedder, cache, stats, d_choice, dim=dim)
     if isinstance(q, ScoreQuestion):
         keys = tuple(str(i + 1) for i in range(len(q.rubric)))
-        W, b = compile_rubric_cached(embedder, cache, q.rubric, stats)
+        W, b = compile_rubric_cached(embedder, cache, q.rubric, stats, dim=dim)
         temp = q.temperature if q.temperature > 0 else d_score
         return _spec(name, "score", "cls", W, b, keys, temp, 0.5, True)
     if isinstance(q, BooleanQuestion):
-        return _compile_mp_boolean(name, q, embedder, cache, stats, d_contrast)
+        return _compile_mp_boolean(name, q, embedder, cache, stats, d_contrast, dim=dim)
     raise TypeError(f"Unsupported question type for '{name}': {type(q)}")
 
 
@@ -395,4 +398,4 @@ def compile_question_spec(
     if isinstance(q, contrast_cls):
         W, b = compile_contrast_cached(embedder, cache, q.positive, q.negative, q.prompt_mode, dim, use_int8, stats)
         return _spec(name, "binary_sigmoid", q.prompt_mode, W, b, ("true",), q.temperature, 0.5, True)
-    return _compile_mediapipe_question(name, q, embedder, cache, stats, defaults)
+    return _compile_mediapipe_question(name, q, embedder, cache, stats, defaults, dim=dim)

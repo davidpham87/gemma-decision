@@ -230,3 +230,35 @@ def test_gemma_embedder_model_id_formatting_without_mediapipe() -> None:
     assert emb_none.model_id == "embeddinggemma-270m.litertlm"
     assert "mediapipe" not in sys.modules
 
+
+def test_slab_invalidation_when_asset_content_changes() -> None:
+    """Re-registering an existing asset ID with new content invalidates slab_name."""
+    emb = _CountingFakeEmbedder("m-slab-inv")
+    with SqliteAssetCache(":memory:", model_id=emb.model_id) as cache:
+        cache.register(id="hero", description="v1")
+        b1 = cache.materialize_batch(emb, ["hero"], slab_name="s0")
+        cache.register(id="hero", description="v2")
+        b2 = cache.materialize_batch(emb, ["hero"], slab_name="s0")
+        assert b1.X_cls is not None and b2.X_cls is not None
+        assert not np.allclose(b1.X_cls, b2.X_cls)
+        np.testing.assert_allclose(b2.X_cls[0], emb.embed_item(MultimodalInput(text="v2"), mode="cls"), atol=0.0)
+
+
+def test_id_only_centroid_registration_and_mrl_dim_zeroshot() -> None:
+    """ID-only centroid vectors do not collide, and ContrastQuestion supports dim < 768."""
+    rng = np.random.default_rng(42)
+    v0 = normalize_l2(rng.standard_normal(768).astype(np.float32))
+    v1 = normalize_l2(rng.standard_normal(768).astype(np.float32))
+    emb = _CountingFakeEmbedder("m-mrl-zs")
+    with SqliteAssetCache(":memory:", model_id=emb.model_id) as cache:
+        cache.register(id="proto_0", embedding=v0)
+        cache.register(id="proto_1", embedding=v1)
+        got, _ = cache.get_or_embed_examples(None, ["proto_0", "proto_1"], dim=256)
+        assert not np.allclose(got[0], got[1])
+        s = CompiledSchema.compile(
+            {"q": ContrastQuestion(positive=v0, negative="not chart")},
+            embedder=emb, cache=cache, dim=256,
+        )
+        assert s.dim == 256 and s.W_cls.shape == (1, 256)
+
+

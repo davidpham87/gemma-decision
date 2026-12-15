@@ -205,13 +205,15 @@ def decode_vector_matrix(
 def make_slab_key(
     slab_name: str, model_id: str, mode: str, dim: int, use_int8: bool,
     shuffle_seed: int | None, ids: Sequence[str],
+    content_keys: Sequence[str] = (),
 ) -> str:
     """Content-addressed key for a packed dataset slab preventing stale hits."""
     h = hashlib.sha256()
     header = f"{slab_name}|{model_id}|{mode}|{dim}|{int(use_int8)}|{shuffle_seed}"
     h.update(header.encode("utf-8"))
-    for item_id in ids:
-        h.update(b"\x00" + item_id.encode("utf-8"))
+    ckeys = content_keys if content_keys else ("",) * len(ids)
+    for item_id, ckey in zip(ids, ckeys):
+        h.update(b"\x00" + item_id.encode("utf-8") + b"\x01" + ckey.encode("utf-8"))
     return h.hexdigest()
 
 
@@ -272,3 +274,18 @@ def query_db_stats(conn: sqlite3.Connection) -> dict[str, int]:
     for tbl in ("assets", "embeddings", "asset_blobs", "dataset_slabs"):
         counts[tbl] = int(conn.execute(f"SELECT COUNT(*) FROM {tbl}").fetchone()[0])
     return counts
+
+
+def fetch_distinct_model_id(conn: sqlite3.Connection) -> str:
+    """Return the sole model_id in embeddings table, or empty string."""
+    rows = conn.execute("SELECT DISTINCT model_id FROM embeddings LIMIT 2").fetchall()
+    return str(rows[0][0]) if len(rows) == 1 else ""
+
+
+def fetch_export_rows(conn: sqlite3.Connection, model_id: str) -> list[tuple[str, bytes]]:
+    """Fetch `(content_key, vec_768)` rows for InputCache export."""
+    return conn.execute(
+        "SELECT content_key, vec_768 FROM embeddings WHERE model_id=? AND mode!='option'",
+        (model_id,),
+    ).fetchall()
+
