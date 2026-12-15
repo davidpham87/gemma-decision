@@ -2,14 +2,15 @@
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 from pathlib import Path
 import time
-from typing import Any, Callable
+from typing import Any
 import urllib.request
 
-from cytoolz import pipe
+from cytoolz import groupby, valmap
 from PIL import Image
 
 SHARED_DATA_ROOT = Path("/home/antigravity/davidpham87/gemma-decision/data")
@@ -32,6 +33,11 @@ MIN_IMG_SIDE = 32
 def normalize_text(text: str) -> str:
     """Normalize text for cross-split deduplication."""
     return " ".join(text.strip().lower().split())
+
+
+def sha256_bytes(data: bytes) -> str:
+    """Return hex SHA-256 digest of bytes."""
+    return hashlib.sha256(data).hexdigest()
 
 
 def http_get_bytes(url: str, retries: int = 4) -> bytes:
@@ -62,20 +68,31 @@ def load_parquet_table(url: str) -> Any:
     return pq.read_table(io.BytesIO(http_get_bytes(url)))
 
 
-def save_valid_rgb_jpeg(raw: bytes, dest: Path) -> bool:
-    """Decode image bytes, enforce >=32x32 RGB, and save JPEG."""
+def encode_valid_rgb_jpeg(raw: bytes) -> tuple[bytes, str] | None:
+    """Decode image bytes, enforce >=32x32 RGB, return (jpeg_bytes, sha256)."""
     try:
         with Image.open(io.BytesIO(raw)) as im:
             im.load()
             if min(im.size) < MIN_IMG_SIDE:
-                return False
-            rgb = _to_rgb(im)
+                return None
             buf = io.BytesIO()
-            rgb.save(buf, format="JPEG", quality=92)
-            dest.write_bytes(buf.getvalue())
-            return True
+            _to_rgb(im).save(buf, format="JPEG", quality=92)
+            encoded = buf.getvalue()
+            return encoded, sha256_bytes(encoded)
     except Exception:
+        return None
+
+
+def _write_unique_jpeg(raw: bytes, dest: Path, seen_shas: set[str]) -> bool:
+    res = encode_valid_rgb_jpeg(raw)
+    if res is None:
         return False
+    encoded, sha = res
+    if sha in seen_shas:
+        return False
+    seen_shas.add(sha)
+    dest.write_bytes(encoded)
+    return True
 
 
 def _to_rgb(im: Image.Image) -> Image.Image:
@@ -101,24 +118,26 @@ def _extract_cauldron_text(texts: Any, max_words: int = 140) -> str:
 
 
 def _cauldron_split_for_idx(idx: int) -> str:
-    if idx < 16:
+    mod = idx % 4
+    if mod < 2:
         return "train"
-    return "val" if idx < 24 else "test"
+    return "val" if mod == 2 else "test"
 
 
 def _collect_cauldron_class(
-    cfg: str, label_name: str, label_id: int, img_dir: Path, seen_texts: set[str]
+    cfg: str, label_name: str, label_id: int, img_dir: Path,
+    seen_texts: set[str], seen_shas: set[str],
 ) -> list[dict[str, Any]]:
     url = fetch_parquet_urls("HuggingFaceM4/the_cauldron", cfg)["train"][0]
     tbl = load_parquet_table(url)
     items: list[dict[str, Any]] = []
-    step = max(tbl.num_rows // 160, 1)
+    step = max(tbl.num_rows // 64, 1)
     for row_idx in range(0, tbl.num_rows, step):
         if len(items) >= 32:
             break
-        item = _try_cauldron_row(tbl, row_idx, label_name, label_id, len(items), img_dir, seen_texts)
-        if item is not None:
-            items.append(item)
+        it = _try_cauldron_row(tbl, row_idx, label_name, label_id, len(items), img_dir, seen_texts, seen_shas)
+        if it is not None:
+            items.append(it)
     if len(items) < 32:
         raise RuntimeError(f"Only collected {len(items)}/32 for {cfg}")
     return items
@@ -126,7 +145,7 @@ def _collect_cauldron_class(
 
 def _try_cauldron_row(
     tbl: Any, row_idx: int, label_name: str, label_id: int,
-    slot: int, img_dir: Path, seen_texts: set[str],
+    slot: int, img_dir: Path, seen_texts: set[str], seen_shas: set[str],
 ) -> dict[str, Any] | None:
     txt = _extract_cauldron_text(tbl.column("texts")[row_idx].as_py())
     norm = normalize_text(txt)
@@ -134,11 +153,9 @@ def _try_cauldron_row(
         return None
     imgs = tbl.column("images")[row_idx].as_py() or []
     raw = imgs[0].get("bytes") if imgs and isinstance(imgs[0], dict) else None
-    if not raw:
-        return None
     cid = f"{label_name}_{slot:02d}"
     img_path = img_dir / f"{cid}.jpg"
-    if not save_valid_rgb_jpeg(raw, img_path):
+    if not raw or not _write_unique_jpeg(raw, img_path, seen_shas):
         return None
     seen_texts.add(norm)
     return _cauldron_record(cid, _cauldron_split_for_idx(slot), label_id, label_name, txt, img_path)
@@ -183,26 +200,20 @@ def ensure_cauldron_128(out_dir: Path) -> dict[str, Any]:
         return cached
     img_dir.mkdir(parents=True, exist_ok=True)
     seen_texts: set[str] = set()
+    seen_shas: set[str] = set()
     items = [
         it
         for cfg, lname, lid in CAULDRON_CLASSES
-        for it in _collect_cauldron_class(cfg, lname, lid, img_dir, seen_texts)
+        for it in _collect_cauldron_class(cfg, lname, lid, img_dir, seen_texts, seen_shas)
     ]
     ds = _build_cauldron_manifest(items)
     ds_json.write_text(json.dumps(ds, indent=2), encoding="utf-8")
     return ds
 
 
-def _spread_indices(indices: list[int], count: int) -> list[int]:
-    if len(indices) <= count:
-        return indices
-    step = len(indices) / count
-    return [indices[int(i * step)] for i in range(count)]
-
-
 def _collect_mmsd_shard(
     tbl: Any, split: str, target_per_label: int, img_dir: Path,
-    seen_ids: set[str], seen_texts: set[str], counts: dict[int, int],
+    seen_ids: set[str], seen_texts: set[str], seen_shas: set[str], counts: dict[int, int],
 ) -> list[dict[str, Any]]:
     labels = tbl.column("label").to_pylist()
     out: list[dict[str, Any]] = []
@@ -212,7 +223,7 @@ def _collect_mmsd_shard(
         for row_idx in pool[::step]:
             if counts[lbl] >= target_per_label:
                 break
-            rec = _try_mmsd_row(tbl, row_idx, split, lbl, counts[lbl], img_dir, seen_ids, seen_texts)
+            rec = _try_mmsd_row(tbl, row_idx, split, lbl, counts[lbl], img_dir, seen_ids, seen_texts, seen_shas)
             if rec is not None:
                 counts[lbl] += 1
                 out.append(rec)
@@ -221,7 +232,7 @@ def _collect_mmsd_shard(
 
 def _try_mmsd_row(
     tbl: Any, row_idx: int, split: str, lbl: int, slot: int,
-    img_dir: Path, seen_ids: set[str], seen_texts: set[str],
+    img_dir: Path, seen_ids: set[str], seen_texts: set[str], seen_shas: set[str],
 ) -> dict[str, Any] | None:
     orig_id = str(tbl.column("id")[row_idx].as_py())
     txt = str(tbl.column("text")[row_idx].as_py() or "").strip()
@@ -231,7 +242,7 @@ def _try_mmsd_row(
     raw = (tbl.column("image")[row_idx].as_py() or {}).get("bytes")
     cid = f"mmsd_{split}_{lbl}_{slot:02d}"
     img_path = img_dir / f"{cid}.jpg"
-    if not raw or not save_valid_rgb_jpeg(raw, img_path):
+    if not raw or not _write_unique_jpeg(raw, img_path, seen_shas):
         return None
     seen_ids.add(orig_id)
     seen_texts.add(norm)
@@ -252,7 +263,7 @@ def _mmsd_record(
 
 def _collect_mmsd_split(
     urls: list[str], split: str, per_label: int, img_dir: Path,
-    seen_ids: set[str], seen_texts: set[str],
+    seen_ids: set[str], seen_texts: set[str], seen_shas: set[str],
 ) -> list[dict[str, Any]]:
     counts = {0: 0, 1: 0}
     items: list[dict[str, Any]] = []
@@ -260,7 +271,7 @@ def _collect_mmsd_split(
         if counts[0] >= per_label and counts[1] >= per_label:
             break
         tbl = load_parquet_table(url)
-        items.extend(_collect_mmsd_shard(tbl, split, per_label, img_dir, seen_ids, seen_texts, counts))
+        items.extend(_collect_mmsd_shard(tbl, split, per_label, img_dir, seen_ids, seen_texts, seen_shas, counts))
     if counts[0] < per_label or counts[1] < per_label:
         raise RuntimeError(f"MMSD2.0 {split} incomplete: {counts}")
     return items
@@ -276,11 +287,12 @@ def ensure_mmsd2_300(out_dir: Path) -> dict[str, Any]:
     purls = fetch_parquet_urls("coderchen01/MMSD2.0", "mmsd-clean")
     seen_ids: set[str] = set()
     seen_texts: set[str] = set()
+    seen_shas: set[str] = set()
     split_map = [("train", "train"), ("val", "validation"), ("test", "test")]
     items = [
         it
         for sp, hf_sp in split_map
-        for it in _collect_mmsd_split(purls[hf_sp], sp, MMSD_TARGETS[sp], img_dir, seen_ids, seen_texts)
+        for it in _collect_mmsd_split(purls[hf_sp], sp, MMSD_TARGETS[sp], img_dir, seen_ids, seen_texts, seen_shas)
     ]
     ds = _build_mmsd_manifest(items)
     ds_json.write_text(json.dumps(ds, indent=2), encoding="utf-8")
@@ -298,16 +310,32 @@ def _build_mmsd_manifest(items: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def verify_zero_split_overlap(items: list[dict[str, Any]]) -> None:
-    """Assert zero normalized text overlap across train/val/test."""
-    by_split = {
-        sp: {normalize_text(it["text"]) for it in items if it["split"] == sp}
-        for sp in ("train", "val", "test")
-    }
+def _assert_disjoint_sets(by_split: dict[str, set[str]], label: str) -> None:
     for a, b in (("train", "val"), ("train", "test"), ("val", "test")):
         overlap = by_split[a] & by_split[b]
         if overlap:
-            raise AssertionError(f"Text overlap between {a} and {b}: {len(overlap)}")
+            raise AssertionError(f"{label} overlap between {a} and {b}: {len(overlap)}")
+
+
+def _assert_stratified_counts(items: list[dict[str, Any]], expected: dict[tuple[str, int], int]) -> None:
+    actual = valmap(len, groupby(lambda it: (it["split"], int(it["label"])), items))
+    if actual != expected:
+        raise AssertionError(f"Stratified counts mismatch: {actual} != {expected}")
+
+
+def verify_zero_split_overlap(items: list[dict[str, Any]], expected: dict[tuple[str, int], int] | None = None) -> None:
+    """Assert zero text/orig_id/image-SHA overlap across splits and exact class balance."""
+    by_sp = groupby(lambda it: it["split"], items)
+    _assert_disjoint_sets(valmap(lambda xs: {normalize_text(x["text"]) for x in xs}, by_sp), "text")
+    if all("orig_id" in it for it in items):
+        _assert_disjoint_sets(valmap(lambda xs: {str(x["orig_id"]) for x in xs}, by_sp), "orig_id")
+    img_shas = valmap(lambda xs: {sha256_bytes(Path(x["image_path"]).read_bytes()) for x in xs}, by_sp)
+    _assert_disjoint_sets(img_shas, "image_sha256")
+    total_unique_shas = len({s for shas in img_shas.values() for s in shas})
+    if total_unique_shas != len(items):
+        raise AssertionError(f"Duplicate images within splits: {total_unique_shas} != {len(items)}")
+    if expected is not None:
+        _assert_stratified_counts(items, expected)
 
 
 def _register_item_assets(cache: Any, item: dict[str, Any], include_mm: bool) -> None:

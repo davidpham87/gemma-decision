@@ -32,7 +32,12 @@ def _run_cauldron(model_path: Path, data_root: Path) -> dict[str, Any]:
     ds_dir = data_root / "cauldron_120"
     print("Preparing HuggingFaceM4/the_cauldron (N=128)...", flush=True)
     ds = ensure_cauldron_128(ds_dir)
-    verify_zero_split_overlap(ds["items"])
+    expected = {
+        (sp, lbl): cnt
+        for sp, cnt in (("train", 16), ("val", 8), ("test", 8))
+        for lbl in range(4)
+    }
+    verify_zero_split_overlap(ds["items"], expected=expected)
     db_path = ds_dir / "cauldron_cache.sqlite"
     res = populate_sqlite_embeddings(db_path, model_path, ds["items"], include_mm=False, batch_size=10)
     _write_manifest_stats(ds_dir, ds, res["cold_embed_stats"])
@@ -44,7 +49,12 @@ def _run_mmsd2(model_path: Path, data_root: Path) -> dict[str, Any]:
     ds_dir = data_root / "mmsd2_300"
     print("Preparing coderchen01/MMSD2.0 (N=300)...", flush=True)
     ds = ensure_mmsd2_300(ds_dir)
-    verify_zero_split_overlap(ds["items"])
+    expected = {
+        (sp, lbl): cnt
+        for sp, cnt in (("train", 80), ("val", 35), ("test", 35))
+        for lbl in (0, 1)
+    }
+    verify_zero_split_overlap(ds["items"], expected=expected)
     db_path = ds_dir / "mmsd2_cache.sqlite"
     res = populate_sqlite_embeddings(db_path, model_path, ds["items"], include_mm=True, batch_size=10)
     _write_manifest_stats(ds_dir, ds, res["cold_embed_stats"])
