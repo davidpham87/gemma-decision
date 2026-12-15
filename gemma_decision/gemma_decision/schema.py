@@ -388,10 +388,10 @@ class CompiledSchema:
         p = Path(path)
         npz_path = p if p.suffix == ".npz" else p.with_suffix(".npz")
         manifest = json.loads(npz_path.with_suffix(".json").read_text(encoding="utf-8"))
-        npz = np.load(npz_path)
-        slots = [_dict_to_slot(d) for d in manifest["slots"]]
-        return cls(
-            slots=slots, W_cls=npz["W_cls"], b_cls=npz["b_cls"],
-            W_qa=npz["W_qa"], b_qa=npz["b_qa"],
-            dim=int(manifest["dim"]), model_id=str(manifest.get("model_id", "")),
-        )
+        with np.load(npz_path, allow_pickle=False) as npz:
+            slots = [_dict_to_slot(d) for d in manifest["slots"]]
+            return cls(
+                slots=slots, W_cls=npz["W_cls"], b_cls=npz["b_cls"],
+                W_qa=npz["W_qa"], b_qa=npz["b_qa"],
+                dim=int(manifest["dim"]), model_id=str(manifest.get("model_id", "")),
+            )

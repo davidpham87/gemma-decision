@@ -425,6 +425,30 @@ def test_reregister_cleans_sig_to_id_and_matches_reopened_sqlite() -> None:
             assert c2.get("hero") == live_hero
 
 
+def _stress_writer_loop(
+    c: SqliteAssetCache, emb: _CountingFakeEmbedder, errs: list[Exception],
+) -> None:
+    try:
+        for i in range(60):
+            items = [f"k_{i}_{j}" for j in range(20)] + [f"k_{i}_0", f"k_{i}_1"]
+            mat, st = c.get_or_embed_examples(emb, items)
+            assert mat.shape == (len(items), 256)
+            assert st["hits"] + st["misses"] == len(items)
+            opt, _ = c.get_or_embed_option(emb, f"opt_{i % 7}", title="t")
+            assert opt.shape == (256,)
+    except Exception as exc:
+        errs.append(exc)
 
 
-
+def test_concurrency_prune_vs_embed_and_option_500_iters() -> None:
+    """Thread 1 embeds examples+options while Thread 2 loops prune_lru(5)/(0) >=500x."""
+    emb = _CountingFakeEmbedder("m-stress-31")
+    errs: list[Exception] = []
+    with SqliteAssetCache(":memory:", model_id=emb.model_id, embedding_dim=256, embedding_dtype="int8") as c:
+        t1 = threading.Thread(target=_stress_writer_loop, args=(c, emb, errs))
+        t2 = threading.Thread(target=lambda: [c.prune_lru(5 if i % 2 else 0) for i in range(520)])
+        t1.start()
+        t2.start()
+        t1.join()
+        t2.join()
+        assert not errs

@@ -207,7 +207,7 @@ class AssetCache:
         unique: list[tuple[str, MediaAsset, bytes | None]] = []
         total_misses = 0
         for (asset, raw), key in zip(resolved, keys):
-            if key not in self.vectors._key_to_idx:
+            if self.vectors.index_of(key) is None:
                 total_misses += 1
                 if key not in seen:
                     seen.add(key)
@@ -231,6 +231,12 @@ class AssetCache:
             self.vectors.model_id = embedder.model_id
         self.vectors.put_vectors_batch(computed)
 
+    def _require_index(self, key: str) -> int:
+        idx = self.vectors.index_of(key)
+        if idx is None:
+            raise KeyError(f"Missing vector index for key {key!r}")
+        return idx
+
     def get_or_embed_examples(
         self, embedder: GemmaEmbedder | None, items: Sequence[ExampleInput],
         mode: PromptMode = "cls", dim: int = 768, use_int8: bool = False,
@@ -242,7 +248,7 @@ class AssetCache:
         keys = [asset.content_key(mode=mode) for asset, _ in resolved]
         unique, misses = self._collect_misses(resolved, keys)
         self._commit_misses(embedder, unique, mode)
-        indices = [self.vectors._key_to_idx[k] for k in keys]
+        indices = [self._require_index(k) for k in keys]
         mat = self.vectors.get_matrix_by_indices(indices, dim=dim, use_int8=use_int8)
         stats = {"hits": len(items) - misses, "misses": misses, "unique_misses": len(unique)}
         return mat, stats
@@ -255,7 +261,7 @@ class AssetCache:
         if embedder is not None:
             self.vectors.verify_model_id(embedder.model_id)
         key = option_content_key(text=text, title=title)
-        idx = self.vectors._key_to_idx.get(key)
+        idx = self.vectors.index_of(key)
         if idx is not None:
             return self.vectors.get_matrix_by_indices([idx], dim=dim)[0], True
         if embedder is None:

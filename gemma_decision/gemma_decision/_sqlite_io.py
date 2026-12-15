@@ -16,6 +16,7 @@ from typing import Any, Sequence
 import numpy as np
 
 from ._math import (
+    DTYPE_PRECISION_RANK,
     EmbeddingDtype,
     compress_mrl,
     decode_embedding,
@@ -138,6 +139,11 @@ _UPSERT_ASSET_SQL = (
     "last_used_at=excluded.last_used_at"
 )
 
+def _dtype_rank_case(col: str) -> str:
+    whens = " ".join(f"WHEN '{dt}' THEN {rank}" for dt, rank in DTYPE_PRECISION_RANK.items())
+    return f"(CASE {col} {whens} ELSE 0 END)"
+
+
 _UPSERT_EMB_SQL = (
     "INSERT INTO embeddings (model_id, content_key, mode, vec_768, vec_256_i8, "
     "scale_256, stored_dim, stored_dtype, vec_blob, scale_main, created_at, last_used_at) "
@@ -150,8 +156,7 @@ _UPSERT_EMB_SQL = (
     "scale_main=excluded.scale_main, last_used_at=excluded.last_used_at "
     "WHERE excluded.stored_dim > embeddings.stored_dim "
     "OR (excluded.stored_dim = embeddings.stored_dim "
-    "AND (CASE excluded.stored_dtype WHEN 'float32' THEN 3 WHEN 'float16' THEN 2 ELSE 1 END) "
-    ">= (CASE embeddings.stored_dtype WHEN 'float32' THEN 3 WHEN 'float16' THEN 2 ELSE 1 END))"
+    f"AND {_dtype_rank_case('excluded.stored_dtype')} >= {_dtype_rank_case('embeddings.stored_dtype')})"
 )
 
 

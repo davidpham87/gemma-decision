@@ -248,13 +248,13 @@ class InputCache:
         p = Path(path)
         npz_path = p if p.suffix == ".npz" else p.with_suffix(".npz")
         meta = json.loads(npz_path.with_suffix(".json").read_text(encoding="utf-8"))
-        npz = np.load(npz_path)
-        cache = cls(
-            store_256_int8=bool(meta.get("store_256_int8", "embs_256_i8" in npz)),
-            model_id=str(meta.get("model_id", "")),
-        )
-        keys: list[str] = meta["keys"]
-        cache._keys = list(keys)
-        cache._key_to_idx = {k: i for i, k in enumerate(keys)}
-        cache._populate_loaded_arrays(npz, len(keys))
-        return cache
+        with np.load(npz_path, allow_pickle=False) as npz:
+            cache = cls(
+                store_256_int8=bool(meta.get("store_256_int8", "embs_256_i8" in npz)),
+                model_id=str(meta.get("model_id", "")),
+            )
+            keys: list[str] = meta["keys"]
+            cache._keys = list(keys)
+            cache._key_to_idx = {k: i for i, k in enumerate(keys)}
+            cache._populate_loaded_arrays(npz, len(keys))
+            return cache
