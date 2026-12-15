@@ -18,8 +18,8 @@ from ._sqlite_io import (
     DEFAULT_CACHE_DB, L1Entry, decode_vector_matrix, default_cache_db_path,
     encode_slab_data, fetch_blob, fetch_distinct_model_id, fetch_embeddings_batch,
     fetch_export_rows, load_assets_meta, make_slab_key, open_sqlite_conn,
-    prepare_embedding_entry, prune_embeddings_lru, query_db_stats, read_slab,
-    upsert_asset, upsert_embeddings_batch, write_slab,
+    populate_input_cache_from_rows, prepare_embedding_entry, prune_embeddings_lru,
+    query_db_stats, read_slab, upsert_asset, upsert_embeddings_batch, write_slab,
 )
 from .asset_types import (
     DatasetBatch,
@@ -55,7 +55,7 @@ class SqliteAssetCache:
     def __init__(
         self, db_path: str | Path | None = None, model_id: str = "",
         store_256_int8: bool = True, store_bytes: bool = False,
-        embedding_dim: int = 768, embedding_dtype: EmbeddingDtype = "float32",
+        embedding_dim: int = 256, embedding_dtype: EmbeddingDtype = "int8",
     ) -> None:
         if embedding_dim < 1 or embedding_dim > 768:
             raise ValueError(f"embedding_dim must be in [1, 768], got {embedding_dim}")
@@ -440,7 +440,7 @@ class SqliteAssetCache:
         ic = InputCache(store_256_int8=self.store_256_int8, model_id=mid)
         with self._lock:
             rows = fetch_export_rows(self._conn, mid)
-        ic.put_vectors_batch(rows)
+        populate_input_cache_from_rows(ic, rows)
         return ic
 
     def prune_lru(self, max_embeddings: int) -> int:
@@ -463,7 +463,7 @@ _MANAGED_POOL: dict[tuple[str, str, int, str], SqliteAssetCache] = {}
 
 def open_managed_cache(
     cache_spec: str | Path, model_id: str = "",
-    embedding_dim: int = 768, embedding_dtype: EmbeddingDtype = "float32",
+    embedding_dim: int = 256, embedding_dtype: EmbeddingDtype = "int8",
 ) -> SqliteAssetCache:
     """Open or reuse a pooled `SqliteAssetCache` for `'auto'` or a DB path."""
     if str(cache_spec) == ":memory:":

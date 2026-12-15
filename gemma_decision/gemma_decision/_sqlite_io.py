@@ -306,6 +306,8 @@ def encode_slab_data(
         return np.ascontiguousarray(mat, dtype=np.float16), None
     if dtype != "int8":
         return mat, None
+    if not entries:
+        return np.zeros((0, dim), dtype=np.int8), np.zeros((0,), dtype=np.float32)
     if dim == 256 and all(e[4] is not None for e in entries):
         return np.stack([e[4] for e in entries if e[4] is not None], axis=0), np.asarray([e[5] for e in entries], np.float32)
     if all(e[0] == dim and e[1] == "int8" for e in entries):
@@ -340,17 +342,36 @@ def fetch_distinct_model_id(conn: sqlite3.Connection) -> str:
     return str(rows[0][0]) if len(rows) == 1 else ""
 
 
-def fetch_export_rows(conn: sqlite3.Connection, model_id: str) -> list[tuple[str, np.ndarray]]:
-    """Fetch and decode `(content_key, vec_float32)` rows for InputCache export."""
+def fetch_export_rows(
+    conn: sqlite3.Connection, model_id: str
+) -> list[tuple[str, int, EmbeddingDtype, bytes, float | None]]:
+    """Fetch raw `(content_key, stored_dim, stored_dtype, blob, scale_main)` rows."""
     rows = conn.execute(
         "SELECT content_key, vec_768, stored_dim, stored_dtype, vec_blob, scale_main "
         "FROM embeddings WHERE model_id=? AND mode!='option'",
         (model_id,),
     ).fetchall()
-    out: list[tuple[str, np.ndarray]] = []
-    for k, v768, sdim, sdype, vblob, smain in rows:
-        blob = bytes(vblob) if vblob is not None else bytes(v768)
-        vec = decode_embedding(blob, int(sdim), sdype, smain, int(sdim), "float32")
-        out.append((str(k), vec))
-    return out
+    return [
+        (str(k), int(sd), sdt, bytes(vb) if vb is not None else bytes(v7), sm)
+        for k, v7, sd, sdt, vb, sm in rows
+    ]
+
+
+def populate_input_cache_from_rows(
+    ic: Any, rows: Sequence[tuple[str, int, EmbeddingDtype, bytes, float | None]],
+) -> None:
+    """Populate `InputCache` in 768d or compact 256d-int8 mode without assuming 768d."""
+    if rows and all(sd == 256 and sdt == "int8" for _, sd, sdt, _, _ in rows):
+        ic.has_768, ic.store_256_int8 = False, True
+        for idx, (k, _, _, blob, sm) in enumerate(rows):
+            ic._key_to_idx[k] = idx
+            ic._keys.append(k)
+            ic._vecs_256_i8.append(np.frombuffer(blob, dtype=np.int8).copy())
+            ic._scales_256.append(float(sm or 0.0))
+        ic._invalidate_arrays()
+        return
+    if any(sd < 256 for _, sd, _, _, _ in rows):
+        ic.store_256_int8 = False
+    batch = [(k, decode_embedding(blob, sd, sdt, sm, sd, "float32")) for k, sd, sdt, blob, sm in rows]
+    ic.put_vectors_batch(batch)
 

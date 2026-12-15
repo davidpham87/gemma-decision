@@ -74,11 +74,11 @@ def test_pbt_sqlite_unified_text_image_multimodal_persistence(
         p1.write_bytes(b1)
         p2.write_bytes(b1)
         emb, mm = _CountingFakeEmbedder(), MultimodalInput(text=txt2, image_bytes=b2)
-        with SqliteAssetCache(db, model_id=emb.model_id) as c1:
+        with SqliteAssetCache(db, model_id=emb.model_id, embedding_dim=768, embedding_dtype="float32") as c1:
             c1.register(id="img_a", path=p1)
             X1, st1 = c1.get_or_embed_examples(emb, [txt1, "img_a", mm])
             assert st1["unique_misses"] == 3
-        with SqliteAssetCache(db) as c2:
+        with SqliteAssetCache(db, embedding_dim=768, embedding_dtype="float32") as c2:
             X2, st2 = c2.get_or_embed_examples(None, [txt1, b1, p1, p2, mm])
             assert st2["l2_hits"] == 5 and st2["misses"] == 0
             np.testing.assert_allclose(X1[[0, 1, 1, 1, 2]], X2, atol=0.0)
@@ -90,7 +90,7 @@ def test_pbt_direct_ndarray_embedding_passthrough(seed: int) -> None:
     """Direct np.ndarray & ExampleRef.from_embedding bypass embedder bit-for-bit."""
     rng = np.random.default_rng(seed)
     vecs = [normalize_l2(rng.standard_normal(768).astype(np.float32)) for _ in range(6)]
-    with SqliteAssetCache(":memory:", model_id="m-direct") as cache:
+    with SqliteAssetCache(":memory:", model_id="m-direct", embedding_dim=768, embedding_dtype="float32") as cache:
         ids = [cache.register(id=f"a_{i}", description=f"d_{i}", embedding=vecs[i]).id for i in range(6)]
         s_c = CompiledSchema.compile({
             "bin": BinaryExamplesQuestion(ids[:3], ids[3:], reg_grid=(0.01,)),
@@ -116,9 +116,9 @@ def test_pbt_dataset_batch_shuffle_slab_and_zero_copy_slice(
     with tempfile.TemporaryDirectory() as tmp:
         db, emb = Path(tmp) / "slab.sqlite", _CountingFakeEmbedder()
         items, labels = [f"doc_{i}" for i in range(12)], np.arange(12, dtype=np.int64)
-        with SqliteAssetCache(db, model_id=emb.model_id) as c1:
+        with SqliteAssetCache(db, model_id=emb.model_id, embedding_dim=768, embedding_dtype="float32") as c1:
             b1 = c1.materialize_batch(emb, items, labels=labels, dim=dim, use_int8=use_int8, shuffle_seed=seed, slab_name="s0")
-        with SqliteAssetCache(db, model_id=emb.model_id) as c2:
+        with SqliteAssetCache(db, model_id=emb.model_id, embedding_dim=768, embedding_dtype="float32") as c2:
             b2 = c2.materialize_batch(None, items, labels=labels, dim=dim, use_int8=use_int8, shuffle_seed=seed, slab_name="s0")
         assert b1.ids == b2.ids and b1.X_cls is not None and b2.X_cls is not None
         np.testing.assert_allclose(b1.X_cls, b2.X_cls, atol=0.0)
@@ -203,11 +203,11 @@ def test_get_rows_from_db_only_bypasses_l1() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         db, emb = Path(tmp) / "rows.sqlite", _CountingFakeEmbedder("m-rows")
         items = ["row_a", "row_b", "row_c"]
-        with SqliteAssetCache(db, model_id=emb.model_id) as c1:
+        with SqliteAssetCache(db, model_id=emb.model_id, embedding_dim=768, embedding_dtype="float32") as c1:
             x_f32, _ = c1.get_or_embed_examples(emb, items, dim=768, use_int8=False)
             x_i8, _ = c1.get_or_embed_examples(emb, items, dim=256, use_int8=True)
             keys = [c1.resolve_example(it)[0].content_key("cls") for it in items]
-        with SqliteAssetCache(db, model_id=emb.model_id) as c2:
+        with SqliteAssetCache(db, model_id=emb.model_id, embedding_dim=768, embedding_dtype="float32") as c2:
             assert len(c2._vec_l1) == 0
             got_f32 = c2.get_rows_from_db_only([keys[2], keys[0]], dim=768, use_int8=False)
             got_i8 = c2.get_rows_from_db_only([keys[1], keys[2]], dim=256, use_int8=True)
@@ -234,7 +234,7 @@ def test_gemma_embedder_model_id_formatting_without_mediapipe() -> None:
 def test_slab_invalidation_when_asset_content_changes() -> None:
     """Re-registering an existing asset ID with new content invalidates slab_name."""
     emb = _CountingFakeEmbedder("m-slab-inv")
-    with SqliteAssetCache(":memory:", model_id=emb.model_id) as cache:
+    with SqliteAssetCache(":memory:", model_id=emb.model_id, embedding_dim=768, embedding_dtype="float32") as cache:
         cache.register(id="hero", description="v1")
         b1 = cache.materialize_batch(emb, ["hero"], slab_name="s0")
         cache.register(id="hero", description="v2")
@@ -306,6 +306,28 @@ def test_compact_cache_slabs_and_schema_autodefaults() -> None:
             assert schema.dim == 512 and schema.W_cls.shape == (2, 512)
             res, _ = schema.evaluate(["p1", "n2"], cache=c512)
             assert res.num_samples == 2
+
+
+def test_default_256d_int8_cache_and_schema_autocompile(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Default SqliteAssetCache() is 256d int8 (<=260B), exports compact InputCache, and compiles 768d ndarrays."""
+    clear_managed_cache_pool()
+    with tempfile.TemporaryDirectory() as tmp:
+        db, emb = Path(tmp) / "def256.sqlite", _CountingFakeEmbedder("m-def256")
+        monkeypatch.setenv("GEMMA_DECISION_CACHE_DB", str(db))
+        v768 = normalize_l2(np.random.default_rng(7).standard_normal(768).astype(np.float32))
+        with SqliteAssetCache(db, model_id=emb.model_id) as c:
+            assert c.embedding_dim == 256 and c.embedding_dtype == "int8"
+            c.get_or_embed_examples(emb, ["a1", "a2"])
+            assert c._conn.execute("SELECT length(vec_768), length(vec_blob) FROM embeddings LIMIT 1").fetchone() == (0, 256)
+            ic = c.export_input_cache()
+            assert not ic.has_768 and ic.get_matrix_by_indices([0, 1], dim=256, use_int8=True).shape == (2, 256)
+        q = {"bin": BinaryExamplesQuestion(["a1"], ["a2"], reg_grid=(0.01,)),
+             "ch": ChoiceExamplesQuestion({"x": ["a1"], "y": [v768]}, reg=0.01),
+             "ctr": ContrastQuestion(positive=v768, negative="routine")}
+        s = CompiledSchema.compile(q, embedder=emb, cache="auto")
+        assert s.dim == 256 and s.W_cls.shape == (4, 256)
+        clear_managed_cache_pool()
+
 
 
 
