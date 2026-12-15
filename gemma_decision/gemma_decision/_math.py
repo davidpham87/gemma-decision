@@ -14,12 +14,21 @@ from typing import Literal
 import numpy as np
 
 PromptMode = Literal["cls", "qa", "raw"]
+EmbeddingDtype = Literal["float32", "float16", "int8"]
+VALID_EMBEDDING_DTYPES: tuple[str, ...] = ("float32", "float16", "int8")
 
 TASK_PREFIXES: dict[PromptMode, str] = {
     "cls": "task: classification | query: ",
     "qa": "task: question answering | query: ",
     "raw": "",
 }
+
+
+def validate_embedding_dtype(dtype: str) -> EmbeddingDtype:
+    """Validate embedding storage/eval dtype against supported codecs."""
+    if dtype not in VALID_EMBEDDING_DTYPES:
+        raise ValueError(f"Unsupported embedding_dtype={dtype!r}; expected {VALID_EMBEDDING_DTYPES}.")
+    return dtype  # type: ignore[return-value]
 
 
 @dataclass(frozen=True)
@@ -57,14 +66,9 @@ def normalize_l2(x: np.ndarray) -> np.ndarray:
 
 
 def compress_mrl(
-    embeddings: np.ndarray,
-    dim: int = 256,
-    quantize_int8: bool = True,
+    embeddings: np.ndarray, dim: int = 256, quantize_int8: bool = True,
 ) -> tuple[np.ndarray, np.ndarray | None]:
-    """Matryoshka Representation Learning (MRL) truncation + optional symmetric int8 quantization.
-
-    256d int8 reduces cache footprint by ~11.8x (3072 B -> 260 B per vector).
-    """
+    """Matryoshka Representation Learning (MRL) truncation + optional symmetric int8 quantization."""
     arr = np.asarray(embeddings, dtype=np.float32)
     was_1d = arr.ndim == 1
     if was_1d:
@@ -86,3 +90,52 @@ def dequantize_int8(q: np.ndarray, scales: np.ndarray) -> np.ndarray:
     if arr.ndim == 1:
         return arr * float(scales[0] if np.ndim(scales) else scales)
     return arr * scales[:, None]
+
+
+def encode_embedding(
+    vec: np.ndarray, dim: int, dtype: EmbeddingDtype
+) -> tuple[bytes, float | None]:
+    """MRL-truncate/normalize `vec` to `dim` and encode as float32, float16, or int8."""
+    validate_embedding_dtype(dtype)
+    arr = np.asarray(vec, dtype=np.float32).reshape(-1)
+    if dim < 1 or dim > arr.size:
+        raise ValueError(f"Requested embedding_dim={dim} outside [1, {arr.size}].")
+    v = normalize_l2(arr[:dim].copy()) if dim < arr.size else np.ascontiguousarray(arr, np.float32)
+    if dtype == "float32":
+        return v.tobytes(), None
+    if dtype == "float16":
+        return np.ascontiguousarray(v, dtype=np.float16).tobytes(), None
+    sc = max(float(np.max(np.abs(v))) / 127.0, 1e-8)
+    q = np.clip(np.round(v / sc), -127, 127).astype(np.int8)
+    return q.tobytes(), sc
+
+
+def _decode_raw_blob(
+    blob: bytes, stored_dtype: EmbeddingDtype, scale: float | None
+) -> np.ndarray:
+    if stored_dtype == "float32":
+        return np.frombuffer(blob, dtype=np.float32).copy()
+    if stored_dtype == "float16":
+        return np.frombuffer(blob, dtype=np.float16).astype(np.float32)
+    q = np.frombuffer(blob, dtype=np.int8)
+    return dequantize_int8(q, np.asarray([scale or 0.0], dtype=np.float32))
+
+
+def decode_embedding(
+    blob: bytes, stored_dim: int, stored_dtype: EmbeddingDtype, scale: float | None,
+    target_dim: int, target_dtype: EmbeddingDtype,
+) -> np.ndarray:
+    """Decode stored blob, MRL-truncate to `target_dim`, and apply `target_dtype`."""
+    validate_embedding_dtype(stored_dtype)
+    validate_embedding_dtype(target_dtype)
+    if target_dim < 1 or target_dim > stored_dim:
+        raise ValueError(f"Requested dim {target_dim} > stored dim {stored_dim}")
+    v = _decode_raw_blob(blob, stored_dtype, scale)
+    if target_dim < stored_dim:
+        v = normalize_l2(v[:target_dim].copy())
+    if target_dtype == "float16" and (stored_dtype != "float16" or target_dim < stored_dim):
+        v = v.astype(np.float16).astype(np.float32)
+    elif target_dtype == "int8" and (stored_dtype != "int8" or target_dim < stored_dim):
+        sc = max(float(np.max(np.abs(v))) / 127.0, 1e-8)
+        v = np.clip(np.round(v / sc), -127, 127).astype(np.int8).astype(np.float32) * sc
+    return np.ascontiguousarray(v, dtype=np.float32)

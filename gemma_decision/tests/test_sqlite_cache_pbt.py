@@ -262,3 +262,50 @@ def test_id_only_centroid_registration_and_mrl_dim_zeroshot() -> None:
         assert s.dim == 256 and s.W_cls.shape == (1, 256)
 
 
+_COMPACT_CFGS = [
+    (768, "float32"), (768, "float16"), (512, "int8"),
+    (256, "float16"), (256, "int8"), (128, "int8"),
+]
+
+
+@settings(max_examples=12, deadline=None)
+@given(cfg=st.sampled_from(_COMPACT_CFGS))
+def test_pbt_embedding_dim_dtype_storage_reload_and_bounds(cfg: tuple[int, str]) -> None:
+    """Compact (dim, dtype) configs persist exact blob sizes, reload, and reject dim > stored_dim."""
+    edim, edtype = cfg
+    with tempfile.TemporaryDirectory() as tmp:
+        db, emb = Path(tmp) / "compact.sqlite", _CountingFakeEmbedder("m-compact")
+        with SqliteAssetCache(db, model_id=emb.model_id, embedding_dim=edim, embedding_dtype=edtype) as c1:  # type: ignore[arg-type]
+            x1, _ = c1.get_or_embed_examples(emb, ["alpha", "beta"])
+            row = c1._conn.execute("SELECT length(vec_768), length(vec_blob) FROM embeddings LIMIT 1").fetchone()
+            exp_bytes = edim * (4 if edtype == "float32" else (2 if edtype == "float16" else 1))
+            assert (row == (3072, None)) if (edim, edtype) == (768, "float32") else (row == (0, exp_bytes))
+        with SqliteAssetCache(db, model_id=emb.model_id, embedding_dim=edim, embedding_dtype=edtype) as c2:  # type: ignore[arg-type]
+            x2, st2 = c2.get_or_embed_examples(None, ["alpha", "beta"])
+            assert st2["l2_hits"] == 2 and x2.shape == (2, edim)
+            np.testing.assert_allclose(x1, x2, atol=0.0)
+            if edim < 768:
+                with pytest.raises(ValueError):
+                    c2.get_or_embed_examples(None, ["alpha"], dim=edim + 64)
+
+
+def test_compact_cache_slabs_and_schema_autodefaults() -> None:
+    """Slabs round-trip float16/512d-int8, and CompiledSchema auto-defaults to cache.embedding_dim."""
+    with tempfile.TemporaryDirectory() as tmp:
+        db, emb = Path(tmp) / "auto.sqlite", _CountingFakeEmbedder("m-auto-dim")
+        with SqliteAssetCache(db, model_id=emb.model_id, embedding_dim=512, embedding_dtype="int8") as c512:
+            b_i8 = c512.materialize_batch(emb, ["p1", "p2", "n1", "n2"], slab_name="s512")
+            b_f16 = c512.materialize_batch(None, ["p1", "p2", "n1", "n2"], dtype="float16", slab_name="sf16")
+            assert b_i8.X_cls is not None and b_i8.X_cls.shape == (4, 512)
+            assert b_f16.X_cls is not None and b_f16.X_cls.shape == (4, 512)
+            schema = CompiledSchema.compile(
+                {"bin": BinaryExamplesQuestion(["p1", "p2"], ["n1", "n2"], reg_grid=(0.01,)),
+                 "ctr": ContrastQuestion("yes", "no")},
+                embedder=emb, cache=c512,
+            )
+            assert schema.dim == 512 and schema.W_cls.shape == (2, 512)
+            res, _ = schema.evaluate(["p1", "n2"], cache=c512)
+            assert res.num_samples == 2
+
+
+

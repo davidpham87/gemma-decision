@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING, Any, Mapping, Sequence
 
 import numpy as np
 
-from ._math import MultimodalInput, PromptMode, normalize_l2
+from ._math import EmbeddingDtype, MultimodalInput, PromptMode, normalize_l2
 from .asset_types import ExampleInput, ExampleRef
 from .assets import AssetCache, normalize_example_ref, option_content_key
 from .cache import InputCache
@@ -98,18 +98,20 @@ def _embed_option_input_cache(
 
 
 def embed_option_cached(
-    embedder: GemmaEmbedder | None, cache: SchemaCache | None,
-    text: str, title: str, stats: dict[str, Any], dim: int = 768,
+    embedder: GemmaEmbedder | None, cache: SchemaCache | None, text: str,
+    title: str, stats: dict[str, Any], dim: int = 768, dtype: EmbeddingDtype | None = None,
 ) -> np.ndarray:
     """Fetch or compute a zero-shot option vector, updating cache stats."""
     t0 = time.perf_counter()
-    if isinstance(cache, (AssetCache, SqliteAssetCache)):
+    if isinstance(cache, SqliteAssetCache):
+        vec, hit = cache.get_or_embed_option(embedder, text, title=title, dim=dim, dtype=dtype)
+    elif isinstance(cache, AssetCache):
         vec, hit = cache.get_or_embed_option(embedder, text, title=title, dim=dim)
     elif isinstance(cache, InputCache):
         vec, hit = _embed_option_input_cache(cache, embedder, text, title, dim=dim)
+    elif embedder is None:
+        raise ValueError("Zero-shot question requires a GemmaEmbedder.")
     else:
-        if embedder is None:
-            raise ValueError("Zero-shot question requires a GemmaEmbedder.")
         vec, hit = _adapt_direct_vec(embedder.embed_option(text, title=title), dim), False
     stats["embed_ms"] += (time.perf_counter() - t0) * 1000.0
     k = "option_hits" if hit else "option_misses"
@@ -153,12 +155,15 @@ def _adapt_direct_vec(vec: np.ndarray, dim: int) -> np.ndarray:
 def _fetch_examples_matrix(
     embedder: GemmaEmbedder | None, cache: SchemaCache | None,
     items: Sequence[ExampleInput], mode: PromptMode, dim: int, use_int8: bool,
+    dtype: EmbeddingDtype | None = None,
 ) -> tuple[np.ndarray, dict[str, int]]:
-    if isinstance(cache, (AssetCache, SqliteAssetCache)):
+    if isinstance(cache, SqliteAssetCache):
+        return cache.get_or_embed_examples(embedder, items, mode=mode, dim=dim, use_int8=use_int8, dtype=dtype)
+    if isinstance(cache, AssetCache):
         return cache.get_or_embed_examples(embedder, items, mode=mode, dim=dim, use_int8=use_int8)
     mm = [_to_direct_mm(it) for it in items]
     if isinstance(cache, InputCache):
-        X, st = cache.get_or_embed(embedder, mm, mode=mode, dim=dim, use_int8=use_int8)
+        X, st = cache.get_or_embed(embedder, mm, mode=mode, dim=dim, use_int8=(use_int8 or dtype == "int8"))
         return X, {**st, "unique_misses": st["misses"]}
     if embedder is None:
         raise ValueError("Example question requires an embedder or cache.")
@@ -182,6 +187,7 @@ def _merge_direct_and_fetched(
 def fetch_examples_with_stats(
     embedder: GemmaEmbedder | None, cache: SchemaCache | None,
     items: Sequence[ExampleInput], mode: PromptMode, dim: int, use_int8: bool,
+    dtype: EmbeddingDtype | None = None,
 ) -> tuple[np.ndarray, dict[str, int]]:
     """Resolve direct embeddings + cached/embedded items into `[N, D]` + stats."""
     direct = [(i, v) for i, it in enumerate(items) if (v := _extract_direct_vec(it)) is not None]
@@ -192,9 +198,9 @@ def fetch_examples_with_stats(
             "hits": 0, "misses": 0, "unique_misses": 0, "direct_embeddings": len(direct),
         }
     if not direct:
-        X, st = _fetch_examples_matrix(embedder, cache, items, mode, dim, use_int8)
+        X, st = _fetch_examples_matrix(embedder, cache, items, mode, dim, use_int8, dtype=dtype)
         return X, {**st, "direct_embeddings": 0}
-    X_f, st = _fetch_examples_matrix(embedder, cache, [it for _, it in fetch], mode, dim, use_int8)
+    X_f, st = _fetch_examples_matrix(embedder, cache, [it for _, it in fetch], mode, dim, use_int8, dtype=dtype)
     return _merge_direct_and_fetched(len(items), direct, fetch, X_f), {
         **st, "direct_embeddings": len(direct),
     }
@@ -203,11 +209,11 @@ def fetch_examples_with_stats(
 def embed_examples_cached(
     embedder: GemmaEmbedder | None, cache: SchemaCache | None,
     items: Sequence[ExampleInput], mode: PromptMode, dim: int, use_int8: bool,
-    stats: dict[str, Any],
+    stats: dict[str, Any], dtype: EmbeddingDtype | None = None,
 ) -> np.ndarray:
     """Resolve direct/cached/new examples, updating compile timing and stats."""
     t0 = time.perf_counter()
-    X, st = fetch_examples_with_stats(embedder, cache, items, mode, dim, use_int8)
+    X, st = fetch_examples_with_stats(embedder, cache, items, mode, dim, use_int8, dtype=dtype)
     stats["embed_ms"] += (time.perf_counter() - t0) * 1000.0
     stats["example_hits"] += st["hits"]
     stats["example_misses"] += st["misses"]
@@ -220,20 +226,22 @@ def _embed_proto(
     embedder: GemmaEmbedder | None, cache: SchemaCache | None,
     proto: ExampleInput, title: str, mode: PromptMode,
     dim: int, use_int8: bool, stats: dict[str, Any],
+    dtype: EmbeddingDtype | None = None,
 ) -> np.ndarray:
     if _is_plain_text_proto(proto, cache):
-        return embed_option_cached(embedder, cache, str(proto), title, stats, dim=dim)
-    return embed_examples_cached(embedder, cache, [proto], mode, dim, use_int8, stats)[0]
+        return embed_option_cached(embedder, cache, str(proto), title, stats, dim=dim, dtype=dtype)
+    return embed_examples_cached(embedder, cache, [proto], mode, dim, use_int8, stats, dtype=dtype)[0]
 
 
 def compile_contrast_cached(
     embedder: GemmaEmbedder | None, cache: SchemaCache | None,
     positive: ExampleInput, negative: ExampleInput,
     prompt_mode: PromptMode, dim: int, use_int8: bool, stats: dict[str, Any],
+    dtype: EmbeddingDtype | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Compile a ContrastQuestion whose prototypes may be text OR images."""
-    vp = _embed_proto(embedder, cache, positive, "yes", prompt_mode, dim, use_int8, stats)
-    vn = _embed_proto(embedder, cache, negative, "no", prompt_mode, dim, use_int8, stats)
+    vp = _embed_proto(embedder, cache, positive, "yes", prompt_mode, dim, use_int8, stats, dtype=dtype)
+    vn = _embed_proto(embedder, cache, negative, "no", prompt_mode, dim, use_int8, stats, dtype=dtype)
     diff = normalize_l2(vp - vn)
     return (2.0 * diff)[None, :].astype(np.float32), np.zeros(1, np.float32)
 
@@ -241,10 +249,11 @@ def compile_contrast_cached(
 def compile_rubric_cached(
     embedder: GemmaEmbedder | None, cache: SchemaCache | None,
     descriptions: Sequence[str], stats: dict[str, Any], dim: int = 768,
+    dtype: EmbeddingDtype | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Compile zero-shot choice/score options with optional cache reuse."""
     vecs = np.stack(
-        [embed_option_cached(embedder, cache, d, "none", stats, dim=dim) for d in descriptions],
+        [embed_option_cached(embedder, cache, d, "none", stats, dim=dim, dtype=dtype) for d in descriptions],
         axis=0,
     )
     centered = normalize_l2(vecs - np.mean(vecs, axis=0, keepdims=True))
@@ -270,12 +279,13 @@ def _fit_binary_from_matrix(
 def compile_binary_examples(
     q: BinaryExamplesQuestion, embedder: GemmaEmbedder | None,
     cache: SchemaCache | None, dim: int, use_int8: bool, stats: dict[str, Any],
+    dtype: EmbeddingDtype | None = None,
 ) -> FittedLinearHead:
     """Embed (with cache) and fit a binary linear head from examples."""
     pos, neg = list(q.positive_examples), list(q.negative_examples)
     if not pos or not neg:
         raise ValueError("BinaryExamplesQuestion needs pos and neg examples.")
-    X = embed_examples_cached(embedder, cache, pos + neg, q.prompt_mode, dim, use_int8, stats)
+    X = embed_examples_cached(embedder, cache, pos + neg, q.prompt_mode, dim, use_int8, stats, dtype=dtype)
     t0 = time.perf_counter()
     hd = _fit_binary_from_matrix(q, X, len(pos), len(neg))
     stats["fit_ms"] += (time.perf_counter() - t0) * 1000.0
@@ -304,10 +314,11 @@ def _flatten_choice_examples(
 def compile_choice_examples(
     q: ChoiceExamplesQuestion, embedder: GemmaEmbedder | None,
     cache: SchemaCache | None, dim: int, use_int8: bool, stats: dict[str, Any],
+    dtype: EmbeddingDtype | None = None,
 ) -> FittedLinearHead:
     """Embed (with cache) and fit a K-way softmax head from examples."""
     names, items, y = _flatten_choice_examples(q.examples)
-    X = embed_examples_cached(embedder, cache, items, q.prompt_mode, dim, use_int8, stats)
+    X = embed_examples_cached(embedder, cache, items, q.prompt_mode, dim, use_int8, stats, dtype=dtype)
     t0 = time.perf_counter()
     hd = fit_multiclass_head(
         X, y, class_names=names, reg=q.reg,
@@ -338,14 +349,14 @@ def _fitted_spec(name: str, hd: FittedLinearHead, thresh: float = 0.5) -> dict[s
 def _compile_mp_choice(
     name: str, q: Any, embedder: GemmaEmbedder | None,
     cache: SchemaCache | None, stats: dict[str, Any], d_choice: float,
-    dim: int = 768,
+    dim: int = 768, dtype: EmbeddingDtype | None = None,
 ) -> dict[str, Any]:
     if q.fitted_head is not None:
         hd = parse_mediapipe_head(q.fitted_head)
         temp = q.temperature if q.temperature > 0 else hd.temperature
         return _spec(name, "choice", "cls", hd.weights, hd.biases, hd.class_names, temp, 0.5, False)
     keys = tuple(q.criteria.keys())
-    W, b = compile_rubric_cached(embedder, cache, [q.criteria[k] for k in keys], stats, dim=dim)
+    W, b = compile_rubric_cached(embedder, cache, [q.criteria[k] for k in keys], stats, dim=dim, dtype=dtype)
     temp = q.temperature if q.temperature > 0 else d_choice
     return _spec(name, "choice", "qa", W, b, keys, temp, 0.5, True)
 
@@ -353,13 +364,13 @@ def _compile_mp_choice(
 def _compile_mp_boolean(
     name: str, q: Any, embedder: GemmaEmbedder | None,
     cache: SchemaCache | None, stats: dict[str, Any], d_contrast: float,
-    dim: int = 768,
+    dim: int = 768, dtype: EmbeddingDtype | None = None,
 ) -> dict[str, Any]:
     if q.fitted_head is not None:
         hd = parse_mediapipe_head(q.fitted_head)
         temp = q.temperature if q.temperature > 0 else hd.temperature
         return _spec(name, "binary_softmax", "cls", hd.weights, hd.biases, hd.class_names, temp, q.threshold, False)
-    W, b = compile_contrast_cached(embedder, cache, q.condition, f"Not: {q.condition}", "qa", dim, False, stats)
+    W, b = compile_contrast_cached(embedder, cache, q.condition, f"Not: {q.condition}", "qa", dim, False, stats, dtype=dtype)
     temp = q.temperature if q.temperature > 0 else d_contrast
     return _spec(name, "binary_sigmoid", "qa", W, b, ("true",), temp, q.threshold, True)
 
@@ -367,19 +378,20 @@ def _compile_mp_boolean(
 def _compile_mediapipe_question(
     name: str, q: Any, embedder: GemmaEmbedder | None, cache: SchemaCache | None,
     stats: dict[str, Any], defaults: tuple[float, float, float], dim: int = 768,
+    dtype: EmbeddingDtype | None = None,
 ) -> dict[str, Any]:
     from mediapipe.tasks.python.decision import BooleanQuestion, ChoiceQuestion, ScoreQuestion
 
     d_choice, d_score, d_contrast = defaults
     if isinstance(q, ChoiceQuestion):
-        return _compile_mp_choice(name, q, embedder, cache, stats, d_choice, dim=dim)
+        return _compile_mp_choice(name, q, embedder, cache, stats, d_choice, dim=dim, dtype=dtype)
     if isinstance(q, ScoreQuestion):
         keys = tuple(str(i + 1) for i in range(len(q.rubric)))
-        W, b = compile_rubric_cached(embedder, cache, q.rubric, stats, dim=dim)
+        W, b = compile_rubric_cached(embedder, cache, q.rubric, stats, dim=dim, dtype=dtype)
         temp = q.temperature if q.temperature > 0 else d_score
         return _spec(name, "score", "cls", W, b, keys, temp, 0.5, True)
     if isinstance(q, BooleanQuestion):
-        return _compile_mp_boolean(name, q, embedder, cache, stats, d_contrast, dim=dim)
+        return _compile_mp_boolean(name, q, embedder, cache, stats, d_contrast, dim=dim, dtype=dtype)
     raise TypeError(f"Unsupported question type for '{name}': {type(q)}")
 
 
@@ -387,15 +399,16 @@ def compile_question_spec(
     name: str, q: Any, contrast_cls: type, embedder: GemmaEmbedder | None,
     cache: SchemaCache | None, dim: int, use_int8: bool,
     stats: dict[str, Any], defaults: tuple[float, float, float],
+    dtype: EmbeddingDtype | None = None,
 ) -> dict[str, Any]:
     """Compile any supported question into a plain weight-block spec dict."""
     if isinstance(q, FittedLinearHead):
         return _fitted_spec(name, q)
     if isinstance(q, BinaryExamplesQuestion):
-        return _fitted_spec(name, compile_binary_examples(q, embedder, cache, dim, use_int8, stats), q.threshold)
+        return _fitted_spec(name, compile_binary_examples(q, embedder, cache, dim, use_int8, stats, dtype=dtype), q.threshold)
     if isinstance(q, ChoiceExamplesQuestion):
-        return _fitted_spec(name, compile_choice_examples(q, embedder, cache, dim, use_int8, stats))
+        return _fitted_spec(name, compile_choice_examples(q, embedder, cache, dim, use_int8, stats, dtype=dtype))
     if isinstance(q, contrast_cls):
-        W, b = compile_contrast_cached(embedder, cache, q.positive, q.negative, q.prompt_mode, dim, use_int8, stats)
+        W, b = compile_contrast_cached(embedder, cache, q.positive, q.negative, q.prompt_mode, dim, use_int8, stats, dtype=dtype)
         return _spec(name, "binary_sigmoid", q.prompt_mode, W, b, ("true",), q.temperature, 0.5, True)
-    return _compile_mediapipe_question(name, q, embedder, cache, stats, defaults, dim=dim)
+    return _compile_mediapipe_question(name, q, embedder, cache, stats, defaults, dim=dim, dtype=dtype)

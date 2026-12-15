@@ -13,24 +13,13 @@ from typing import TYPE_CHECKING, Any, Sequence
 
 import numpy as np
 
-from ._math import MultimodalInput, PromptMode, compress_mrl
+from ._math import EmbeddingDtype, MultimodalInput, PromptMode, validate_embedding_dtype
 from ._sqlite_io import (
-    DEFAULT_CACHE_DB,
-    decode_vector_matrix,
-    default_cache_db_path,
-    fetch_blob,
-    fetch_distinct_model_id,
-    fetch_embeddings_batch,
-    fetch_export_rows,
-    load_assets_meta,
-    make_slab_key,
-    open_sqlite_conn,
-    prune_embeddings_lru,
-    query_db_stats,
-    read_slab,
-    upsert_asset,
-    upsert_embeddings_batch,
-    write_slab,
+    DEFAULT_CACHE_DB, L1Entry, decode_vector_matrix, default_cache_db_path,
+    encode_slab_data, fetch_blob, fetch_distinct_model_id, fetch_embeddings_batch,
+    fetch_export_rows, load_assets_meta, make_slab_key, open_sqlite_conn,
+    prepare_embedding_entry, prune_embeddings_lru, query_db_stats, read_slab,
+    upsert_asset, upsert_embeddings_batch, write_slab,
 )
 from .asset_types import (
     DatasetBatch,
@@ -60,31 +49,20 @@ def _stat_path(path: Path) -> tuple[str, int, int]:
     return str(resolved), int(st.st_mtime_ns), int(st.st_size)
 
 
-def _quantize_entry(
-    vec: np.ndarray, store_256_int8: bool
-) -> tuple[np.ndarray, np.ndarray | None, float | None]:
-    v = np.ascontiguousarray(vec, dtype=np.float32).reshape(-1)
-    if not store_256_int8:
-        return v, None, None
-    q, sc = compress_mrl(v, dim=256, quantize_int8=True)
-    assert sc is not None
-    return v, np.ascontiguousarray(q, dtype=np.int8), float(sc[0])
-
-
 class SqliteAssetCache:
     """Managed L1-RAM + L2-SQLite relational cache for text, image, and option vectors."""
 
     def __init__(
-        self,
-        db_path: str | Path | None = None,
-        model_id: str = "",
-        store_256_int8: bool = True,
-        store_bytes: bool = False,
+        self, db_path: str | Path | None = None, model_id: str = "",
+        store_256_int8: bool = True, store_bytes: bool = False,
+        embedding_dim: int = 768, embedding_dtype: EmbeddingDtype = "float32",
     ) -> None:
+        if embedding_dim < 1 or embedding_dim > 768:
+            raise ValueError(f"embedding_dim must be in [1, 768], got {embedding_dim}")
+        self.embedding_dim = int(embedding_dim)
+        self.embedding_dtype = validate_embedding_dtype(embedding_dtype)
         self._db_target = self._resolve_db_target(db_path)
-        self._model_id = model_id
-        self.store_256_int8 = store_256_int8
-        self.store_bytes = store_bytes
+        self._model_id, self.store_256_int8, self.store_bytes = model_id, store_256_int8, store_bytes
         self._lock = threading.RLock()
         self._conn = open_sqlite_conn(self._db_target)
         self._closed = False
@@ -98,12 +76,22 @@ class SqliteAssetCache:
             return ":memory:"
         return str(Path(db_path).expanduser().resolve())
 
+    def _resolve_read_spec(
+        self, dim: int | None, dtype: EmbeddingDtype | None, use_int8: bool
+    ) -> tuple[int, EmbeddingDtype]:
+        eff_dim = self.embedding_dim if dim is None else int(dim)
+        eff_dtype: EmbeddingDtype = (
+            validate_embedding_dtype(dtype) if dtype is not None
+            else ("int8" if use_int8 else self.embedding_dtype)
+        )
+        return eff_dim, eff_dtype
+
     def _init_l1(self) -> None:
         self._by_id: dict[str, MediaAsset] = {}
         self._sig_to_id: dict[tuple[str | None, str | None], str] = {}
         self._bytes_sha_to_id: dict[str, str] = {}
         self._path_stat: dict[str, tuple[int, int, str]] = {}
-        self._vec_l1: dict[tuple[str, str], tuple[np.ndarray, np.ndarray | None, float]] = {}
+        self._vec_l1: dict[tuple[str, str], L1Entry] = {}
         for asset in load_assets_meta(self._conn):
             self._index_asset(asset)
 
@@ -238,9 +226,11 @@ class SqliteAssetCache:
                 if embedding is not None:
                     mid = self._effective_model_id(None)
                     key = asset.content_key(mode=mode)
-                    v, q, sc = _quantize_entry(embedding, self.store_256_int8)
-                    self._vec_l1[(mid, key)] = (v, q, sc or 0.0)
-                    upsert_embeddings_batch(self._conn, mid, mode, [(key, v, q, sc)], now)
+                    l1, sql_row = prepare_embedding_entry(
+                        embedding, self.embedding_dim, self.embedding_dtype, self.store_256_int8
+                    )
+                    self._vec_l1[(mid, key)] = l1
+                    upsert_embeddings_batch(self._conn, mid, mode, [(key, sql_row)], now)
 
     def _find_existing_id(self, description: str | None, sha: str | None) -> str | None:
         eid = self._sig_to_id.get((description, sha))
@@ -327,63 +317,67 @@ class SqliteAssetCache:
             raise KeyError(f"SqliteAssetCache miss ({len(unique)}) without embedder.")
         rows, assets = [], []
         for k, a, r in unique:
-            v, q, sc = _quantize_entry(
-                embedder.embed_item(self._to_embed_input(a, r), mode=mode),
-                self.store_256_int8,
+            vec = embedder.embed_item(self._to_embed_input(a, r), mode=mode)
+            l1, sql_row = prepare_embedding_entry(
+                vec, self.embedding_dim, self.embedding_dtype, self.store_256_int8
             )
-            self._vec_l1[(mid, k)] = (v, q, sc or 0.0)
-            rows.append((k, v, q, sc))
+            self._vec_l1[(mid, k)] = l1
+            rows.append((k, sql_row))
             assets.append((a, r))
         self._store_batch_db(mid, mode, assets, rows, embedder.model_id)
 
     def get_or_embed_examples(
         self, embedder: GemmaEmbedder | None, items: Sequence[ExampleInput],
-        mode: PromptMode = "cls", dim: int = 768, use_int8: bool = False,
+        mode: PromptMode = "cls", dim: int | None = None, use_int8: bool = False,
+        dtype: EmbeddingDtype | None = None,
     ) -> tuple[np.ndarray, dict[str, int]]:
         """Resolve examples by ID/bytes/path/text, check L1->L2 SQLite, embed misses."""
         if embedder is not None:
             self.verify_model_id(embedder.model_id)
+        d, dt = self._resolve_read_spec(dim, dtype, use_int8)
         mid = self._effective_model_id(embedder)
         resolved = [self.resolve_example(it) for it in items]
         keys = [asset.content_key(mode=mode) for asset, _ in resolved]
         l1_hits, l2_hits = self._fill_l2_hits(mid, keys)
         unique, misses = self._collect_true_misses(mid, resolved, keys)
         self._commit_misses(embedder, mid, mode, unique)
-        mat = decode_vector_matrix([self._vec_l1[(mid, k)] for k in keys], dim, use_int8)
-        stats = {
-            "hits": l1_hits + l2_hits, "l1_hits": l1_hits, "l2_hits": l2_hits,
-            "misses": misses, "unique_misses": len(unique),
-        }
-        return mat, stats
+        mat = decode_vector_matrix([self._vec_l1[(mid, k)] for k in keys], d, dt)
+        return mat, {"hits": l1_hits + l2_hits, "l1_hits": l1_hits, "l2_hits": l2_hits,
+                     "misses": misses, "unique_misses": len(unique)}
 
     def get_or_embed_option(
         self, embedder: GemmaEmbedder | None, text: str,
-        title: str = "none", dim: int = 768,
+        title: str = "none", dim: int | None = None, dtype: EmbeddingDtype | None = None,
     ) -> tuple[np.ndarray, bool]:
         """Return cached zero-shot option vector from L1/SQLite and hit boolean."""
         if embedder is not None:
             self.verify_model_id(embedder.model_id)
+        d, dt = self._resolve_read_spec(dim, dtype, False)
         mid, key = self._effective_model_id(embedder), option_content_key(text, title)
         l1_h, l2_h = self._fill_l2_hits(mid, [key])
         if l1_h + l2_h > 0:
-            return decode_vector_matrix([self._vec_l1[(mid, key)]], dim, False)[0], True
+            return decode_vector_matrix([self._vec_l1[(mid, key)]], d, dt)[0], True
         if embedder is None:
             raise KeyError(f"Option cache miss for {text!r} without embedder.")
-        v, q, sc = _quantize_entry(embedder.embed_option(text, title=title), self.store_256_int8)
-        self._vec_l1[(mid, key)] = (v, q, sc or 0.0)
-        self._store_batch_db(mid, "option", (), [(key, v, q, sc)], embedder.model_id)
-        return decode_vector_matrix([(v, q, sc or 0.0)], dim, False)[0], False
+        raw_v = embedder.embed_option(text, title=title)
+        l1, sql_row = prepare_embedding_entry(raw_v, self.embedding_dim, self.embedding_dtype, self.store_256_int8)
+        self._vec_l1[(mid, key)] = l1
+        self._store_batch_db(mid, "option", (), [(key, sql_row)], embedder.model_id)
+        return decode_vector_matrix([l1], d, dt)[0], False
 
     def get_rows_from_db_only(
-        self, keys: Sequence[str], model_id: str = "", dim: int = 768, use_int8: bool = False,
+        self, keys: Sequence[str], model_id: str = "",
+        dim: int | None = None, use_int8: bool = False,
+        dtype: EmbeddingDtype | None = None,
     ) -> np.ndarray:
         """Bypass L1 RAM and fetch per-row vectors directly from SQLite."""
+        d, dt = self._resolve_read_spec(dim, dtype, use_int8)
         mid = model_id or self._effective_model_id(None)
         with self._lock:
             rows = fetch_embeddings_batch(self._conn, mid, keys)
         if len(rows) < len(set(keys)):
             raise KeyError("Missing keys in SQLite embeddings table.")
-        return decode_vector_matrix([rows[k] for k in keys], dim, use_int8)
+        return decode_vector_matrix([rows[k] for k in keys], d, dt)
 
     def _fast_id_for(self, item: ExampleInput) -> str:
         if isinstance(item, str) and item in self._by_id:
@@ -393,45 +387,42 @@ class SqliteAssetCache:
     def _materialize_one_mode(
         self, embedder: GemmaEmbedder | None, items: Sequence[ExampleInput],
         id_list: Sequence[str], perm: np.ndarray | None, mode: PromptMode,
-        dim: int, use_int8: bool, shuffle_seed: int | None, slab_name: str | None,
+        dim: int, dtype: EmbeddingDtype, shuffle_seed: int | None, slab_name: str | None,
     ) -> tuple[tuple[str, ...], np.ndarray]:
         mid = self._effective_model_id(embedder)
         ckeys = [self._by_id[aid].content_key(mode=mode) for aid in id_list]
-        skey = make_slab_key(slab_name, mid, mode, dim, use_int8, shuffle_seed, id_list, ckeys) if slab_name else None
+        skey = make_slab_key(slab_name, mid, mode, dim, dtype, shuffle_seed, id_list, ckeys) if slab_name else None
         if skey is not None:
             with self._lock:
                 hit = read_slab(self._conn, skey)
             if hit is not None:
                 return hit
-        mat, _ = self.get_or_embed_examples(embedder, items, mode=mode, dim=dim, use_int8=use_int8)
+        mat, _ = self.get_or_embed_examples(embedder, items, mode=mode, dim=dim, dtype=dtype)
         if perm is not None:
             mat = np.ascontiguousarray(mat[perm])
         out_ids = tuple(id_list[int(i)] for i in perm) if perm is not None else tuple(id_list)
         if skey is not None:
-            self._save_slab(skey, mid, mode, dim, use_int8, shuffle_seed, out_ids, items, perm, mat)
+            self._save_slab(skey, mid, mode, dim, dtype, shuffle_seed, out_ids, mat)
         return out_ids, mat
 
     def _save_slab(
-        self, skey: str, mid: str, mode: PromptMode, dim: int, use_int8: bool,
-        shuffle_seed: int | None, out_ids: Sequence[str], items: Sequence[ExampleInput],
-        perm: np.ndarray | None, mat: np.ndarray,
+        self, skey: str, mid: str, mode: PromptMode, dim: int, dtype: EmbeddingDtype,
+        shuffle_seed: int | None, out_ids: Sequence[str], mat: np.ndarray,
     ) -> None:
-        data, scales = mat, None
-        if use_int8:
-            keys = [self._by_id[aid].content_key(mode=mode) for aid in out_ids]
-            data = np.stack([self._vec_l1[(mid, k)][1] for k in keys], axis=0)  # type: ignore[misc]
-            scales = np.asarray([self._vec_l1[(mid, k)][2] for k in keys], dtype=np.float32)
+        entries = [self._vec_l1[(mid, self._by_id[aid].content_key(mode=mode))] for aid in out_ids]
+        data, scales = encode_slab_data(entries, mat, dim, dtype)
         with self._lock, self._conn:
-            write_slab(self._conn, skey, mid, mode, dim, use_int8, shuffle_seed, out_ids, data, scales, time.time())
+            write_slab(self._conn, skey, mid, mode, dim, dtype, shuffle_seed, out_ids, data, scales, time.time())
 
     def materialize_batch(
         self, embedder: GemmaEmbedder | None, items: Sequence[ExampleInput],
         labels: Sequence[Any] | np.ndarray | None = None,
-        modes: Sequence[PromptMode] = ("cls",), dim: int = 768,
+        modes: Sequence[PromptMode] = ("cls",), dim: int | None = None,
         use_int8: bool = False, shuffle_seed: int | None = None,
-        slab_name: str | None = None,
+        slab_name: str | None = None, dtype: EmbeddingDtype | None = None,
     ) -> DatasetBatch:
         """Build or load a contiguous, optionally shuffled `DatasetBatch` slab."""
+        d, dt = self._resolve_read_spec(dim, dtype, use_int8)
         id_list = [self._fast_id_for(it) for it in items]
         perm = np.random.default_rng(shuffle_seed).permutation(len(id_list)) if shuffle_seed is not None else None
         lbl = np.asarray(labels)[perm] if (labels is not None and perm is not None) else (np.asarray(labels) if labels is not None else None)
@@ -439,7 +430,7 @@ class SqliteAssetCache:
         final_ids: tuple[str, ...] = tuple(id_list[int(i)] for i in perm) if perm is not None else tuple(id_list)
         for m in modes:
             final_ids, mats[m] = self._materialize_one_mode(
-                embedder, items, id_list, perm, m, dim, use_int8, shuffle_seed, slab_name
+                embedder, items, id_list, perm, m, d, dt, shuffle_seed, slab_name
             )
         return DatasetBatch(ids=final_ids, X_cls=mats.get("cls"), X_qa=mats.get("qa"), labels=lbl, seed=shuffle_seed)
 
@@ -449,8 +440,7 @@ class SqliteAssetCache:
         ic = InputCache(store_256_int8=self.store_256_int8, model_id=mid)
         with self._lock:
             rows = fetch_export_rows(self._conn, mid)
-        batch = [(str(r[0]), np.frombuffer(r[1], dtype=np.float32).copy()) for r in rows]
-        ic.put_vectors_batch(batch)
+        ic.put_vectors_batch(rows)
         return ic
 
     def prune_lru(self, max_embeddings: int) -> int:
@@ -468,20 +458,23 @@ class SqliteAssetCache:
 
 
 _POOL_LOCK = threading.Lock()
-_MANAGED_POOL: dict[tuple[str, str], SqliteAssetCache] = {}
+_MANAGED_POOL: dict[tuple[str, str, int, str], SqliteAssetCache] = {}
 
 
-def open_managed_cache(cache_spec: str | Path, model_id: str = "") -> SqliteAssetCache:
+def open_managed_cache(
+    cache_spec: str | Path, model_id: str = "",
+    embedding_dim: int = 768, embedding_dtype: EmbeddingDtype = "float32",
+) -> SqliteAssetCache:
     """Open or reuse a pooled `SqliteAssetCache` for `'auto'` or a DB path."""
     if str(cache_spec) == ":memory:":
-        return SqliteAssetCache(":memory:", model_id=model_id)
+        return SqliteAssetCache(":memory:", model_id=model_id, embedding_dim=embedding_dim, embedding_dtype=embedding_dtype)
     p = default_cache_db_path() if str(cache_spec) == "auto" else Path(cache_spec).expanduser()
-    key = (str(p.resolve()), model_id)
+    key = (str(p.resolve()), model_id, embedding_dim, embedding_dtype)
     with _POOL_LOCK:
         cached = _MANAGED_POOL.get(key)
         if cached is not None and not cached._closed:
             return cached
-        inst = SqliteAssetCache(p, model_id=model_id)
+        inst = SqliteAssetCache(p, model_id=model_id, embedding_dim=embedding_dim, embedding_dtype=embedding_dtype)
         _MANAGED_POOL[key] = inst
         return inst
 

@@ -14,7 +14,13 @@ from typing import Any, Sequence
 
 import numpy as np
 
-from ._math import compress_mrl, dequantize_int8
+from ._math import (
+    EmbeddingDtype,
+    compress_mrl,
+    decode_embedding,
+    dequantize_int8,
+    encode_embedding,
+)
 from .asset_types import MediaAsset
 
 DEFAULT_CACHE_DB = Path.home() / ".cache" / "gemma_decision" / "assets.sqlite"
@@ -38,6 +44,10 @@ _DDL_STMTS = (
         vec_768 BLOB NOT NULL,
         vec_256_i8 BLOB,
         scale_256 REAL,
+        stored_dim INTEGER NOT NULL DEFAULT 768,
+        stored_dtype TEXT NOT NULL DEFAULT 'float32',
+        vec_blob BLOB,
+        scale_main REAL,
         created_at REAL,
         last_used_at REAL,
         PRIMARY KEY (model_id, content_key)
@@ -52,6 +62,7 @@ _DDL_STMTS = (
         mode TEXT NOT NULL,
         dim INTEGER NOT NULL,
         use_int8 INTEGER NOT NULL,
+        dtype TEXT NOT NULL DEFAULT 'float32',
         count INTEGER NOT NULL,
         seed INTEGER,
         ids_json TEXT NOT NULL,
@@ -60,6 +71,23 @@ _DDL_STMTS = (
         created_at REAL
     )""",
 )
+
+_EMB_MIGRATIONS = (
+    ("stored_dim", "INTEGER NOT NULL DEFAULT 768"),
+    ("stored_dtype", "TEXT NOT NULL DEFAULT 'float32'"),
+    ("vec_blob", "BLOB"),
+    ("scale_main", "REAL"),
+)
+
+
+def _migrate_schema(conn: sqlite3.Connection) -> None:
+    emb_cols = {r[1] for r in conn.execute("PRAGMA table_info(embeddings)").fetchall()}
+    for col, spec in _EMB_MIGRATIONS:
+        if col not in emb_cols:
+            conn.execute(f"ALTER TABLE embeddings ADD COLUMN {col} {spec}")
+    slab_cols = {r[1] for r in conn.execute("PRAGMA table_info(dataset_slabs)").fetchall()}
+    if "dtype" not in slab_cols:
+        conn.execute("ALTER TABLE dataset_slabs ADD COLUMN dtype TEXT NOT NULL DEFAULT 'float32'")
 
 
 def default_cache_db_path() -> Path:
@@ -79,6 +107,7 @@ def open_sqlite_conn(db_target: str) -> sqlite3.Connection:
     conn.execute("PRAGMA busy_timeout=5000")
     for stmt in _DDL_STMTS:
         conn.execute(stmt)
+    _migrate_schema(conn)
     conn.commit()
     return conn
 
@@ -109,11 +138,33 @@ _UPSERT_ASSET_SQL = (
 
 _UPSERT_EMB_SQL = (
     "INSERT INTO embeddings (model_id, content_key, mode, vec_768, vec_256_i8, "
-    "scale_256, created_at, last_used_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) "
+    "scale_256, stored_dim, stored_dtype, vec_blob, scale_main, created_at, last_used_at) "
+    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
     "ON CONFLICT(model_id, content_key) DO UPDATE SET "
     "vec_768=excluded.vec_768, vec_256_i8=excluded.vec_256_i8, "
-    "scale_256=excluded.scale_256, last_used_at=excluded.last_used_at"
+    "scale_256=excluded.scale_256, stored_dim=excluded.stored_dim, "
+    "stored_dtype=excluded.stored_dtype, vec_blob=excluded.vec_blob, "
+    "scale_main=excluded.scale_main, last_used_at=excluded.last_used_at"
 )
+
+L1Entry = tuple[int, EmbeddingDtype, bytes, float | None, np.ndarray | None, float]
+
+
+def prepare_embedding_entry(
+    vec: np.ndarray, embedding_dim: int, embedding_dtype: EmbeddingDtype,
+    store_256_int8: bool,
+) -> tuple[L1Entry, tuple[Any, ...]]:
+    """Encode vector per zero-double-storage rule into L1 entry and SQL row tuple."""
+    if embedding_dim == 768 and embedding_dtype == "float32":
+        v768 = np.ascontiguousarray(vec, dtype=np.float32).reshape(-1)
+        b768 = v768.tobytes()
+        q256, sc256 = compress_mrl(v768, dim=256, quantize_int8=True) if store_256_int8 else (None, None)
+        sc_f = float(sc256[0]) if sc256 is not None else None
+        l1: L1Entry = (768, "float32", b768, None, np.ascontiguousarray(q256, np.int8) if q256 is not None else None, sc_f or 0.0)
+        return l1, (b768, q256, sc_f, 768, "float32", None, None)
+    blob, sc = encode_embedding(vec, embedding_dim, embedding_dtype)
+    l1 = (embedding_dim, embedding_dtype, blob, sc, None, 0.0)
+    return l1, (b"", None, None, embedding_dim, embedding_dtype, blob, sc)
 
 
 def upsert_asset(
@@ -140,26 +191,27 @@ def fetch_blob(conn: sqlite3.Connection, sha: str) -> bytes | None:
     return bytes(row[0]) if row is not None else None
 
 
-def _decode_row(
-    row: tuple[Any, ...],
-) -> tuple[np.ndarray, np.ndarray | None, float]:
-    v768 = np.frombuffer(row[1], dtype=np.float32).copy()
+def _decode_row(row: tuple[Any, ...]) -> L1Entry:
     q256 = np.frombuffer(row[2], dtype=np.int8).copy() if row[2] is not None else None
-    sc = float(row[3]) if row[3] is not None else 0.0
-    return v768, q256, sc
+    sc256 = float(row[3]) if row[3] is not None else 0.0
+    s_dim, s_dtype = int(row[4]), str(row[5])
+    main_blob = bytes(row[6]) if row[6] is not None else bytes(row[1])
+    sc_main = float(row[7]) if row[7] is not None else None
+    return s_dim, s_dtype, main_blob, sc_main, q256, sc256  # type: ignore[return-value]
 
 
 def fetch_embeddings_batch(
     conn: sqlite3.Connection, model_id: str, keys: Sequence[str]
-) -> dict[str, tuple[np.ndarray, np.ndarray | None, float]]:
+) -> dict[str, L1Entry]:
     """Batch-select embedding vectors by `(model_id, content_key)` in chunks."""
-    out: dict[str, tuple[np.ndarray, np.ndarray | None, float]] = {}
+    out: dict[str, L1Entry] = {}
     unique = list(dict.fromkeys(keys))
     for i in range(0, len(unique), 400):
         chunk = unique[i : i + 400]
         ph = ",".join("?" for _ in chunk)
         sql = (
-            "SELECT content_key, vec_768, vec_256_i8, scale_256 "
+            "SELECT content_key, vec_768, vec_256_i8, scale_256, "
+            "stored_dim, stored_dtype, vec_blob, scale_main "
             f"FROM embeddings WHERE model_id=? AND content_key IN ({ph})"
         )
         for r in conn.execute(sql, [model_id, *chunk]).fetchall():
@@ -169,47 +221,41 @@ def fetch_embeddings_batch(
 
 def upsert_embeddings_batch(
     conn: sqlite3.Connection, model_id: str, mode: str,
-    rows: Sequence[tuple[str, np.ndarray, np.ndarray | None, float | None]],
-    now: float,
+    rows: Sequence[tuple[str, tuple[Any, ...]]], now: float,
 ) -> None:
-    """Batch-upsert `(content_key, vec_768, vec_256_i8, scale_256)` rows."""
+    """Batch-upsert `(content_key, sql_row_tuple)` embedding rows."""
     params = [
-        (model_id, k, mode, sqlite3.Binary(v768.tobytes()),
-         sqlite3.Binary(q.tobytes()) if q is not None else None, sc, now, now)
-        for k, v768, q, sc in rows
+        (model_id, k, mode, sqlite3.Binary(r[0]),
+         sqlite3.Binary(r[1].tobytes()) if r[1] is not None else None,
+         r[2], r[3], r[4],
+         sqlite3.Binary(r[5]) if r[5] is not None else None, r[6], now, now)
+        for k, r in rows
     ]
     conn.executemany(_UPSERT_EMB_SQL, params)
 
 
 def decode_vector_matrix(
-    entries: Sequence[tuple[np.ndarray, np.ndarray | None, float]],
-    dim: int, use_int8: bool,
+    entries: Sequence[L1Entry], dim: int, dtype: EmbeddingDtype = "float32",
 ) -> np.ndarray:
     """Materialize contiguous `[N, dim]` float32 matrix from cached entries."""
     if not entries:
         return np.zeros((0, dim), dtype=np.float32)
-    if use_int8:
-        if dim != 256 or any(e[1] is None for e in entries):
-            raise ValueError("int8 cache read requires dim=256 and store_256_int8=True.")
-        q = np.stack([e[1] for e in entries if e[1] is not None], axis=0)
-        sc = np.asarray([e[2] for e in entries], dtype=np.float32)
+    if dim == 256 and dtype == "int8" and all(e[4] is not None for e in entries):
+        q = np.stack([e[4] for e in entries if e[4] is not None], axis=0)
+        sc = np.asarray([e[5] for e in entries], dtype=np.float32)
         return np.ascontiguousarray(dequantize_int8(q, sc), dtype=np.float32)
-    mat = np.stack([e[0] for e in entries], axis=0)
-    if dim == mat.shape[1]:
-        return np.ascontiguousarray(mat, dtype=np.float32)
-    if dim > mat.shape[1]:
-        raise ValueError(f"Requested dim {dim} > cached dim {mat.shape[1]}")
-    return np.ascontiguousarray(compress_mrl(mat, dim=dim, quantize_int8=False)[0], np.float32)
+    vecs = [decode_embedding(e[2], e[0], e[1], e[3], dim, dtype) for e in entries]
+    return np.ascontiguousarray(np.stack(vecs, axis=0), dtype=np.float32)
 
 
 def make_slab_key(
-    slab_name: str, model_id: str, mode: str, dim: int, use_int8: bool,
+    slab_name: str, model_id: str, mode: str, dim: int, dtype: str,
     shuffle_seed: int | None, ids: Sequence[str],
     content_keys: Sequence[str] = (),
 ) -> str:
     """Content-addressed key for a packed dataset slab preventing stale hits."""
     h = hashlib.sha256()
-    header = f"{slab_name}|{model_id}|{mode}|{dim}|{int(use_int8)}|{shuffle_seed}"
+    header = f"{slab_name}|{model_id}|{mode}|{dim}|{dtype}|{shuffle_seed}"
     h.update(header.encode("utf-8"))
     ckeys = content_keys if content_keys else ("",) * len(ids)
     for item_id, ckey in zip(ids, ckeys):
@@ -217,30 +263,26 @@ def make_slab_key(
     return h.hexdigest()
 
 
-def read_slab(
-    conn: sqlite3.Connection, slab_key: str
-) -> tuple[tuple[str, ...], np.ndarray] | None:
+def read_slab(conn: sqlite3.Connection, slab_key: str) -> tuple[tuple[str, ...], np.ndarray] | None:
     """Read a packed contiguous dataset slab in a single SQLite query."""
-    row = conn.execute(
-        "SELECT dim, use_int8, count, ids_json, data_blob, scales_blob "
-        "FROM dataset_slabs WHERE slab_key=?",
-        (slab_key,),
-    ).fetchone()
+    sql = "SELECT dim, dtype, use_int8, count, ids_json, data_blob, scales_blob FROM dataset_slabs WHERE slab_key=?"
+    row = conn.execute(sql, (slab_key,)).fetchone()
     if row is None:
         return None
-    dim, use_int8, count, ids_json, data_blob, scales_blob = row
+    dim, dtype_s, use_int8, count, ids_json, data_blob, scales_blob = row
+    eff_dtype = str(dtype_s or ("int8" if use_int8 else "float32"))
     ids = tuple(json.loads(ids_json))
-    if use_int8:
+    if eff_dtype == "int8":
         q = np.frombuffer(data_blob, dtype=np.int8).reshape(count, dim)
-        sc = np.frombuffer(scales_blob, dtype=np.float32)
-        return ids, np.ascontiguousarray(dequantize_int8(q, sc), dtype=np.float32)
-    mat = np.frombuffer(data_blob, dtype=np.float32).reshape(count, dim).copy()
-    return ids, mat
+        return ids, np.ascontiguousarray(dequantize_int8(q, np.frombuffer(scales_blob, np.float32)), np.float32)
+    if eff_dtype == "float16":
+        return ids, np.ascontiguousarray(np.frombuffer(data_blob, dtype=np.float16).reshape(count, dim), np.float32)
+    return ids, np.frombuffer(data_blob, dtype=np.float32).reshape(count, dim).copy()
 
 
 def write_slab(
     conn: sqlite3.Connection, slab_key: str, model_id: str, mode: str,
-    dim: int, use_int8: bool, shuffle_seed: int | None,
+    dim: int, dtype: str, shuffle_seed: int | None,
     ids: Sequence[str], data: np.ndarray, scales: np.ndarray | None, now: float,
 ) -> None:
     """Persist a packed contiguous (optionally shuffled) slab atomically."""
@@ -248,12 +290,28 @@ def write_slab(
     arr_blob = sqlite3.Binary(np.ascontiguousarray(data).tobytes())
     conn.execute(
         """INSERT OR REPLACE INTO dataset_slabs
-           (slab_key, model_id, mode, dim, use_int8, count, seed, ids_json,
+           (slab_key, model_id, mode, dim, use_int8, dtype, count, seed, ids_json,
             data_blob, scales_blob, created_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-        (slab_key, model_id, mode, dim, int(use_int8), len(ids), shuffle_seed,
-         json.dumps(list(ids)), arr_blob, sc_blob, now),
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+        (slab_key, model_id, mode, dim, int(dtype == "int8"), dtype, len(ids),
+         shuffle_seed, json.dumps(list(ids)), arr_blob, sc_blob, now),
     )
+
+
+def encode_slab_data(
+    entries: Sequence[L1Entry], mat: np.ndarray, dim: int, dtype: EmbeddingDtype
+) -> tuple[np.ndarray, np.ndarray | None]:
+    """Encode slab matrix as float32, float16, or lossless-passthrough int8."""
+    if dtype == "float16":
+        return np.ascontiguousarray(mat, dtype=np.float16), None
+    if dtype != "int8":
+        return mat, None
+    if dim == 256 and all(e[4] is not None for e in entries):
+        return np.stack([e[4] for e in entries if e[4] is not None], axis=0), np.asarray([e[5] for e in entries], np.float32)
+    if all(e[0] == dim and e[1] == "int8" for e in entries):
+        return np.stack([np.frombuffer(e[2], dtype=np.int8) for e in entries], axis=0), np.asarray([e[3] or 0.0 for e in entries], np.float32)
+    scales = np.maximum(np.max(np.abs(mat), axis=1) / 127.0, 1e-8).astype(np.float32)
+    return np.ascontiguousarray(np.clip(np.round(mat / scales[:, None]), -127, 127), np.int8), scales
 
 
 def prune_embeddings_lru(conn: sqlite3.Connection, max_embeddings: int) -> int:
@@ -282,10 +340,17 @@ def fetch_distinct_model_id(conn: sqlite3.Connection) -> str:
     return str(rows[0][0]) if len(rows) == 1 else ""
 
 
-def fetch_export_rows(conn: sqlite3.Connection, model_id: str) -> list[tuple[str, bytes]]:
-    """Fetch `(content_key, vec_768)` rows for InputCache export."""
-    return conn.execute(
-        "SELECT content_key, vec_768 FROM embeddings WHERE model_id=? AND mode!='option'",
+def fetch_export_rows(conn: sqlite3.Connection, model_id: str) -> list[tuple[str, np.ndarray]]:
+    """Fetch and decode `(content_key, vec_float32)` rows for InputCache export."""
+    rows = conn.execute(
+        "SELECT content_key, vec_768, stored_dim, stored_dtype, vec_blob, scale_main "
+        "FROM embeddings WHERE model_id=? AND mode!='option'",
         (model_id,),
     ).fetchall()
+    out: list[tuple[str, np.ndarray]] = []
+    for k, v768, sdim, sdype, vblob, smain in rows:
+        blob = bytes(vblob) if vblob is not None else bytes(v768)
+        vec = decode_embedding(blob, int(sdim), sdype, smain, int(sdim), "float32")
+        out.append((str(k), vec))
+    return out
 
