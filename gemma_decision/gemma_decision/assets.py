@@ -86,7 +86,8 @@ class AssetCache:
 
     def _index_asset(self, asset: MediaAsset) -> MediaAsset:
         self._by_id[asset.id] = asset
-        self._sig_to_id[(asset.description, asset.bytes_sha256)] = asset.id
+        if asset.description is not None or asset.bytes_sha256 is not None:
+            self._sig_to_id[(asset.description, asset.bytes_sha256)] = asset.id
         if asset.bytes_sha256 is not None:
             self._bytes_sha_to_id.setdefault(asset.bytes_sha256, asset.id)
         if asset.path and asset.mtime_ns is not None and asset.bytes_sha256:
@@ -128,10 +129,8 @@ class AssetCache:
         raw: bytes | None, sha: str | None,
         p_info: tuple[str | None, int | None, int | None], keep_bytes: bool,
     ) -> MediaAsset:
-        resolved_id = (
-            aid or self._sig_to_id.get((description, sha))
-            or auto_asset_id(description, sha)
-        )
+        sig_id = None if (description is None and sha is None) else self._sig_to_id.get((description, sha))
+        resolved_id = aid or sig_id or auto_asset_id(description, sha)
         return MediaAsset(
             id=resolved_id, description=description, bytes_sha256=sha,
             image_bytes=raw if keep_bytes else None,
@@ -146,8 +145,8 @@ class AssetCache:
     ) -> MediaAsset:
         """Register or enrich an asset record and optional embedding vector."""
         raw, sha, p_info = self._extract_media_meta(image_bytes, path)
-        if description is None and sha is None:
-            raise ValueError("Asset requires description, image_bytes, or path.")
+        if description is None and sha is None and not (id and embedding is not None):
+            raise ValueError("Asset requires description, image_bytes, path, or id+embedding.")
         asset = self._build_asset(id, description, raw, sha, p_info, keep_bytes)
         self._index_asset(asset)
         if embedding is not None:

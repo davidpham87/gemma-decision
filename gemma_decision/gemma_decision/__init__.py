@@ -4,7 +4,7 @@ Pure NumPy + C99 CEL serving imports cleanly with zero MediaPipe runtime overhea
 MediaPipe runtimes (`GemmaEmbedder`, `NativeCachedDecisionPipe`) load lazily on use.
 """
 
-from ._math import MultimodalInput, compress_mrl, dequantize_int8, normalize_l2
+from ._math import EmbeddingDtype, MultimodalInput, compress_mrl, dequantize_int8, normalize_l2
 from .asset_types import DatasetBatch
 from .assets import (
     AssetCache,
@@ -83,6 +83,7 @@ __all__ = [
     "optimize_thresholds_cv",
     "score_operating_point",
     "xgboost_to_cel",
+    "EmbeddingDtype",
     "compress_mrl",
     "dequantize_int8",
     "normalize_l2",

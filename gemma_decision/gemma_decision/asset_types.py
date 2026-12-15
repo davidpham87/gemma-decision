@@ -68,7 +68,8 @@ class MediaAsset:
 
     def content_key(self, mode: PromptMode = "cls") -> str:
         """Stable embedding cache key derived from (mode, text, sha)."""
-        return asset_content_key(mode, self.description, self.bytes_sha256)
+        desc = f"__id__:{self.id}" if self.description is None and self.bytes_sha256 is None else self.description
+        return asset_content_key(mode, desc, self.bytes_sha256)
 
     def to_dict(self, include_bytes: bool = False) -> dict[str, Any]:
         """Serialize metadata to a JSON-safe plain dictionary."""
