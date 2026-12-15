@@ -13,7 +13,7 @@ for p in (str(ROOT), str(ROOT / "gemma_decision")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from gemma_decision import normalize_l2
+from gemma_decision import SqliteAssetCache, normalize_l2
 from scripts._mm_image_helps_text import (
     align_image_to_text,
     compute_modality_gap,
@@ -23,13 +23,13 @@ from scripts._mm_image_helps_text import (
 )
 from scripts._mm_schema_defs import build_incongruity_features
 from scripts._mm_tree_eval import (
-    binary_metrics,
     compute_oof_features,
     mcnemar_exact_p,
     paired_bootstrap_ci,
     run_decision_tree_apo_sweep,
     train_xgb_to_c99_cel,
 )
+from scripts.benchmark_hard_multimodal_trees import _fetch_split_emb, load_cls_idx
 
 
 def _synth_norm_vecs(n: int, d: int, seed: int) -> np.ndarray:
@@ -145,3 +145,27 @@ def test_lupi_pure_text_student_contract() -> None:
         Xt_tr, Xi_tr, y_tr, Xt_va, Xi_va, y_va, Xt_te, y_te, classes, (0, 2), n_seeds=2,
     )
     assert len(curve["curve"]) == 2
+
+
+def test_modality_gap_permutation_invariance_and_int_labels() -> None:
+    """compute_modality_gap is row-permutation invariant; load_cls_idx handles int/str."""
+    Xt, Xi = _synth_norm_vecs(12, 8, 21), _synth_norm_vecs(12, 8, 22)
+    perm = np.random.default_rng(99).permutation(12)
+    assert compute_modality_gap(Xt, Xi) == compute_modality_gap(Xt[perm], Xi[perm])
+    splits = {"train": [{"label": 0}, {"label": 2}], "val": [{"label": "document_ocr"}]}
+    idx = load_cls_idx(splits, ("chart_data", "document_ocr", "science_diagram", "natural_photo"))
+    assert list(idx["train"]) == [0, 2] and list(idx["val"]) == [1]
+
+
+def test_sqlite_768_256_colon_contract(tmp_path: Path) -> None:
+    """_fetch_split_emb reads ::txt/::img/::mm at 768d fp32 and 256d int8."""
+    db = tmp_path / "test_cache.sqlite"
+    items = [{"id": "row0"}, {"id": "row1"}]
+    with SqliteAssetCache(db_path=db, embedding_dim=768, embedding_dtype="float32", store_256_int8=True) as c:
+        for idx, it in enumerate(items):
+            for suf, seed in (("txt", 10 + idx), ("img", 20 + idx), ("mm", 30 + idx)):
+                c.register(id=f"{it['id']}::{suf}", description=f"{it['id']} {suf}", embedding=_synth_norm_vecs(1, 768, seed)[0])
+        Xt, Xi, Xm = _fetch_split_emb(c, items, 768, False)
+        Xt_q, Xi_q, Xm_q = _fetch_split_emb(c, items, 256, True)
+    assert Xt.shape == (2, 768) and Xi.shape == (2, 768) and Xm.shape == (2, 768)
+    assert Xt_q.shape == (2, 256) and Xi_q.shape == (2, 256) and Xm_q.shape == (2, 256)

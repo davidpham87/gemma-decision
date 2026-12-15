@@ -47,6 +47,7 @@ from scripts._mm_tree_eval import (
     paired_bootstrap_ci,
     run_decision_tree_apo_sweep,
     train_xgb_to_c99_cel,
+    tune_1d_operating_points,
 )
 
 MODEL_NAME = "embeddinggemma-2-text-vision-440m.litertlm"
@@ -77,13 +78,14 @@ def _fetch_split_emb(
     cache: SqliteAssetCache, items: list[dict[str, Any]],
     dim: int, use_int8: bool,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    t_ids = [f"{it['id']}__txt" for it in items]
-    i_ids = [f"{it['id']}__img" for it in items]
-    Xt, _ = cache.get_or_embed_examples(None, t_ids, mode="cls", dim=dim, use_int8=use_int8)
-    Xi, _ = cache.get_or_embed_examples(None, i_ids, mode="cls", dim=dim, use_int8=use_int8)
+    dt = "int8" if use_int8 else "float32"
+    t_ids = [it.get("text_asset_id", f"{it['id']}::txt") for it in items]
+    i_ids = [it.get("image_asset_id", f"{it['id']}::img") for it in items]
+    Xt, _ = cache.get_or_embed_examples(None, t_ids, mode="cls", dim=dim, use_int8=use_int8, dtype=dt)
+    Xi, _ = cache.get_or_embed_examples(None, i_ids, mode="cls", dim=dim, use_int8=use_int8, dtype=dt)
     try:
-        m_ids = [f"{it['id']}__mm" for it in items]
-        Xm, _ = cache.get_or_embed_examples(None, m_ids, mode="cls", dim=dim, use_int8=use_int8)
+        m_ids = [it.get("mm_asset_id", f"{it['id']}::mm") for it in items]
+        Xm, _ = cache.get_or_embed_examples(None, m_ids, mode="cls", dim=dim, use_int8=use_int8, dtype=dt)
     except KeyError:
         Xm = normalize_l2(0.5 * Xt + 0.5 * Xi).astype(np.float32)
     return Xt, Xi, Xm
@@ -105,9 +107,9 @@ def _compile_mmsd2_schemas(
     emb: GemmaEmbedder | None, cache: SqliteAssetCache
 ) -> tuple[CompiledSchema, CompiledSchema, CompiledSchema]:
     txt_spec, img_spec, mono_spec = build_mmsd2_specs()
-    sc_txt, _ = CompiledSchema.compile_with_stats(txt_spec, embedder=emb, cache=cache)
-    sc_img, _ = CompiledSchema.compile_with_stats(img_spec, embedder=emb, cache=cache)
-    sc_mono, _ = CompiledSchema.compile_with_stats(mono_spec, embedder=emb, cache=cache)
+    sc_txt, _ = CompiledSchema.compile_with_stats(txt_spec, embedder=emb, cache=cache, dim=768, dtype="float32")
+    sc_img, _ = CompiledSchema.compile_with_stats(img_spec, embedder=emb, cache=cache, dim=768, dtype="float32")
+    sc_mono, _ = CompiledSchema.compile_with_stats(mono_spec, embedder=emb, cache=cache, dim=768, dtype="float32")
     return sc_txt, sc_img, sc_mono
 
 
@@ -166,12 +168,27 @@ def _assemble_feature_sets(
 def _slab_bench(
     cache: SqliteAssetCache, items: list[dict[str, Any]], dim: int, use_int8: bool
 ) -> dict[str, Any]:
-    ids = [f"{it['id']}__txt" for it in items]
+    dt = "int8" if use_int8 else "float32"
+    ids = [it.get("text_asset_id", f"{it['id']}::txt") for it in items]
     t0 = time.perf_counter()
-    batch = cache.materialize_batch(None, ids, dim=dim, use_int8=use_int8, slab_name=f"bench_{dim}")
+    batch = cache.materialize_batch(None, ids, dim=dim, use_int8=use_int8, dtype=dt, slab_name=f"bench_{dim}")
     ms = (time.perf_counter() - t0) * 1000.0
     nbytes = int(batch.X_cls.nbytes) if batch.X_cls is not None else 0
     return {"dim": dim, "use_int8": use_int8, "slab_load_ms": round(ms, 3), "slab_kb": round(nbytes / 1024.0, 2)}
+
+
+def _eval_mono_zs_baseline(
+    mono_fs: tuple[np.ndarray, np.ndarray, np.ndarray, list[str]],
+    y_val: np.ndarray, y_te: np.ndarray,
+) -> dict[str, Any]:
+    sc_val, sc_te = mono_fs[1][:, 0], mono_fs[2][:, 0]
+    ops = tune_1d_operating_points(sc_val, y_val)
+    return {
+        "operating_points": ops,
+        "val_metrics": {k: binary_metrics(y_val, (sc_val >= t).astype(np.int64)) for k, t in ops.items()},
+        "test_metrics": {k: binary_metrics(y_te, (sc_te >= t).astype(np.int64)) for k, t in ops.items()},
+        "test_preds_max_f1": (sc_te >= ops["max_f1"]).astype(np.int64),
+    }
 
 
 def _run_exp1_for_dim(
@@ -191,7 +208,8 @@ def _run_exp1_for_dim(
         )
         for fn in sweep_fs
     }
-    return {"mats": mats, "sweep": sweep, "cel_models": cel_models, "slab": _slab_bench(cache, splits["test"], dim, use_int8)}
+    mono = _eval_mono_zs_baseline(fs["mono_zs_score"], mats["val"]["y"], mats["test"]["y"])
+    return {"mats": mats, "sweep": sweep, "cel_models": cel_models, "mono": mono, "slab": _slab_bench(cache, splits["test"], dim, use_int8)}
 
 
 def _strip_preds(cel_res: dict[str, Any]) -> dict[str, Any]:
@@ -201,21 +219,20 @@ def _strip_preds(cel_res: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _pair_stat(y_te: np.ndarray, p_a: np.ndarray, p_b: np.ndarray) -> dict[str, Any]:
+    return {**paired_bootstrap_ci(y_te, p_a, p_b), "mcnemar_exact_p": round(mcnemar_exact_p(y_te, p_a, p_b), 6)}
+
+
 def _stat_comparisons(
-    y_te: np.ndarray, cel_models: dict[str, Any], items_te: list[dict[str, Any]]
+    y_te: np.ndarray, cel_models: dict[str, Any], mono: dict[str, Any], items_te: list[dict[str, Any]]
 ) -> dict[str, Any]:
     p_hyb = cel_models["mm_tree_hybrid"]["test_preds_max_f1"]
     p_txt = cel_models["text_only"]["test_preds_max_f1"]
     p_img = cel_models["image_only"]["test_preds_max_f1"]
     return {
-        "hybrid_vs_text_only": {
-            **paired_bootstrap_ci(y_te, p_txt, p_hyb),
-            "mcnemar_exact_p": round(mcnemar_exact_p(y_te, p_txt, p_hyb), 6),
-        },
-        "hybrid_vs_image_only": {
-            **paired_bootstrap_ci(y_te, p_img, p_hyb),
-            "mcnemar_exact_p": round(mcnemar_exact_p(y_te, p_img, p_hyb), 6),
-        },
+        "hybrid_vs_text_only": _pair_stat(y_te, p_txt, p_hyb),
+        "hybrid_vs_image_only": _pair_stat(y_te, p_img, p_hyb),
+        "hybrid_vs_mono_zs": _pair_stat(y_te, mono["test_preds_max_f1"], p_hyb),
         "error_analysis": collect_error_examples(
             items_te, y_te, p_txt, p_hyb, cel_models["mm_tree_hybrid"]["test_scores"],
         ),
@@ -225,43 +242,48 @@ def _stat_comparisons(
 def run_experiment_1(emb: GemmaEmbedder | None) -> dict[str, Any]:
     """Run Experiment 1: MMSD2.0 Hard Multimodal Trees + 768d vs 256d."""
     data_dir = SHARED_ROOT / "data" / "mmsd2_300"
-    splits = _load_splits(data_dir)
-    db_path = data_dir / "mmsd2_cache.sqlite"
-    with SqliteAssetCache(db_path=db_path, store_256_int8=True) as cache:
+    splits, db_path = _load_splits(data_dir), data_dir / "mmsd2_cache.sqlite"
+    with SqliteAssetCache(db_path=db_path, embedding_dim=768, embedding_dtype="float32", store_256_int8=True) as cache:
         sc_txt, sc_img, sc_mono = _compile_mmsd2_schemas(emb, cache)
         r768 = _run_exp1_for_dim(cache, splits, sc_txt, sc_img, sc_mono, 768, False)
         r256 = _run_exp1_for_dim(cache, splits, sc_txt, sc_img, sc_mono, 256, True)
         db_kb = round(db_path.stat().st_size / 1024.0, 2)
+    m768 = {k: v for k, v in r768["mono"].items() if k != "test_preds_max_f1"}
+    m256 = {k: v for k, v in r256["mono"].items() if k != "test_preds_max_f1"}
     return {
         "dataset": "MMSD2.0_300", "sqlite_db_kb": db_kb,
-        "fp32_768d": {"sweep": r768["sweep"], "cel_models": _strip_preds(r768["cel_models"]),
-                      "slab": r768["slab"], "stats": _stat_comparisons(r768["mats"]["test"]["y"], r768["cel_models"], splits["test"])},
-        "int8_256d": {"sweep": r256["sweep"], "cel_models": _strip_preds(r256["cel_models"]), "slab": r256["slab"]},
+        "fp32_768d": {"sweep": r768["sweep"], "cel_models": _strip_preds(r768["cel_models"]), "mono_zs_baseline": m768,
+                      "slab": r768["slab"], "stats": _stat_comparisons(r768["mats"]["test"]["y"], r768["cel_models"], r768["mono"], splits["test"])},
+        "int8_256d": {"sweep": r256["sweep"], "cel_models": _strip_preds(r256["cel_models"]), "mono_zs_baseline": m256, "slab": r256["slab"]},
     }
 
 
-def _load_cls_idx(splits: dict[str, list[dict[str, Any]]], classes: tuple[str, ...]) -> dict[str, np.ndarray]:
+def load_cls_idx(splits: dict[str, list[dict[str, Any]]], classes: tuple[str, ...]) -> dict[str, np.ndarray]:
+    """Convert split labels (int or str) into integer class index arrays."""
     cmap = {c: i for i, c in enumerate(classes)}
-    return {sp: np.array([cmap[it["label"]] for it in splits[sp]], dtype=np.int64) for sp in splits}
+    return {
+        sp: np.array([int(it["label"]) if isinstance(it["label"], int) else cmap[str(it["label"])] for it in splits[sp]], dtype=np.int64)
+        for sp in splits
+    }
 
 
 def run_experiment_2() -> dict[str, Any]:
     """Run Experiment 2: Regime B1 (the_cauldron) & Regime B2 (MMSD2.0)."""
     caul_dir = SHARED_ROOT / "data" / "cauldron_120"
     caul_splits = _load_splits(caul_dir)
-    with SqliteAssetCache(db_path=caul_dir / "cauldron_cache.sqlite", store_256_int8=True) as cc:
+    with SqliteAssetCache(db_path=caul_dir / "cauldron_cache.sqlite", embedding_dim=768, embedding_dtype="float32", store_256_int8=True) as cc:
         c_768 = {sp: _fetch_split_emb(cc, caul_splits[sp], 768, False) for sp in caul_splits}
         c_256 = {sp: _fetch_split_emb(cc, caul_splits[sp], 256, True) for sp in caul_splits}
-    yc = _load_cls_idx(caul_splits, CAULDRON_CLASSES)
+    yc = load_cls_idx(caul_splits, CAULDRON_CLASSES)
     b1_768 = run_images_help_text_curve(c_768["train"][0], c_768["train"][1], yc["train"], c_768["val"][0], c_768["val"][1], yc["val"], c_768["test"][0], yc["test"], CAULDRON_CLASSES, (0, 1, 2, 4, 8, 16))
     b1_256 = run_images_help_text_curve(c_256["train"][0], c_256["train"][1], yc["train"], c_256["val"][0], c_256["val"][1], yc["val"], c_256["test"][0], yc["test"], CAULDRON_CLASSES, (0, 1, 2, 4, 8, 16))
     fus_768 = run_cauldron_fusion_comparison(c_768["train"][0], c_768["train"][1], yc["train"], c_768["val"][0], c_768["val"][1], yc["val"], c_768["test"][0], c_768["test"][1], yc["test"], CAULDRON_CLASSES)
     fus_256 = run_cauldron_fusion_comparison(c_256["train"][0], c_256["train"][1], yc["train"], c_256["val"][0], c_256["val"][1], yc["val"], c_256["test"][0], c_256["test"][1], yc["test"], CAULDRON_CLASSES)
     mmsd_dir = SHARED_ROOT / "data" / "mmsd2_300"
     m_splits = _load_splits(mmsd_dir)
-    with SqliteAssetCache(db_path=mmsd_dir / "mmsd2_cache.sqlite", store_256_int8=True) as mc:
+    with SqliteAssetCache(db_path=mmsd_dir / "mmsd2_cache.sqlite", embedding_dim=768, embedding_dtype="float32", store_256_int8=True) as mc:
         m_768 = _load_mmsd2_mats(mc, m_splits, 768, False)
-    b2 = run_images_help_text_curve(m_768["train"]["Xt"], m_768["train"]["Xi"], m_768["train"]["y"], m_768["val"]["Xt"], m_768["val"]["Xi"], m_768["val"]["y"], m_768["test"]["Xt"], m_768["test"]["y"], ("non_sarcastic", "sarcastic"), (0, 4, 8, 16, 40, 80))
+    b2 = run_images_help_text_curve(m_768["train"]["Xt"], m_768["train"]["Xi"], m_768["train"]["y"], m_768["val"]["Xt"], m_768["val"]["Xi"], m_768["val"]["y"], m_768["test"]["Xt"], m_768["test"]["y"], ("non_sarcastic", "sarcastic"), (0, 4, 8, 16, 40, 80), X_mm_tr=m_768["train"]["Xm"], X_mm_val=m_768["val"]["Xm"])
     return {"regime_b1_cauldron_768d": b1_768, "regime_b1_cauldron_256d": b1_256, "cauldron_fusion_768d": fus_768, "cauldron_fusion_256d": fus_256, "regime_b2_mmsd2_768d": b2}
 
 
