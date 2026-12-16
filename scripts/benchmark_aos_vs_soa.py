@@ -51,8 +51,7 @@ def bench_fn(
     """Warm up and measure median/p95 latency in milliseconds."""
     for _ in range(warmup):
         fn()
-    times: list[float] = []
-    t_start = time.perf_counter()
+    times, t_start = [], time.perf_counter()
     while len(times) < iters or (time.perf_counter() - t_start) < 0.02:
         t0 = time.perf_counter()
         fn()
@@ -62,7 +61,8 @@ def bench_fn(
             break
     arr = np.asarray(times, dtype=np.float64)
     return {
-        "median_ms": float(np.median(arr)), "p95_ms": float(np.percentile(arr, 95)),
+        "median_ms": float(np.median(arr)),
+        "p95_ms": float(np.percentile(arr, 95)),
         "min_ms": float(np.min(arr)), "iters": float(len(times)),
     }
 
@@ -92,6 +92,7 @@ def _extract_aos_lp(
 
 def _verify_c_parity(
     x: np.ndarray, schema: CompiledSchema, lib: ctypes.CDLL, q: int, k: int,
+    aos_l: np.ndarray, aos_p: np.ndarray,
 ) -> None:
     c_aos = run_c_kernel(
         lib.aos_eval_f32_omp, x, schema.W_cls, schema.b_cls, q, k, 12.5, False,
@@ -101,6 +102,8 @@ def _verify_c_parity(
     )
     assert np.array_equal(c_aos[0], c_soa[0].T)
     assert np.allclose(c_aos[1], c_soa[1].T, atol=1e-5)
+    assert np.array_equal(c_aos[0], aos_l)
+    assert np.allclose(c_aos[1], aos_p, atol=1e-4)
 
 
 def verify_parity(
@@ -114,14 +117,15 @@ def verify_parity(
     assert np.array_equal(aos_a[0], aos_b[0])
     assert np.allclose(aos_a[1], aos_b[1], atol=1e-5)
     soa_l, soa_p = eval_soa_per_question(x, specs)
-    arr_l, _ = eval_soa_packed_arrays(schema, x)
+    arr_l, arr_p = eval_soa_packed_arrays(schema, x)
     for j in range(q):
-        name = f"q_{j}"
-        assert np.array_equal(aos_a[0][:, j], soa_l[name])
-        assert np.array_equal(aos_a[0][:, j], arr_l[name])
-        if k <= 2:
-            assert np.allclose(aos_a[1][:, j], soa_p[name], atol=1e-5)
-    _verify_c_parity(x, schema, lib, q, k)
+        nm = f"q_{j}"
+        assert np.array_equal(aos_a[0][:, j], soa_l[nm])
+        assert np.array_equal(aos_a[0][:, j], arr_l[nm])
+        assert np.allclose(soa_p[nm], arr_p[nm], atol=1e-5)
+        p_cmp = soa_p[nm] if k <= 2 else np.max(soa_p[nm], axis=1)
+        assert np.allclose(aos_a[1][:, j], p_cmp, atol=1e-4)
+    _verify_c_parity(x, schema, lib, q, k, aos_a[0], aos_a[1])
 
 
 def _bench_c_variants(
@@ -163,10 +167,30 @@ def run_schema_point(
     return {"n": n, "q": q, "k": k, "d": d, "variants": variants}
 
 
+def _verify_mixed_parity(
+    x: np.ndarray, specs: list[dict[str, Any]], schema: CompiledSchema,
+) -> None:
+    aos_a = eval_aos_per_obs(x, specs)
+    aos_b = eval_batch_then_aos(schema, x)
+    _, soa_p = eval_soa_per_question(x, specs)
+    arr_l, arr_p = eval_soa_packed_arrays(schema, x)
+    for sp in specs:
+        nm, kd = sp["name"], sp["kind"]
+        assert np.allclose(soa_p[nm], arr_p[nm], atol=1e-4)
+        for i in range(x.shape[0]):
+            if kd in ("binary_sigmoid", "binary_softmax"):
+                assert aos_a[i][nm]["value"] == aos_b[i][nm]["value"]
+                assert int(aos_a[i][nm]["value"]) == int(arr_l[nm][i])
+            elif kd == "choice":
+                assert aos_a[i][nm]["selected"] == aos_b[i][nm]["selected"]
+
+
 def run_mixed_schema_point(n: int, q: int, d: int) -> dict[str, Any]:
     """Benchmark mixed-type schema (sigmoid, softmax, choice, score)."""
     x, specs = make_embeddings(n, d), make_mixed_specs(q, d)
     schema = build_schema(specs)
+    if n <= 256:
+        _verify_mixed_parity(x, specs, schema)
     res: dict[str, Any] = {}
     if n * q <= 4096:
         res["aos_per_obs"] = bench_fn(lambda: eval_aos_per_obs(x, specs))
@@ -218,35 +242,31 @@ def _cel_mat_pack(
 
 
 def _bench_cel_variants(
-    n: int, x: np.ndarray, schema: CompiledSchema,
-    scores: dict[str, np.ndarray], mat: np.ndarray,
+    n: int, scores: dict[str, np.ndarray], mat: np.ndarray,
     cel_1t: ParameterizedCEL, cel_omp: ParameterizedCEL,
     params: dict[str, float],
 ) -> dict[str, Any]:
-    res: dict[str, Any] = {}
+    pairs = [
+        ("cel_aos_c_mat_zc", lambda: cel_omp.eval_c_matrix(mat, params)),
+        ("cel_aos_c_mat_pack", lambda: _cel_mat_pack(cel_omp, scores, params)),
+        ("cel_soa_numpy", lambda: cel_omp.eval_numpy_compiled(scores, params)),
+        ("cel_soa_c_1t", lambda: cel_1t.eval_c(scores, params)),
+        ("cel_soa_c_omp", lambda: cel_omp.eval_c(scores, params)),
+    ]
     if n <= 256:
-        res["cel_aos_celpy"] = bench_fn(lambda: cel_omp.eval_celpy(scores, params))
-    res["cel_aos_c_mat_zc"] = bench_fn(lambda: cel_omp.eval_c_matrix(mat, params))
-    res["cel_aos_c_mat_pack"] = bench_fn(
-        lambda: _cel_mat_pack(cel_omp, scores, params)
-    )
-    res["cel_soa_numpy"] = bench_fn(
-        lambda: cel_omp.eval_numpy_compiled(scores, params)
-    )
-    res["cel_soa_c_1t"] = bench_fn(lambda: cel_1t.eval_c(scores, params))
-    res["cel_soa_c_omp"] = bench_fn(lambda: cel_omp.eval_c(scores, params))
-    return res
+        pairs.insert(0, ("cel_aos_celpy", lambda: cel_omp.eval_celpy(scores, params)))
+    return {key: bench_fn(fn) for key, fn in pairs}
 
 
 def run_cel_point(n: int, q: int, d: int) -> dict[str, Any]:
-    """Benchmark Stage-2 CEL (AoS vs SoA) and end-to-end Schema + CEL."""
+    """Benchmark Stage-2 CEL (AoS vs SoA)."""
     x = make_embeddings(n, d)
     schema = build_schema(make_specs(q, 2, d))
     scores = schema.evaluate_embeddings(X_cls=x).scores_for_cel
     cel_1t, cel_omp, params = build_cel_pair(q)
     mat = cel_omp.pack_score_matrix(scores)
     _verify_cel_parity(scores, mat, cel_1t, cel_omp, params)
-    res = _bench_cel_variants(n, x, schema, scores, mat, cel_1t, cel_omp, params)
+    res = _bench_cel_variants(n, scores, mat, cel_1t, cel_omp, params)
     variants = valmap(lambda v: _add_docs_per_s(v, n), res)
     return {"n": n, "q": q, "d": d, "variants": variants}
 

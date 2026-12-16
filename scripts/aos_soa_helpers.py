@@ -51,7 +51,8 @@ def _kind_and_names(
 
 
 def _make_one_spec(
-    idx: int, k: int, dim: int, rng: np.random.Generator, kind: str | None = None,
+    idx: int, k: int, dim: int, rng: np.random.Generator,
+    kind: str | None = None,
 ) -> dict[str, Any]:
     resolved_kind, cnames = _kind_and_names(k, kind)
     w = rng.standard_normal((k, dim), dtype=np.float32)

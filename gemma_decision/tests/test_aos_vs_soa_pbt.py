@@ -144,10 +144,14 @@ def _assert_obs_parity(
         assert np.isclose(
             d_a["expected_score"], d_b["expected_score"], atol=1e-4
         )
-        assert np.allclose(d_a["probabilities"], d_b["probabilities"], atol=1e-4)
+        assert np.allclose(
+            d_a["probabilities"], d_b["probabilities"], atol=1e-4
+        )
     else:
         assert d_a["selected"] == d_b["selected"]
-        assert np.allclose(d_a["probabilities"], d_b["probabilities"], atol=1e-4)
+        assert np.allclose(
+            d_a["probabilities"], d_b["probabilities"], atol=1e-4
+        )
 
 
 def _assert_arr_parity(
@@ -224,6 +228,17 @@ def _call_c(
     return lbl, prb
 
 
+def _assert_c_vs_py(
+    so: tuple[np.ndarray, np.ndarray], py_l: dict[str, np.ndarray],
+    py_p: dict[str, np.ndarray], q: int, k: int,
+) -> None:
+    for j in range(q):
+        nm = f"q_{j}"
+        assert np.array_equal(so[0][j], py_l[nm])
+        p_exp = py_p[nm] if k <= 2 else np.max(py_p[nm], axis=1)
+        assert np.allclose(so[1][j], p_exp, atol=1e-4)
+
+
 @settings(max_examples=25, deadline=None)
 @given(
     n=st.integers(min_value=1, max_value=96),
@@ -235,20 +250,22 @@ def _call_c(
 def test_c99_aos_vs_soa_parity(
     c_lib: ctypes.CDLL, n: int, q: int, k: int, dim: int, seed: int,
 ) -> None:
-    """C99/OpenMP AoS [N, Q] and SoA [Q, N] kernels must match 1T & OMP."""
+    """C99 AoS [N, Q] & SoA [Q, N] must match 1T, OMP, and Python."""
     x = _make_embeddings(n, dim, seed)
-    kind = "binary_sigmoid" if k == 1 else "choice"
-    rng = np.random.default_rng(seed + 2)
-    specs = [_spec_for_kind(i, kind, k, dim, rng) for i in range(q)]
-    _, wc, bc, _, _, _ = _pack_question_specs(specs)
+    kd = "binary_sigmoid" if k == 1 else (
+        "binary_softmax" if k == 2 else "choice"
+    )
+    specs = [_spec_for_kind(i, kd, k, dim, np.random.default_rng(seed + 2 + i))
+             for i in range(q)]
+    slots, wc, bc, wq, bq, fdim = _pack_question_specs(specs)
+    py_l, py_p = eval_soa_packed_arrays(CompiledSchema(slots, wc, bc, wq, bq, fdim), x)
     a1 = _call_c(c_lib.aos_eval_f32_1t, x, wc, bc, q, k, False)
     ao = _call_c(c_lib.aos_eval_f32_omp, x, wc, bc, q, k, False)
     s1 = _call_c(c_lib.soa_eval_f32_1t, x, wc, bc, q, k, True)
     so = _call_c(c_lib.soa_eval_f32_omp, x, wc, bc, q, k, True)
-    assert np.array_equal(a1[0], ao[0])
-    assert np.array_equal(a1[0], s1[0].T)
-    assert np.array_equal(a1[0], so[0].T)
-    assert np.allclose(a1[1], so[1].T, atol=1e-4)
+    assert np.array_equal(a1[0], ao[0]) and np.array_equal(a1[0], s1[0].T)
+    assert np.array_equal(a1[0], so[0].T) and np.allclose(a1[1], so[1].T, atol=1e-4)
+    _assert_c_vs_py(so, py_l, py_p, q, k)
 
 
 @settings(max_examples=20, deadline=None)
@@ -266,18 +283,19 @@ def test_e2e_schema_cel_aos_vs_soa_parity(
     x = _make_embeddings(n, dim, seed)
     specs = _build_mixed_specs(["binary_softmax"] * q, dim, seed + 5)
     slots, wc, bc, wq, bq, fdim = _pack_question_specs(specs)
-    res = CompiledSchema(slots, wc, bc, wq, bq, dim=fdim).evaluate_embeddings(X_cls=x)
+    sc = CompiledSchema(slots, wc, bc, wq, bq, dim=fdim)
+    scores = sc.evaluate_embeddings(X_cls=x).scores_for_cel
     expr = "(q_0 >= op.t0) && (q_1 >= op.t1 || !(q_0 < 0.2))"
     cel_1t, cel_omp = ParameterizedCEL(expr), ParameterizedCEL(expr)
     cel_1t.compile_c(use_openmp=False)
     cel_omp.compile_c(use_openmp=True)
     params = {"t0": thresh, "t1": thresh * 0.8}
-    y_1t = cel_1t.eval_c(res.scores_for_cel, params)
-    assert np.array_equal(y_1t, cel_omp.eval_c(res.scores_for_cel, params))
-    assert np.array_equal(y_1t, cel_1t.eval_numpy_compiled(res.scores_for_cel, params))
-    mat = cel_1t.pack_score_matrix(res.scores_for_cel)
+    y_1t = cel_1t.eval_c(scores, params)
+    assert np.array_equal(y_1t, cel_omp.eval_c(scores, params))
+    assert np.array_equal(y_1t, cel_1t.eval_numpy_compiled(scores, params))
+    mat = cel_1t.pack_score_matrix(scores)
     assert np.array_equal(y_1t, cel_1t.eval_c_matrix(mat, params))
-    assert np.array_equal(y_1t, cel_1t.eval_celpy(res.scores_for_cel, params)[0])
+    assert np.array_equal(y_1t, cel_1t.eval_celpy(scores, params)[0])
 
 
 @settings(max_examples=15, deadline=None)

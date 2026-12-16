@@ -39,6 +39,7 @@ static inline void score_one_obs_q(
     if (out_prob != NULL) *out_prob = p;
     return;
   }
+  if (K < 1 || K > 64) return;
   float logits[64];
   float max_lg = -1e30f;
   int best_k = 0;
@@ -61,7 +62,11 @@ static inline void score_one_obs_q(
     for (int k = 0; k < K; ++k) {
       sum_exp += expf(logits[k] - max_lg);
     }
-    *out_prob = 1.0f / sum_exp;
+    if (K == 2) {
+      *out_prob = expf(logits[1] - max_lg) / sum_exp;
+    } else {
+      *out_prob = 1.0f / sum_exp;
+    }
   }
 }
 
@@ -99,10 +104,10 @@ void aos_eval_f32_omp(
     float inv_temp,
     int32_t* __restrict__ out_labels,
     float* __restrict__ out_probs) {
-  #pragma omp parallel for schedule(static) if (N >= 64)
+  #pragma omp parallel for collapse(2) schedule(static) if ((size_t)N * Q >= 256)
   for (int i = 0; i < N; ++i) {
-    const float* xi = X + (size_t)i * D;
     for (int q = 0; q < Q; ++q) {
+      const float* xi = X + (size_t)i * D;
       const int row_base = q * K;
       float* p_out = (out_probs != NULL) ? (out_probs + (size_t)i * Q + q) : NULL;
       score_one_obs_q(
@@ -148,30 +153,14 @@ void soa_eval_f32_omp(
     float inv_temp,
     int32_t* __restrict__ out_labels,
     float* __restrict__ out_probs) {
-  if (Q >= 4) {
-    #pragma omp parallel for schedule(static)
-    for (int q = 0; q < Q; ++q) {
+  #pragma omp parallel for collapse(2) schedule(static) if ((size_t)N * Q >= 256)
+  for (int q = 0; q < Q; ++q) {
+    for (int i = 0; i < N; ++i) {
       const int row_base = q * K;
       const float* Wq = W + (size_t)row_base * D;
       const float* bq = b + row_base;
       int32_t* lbl_q = out_labels + (size_t)q * N;
       float* prb_q = (out_probs != NULL) ? (out_probs + (size_t)q * N) : NULL;
-      for (int i = 0; i < N; ++i) {
-        const float* xi = X + (size_t)i * D;
-        float* p_out = (prb_q != NULL) ? (prb_q + i) : NULL;
-        score_one_obs_q(xi, D, Wq, bq, K, inv_temp, lbl_q + i, p_out);
-      }
-    }
-    return;
-  }
-  for (int q = 0; q < Q; ++q) {
-    const int row_base = q * K;
-    const float* Wq = W + (size_t)row_base * D;
-    const float* bq = b + row_base;
-    int32_t* lbl_q = out_labels + (size_t)q * N;
-    float* prb_q = (out_probs != NULL) ? (out_probs + (size_t)q * N) : NULL;
-    #pragma omp parallel for schedule(static) if (N >= 64)
-    for (int i = 0; i < N; ++i) {
       const float* xi = X + (size_t)i * D;
       float* p_out = (prb_q != NULL) ? (prb_q + i) : NULL;
       score_one_obs_q(xi, D, Wq, bq, K, inv_temp, lbl_q + i, p_out);
