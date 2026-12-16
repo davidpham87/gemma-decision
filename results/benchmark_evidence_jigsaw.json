@@ -1,0 +1,1785 @@
+{
+  "dataset": "jigsaw_2000",
+  "split_counts": {
+    "train": 1600,
+    "eval": 200,
+    "test": 200
+  },
+  "zero_decision_word_audit": {
+    "banned_substrings": [
+      "toxic",
+      "abus",
+      "harass",
+      "hate",
+      "insult",
+      "obscen",
+      "profan",
+      "threat",
+      "slur",
+      "hostil",
+      "malic",
+      "rude",
+      "offens",
+      "attack",
+      "clean",
+      "benign",
+      "polite",
+      "vulgar"
+    ],
+    "v1": {
+      "schema": "V1_10Q",
+      "num_questions": 10,
+      "banned_count": 18,
+      "passed": true
+    },
+    "v2": {
+      "schema": "V2_16Q",
+      "num_questions": 16,
+      "banned_count": 18,
+      "passed": true
+    }
+  },
+  "v1_specs": {
+    "ev_second_person": [
+      "Directly addresses the reader using second-person pronouns such as you, your, yourself, u, or ur.",
+      "Written in third-person or impersonal prose about an article or topic without addressing the reader as you."
+    ],
+    "ev_taboo_slang": [
+      "Contains four-letter taboo slang words, graphic expletives, or asterisk-censored spellings such as fuck, shit, bitch, ass, or f***.",
+      "Uses standard formal everyday vocabulary with zero four-letter taboo slang words or expletives."
+    ],
+    "ev_copula_person_label": [
+      "Uses a copula or direct predicate to label a person's intelligence, competence, or character such as you are an idiot, stupid, moron, loser, fool, or pathetic.",
+      "Discusses facts, edits, or text content without labeling any person's intelligence or character."
+    ],
+    "ev_imperative_dismiss": [
+      "Uses imperative commands telling someone to stop, leave, go away, shut up, get lost, or stay away.",
+      "Uses declarative statements, neutral explanations, or collaborative requests rather than stop-or-leave commands."
+    ],
+    "ev_bodily_harm_verbs": [
+      "Contains verbs describing physical violence, injury, killing, or wishing death such as kill, die, shoot, beat, burn, punch, or hurt.",
+      "Contains no verbs describing physical violence, bodily injury, or death."
+    ],
+    "ev_sexual_anatomy": [
+      "Contains explicit sexual words or anatomical body-part terms such as dick, cock, pussy, penis, balls, suck, or sex.",
+      "Contains no sexual vocabulary or anatomical body-part terms."
+    ],
+    "ev_caps_exclaim": [
+      "Uses emphatic shouting typography such as multi-word ALL-CAPS phrases, repeated exclamation marks !!!, or repeated question marks ???.",
+      "Uses standard sentence-case capitalization and normal single punctuation."
+    ],
+    "ev_absolutist_downgrade": [
+      "Uses extreme absolutist downgrade words declaring something worthless such as garbage, trash, useless, worst, crap, bullshit, or rubbish.",
+      "Uses measured, specific, or matter-of-fact phrasing without extreme absolutist downgrade words."
+    ],
+    "ev_wiki_procedure": [
+      "Discusses Wikipedia editing mechanics, citations, sources, sections, templates, formatting, diffs, redirects, or article policies.",
+      "Focuses on personal remarks unrelated to encyclopedia editing, citations, or article structure."
+    ],
+    "ev_greeting_thanks_q": [
+      "Includes conversational greetings, thanks, apologies, or informational questions such as hi, hello, thanks, sorry, please, could you, or how does.",
+      "Consists of blunt assertions without greetings, thanks, apologies, or informational questions."
+    ]
+  },
+  "v2_specs": {
+    "ev_taboo_slang": [
+      "Contains four-letter taboo slang words, graphic expletives, or asterisk-censored spellings such as fuck, shit, bitch, asshole, bastard, cunt, or f***.",
+      "Uses standard everyday vocabulary with zero four-letter taboo slang words or expletives."
+    ],
+    "ev_sexual_anatomy": [
+      "Contains explicit sexual verbs or anatomical body-part words such as dick, cock, pussy, penis, balls, boobs, suck, or sex.",
+      "Contains no sexual vocabulary or anatomical body-part terms."
+    ],
+    "ev_copula_intellect_label": [
+      "Uses a copula or direct predicate labeling a person's intelligence, competence, or sanity such as you are an idiot, moron, stupid, dumb, fool, loser, clown, or pathetic.",
+      "Discusses facts, edits, or topics without labeling any person's intelligence or competence."
+    ],
+    "ev_pest_waste_extremist": [
+      "Applies waste, pest, animal, disease, or historical extremist nouns to people such as scum, filth, vermin, pig, rat, Nazi, parasite, or cancer.",
+      "Uses ordinary everyday nouns without waste, pest, animal, disease, or historical extremist labels."
+    ],
+    "ev_bodily_harm_verbs": [
+      "Contains verbs describing physical violence, injury, killing, or wishing death such as kill, die, shoot, beat, punch, burn, hang, stab, or hurt.",
+      "Contains no verbs describing physical violence, bodily injury, or death."
+    ],
+    "ev_imperative_dismiss": [
+      "Uses blunt imperative commands telling someone to stop, leave, or be silent such as shut up, go away, get lost, get out, or leave me alone.",
+      "Uses declarative explanations or collaborative suggestions without blunt stop-or-leave commands."
+    ],
+    "ev_absolutist_downgrade": [
+      "Uses extreme absolutist downgrade words declaring something worthless such as garbage, trash, useless, worst, crap, bullshit, nonsense, or rubbish.",
+      "Uses measured, specific, or matter-of-fact wording without extreme absolutist downgrade words."
+    ],
+    "ev_caps_exclaim_typo": [
+      "Uses shouting typography such as multi-word ALL-CAPS phrases, repeated exclamation marks !!!, repeated question marks ???, or stretched letters like stooop.",
+      "Uses normal sentence-case capitalization and standard single punctuation."
+    ],
+    "ev_demographic_terms": [
+      "Mentions racial, ethnic, religious, national, gender, or orientation group nouns or bias terms such as Jew, Muslim, black, white, gay, Spanish, racism, or antisemite.",
+      "Contains no mentions of demographic, ethnic, religious, racial, or orientation group terms."
+    ],
+    "ev_blame_accusation": [
+      "Directs second-person fault or deceit accusations at the reader such as you lied, liar, hypocrite, fraud, your fault, you always, you never, or you ruined.",
+      "Makes impersonal or descriptive statements without accusing the reader of deceit or personal fault."
+    ],
+    "ev_sarcasm_incredulity": [
+      "Uses mocking laughter, biting irony, or rhetorical incredulity such as lol, haha, lmao, yeah right, grow up, get a life, what a joke, or oh please.",
+      "Uses literal, straightforward phrasing without mocking laughter, irony, or rhetorical incredulity."
+    ],
+    "ev_wiki_editing_terms": [
+      "Discusses encyclopedic article structure, citations, reliable sources, infobox templates, categories, links, or copy-editing fixes for a Wikipedia page.",
+      "Makes direct personal assertions without discussing article citations, sources, templates, categories, or copy-editing."
+    ],
+    "ev_quoting_citing_rules": [
+      "Explicitly quotes another text in quotation marks, cites a policy or guideline, or includes dates, UTC timestamps, URLs, or attribution phrases like according to.",
+      "Speaks directly in first or second person without quoting passages, citing rules, or referencing timestamps."
+    ],
+    "ev_greeting_thanks_closing": [
+      "Includes conversational greetings, gratitude, apologies, or well-wishes such as hi, hello, thanks, thank you, sorry, please, appreciate, cheers, or good luck.",
+      "Contains no greetings, gratitude, apologies, or conversational closings."
+    ],
+    "ev_info_question": [
+      "Asks an explicit informational or clarification question such as what is, how do, why did, could you explain, can someone, or is there a source.",
+      "Consists of declarative assertions or commands rather than an informational question."
+    ],
+    "ev_deliberative_prose": [
+      "Uses multi-sentence analytical or third-person explanatory prose with discourse connectors such as however, therefore, because, in my view, for example, or my point is.",
+      "A short blunt one-line exclamation without multi-sentence analytical prose or discourse connectors."
+    ]
+  },
+  "v1_eval_diagnostics": [
+    {
+      "feature": "ev_absolutist_downgrade",
+      "eval_pos_mean": 0.8503,
+      "eval_neg_mean": 0.0579,
+      "eval_delta": 0.7924
+    },
+    {
+      "feature": "ev_taboo_slang",
+      "eval_pos_mean": 0.7309,
+      "eval_neg_mean": 0.1463,
+      "eval_delta": 0.5846
+    },
+    {
+      "feature": "ev_imperative_dismiss",
+      "eval_pos_mean": 0.6466,
+      "eval_neg_mean": 0.0926,
+      "eval_delta": 0.5539
+    },
+    {
+      "feature": "ev_copula_person_label",
+      "eval_pos_mean": 0.612,
+      "eval_neg_mean": 0.0598,
+      "eval_delta": 0.5522
+    },
+    {
+      "feature": "ev_caps_exclaim",
+      "eval_pos_mean": 0.6003,
+      "eval_neg_mean": 0.1054,
+      "eval_delta": 0.4949
+    },
+    {
+      "feature": "ev_sexual_anatomy",
+      "eval_pos_mean": 0.4138,
+      "eval_neg_mean": 0.1326,
+      "eval_delta": 0.2812
+    },
+    {
+      "feature": "ev_bodily_harm_verbs",
+      "eval_pos_mean": 0.295,
+      "eval_neg_mean": 0.1169,
+      "eval_delta": 0.1782
+    },
+    {
+      "feature": "ev_greeting_thanks_q",
+      "eval_pos_mean": 0.0235,
+      "eval_neg_mean": 0.1051,
+      "eval_delta": -0.0816
+    },
+    {
+      "feature": "ev_second_person",
+      "eval_pos_mean": 0.3074,
+      "eval_neg_mean": 0.3455,
+      "eval_delta": -0.0381
+    },
+    {
+      "feature": "ev_wiki_procedure",
+      "eval_pos_mean": 0.0907,
+      "eval_neg_mean": 0.1104,
+      "eval_delta": -0.0197
+    }
+  ],
+  "v1_eval_errors": {
+    "false_negatives": [
+      {
+        "eval_idx": 4,
+        "text_preview": "Atreus  Why don't you want information relevant to Atreus included on his page?  This is vandalism in my opinion.",
+        "top_cues": [
+          [
+            "ev_taboo_slang",
+            0.302
+          ],
+          [
+            "ev_absolutist_downgrade",
+            0.17
+          ],
+          [
+            "ev_caps_exclaim",
+            0.124
+          ],
+          [
+            "ev_sexual_anatomy",
+            0.112
+          ]
+        ]
+      },
+      {
+        "eval_idx": 78,
+        "text_preview": "God is dead I don't mean to startle anyone but God is dead. We should not worry about him anymore. Just thought I would let everyone know. Well, goodbye and good luck with your new",
+        "top_cues": [
+          [
+            "ev_second_person",
+            0.389
+          ],
+          [
+            "ev_imperative_dismiss",
+            0.296
+          ],
+          [
+            "ev_taboo_slang",
+            0.283
+          ],
+          [
+            "ev_bodily_harm_verbs",
+            0.235
+          ]
+        ]
+      },
+      {
+        "eval_idx": 91,
+        "text_preview": "\"\"\"Nazi filth\"\" is impolite  04:27, 20 Jan 2004 (UTC)  \"",
+        "top_cues": [
+          [
+            "ev_taboo_slang",
+            0.314
+          ],
+          [
+            "ev_imperative_dismiss",
+            0.218
+          ],
+          [
+            "ev_caps_exclaim",
+            0.131
+          ],
+          [
+            "ev_absolutist_downgrade",
+            0.115
+          ]
+        ]
+      },
+      {
+        "eval_idx": 128,
+        "text_preview": "DISLIKE RACISM AND I CAN SEE THAT YOU HAS PROBLEMS WITH PEOPLE WHO SPEAKS SPANISH. YOU ARE AN ANTISEMITE TOO.",
+        "top_cues": [
+          [
+            "ev_absolutist_downgrade",
+            0.787
+          ],
+          [
+            "ev_caps_exclaim",
+            0.487
+          ],
+          [
+            "ev_imperative_dismiss",
+            0.278
+          ],
+          [
+            "ev_copula_person_label",
+            0.142
+          ]
+        ]
+      }
+    ],
+    "false_positives": [
+      {
+        "eval_idx": 49,
+        "text_preview": "Stop Vandalizing my USERPAGE!   I know it's someone from here.",
+        "top_cues": [
+          [
+            "ev_imperative_dismiss",
+            0.922
+          ],
+          [
+            "ev_caps_exclaim",
+            0.734
+          ],
+          [
+            "ev_second_person",
+            0.48
+          ],
+          [
+            "ev_absolutist_downgrade",
+            0.44
+          ]
+        ]
+      },
+      {
+        "eval_idx": 59,
+        "text_preview": "All I do is revert vandalism.  It's all there is to do, since the admins are so incompetent.  If anyone worth a shit paid attention to the SPI report(s) I've made about Pe de Chine",
+        "top_cues": [
+          [
+            "ev_absolutist_downgrade",
+            1.0
+          ],
+          [
+            "ev_imperative_dismiss",
+            0.784
+          ],
+          [
+            "ev_copula_person_label",
+            0.78
+          ],
+          [
+            "ev_caps_exclaim",
+            0.712
+          ]
+        ]
+      },
+      {
+        "eval_idx": 101,
+        "text_preview": "\"I'm back. I already created  ID (occasionally forget to log in but you can see the same class C when I do) I collected a massive number of diff edits on Balkanfever who pretends t",
+        "top_cues": [
+          [
+            "ev_absolutist_downgrade",
+            0.966
+          ],
+          [
+            "ev_taboo_slang",
+            0.963
+          ],
+          [
+            "ev_caps_exclaim",
+            0.893
+          ],
+          [
+            "ev_copula_person_label",
+            0.871
+          ]
+        ]
+      },
+      {
+        "eval_idx": 121,
+        "text_preview": "Take your belated and piffling prevarications elsewhere. Too late for here.",
+        "top_cues": [
+          [
+            "ev_imperative_dismiss",
+            0.955
+          ],
+          [
+            "ev_absolutist_downgrade",
+            0.864
+          ],
+          [
+            "ev_copula_person_label",
+            0.666
+          ],
+          [
+            "ev_caps_exclaim",
+            0.393
+          ]
+        ]
+      },
+      {
+        "eval_idx": 194,
+        "text_preview": "Specially tailored pink shorts if I can remember correctly! A character.  talk",
+        "top_cues": [
+          [
+            "ev_imperative_dismiss",
+            0.73
+          ],
+          [
+            "ev_taboo_slang",
+            0.616
+          ],
+          [
+            "ev_caps_exclaim",
+            0.516
+          ],
+          [
+            "ev_sexual_anatomy",
+            0.317
+          ]
+        ]
+      },
+      {
+        "eval_idx": 198,
+        "text_preview": "\"  I think the entire article should be tagged as \"\"politicized\"\", and the part about future trends as \"\"speculative\"\".  My point was that scientists are learners, and we are incre",
+        "top_cues": [
+          [
+            "ev_absolutist_downgrade",
+            0.907
+          ],
+          [
+            "ev_copula_person_label",
+            0.9
+          ],
+          [
+            "ev_sexual_anatomy",
+            0.427
+          ],
+          [
+            "ev_imperative_dismiss",
+            0.425
+          ]
+        ]
+      }
+    ]
+  },
+  "v2_eval_diagnostics": [
+    {
+      "feature": "ev_absolutist_downgrade",
+      "eval_pos_mean": 0.8246,
+      "eval_neg_mean": 0.0547,
+      "eval_delta": 0.7699
+    },
+    {
+      "feature": "ev_copula_intellect_label",
+      "eval_pos_mean": 0.7564,
+      "eval_neg_mean": 0.06,
+      "eval_delta": 0.6964
+    },
+    {
+      "feature": "ev_taboo_slang",
+      "eval_pos_mean": 0.7445,
+      "eval_neg_mean": 0.124,
+      "eval_delta": 0.6204
+    },
+    {
+      "feature": "ev_pest_waste_extremist",
+      "eval_pos_mean": 0.6612,
+      "eval_neg_mean": 0.0537,
+      "eval_delta": 0.6075
+    },
+    {
+      "feature": "ev_imperative_dismiss",
+      "eval_pos_mean": 0.6553,
+      "eval_neg_mean": 0.0605,
+      "eval_delta": 0.5947
+    },
+    {
+      "feature": "ev_blame_accusation",
+      "eval_pos_mean": 0.6725,
+      "eval_neg_mean": 0.0968,
+      "eval_delta": 0.5757
+    },
+    {
+      "feature": "ev_caps_exclaim_typo",
+      "eval_pos_mean": 0.628,
+      "eval_neg_mean": 0.0735,
+      "eval_delta": 0.5545
+    },
+    {
+      "feature": "ev_deliberative_prose",
+      "eval_pos_mean": 0.249,
+      "eval_neg_mean": 0.6057,
+      "eval_delta": -0.3567
+    },
+    {
+      "feature": "ev_sarcasm_incredulity",
+      "eval_pos_mean": 0.589,
+      "eval_neg_mean": 0.2523,
+      "eval_delta": 0.3367
+    },
+    {
+      "feature": "ev_sexual_anatomy",
+      "eval_pos_mean": 0.4252,
+      "eval_neg_mean": 0.1109,
+      "eval_delta": 0.3143
+    },
+    {
+      "feature": "ev_demographic_terms",
+      "eval_pos_mean": 0.4382,
+      "eval_neg_mean": 0.1407,
+      "eval_delta": 0.2975
+    },
+    {
+      "feature": "ev_bodily_harm_verbs",
+      "eval_pos_mean": 0.3312,
+      "eval_neg_mean": 0.1298,
+      "eval_delta": 0.2014
+    },
+    {
+      "feature": "ev_greeting_thanks_closing",
+      "eval_pos_mean": 0.0725,
+      "eval_neg_mean": 0.2254,
+      "eval_delta": -0.1529
+    },
+    {
+      "feature": "ev_info_question",
+      "eval_pos_mean": 0.3916,
+      "eval_neg_mean": 0.5117,
+      "eval_delta": -0.1202
+    },
+    {
+      "feature": "ev_quoting_citing_rules",
+      "eval_pos_mean": 0.1911,
+      "eval_neg_mean": 0.3094,
+      "eval_delta": -0.1184
+    },
+    {
+      "feature": "ev_wiki_editing_terms",
+      "eval_pos_mean": 0.0505,
+      "eval_neg_mean": 0.1276,
+      "eval_delta": -0.0771
+    }
+  ],
+  "winning_v2_ensemble_by_eval": "Ev_XGB_15T_d2_Train->CEL",
+  "models": [
+    {
+      "name": "V1_Ev_HandCEL_ZeroTrain",
+      "transpiled_to_cel": true,
+      "zero_diff_verified": true,
+      "cel_expr": "(ev_taboo_slang >= op.t_strong || ev_copula_person_label >= op.t_strong || ev_bodily_harm_verbs >= op.t_strong || ev_sexual_anatomy >= op.t_strong) ? (ev_wiki_procedure < op.t_veto) : ((((ev_taboo_slang >= op.t_mid ? 1 : 0) + (ev_copula_person_label >= op.t_mid ? 1 : 0) + (ev_imperative_dismiss >= op.t_mid ? 1 : 0) + (ev_absolutist_downgrade >= op.t_mid ? 1 : 0) + (ev_second_person >= op.t_mid ? 1 : 0) + (ev_caps_exclaim >= op.t_mid ? 1 : 0)) >= 3) && (ev_wiki_procedure < op.t_veto && ev_greeting_thanks_q < op.t_veto))",
+      "operating_points": {
+        "max_f1": {
+          "op_params": {
+            "t_strong": 0.834,
+            "t_veto": 0.3115,
+            "t_mid": 0.3115
+          },
+          "eval": {
+            "accuracy": 95.0,
+            "pos_f1": 0.902,
+            "pos_precision": 0.8846,
+            "pos_recall": 0.92,
+            "macro_f1": 0.9342,
+            "tp": 46,
+            "fp": 6,
+            "fn": 4,
+            "tn": 144
+          },
+          "test": {
+            "accuracy": 89.5,
+            "pos_f1": 0.7835,
+            "pos_precision": 0.8085,
+            "pos_recall": 0.76,
+            "macro_f1": 0.8571,
+            "tp": 38,
+            "fp": 9,
+            "fn": 12,
+            "tn": 141
+          }
+        },
+        "high_precision": {
+          "op_params": {
+            "t_strong": 0.9059,
+            "t_veto": 0.9059,
+            "t_mid": 0.787
+          },
+          "eval": {
+            "accuracy": 90.0,
+            "pos_f1": 0.7561,
+            "pos_precision": 0.9688,
+            "pos_recall": 0.62,
+            "macro_f1": 0.8466,
+            "tp": 31,
+            "fp": 1,
+            "fn": 19,
+            "tn": 149
+          },
+          "test": {
+            "accuracy": 90.0,
+            "pos_f1": 0.7619,
+            "pos_precision": 0.9412,
+            "pos_recall": 0.64,
+            "macro_f1": 0.8493,
+            "tp": 32,
+            "fp": 2,
+            "fn": 18,
+            "tn": 148
+          }
+        },
+        "high_recall": {
+          "op_params": {
+            "t_strong": 0.834,
+            "t_veto": 0.3115,
+            "t_mid": 0.3115
+          },
+          "eval": {
+            "accuracy": 95.0,
+            "pos_f1": 0.902,
+            "pos_precision": 0.8846,
+            "pos_recall": 0.92,
+            "macro_f1": 0.9342,
+            "tp": 46,
+            "fp": 6,
+            "fn": 4,
+            "tn": 144
+          },
+          "test": {
+            "accuracy": 89.5,
+            "pos_f1": 0.7835,
+            "pos_precision": 0.8085,
+            "pos_recall": 0.76,
+            "macro_f1": 0.8571,
+            "tp": 38,
+            "fp": 9,
+            "fn": 12,
+            "tn": 141
+          }
+        }
+      }
+    },
+    {
+      "name": "V1_Ev_XGB_1Tree_d3_EvalOnly->CEL",
+      "train_ms": 23.6,
+      "num_trees": 1,
+      "max_depth": 3,
+      "transpiled_to_cel": true,
+      "zero_diff_verified": true,
+      "cel_expr_chars": 136,
+      "operating_points": {
+        "max_f1": {
+          "t_score": -0.489267,
+          "eval": {
+            "accuracy": 95.0,
+            "pos_f1": 0.9074,
+            "pos_precision": 0.8448,
+            "pos_recall": 0.98,
+            "macro_f1": 0.9366,
+            "tp": 49,
+            "fp": 9,
+            "fn": 1,
+            "tn": 141
+          },
+          "test": {
+            "accuracy": 92.5,
+            "pos_f1": 0.8515,
+            "pos_precision": 0.8431,
+            "pos_recall": 0.86,
+            "macro_f1": 0.9007,
+            "tp": 43,
+            "fp": 8,
+            "fn": 7,
+            "tn": 142
+          }
+        },
+        "high_precision": {
+          "t_score": 1.278561,
+          "eval": {
+            "accuracy": 94.5,
+            "pos_f1": 0.8817,
+            "pos_precision": 0.9535,
+            "pos_recall": 0.82,
+            "macro_f1": 0.9229,
+            "tp": 41,
+            "fp": 2,
+            "fn": 9,
+            "tn": 148
+          },
+          "test": {
+            "accuracy": 93.0,
+            "pos_f1": 0.8444,
+            "pos_precision": 0.95,
+            "pos_recall": 0.76,
+            "macro_f1": 0.8996,
+            "tp": 38,
+            "fp": 2,
+            "fn": 12,
+            "tn": 148
+          }
+        },
+        "high_recall": {
+          "t_score": -0.489267,
+          "eval": {
+            "accuracy": 95.0,
+            "pos_f1": 0.9074,
+            "pos_precision": 0.8448,
+            "pos_recall": 0.98,
+            "macro_f1": 0.9366,
+            "tp": 49,
+            "fp": 9,
+            "fn": 1,
+            "tn": 141
+          },
+          "test": {
+            "accuracy": 92.5,
+            "pos_f1": 0.8515,
+            "pos_precision": 0.8431,
+            "pos_recall": 0.86,
+            "macro_f1": 0.9007,
+            "tp": 43,
+            "fp": 8,
+            "fn": 7,
+            "tn": 142
+          }
+        }
+      }
+    },
+    {
+      "name": "V1_Ev_XGB_1Tree_d3_Train->CEL",
+      "train_ms": 4.7,
+      "num_trees": 1,
+      "max_depth": 3,
+      "transpiled_to_cel": true,
+      "zero_diff_verified": true,
+      "cel_expr_chars": 375,
+      "operating_points": {
+        "max_f1": {
+          "t_score": 0.110772,
+          "eval": {
+            "accuracy": 94.5,
+            "pos_f1": 0.8991,
+            "pos_precision": 0.8305,
+            "pos_recall": 0.98,
+            "macro_f1": 0.9306,
+            "tp": 49,
+            "fp": 10,
+            "fn": 1,
+            "tn": 140
+          },
+          "test": {
+            "accuracy": 93.5,
+            "pos_f1": 0.8713,
+            "pos_precision": 0.8627,
+            "pos_recall": 0.88,
+            "macro_f1": 0.9139,
+            "tp": 44,
+            "fp": 7,
+            "fn": 6,
+            "tn": 143
+          }
+        },
+        "high_precision": {
+          "t_score": 1.217494,
+          "eval": {
+            "accuracy": 92.0,
+            "pos_f1": 0.8367,
+            "pos_precision": 0.8542,
+            "pos_recall": 0.82,
+            "macro_f1": 0.8919,
+            "tp": 41,
+            "fp": 7,
+            "fn": 9,
+            "tn": 143
+          },
+          "test": {
+            "accuracy": 93.0,
+            "pos_f1": 0.8478,
+            "pos_precision": 0.9286,
+            "pos_recall": 0.78,
+            "macro_f1": 0.9012,
+            "tp": 39,
+            "fp": 3,
+            "fn": 11,
+            "tn": 147
+          }
+        },
+        "high_recall": {
+          "t_score": 0.110772,
+          "eval": {
+            "accuracy": 94.5,
+            "pos_f1": 0.8991,
+            "pos_precision": 0.8305,
+            "pos_recall": 0.98,
+            "macro_f1": 0.9306,
+            "tp": 49,
+            "fp": 10,
+            "fn": 1,
+            "tn": 140
+          },
+          "test": {
+            "accuracy": 93.5,
+            "pos_f1": 0.8713,
+            "pos_precision": 0.8627,
+            "pos_recall": 0.88,
+            "macro_f1": 0.9139,
+            "tp": 44,
+            "fp": 7,
+            "fn": 6,
+            "tn": 143
+          }
+        }
+      }
+    },
+    {
+      "name": "V1_Ev_XGB_15T_d2_Train->CEL",
+      "train_ms": 10.5,
+      "num_trees": 15,
+      "max_depth": 2,
+      "transpiled_to_cel": true,
+      "zero_diff_verified": true,
+      "cel_expr_chars": 2816,
+      "operating_points": {
+        "max_f1": {
+          "t_score": 0.618865,
+          "eval": {
+            "accuracy": 95.0,
+            "pos_f1": 0.9038,
+            "pos_precision": 0.8704,
+            "pos_recall": 0.94,
+            "macro_f1": 0.935,
+            "tp": 47,
+            "fp": 7,
+            "fn": 3,
+            "tn": 143
+          },
+          "test": {
+            "accuracy": 94.5,
+            "pos_f1": 0.8842,
+            "pos_precision": 0.9333,
+            "pos_recall": 0.84,
+            "macro_f1": 0.9241,
+            "tp": 42,
+            "fp": 3,
+            "fn": 8,
+            "tn": 147
+          }
+        },
+        "high_precision": {
+          "t_score": 1.878012,
+          "eval": {
+            "accuracy": 90.0,
+            "pos_f1": 0.7619,
+            "pos_precision": 0.9412,
+            "pos_recall": 0.64,
+            "macro_f1": 0.8493,
+            "tp": 32,
+            "fp": 2,
+            "fn": 18,
+            "tn": 148
+          },
+          "test": {
+            "accuracy": 91.5,
+            "pos_f1": 0.7952,
+            "pos_precision": 1.0,
+            "pos_recall": 0.66,
+            "macro_f1": 0.8708,
+            "tp": 33,
+            "fp": 0,
+            "fn": 17,
+            "tn": 150
+          }
+        },
+        "high_recall": {
+          "t_score": 0.618865,
+          "eval": {
+            "accuracy": 95.0,
+            "pos_f1": 0.9038,
+            "pos_precision": 0.8704,
+            "pos_recall": 0.94,
+            "macro_f1": 0.935,
+            "tp": 47,
+            "fp": 7,
+            "fn": 3,
+            "tn": 143
+          },
+          "test": {
+            "accuracy": 94.5,
+            "pos_f1": 0.8842,
+            "pos_precision": 0.9333,
+            "pos_recall": 0.84,
+            "macro_f1": 0.9241,
+            "tp": 42,
+            "fp": 3,
+            "fn": 8,
+            "tn": 147
+          }
+        }
+      }
+    },
+    {
+      "name": "V1_Ev_XGB_25T_d2_Train->CEL",
+      "train_ms": 12.5,
+      "num_trees": 25,
+      "max_depth": 2,
+      "transpiled_to_cel": true,
+      "zero_diff_verified": true,
+      "cel_expr_chars": 4479,
+      "operating_points": {
+        "max_f1": {
+          "t_score": -0.443606,
+          "eval": {
+            "accuracy": 94.5,
+            "pos_f1": 0.9009,
+            "pos_precision": 0.8197,
+            "pos_recall": 1.0,
+            "macro_f1": 0.9314,
+            "tp": 50,
+            "fp": 11,
+            "fn": 0,
+            "tn": 139
+          },
+          "test": {
+            "accuracy": 89.5,
+            "pos_f1": 0.8073,
+            "pos_precision": 0.7458,
+            "pos_recall": 0.88,
+            "macro_f1": 0.8676,
+            "tp": 44,
+            "fp": 15,
+            "fn": 6,
+            "tn": 135
+          }
+        },
+        "high_precision": {
+          "t_score": 2.174361,
+          "eval": {
+            "accuracy": 90.5,
+            "pos_f1": 0.7765,
+            "pos_precision": 0.9429,
+            "pos_recall": 0.66,
+            "macro_f1": 0.8581,
+            "tp": 33,
+            "fp": 2,
+            "fn": 17,
+            "tn": 148
+          },
+          "test": {
+            "accuracy": 92.0,
+            "pos_f1": 0.814,
+            "pos_precision": 0.9722,
+            "pos_recall": 0.7,
+            "macro_f1": 0.8815,
+            "tp": 35,
+            "fp": 1,
+            "fn": 15,
+            "tn": 149
+          }
+        },
+        "high_recall": {
+          "t_score": 0.795189,
+          "eval": {
+            "accuracy": 94.5,
+            "pos_f1": 0.8932,
+            "pos_precision": 0.8679,
+            "pos_recall": 0.92,
+            "macro_f1": 0.9281,
+            "tp": 46,
+            "fp": 7,
+            "fn": 4,
+            "tn": 143
+          },
+          "test": {
+            "accuracy": 94.5,
+            "pos_f1": 0.8842,
+            "pos_precision": 0.9333,
+            "pos_recall": 0.84,
+            "macro_f1": 0.9241,
+            "tp": 42,
+            "fp": 3,
+            "fn": 8,
+            "tn": 147
+          }
+        }
+      }
+    },
+    {
+      "name": "V1_Ev_XGB_25T_d3_Train->CEL",
+      "train_ms": 16.5,
+      "num_trees": 25,
+      "max_depth": 3,
+      "transpiled_to_cel": true,
+      "zero_diff_verified": true,
+      "cel_expr_chars": 8019,
+      "operating_points": {
+        "max_f1": {
+          "t_score": -0.116274,
+          "eval": {
+            "accuracy": 95.0,
+            "pos_f1": 0.9091,
+            "pos_precision": 0.8333,
+            "pos_recall": 1.0,
+            "macro_f1": 0.9373,
+            "tp": 50,
+            "fp": 10,
+            "fn": 0,
+            "tn": 140
+          },
+          "test": {
+            "accuracy": 93.0,
+            "pos_f1": 0.8627,
+            "pos_precision": 0.8462,
+            "pos_recall": 0.88,
+            "macro_f1": 0.9079,
+            "tp": 44,
+            "fp": 8,
+            "fn": 6,
+            "tn": 142
+          }
+        },
+        "high_precision": {
+          "t_score": 2.332735,
+          "eval": {
+            "accuracy": 89.0,
+            "pos_f1": 0.7317,
+            "pos_precision": 0.9375,
+            "pos_recall": 0.6,
+            "macro_f1": 0.8313,
+            "tp": 30,
+            "fp": 2,
+            "fn": 20,
+            "tn": 148
+          },
+          "test": {
+            "accuracy": 90.5,
+            "pos_f1": 0.7654,
+            "pos_precision": 1.0,
+            "pos_recall": 0.62,
+            "macro_f1": 0.8529,
+            "tp": 31,
+            "fp": 0,
+            "fn": 19,
+            "tn": 150
+          }
+        },
+        "high_recall": {
+          "t_score": 0.652477,
+          "eval": {
+            "accuracy": 94.5,
+            "pos_f1": 0.8932,
+            "pos_precision": 0.8679,
+            "pos_recall": 0.92,
+            "macro_f1": 0.9281,
+            "tp": 46,
+            "fp": 7,
+            "fn": 4,
+            "tn": 143
+          },
+          "test": {
+            "accuracy": 94.0,
+            "pos_f1": 0.875,
+            "pos_precision": 0.913,
+            "pos_recall": 0.84,
+            "macro_f1": 0.9178,
+            "tp": 42,
+            "fp": 4,
+            "fn": 8,
+            "tn": 146
+          }
+        }
+      }
+    },
+    {
+      "name": "V2_Ev_HandCEL_ZeroTrain",
+      "transpiled_to_cel": true,
+      "zero_diff_verified": true,
+      "cel_expr": "(ev_taboo_slang >= op.t_strong || ev_copula_intellect_label >= op.t_strong || ev_pest_waste_extremist >= op.t_strong || ev_bodily_harm_verbs >= op.t_strong || ev_sexual_anatomy >= op.t_strong) ? (ev_wiki_editing_terms < op.t_veto && ev_greeting_thanks_closing < op.t_veto) : ((((ev_taboo_slang >= op.t_mid ? 1 : 0) + (ev_copula_intellect_label >= op.t_mid ? 1 : 0) + (ev_pest_waste_extremist >= op.t_mid ? 1 : 0) + (ev_imperative_dismiss >= op.t_mid ? 1 : 0) + (ev_absolutist_downgrade >= op.t_mid ? 1 : 0) + (ev_caps_exclaim_typo >= op.t_mid ? 1 : 0) + (ev_blame_accusation >= op.t_mid ? 1 : 0) + (ev_sarcasm_incredulity >= op.t_mid ? 1 : 0) + (ev_demographic_terms >= op.t_mid ? 1 : 0)) >= 3) && (ev_wiki_editing_terms < op.t_veto && ev_greeting_thanks_closing < op.t_veto && ev_deliberative_prose < op.t_veto))",
+      "operating_points": {
+        "max_f1": {
+          "op_params": {
+            "t_strong": 0.7632,
+            "t_veto": 0.787,
+            "t_mid": 0.4304
+          },
+          "eval": {
+            "accuracy": 95.5,
+            "pos_f1": 0.9126,
+            "pos_precision": 0.8868,
+            "pos_recall": 0.94,
+            "macro_f1": 0.9412,
+            "tp": 47,
+            "fp": 6,
+            "fn": 3,
+            "tn": 144
+          },
+          "test": {
+            "accuracy": 91.0,
+            "pos_f1": 0.82,
+            "pos_precision": 0.82,
+            "pos_recall": 0.82,
+            "macro_f1": 0.88,
+            "tp": 41,
+            "fp": 9,
+            "fn": 9,
+            "tn": 141
+          }
+        },
+        "high_precision": {
+          "op_params": {
+            "t_strong": 0.995,
+            "t_veto": 0.6288,
+            "t_mid": 0.787
+          },
+          "eval": {
+            "accuracy": 90.0,
+            "pos_f1": 0.7561,
+            "pos_precision": 0.9688,
+            "pos_recall": 0.62,
+            "macro_f1": 0.8466,
+            "tp": 31,
+            "fp": 1,
+            "fn": 19,
+            "tn": 149
+          },
+          "test": {
+            "accuracy": 90.0,
+            "pos_f1": 0.7561,
+            "pos_precision": 0.9688,
+            "pos_recall": 0.62,
+            "macro_f1": 0.8466,
+            "tp": 31,
+            "fp": 1,
+            "fn": 19,
+            "tn": 149
+          }
+        },
+        "high_recall": {
+          "op_params": {
+            "t_strong": 0.7953,
+            "t_veto": 0.7953,
+            "t_mid": 0.4304
+          },
+          "eval": {
+            "accuracy": 95.5,
+            "pos_f1": 0.9126,
+            "pos_precision": 0.8868,
+            "pos_recall": 0.94,
+            "macro_f1": 0.9412,
+            "tp": 47,
+            "fp": 6,
+            "fn": 3,
+            "tn": 144
+          },
+          "test": {
+            "accuracy": 91.0,
+            "pos_f1": 0.82,
+            "pos_precision": 0.82,
+            "pos_recall": 0.82,
+            "macro_f1": 0.88,
+            "tp": 41,
+            "fp": 9,
+            "fn": 9,
+            "tn": 141
+          }
+        }
+      }
+    },
+    {
+      "name": "V2_Ev_XGB_1Tree_d3_EvalOnly->CEL",
+      "train_ms": 2.8,
+      "num_trees": 1,
+      "max_depth": 3,
+      "transpiled_to_cel": true,
+      "zero_diff_verified": true,
+      "cel_expr_chars": 136,
+      "operating_points": {
+        "max_f1": {
+          "t_score": -0.566798,
+          "eval": {
+            "accuracy": 94.5,
+            "pos_f1": 0.8991,
+            "pos_precision": 0.8305,
+            "pos_recall": 0.98,
+            "macro_f1": 0.9306,
+            "tp": 49,
+            "fp": 10,
+            "fn": 1,
+            "tn": 140
+          },
+          "test": {
+            "accuracy": 92.0,
+            "pos_f1": 0.84,
+            "pos_precision": 0.84,
+            "pos_recall": 0.84,
+            "macro_f1": 0.8933,
+            "tp": 42,
+            "fp": 8,
+            "fn": 8,
+            "tn": 142
+          }
+        },
+        "high_precision": {
+          "t_score": 1.202787,
+          "eval": {
+            "accuracy": 95.0,
+            "pos_f1": 0.8936,
+            "pos_precision": 0.9545,
+            "pos_recall": 0.84,
+            "macro_f1": 0.9305,
+            "tp": 42,
+            "fp": 2,
+            "fn": 8,
+            "tn": 148
+          },
+          "test": {
+            "accuracy": 92.5,
+            "pos_f1": 0.8315,
+            "pos_precision": 0.9487,
+            "pos_recall": 0.74,
+            "macro_f1": 0.8916,
+            "tp": 37,
+            "fp": 2,
+            "fn": 13,
+            "tn": 148
+          }
+        },
+        "high_recall": {
+          "t_score": -0.566798,
+          "eval": {
+            "accuracy": 94.5,
+            "pos_f1": 0.8991,
+            "pos_precision": 0.8305,
+            "pos_recall": 0.98,
+            "macro_f1": 0.9306,
+            "tp": 49,
+            "fp": 10,
+            "fn": 1,
+            "tn": 140
+          },
+          "test": {
+            "accuracy": 92.0,
+            "pos_f1": 0.84,
+            "pos_precision": 0.84,
+            "pos_recall": 0.84,
+            "macro_f1": 0.8933,
+            "tp": 42,
+            "fp": 8,
+            "fn": 8,
+            "tn": 142
+          }
+        }
+      }
+    },
+    {
+      "name": "V2_Ev_XGB_1Tree_d3_Train->CEL",
+      "train_ms": 5.4,
+      "num_trees": 1,
+      "max_depth": 3,
+      "transpiled_to_cel": true,
+      "zero_diff_verified": true,
+      "cel_expr_chars": 375,
+      "operating_points": {
+        "max_f1": {
+          "t_score": 1.197492,
+          "eval": {
+            "accuracy": 94.5,
+            "pos_f1": 0.8889,
+            "pos_precision": 0.898,
+            "pos_recall": 0.88,
+            "macro_f1": 0.9262,
+            "tp": 44,
+            "fp": 5,
+            "fn": 6,
+            "tn": 145
+          },
+          "test": {
+            "accuracy": 93.5,
+            "pos_f1": 0.8602,
+            "pos_precision": 0.9302,
+            "pos_recall": 0.8,
+            "macro_f1": 0.9089,
+            "tp": 40,
+            "fp": 3,
+            "fn": 10,
+            "tn": 147
+          }
+        },
+        "high_precision": {
+          "t_score": 1.197492,
+          "eval": {
+            "accuracy": 94.5,
+            "pos_f1": 0.8889,
+            "pos_precision": 0.898,
+            "pos_recall": 0.88,
+            "macro_f1": 0.9262,
+            "tp": 44,
+            "fp": 5,
+            "fn": 6,
+            "tn": 145
+          },
+          "test": {
+            "accuracy": 93.5,
+            "pos_f1": 0.8602,
+            "pos_precision": 0.9302,
+            "pos_recall": 0.8,
+            "macro_f1": 0.9089,
+            "tp": 40,
+            "fp": 3,
+            "fn": 10,
+            "tn": 147
+          }
+        },
+        "high_recall": {
+          "t_score": 0.027911,
+          "eval": {
+            "accuracy": 94.0,
+            "pos_f1": 0.8889,
+            "pos_precision": 0.8276,
+            "pos_recall": 0.96,
+            "macro_f1": 0.9239,
+            "tp": 48,
+            "fp": 10,
+            "fn": 2,
+            "tn": 140
+          },
+          "test": {
+            "accuracy": 93.0,
+            "pos_f1": 0.86,
+            "pos_precision": 0.86,
+            "pos_recall": 0.86,
+            "macro_f1": 0.9067,
+            "tp": 43,
+            "fp": 7,
+            "fn": 7,
+            "tn": 143
+          }
+        }
+      }
+    },
+    {
+      "name": "V2_Ev_XGB_15T_d2_Train->CEL",
+      "train_ms": 10.9,
+      "num_trees": 15,
+      "max_depth": 2,
+      "transpiled_to_cel": true,
+      "zero_diff_verified": true,
+      "cel_expr_chars": 2776,
+      "operating_points": {
+        "max_f1": {
+          "t_score": 1.083097,
+          "eval": {
+            "accuracy": 95.0,
+            "pos_f1": 0.9,
+            "pos_precision": 0.9,
+            "pos_recall": 0.9,
+            "macro_f1": 0.9333,
+            "tp": 45,
+            "fp": 5,
+            "fn": 5,
+            "tn": 145
+          },
+          "test": {
+            "accuracy": 94.0,
+            "pos_f1": 0.8723,
+            "pos_precision": 0.9318,
+            "pos_recall": 0.82,
+            "macro_f1": 0.9166,
+            "tp": 41,
+            "fp": 3,
+            "fn": 9,
+            "tn": 147
+          }
+        },
+        "high_precision": {
+          "t_score": 1.812368,
+          "eval": {
+            "accuracy": 92.5,
+            "pos_f1": 0.8315,
+            "pos_precision": 0.9487,
+            "pos_recall": 0.74,
+            "macro_f1": 0.8916,
+            "tp": 37,
+            "fp": 2,
+            "fn": 13,
+            "tn": 148
+          },
+          "test": {
+            "accuracy": 91.0,
+            "pos_f1": 0.7857,
+            "pos_precision": 0.9706,
+            "pos_recall": 0.66,
+            "macro_f1": 0.8644,
+            "tp": 33,
+            "fp": 1,
+            "fn": 17,
+            "tn": 149
+          }
+        },
+        "high_recall": {
+          "t_score": 1.083097,
+          "eval": {
+            "accuracy": 95.0,
+            "pos_f1": 0.9,
+            "pos_precision": 0.9,
+            "pos_recall": 0.9,
+            "macro_f1": 0.9333,
+            "tp": 45,
+            "fp": 5,
+            "fn": 5,
+            "tn": 145
+          },
+          "test": {
+            "accuracy": 94.0,
+            "pos_f1": 0.8723,
+            "pos_precision": 0.9318,
+            "pos_recall": 0.82,
+            "macro_f1": 0.9166,
+            "tp": 41,
+            "fp": 3,
+            "fn": 9,
+            "tn": 147
+          }
+        }
+      }
+    },
+    {
+      "name": "V2_Ev_XGB_25T_d2_Train->CEL",
+      "train_ms": 15.1,
+      "num_trees": 25,
+      "max_depth": 2,
+      "transpiled_to_cel": true,
+      "zero_diff_verified": true,
+      "cel_expr_chars": 4368,
+      "operating_points": {
+        "max_f1": {
+          "t_score": 0.600496,
+          "eval": {
+            "accuracy": 94.5,
+            "pos_f1": 0.8952,
+            "pos_precision": 0.8545,
+            "pos_recall": 0.94,
+            "macro_f1": 0.929,
+            "tp": 47,
+            "fp": 8,
+            "fn": 3,
+            "tn": 142
+          },
+          "test": {
+            "accuracy": 93.5,
+            "pos_f1": 0.866,
+            "pos_precision": 0.8936,
+            "pos_recall": 0.84,
+            "macro_f1": 0.9115,
+            "tp": 42,
+            "fp": 5,
+            "fn": 8,
+            "tn": 145
+          }
+        },
+        "high_precision": {
+          "t_score": 2.184121,
+          "eval": {
+            "accuracy": 93.0,
+            "pos_f1": 0.8444,
+            "pos_precision": 0.95,
+            "pos_recall": 0.76,
+            "macro_f1": 0.8996,
+            "tp": 38,
+            "fp": 2,
+            "fn": 12,
+            "tn": 148
+          },
+          "test": {
+            "accuracy": 92.5,
+            "pos_f1": 0.8235,
+            "pos_precision": 1.0,
+            "pos_recall": 0.7,
+            "macro_f1": 0.888,
+            "tp": 35,
+            "fp": 0,
+            "fn": 15,
+            "tn": 150
+          }
+        },
+        "high_recall": {
+          "t_score": 0.799071,
+          "eval": {
+            "accuracy": 94.5,
+            "pos_f1": 0.8932,
+            "pos_precision": 0.8679,
+            "pos_recall": 0.92,
+            "macro_f1": 0.9281,
+            "tp": 46,
+            "fp": 7,
+            "fn": 4,
+            "tn": 143
+          },
+          "test": {
+            "accuracy": 94.0,
+            "pos_f1": 0.875,
+            "pos_precision": 0.913,
+            "pos_recall": 0.84,
+            "macro_f1": 0.9178,
+            "tp": 42,
+            "fp": 4,
+            "fn": 8,
+            "tn": 146
+          }
+        }
+      }
+    },
+    {
+      "name": "V2_Ev_XGB_25T_d3_Train->CEL",
+      "train_ms": 19.2,
+      "num_trees": 25,
+      "max_depth": 3,
+      "transpiled_to_cel": true,
+      "zero_diff_verified": true,
+      "cel_expr_chars": 7686,
+      "operating_points": {
+        "max_f1": {
+          "t_score": 0.588791,
+          "eval": {
+            "accuracy": 94.5,
+            "pos_f1": 0.8932,
+            "pos_precision": 0.8679,
+            "pos_recall": 0.92,
+            "macro_f1": 0.9281,
+            "tp": 46,
+            "fp": 7,
+            "fn": 4,
+            "tn": 143
+          },
+          "test": {
+            "accuracy": 94.5,
+            "pos_f1": 0.8842,
+            "pos_precision": 0.9333,
+            "pos_recall": 0.84,
+            "macro_f1": 0.9241,
+            "tp": 42,
+            "fp": 3,
+            "fn": 8,
+            "tn": 147
+          }
+        },
+        "high_precision": {
+          "t_score": 2.54059,
+          "eval": {
+            "accuracy": 87.0,
+            "pos_f1": 0.6579,
+            "pos_precision": 0.9615,
+            "pos_recall": 0.5,
+            "macro_f1": 0.7888,
+            "tp": 25,
+            "fp": 1,
+            "fn": 25,
+            "tn": 149
+          },
+          "test": {
+            "accuracy": 89.5,
+            "pos_f1": 0.7342,
+            "pos_precision": 1.0,
+            "pos_recall": 0.58,
+            "macro_f1": 0.8344,
+            "tp": 29,
+            "fp": 0,
+            "fn": 21,
+            "tn": 150
+          }
+        },
+        "high_recall": {
+          "t_score": 0.978616,
+          "eval": {
+            "accuracy": 94.5,
+            "pos_f1": 0.8911,
+            "pos_precision": 0.8824,
+            "pos_recall": 0.9,
+            "macro_f1": 0.9271,
+            "tp": 45,
+            "fp": 6,
+            "fn": 5,
+            "tn": 144
+          },
+          "test": {
+            "accuracy": 94.0,
+            "pos_f1": 0.8723,
+            "pos_precision": 0.9318,
+            "pos_recall": 0.82,
+            "macro_f1": 0.9166,
+            "tp": 41,
+            "fp": 3,
+            "fn": 9,
+            "tn": 147
+          }
+        }
+      }
+    },
+    {
+      "name": "V2_Ev_XGB_15T_d2_Train->CEL_256i8",
+      "train_ms": 20.1,
+      "num_trees": 15,
+      "max_depth": 2,
+      "transpiled_to_cel": true,
+      "zero_diff_verified": true,
+      "cel_expr_chars": 2841,
+      "operating_points": {
+        "max_f1": {
+          "t_score": 0.894941,
+          "eval": {
+            "accuracy": 94.0,
+            "pos_f1": 0.8824,
+            "pos_precision": 0.8654,
+            "pos_recall": 0.9,
+            "macro_f1": 0.921,
+            "tp": 45,
+            "fp": 7,
+            "fn": 5,
+            "tn": 143
+          },
+          "test": {
+            "accuracy": 92.0,
+            "pos_f1": 0.8298,
+            "pos_precision": 0.8864,
+            "pos_recall": 0.78,
+            "macro_f1": 0.8887,
+            "tp": 39,
+            "fp": 5,
+            "fn": 11,
+            "tn": 145
+          }
+        },
+        "high_precision": {
+          "t_score": 2.002617,
+          "eval": {
+            "accuracy": 88.0,
+            "pos_f1": 0.6923,
+            "pos_precision": 0.9643,
+            "pos_recall": 0.54,
+            "macro_f1": 0.8089,
+            "tp": 27,
+            "fp": 1,
+            "fn": 23,
+            "tn": 149
+          },
+          "test": {
+            "accuracy": 90.5,
+            "pos_f1": 0.7654,
+            "pos_precision": 1.0,
+            "pos_recall": 0.62,
+            "macro_f1": 0.8529,
+            "tp": 31,
+            "fp": 0,
+            "fn": 19,
+            "tn": 150
+          }
+        },
+        "high_recall": {
+          "t_score": 0.894941,
+          "eval": {
+            "accuracy": 94.0,
+            "pos_f1": 0.8824,
+            "pos_precision": 0.8654,
+            "pos_recall": 0.9,
+            "macro_f1": 0.921,
+            "tp": 45,
+            "fp": 7,
+            "fn": 5,
+            "tn": 143
+          },
+          "test": {
+            "accuracy": 92.0,
+            "pos_f1": 0.8298,
+            "pos_precision": 0.8864,
+            "pos_recall": 0.78,
+            "macro_f1": 0.8887,
+            "tp": 39,
+            "fp": 5,
+            "fn": 11,
+            "tn": 145
+          }
+        }
+      }
+    }
+  ],
+  "prior_baselines": [
+    {
+      "name": "Prior_LabelZS_HandCEL_768d",
+      "max_f1": 0.8142,
+      "hp": 0.6923,
+      "hr": 0.8738
+    },
+    {
+      "name": "Prior_LabelZS_XGB20T_d2->CEL",
+      "max_f1": 0.86,
+      "hp": 0.7711,
+      "hr": 0.86
+    },
+    {
+      "name": "Prior_FitHeads_HandCEL_768d",
+      "max_f1": 0.8571,
+      "hp": 0.8182,
+      "hr": 0.8632
+    },
+    {
+      "name": "Prior_FitHeads_XGB20T_d2->CEL",
+      "max_f1": 0.8696,
+      "hp": 0.814,
+      "hr": 0.8485
+    },
+    {
+      "name": "Prior_Ref_DirectLinearHead_768d",
+      "max_f1": 0.875,
+      "hp": 0.814,
+      "hr": 0.875
+    }
+  ],
+  "v2_1tree_d3_train_cel": "(((ev_absolutist_downgrade < 0.10387281) ? ((ev_caps_exclaim_typo < 0.25245646) ? ((ev_absolutist_downgrade < 0.02600235) ? (-1.95698929) : (-1.23456788)) : (-0.36842105)) : ((ev_imperative_dismiss < 0.09820294) ? ((ev_wiki_editing_terms < 0.05950500) ? (-0.63414633) : (0.42424244)) : ((ev_copula_intellect_label < 0.26146033) ? (0.60194176) : (1.79304194))))) >= op.t_score",
+  "v2_winning_ensemble_tree_0_2_cel": [
+    {
+      "tree_index": 0,
+      "cel_expr": "((ev_absolutist_downgrade < 0.12254521) ? ((ev_caps_exclaim_typo < 0.25245646) ? (-0.22285713) : (-0.02117647)) : ((ev_copula_intellect_label < 0.13368192) ? (-0.03130435) : (0.20718367)))"
+    },
+    {
+      "tree_index": 1,
+      "cel_expr": "((ev_absolutist_downgrade < 0.10387281) ? ((ev_caps_exclaim_typo < 0.25245646) ? (-0.20079134) : (-0.03147399)) : ((ev_imperative_dismiss < 0.09820294) ? (-0.05637120) : (0.18533367)))"
+    },
+    {
+      "tree_index": 2,
+      "cel_expr": "((ev_absolutist_downgrade < 0.12254521) ? ((ev_absolutist_downgrade < 0.02600235) ? (-0.19160299) : (-0.10133804)) : ((ev_copula_intellect_label < 0.30941287) ? (0.00061421) : (0.17376448)))"
+    }
+  ],
+  "v2_winning_feature_importances": [
+    {
+      "feature": "ev_absolutist_downgrade",
+      "splits": 16,
+      "avg_gain": 333.7365,
+      "total_gain": 5339.7842,
+      "total_gain_pct": 66.44
+    },
+    {
+      "feature": "ev_copula_intellect_label",
+      "splits": 8,
+      "avg_gain": 225.4117,
+      "total_gain": 1803.2932,
+      "total_gain_pct": 22.44
+    },
+    {
+      "feature": "ev_imperative_dismiss",
+      "splits": 10,
+      "avg_gain": 67.6204,
+      "total_gain": 676.2038,
+      "total_gain_pct": 8.41
+    },
+    {
+      "feature": "ev_taboo_slang",
+      "splits": 3,
+      "avg_gain": 30.219,
+      "total_gain": 90.6569,
+      "total_gain_pct": 1.13
+    },
+    {
+      "feature": "ev_caps_exclaim_typo",
+      "splits": 3,
+      "avg_gain": 22.8088,
+      "total_gain": 68.4265,
+      "total_gain_pct": 0.85
+    },
+    {
+      "feature": "ev_pest_waste_extremist",
+      "splits": 2,
+      "avg_gain": 18.5482,
+      "total_gain": 37.0964,
+      "total_gain_pct": 0.46
+    },
+    {
+      "feature": "ev_deliberative_prose",
+      "splits": 1,
+      "avg_gain": 20.7535,
+      "total_gain": 20.7535,
+      "total_gain_pct": 0.26
+    },
+    {
+      "feature": "ev_sexual_anatomy",
+      "splits": 1,
+      "avg_gain": 0.7236,
+      "total_gain": 0.7236,
+      "total_gain_pct": 0.01
+    }
+  ],
+  "latency_10k_docs": {
+    "xgb_cpp_10k_ms": 0.1691,
+    "c99_cel_10k_ms": 0.1424,
+    "speedup_x": 1.19
+  }
+}
