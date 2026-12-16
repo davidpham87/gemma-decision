@@ -12,7 +12,7 @@
 
 ## 1. The Multimodal Iteration Tax (and Why `256d int8` SQLite Caching Kills It)
 
-If you have ever built a multimodal classifier — say, detecting sarcasm when a cheerful tweet (*"amazing. everything about this is amazing."*) is paired with a photo of a flooded subway — you already know the two ways teams waste their week:
+If you have ever built a multimodal classifier — say, detecting sarcasm when a cheerful tweet (*"happy new year, everyone! xoxo"*) is paired with a bleak nihilist meme — you already know the two ways teams waste their week:
 
 1. **Re-running the vision-language encoder during hyperparameter search.** On a 2-vCPU Xeon box, EmbeddingGemma 2 `440M` takes **`316.88 ms`** for `5` texts, **`2,534.25 ms`** for `5` images (`vt=70`), and **`2,571.78 ms`** for `5` joint text+image pairs (`5,422.91 ms` combined across all three modes). Projecting that to `300` items means **one** uncached pass takes `27.115 minutes`. Sweeping `132` XGBoost tree configurations (`depth x rounds x reg_lambda x feature_set`) would take **`59.652 hours`** across 3 modes (`28.29 hours` joint-only).
 2. **Storing bloated `fp32` vectors everywhere.** A `900`-embedding SQLite store in `768d fp32` takes `3,808.0 KB` (`~4.47 MB` on disk with metadata). Matryoshka truncation + symmetric int8 quantization (`256d int8`) packs the same `900` embeddings into **`560.0 KB`** (**`6.8x` smaller**), loads a `70`-row test slab in **`0.828 ms`** (`70.0 KB` vs. `210.0 KB`), and cuts the full `132`-iteration sweep to **`1.85 seconds` (`1,845.57 ms`)** — a **`116,358.2x` speedup**.
@@ -72,11 +72,12 @@ We benchmarked `7` tree/schema architectures plus the monolithic zero-shot basel
 | `mm_tree_zs` (`768d fp32`) | `d=2, T=5, L2=15` | 0.7317 (68.6%) | 0.6286 | 62.86% | 0.629 / 0.629 | 0.6061 (0.65 / 0.57) | `0.0991` (`100.9M`) | `0.3425` (`29.2M`) |
 | `late_fusion_linear` (`768d fp32`) | `d=3, T=20, L2=15` | **0.8500** (82.9%) | 0.7500 | 71.43% | 0.667 / 0.857 | 0.6545 (0.90 / 0.51) | `0.1113` (`89.8M`) | `0.4705` (`21.3M`) |
 | `mm_tree_hybrid` (`768d fp32`) | `d=2, T=20, L2=5` | **0.8500** (82.9%) | 0.7529 | 70.00% | 0.640 / 0.914 | 0.3721 (**1.00** / 0.23) | `0.4295` (`23.3M`) | `0.6534` (`15.3M`) |
-| `raw_emb_xgb` (`768d fp32`) | `d=3, T=20, L2=2` | 0.7945 (78.6%) | 0.7397 | 72.86% | 0.711 / 0.771 | 0.6182 (0.85 / 0.49) | `1.9873` (`5.0M`) | `4.2680` (`2.3M`) |
+| `raw_emb_xgb` (`768d fp32`) | `d=3, T=20, L2=2` | 0.7945 (78.6%) | 0.7397 | 72.86% | 0.711 / 0.771 | 0.6182 (0.85 / 0.49) | `1.9871` (`5.0M`) | `4.2685` (`2.3M`) |
 | **`joint_mm` (`768d fp32`)** | `d=1, T=20, L2=2` | 0.8056 (80.0%) | **0.7941** | **80.00%** | **0.818** / 0.771 | **0.7941** (0.82 / 0.77) | **`0.0504` (`198.2M`)** | `0.3461` (`28.9M`) |
 | `mono_zs` (`256d int8`) | Zero-shot 1-Q | 0.6931 (55.7%) | 0.6600 | 51.43% | 0.508 / 0.943 | **0.0556** (1.00 / 0.03) | — | — |
 | `text_only` (`256d int8`) | `d=3, T=20, L2=2` | 0.7045 (62.9%) | 0.6279 | 54.29% | 0.529 / 0.771 | **0.0541** (0.50 / 0.03) | `0.3495` (`28.6M`) | `0.5216` (`19.2M`) |
-| `image_only` (`256d int8`) | `d=2, T=20, L2=15` | 0.8108 (80.0%) | 0.7714 | 77.14% | 0.771 / 0.771 | 0.5283 (0.78 / 0.40) | `0.2469` (`40.5M`) | `0.6180` (`16.2M`) |
+| `image_only` (`256d int8`) | `d=2, T=20, L2=15` | 0.8108 (80.0%) | 0.7714 | 77.14% | 0.771 / 0.771 | 0.5283 (0.78 / 0.40) | `0.2469` (`40.5M`) | `0.6181` (`16.2M`) |
+| `mm_tree_zs` (`256d int8`) | `d=3, T=5, L2=15` | 0.7391 (65.7%) | 0.6047 | 51.43% | 0.510 / 0.743 | 0.4444 (0.63 / 0.34) | `0.1556` (`64.3M`) | `0.3602` (`27.8M`) |
 | `late_fusion_linear` (`256d int8`) | `d=1, T=20, L2=2` | 0.7674 (71.4%) | 0.7229 | 67.14% | 0.625 / 0.857 | **0.6667** (0.80 / 0.57) | `0.1707` (`58.6M`) | `0.3410` (`29.3M`) |
 | `mm_tree_hybrid` (`256d int8`) | `d=4, T=30, L2=2` | **0.8205** (80.0%) | 0.6571 | 65.71% | 0.657 / 0.657 | 0.5185 (0.74 / 0.40) | `0.8174` (`12.2M`) | `0.8865` (`11.3M`) |
 | `raw_emb_xgb` (`256d int8`) | `d=2, T=5, L2=2` | 0.7692 (74.3%) | 0.7568 | 74.29% | 0.718 / 0.800 | 0.5769 (0.88 / 0.43) | `0.1769` (`56.5M`) | `1.5223` (`6.6M`) |
@@ -181,7 +182,7 @@ Notice `256d int8` at `k = 0`: raw `image_only -> text` scores `87.50%`, and 3-l
 
 1. **Wide confidence intervals at `N_test = 70`:** At `k = 80` on `MMSD2.0`, `naive_text_plus_images vs. text_only` (`768d`) has `delta_f1 = +0.0564` `[-0.0166, +0.1369]` (`mcnemar p = 0.21875`), and `centered_text_plus_images vs. text_only` (`256d int8`) has `delta_f1 = +0.1004` `[-0.0460, +0.2496]` (`p_boot = 0.9135`, `mcnemar p = 0.237885`). The low-shot regime (`k = 0..8`) is where cached images consistently provide the biggest, cleanest lift.
 2. **If sarcasm lives *only* in the unseen photo, pure text still hits a ceiling.** On `the_cauldron`, `text_only` reaches `100%` by `k = 16` because the text questions alone encode domain vocabulary; on `MMSD2.0`, some test tweets are genuinely literal without their photo.
-3. **LUPI distillation (`lupi_distilled_text_student`) trails direct centered mixing** (`0.7285` vs. `0.7571` in `768d` at `k = 80`; `0.7122` in `256d`) because the teacher's soft targets still only project onto what the linear text student can represent. Direct mean-centered embedding mixing is simpler and stronger.
+3. **LUPI distillation (`lupi_distilled_text_student`) trails direct mixing** (`0.7285` vs. `0.7571` naive mixing in `768d` at `k = 80`; `0.5530` vs. `0.7023` centered in `768d` at `k = 4`; and `0.7122` vs. `0.7993` centered in `256d` at `k = 80`) because the teacher's soft targets still only project onto what the linear text student can represent. Direct mean-centered embedding mixing is simpler and stronger.
 
 ---
 
@@ -199,7 +200,7 @@ from gemma_decision import (
     xgboost_to_cel,
 )
 
-# 1. Embed & cache once into SQLite (default: stores 256d int8 + 768d fp32)
+# 1. Embed & cache once into SQLite (default: embedding_dim=256, embedding_dtype="int8")
 with SqliteAssetCache("data/mmsd2_300/mmsd2_cache.sqlite") as cache:
     with GemmaEmbedder("models/embeddinggemma-2-text-vision-440m.litertlm") as emb:
         schema = CompiledSchema.compile(
@@ -213,8 +214,10 @@ with SqliteAssetCache("data/mmsd2_300/mmsd2_cache.sqlite") as cache:
 
 # 2. Train shallow XGBoost on schema scores (13.98 ms/iter in 256d int8) & transpile to C99
 cel_expr, base_margin = xgboost_to_cel(booster, feature_names=feat_names)
-cel = ParameterizedCEL(cel_expr, param_bounds={"t_score": (-4.0, 4.0)})
-preds = cel.evaluate(test_features, {"t_score": best_t})  # 0-diff C99 .so, up to 222M docs/s
+cel = ParameterizedCEL(cel_expr, param_map_name="op")
+cel.compile_c()
+mat = cel.pack_score_matrix(test_features_dict)
+preds = cel.eval_c_matrix(mat, {"t_score": best_t})  # 0-diff C99 .so, up to 222M docs/s
 ```
 
 ### 4.2 Reproduce All Benchmarks & Blog Figures

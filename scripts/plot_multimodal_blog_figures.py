@@ -79,8 +79,8 @@ def _plot_fig1_left(ax: plt.Axes, d: dict[str, Any]) -> None:
     b2 = ax.bar(x + w / 2, f1_256, w, label="256d int8 F1", color=SKY)
     ax.scatter(x - w / 2, acc_768, color=ORANGE, s=36, zorder=5, label="768d Acc")
     ax.scatter(x + w / 2, acc_256, color=AMBER, marker="D", s=30, zorder=5, label="256d Acc")
-    _annotate_bars(ax, b1, "{:.1f}", dy=1.6, fs=7.2)
-    _annotate_bars(ax, b2, "{:.1f}", dy=1.6, fs=7.2)
+    _annotate_bars(ax, b1, "{:.1f}", dy=1.8, fs=7.2, dot_ys=acc_768)
+    _annotate_bars(ax, b2, "{:.1f}", dy=1.8, fs=7.2, dot_ys=acc_256)
     ax.set_xticks(x)
     ax.set_xticklabels(labels, fontsize=8.2)
     ax.set_ylim(0, 96)
@@ -126,13 +126,18 @@ def _add_fig1_callouts(ax: plt.Axes, d: dict[str, Any]) -> None:
 
 
 def _annotate_bars(
-    ax: plt.Axes, bars: Any, fmt: str, dy: float = 1.0, fs: float = 7.5
+    ax: plt.Axes, bars: Any, fmt: str, dy: float = 1.0,
+    fs: float = 7.5, dot_ys: list[float] | None = None,
+    small_fmt: str | None = None,
 ) -> None:
-    for rect in bars:
+    for idx, rect in enumerate(bars):
         h = rect.get_height()
+        y_base = max(h, dot_ys[idx]) if dot_ys is not None else h
+        use_fmt = small_fmt if (small_fmt and h < 0.1) else fmt
         ax.text(
-            rect.get_x() + rect.get_width() / 2.0, h + dy, fmt.format(h),
-            ha="center", va="bottom", fontsize=fs, color="#222222",
+            rect.get_x() + rect.get_width() / 2.0, y_base + dy,
+            use_fmt.format(h), ha="center", va="bottom",
+            fontsize=fs, color="#222222",
         )
 
 
@@ -213,8 +218,8 @@ def _draw_latency_bars(
     w = 0.36
     b1 = ax.bar(x - w / 2, c99_ms, w, label="C99 CEL (0-diff)", color=GREEN)
     b2 = ax.bar(x + w / 2, xgb_ms, w, label="XGBoost C++", color=ORANGE)
-    _annotate_bars(ax, b1, "{:.2f}", dy=0.06, fs=7.5)
-    _annotate_bars(ax, b2, "{:.2f}", dy=0.06, fs=7.5)
+    _annotate_bars(ax, b1, "{:.2f}", dy=0.06, fs=7.5, small_fmt="{:.3f}")
+    _annotate_bars(ax, b2, "{:.2f}", dy=0.06, fs=7.5, small_fmt="{:.3f}")
     ax.set_xticks(x)
     ax.set_xticklabels(models, fontsize=8.3)
     ax.set_ylim(0, max(xgb_ms) * 1.25)
@@ -258,8 +263,7 @@ def _curve_series(
 
 
 def _plot_fig3_left(ax: plt.Axes, d: dict[str, Any]) -> None:
-    b7 = d["regime_b1_cauldron_768d"]
-    b2 = d["regime_b1_cauldron_256d"]
+    b7, b2 = d["regime_b1_cauldron_768d"], d["regime_b1_cauldron_256d"]
     ks, y_txt7 = _curve_series(b7, "text_only", "acc")
     _, y_ctr7 = _curve_series(b7, "centered_text_plus_images", "acc")
     _, y_zs7 = _curve_series(b7, "image_only_to_text_raw", "acc")
@@ -267,10 +271,10 @@ def _plot_fig3_left(ax: plt.Axes, d: dict[str, Any]) -> None:
     _, y_ctr2 = _curve_series(b2, "centered_text_plus_images", "acc")
     ax.plot(ks, y_txt7, "o--", color=GREY, lw=2.0, label="Text-Only (768d)")
     ax.plot(ks, y_ctr7, "o-", color=BLUE, lw=2.4, label="Centered Text+Images (768d)")
-    ax.plot(ks, y_zs7, ":", color=GREEN, lw=2.0, label="Zero-Shot Image->Text (93.75%)")
+    ax.plot(ks, y_zs7, ":", color=GREEN, lw=2.0, label=f"Zero-Shot Image->Text ({y_zs7[0]:.2f}%)")
     ax.plot(ks, y_txt2, "s--", color=AMBER, lw=1.6, alpha=0.85, label="Text-Only (256d int8)")
     ax.plot(ks, y_ctr2, "s-", color=SKY, lw=1.8, alpha=0.9, label="Centered Text+Images (256d int8)")
-    _annotate_cauldron(ax)
+    _annotate_cauldron(ax, y_zs7[0])
     ax.set_xlabel("Labeled Text Examples per Class (k)", fontsize=9.5)
     ax.set_ylabel("Pure-Text Test Accuracy (%)", fontsize=9.5)
     ax.set_ylim(20, 105)
@@ -279,18 +283,17 @@ def _plot_fig3_left(ax: plt.Axes, d: dict[str, Any]) -> None:
     _style_ax(ax)
 
 
-def _annotate_cauldron(ax: plt.Axes) -> None:
+def _annotate_cauldron(ax: plt.Axes, zs_acc: float) -> None:
     ax.annotate(
-        "Zero-shot Image->Text:\n93.75% (k=0 text!)",
-        xy=(0, 93.75), xytext=(2.2, 74.0),
+        f"Zero-shot Image->Text:\n{zs_acc:.2f}% (k=0 text!)",
+        xy=(0, zs_acc), xytext=(2.2, 74.0),
         arrowprops={"arrowstyle": "->", "color": GREEN, "lw": 1.2},
         fontsize=8.0, fontweight="bold", color=GREEN,
     )
 
 
 def _plot_fig3_right(ax: plt.Axes, d: dict[str, Any]) -> None:
-    b7 = d["regime_b2_mmsd2_768d"]
-    b2 = d["regime_b2_mmsd2_256d"]
+    b7, b2 = d["regime_b2_mmsd2_768d"], d["regime_b2_mmsd2_256d"]
     ks, y_txt7 = _curve_series(b7, "text_only", "macro_f1")
     _, y_ctr7 = _curve_series(b7, "centered_text_plus_images", "macro_f1")
     _, y_nai7 = _curve_series(b7, "naive_text_plus_images", "macro_f1")
@@ -301,7 +304,7 @@ def _plot_fig3_right(ax: plt.Axes, d: dict[str, Any]) -> None:
     ax.plot(ks, y_nai7, "^-", color=PURPLE, lw=1.8, label="Naive Text+Imgs (768d)")
     ax.plot(ks, y_txt2, "s--", color=AMBER, lw=1.8, label="Text-Only (256d int8)")
     ax.plot(ks, y_ctr2, "s-", color=ORANGE, lw=2.4, label="Centered Text+Imgs (256d int8)")
-    _annotate_mmsd_curve(ax)
+    _annotate_mmsd_curve(ax, b7, b2)
     ax.set_xlabel("Labeled Text Examples per Class (k)", fontsize=9.5)
     ax.set_ylabel("Pure-Text Test Macro-F1 (%)", fontsize=9.5)
     ax.set_ylim(45, 86)
@@ -310,16 +313,23 @@ def _plot_fig3_right(ax: plt.Axes, d: dict[str, Any]) -> None:
     _style_ax(ax)
 
 
-def _annotate_mmsd_curve(ax: plt.Axes) -> None:
+def _annotate_mmsd_curve(
+    ax: plt.Axes, b7: dict[str, Any], b2: dict[str, Any]
+) -> None:
+    k4_t = b7["curve"][1]["methods"]["text_only"]["macro_f1"] * 100.0
+    k4_c = b7["curve"][1]["methods"]["centered_text_plus_images"]["macro_f1"] * 100.0
+    k80_t2 = b2["curve"][-1]["methods"]["text_only"]["macro_f1"] * 100.0
+    k80_c2 = b2["curve"][-1]["methods"]["centered_text_plus_images"]["macro_f1"] * 100.0
+    k80_a2 = b2["curve"][-1]["methods"]["centered_text_plus_images"]["acc"] * 100.0
     ax.annotate(
-        "+16.1 pp F1 at k=4\n(54.1% -> 70.2%)",
-        xy=(4, 70.23), xytext=(12, 60.0),
+        f"+{k4_c - k4_t:.1f} pp F1 at k=4\n({k4_t:.1f}% -> {k4_c:.1f}%)",
+        xy=(4, k4_c), xytext=(12, 60.0),
         arrowprops={"arrowstyle": "->", "color": BLUE, "lw": 1.2},
         fontsize=8.0, fontweight="bold", color=BLUE,
     )
     ax.annotate(
-        "256d int8 at k=80:\n71.4% -> 80.0% Acc",
-        xy=(80, 79.93), xytext=(45, 81.5),
+        f"256d int8 at k=80:\n{k80_t2:.1f}% -> {k80_c2:.1f}% F1 / {k80_a2:.1f}% Acc",
+        xy=(80, k80_c2), xytext=(38, 81.5),
         arrowprops={"arrowstyle": "->", "color": ORANGE, "lw": 1.2},
         fontsize=8.0, fontweight="bold", color=ORANGE,
     )

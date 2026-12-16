@@ -4,8 +4,8 @@ gemma-decision — Multimodal 90-Second Short Video Script & Teleprompter Pack
 Title:       Cache Once, Sweep 132 Trees in 1.85 Seconds (Multimodal in 90s)
 Style:       Rapid-fire satirical explainer (John Oliver cadence & energy)
 Duration:    1:30 (90 seconds)
-Word Count:  312 spoken words (exact across all 5 beats)
-Target Pace: 208.0 WPM (200–220 WPM per beat)
+Word Count:  315 spoken words (exact across all 5 beats)
+Target Pace: 210.0 WPM (205–220 WPM per beat)
 Visuals:     3 Publication Figures (fig-mm-1, fig-mm-2, fig-mm-3)
 Blogpost:    docs/MULTIMODAL_CACHE_DECISION_TREES.md
 GitHub Repo: https://github.com/davidpham87/gemma-decision
@@ -13,7 +13,7 @@ GitHub Repo: https://github.com/davidpham87/gemma-decision
 
 
 --------------------------------------------------------------------------------
-PART 1: CLEAN TELEPROMPTER SCRIPT (SPOKEN VOICEOVER ONLY — 312 WORDS · 208 WPM)
+PART 1: CLEAN TELEPROMPTER SCRIPT (SPOKEN VOICEOVER ONLY — 315 WORDS · 210 WPM)
 --------------------------------------------------------------------------------
 
 [0:00–0:09]
@@ -23,10 +23,10 @@ Try catching visual sarcasm with a text-only model, and you're basically guessin
 Stop melting your poor laptop! With gemma-decision, you embed each text, image, and joint pair once into our default 256d int8 SQLite cache. That shrinks database storage 6.8x down to just 560 kilobytes, cuts the entire 132-tree sweep from 60 hours down to 1.85 seconds — over 116,000x faster — and compiles your winning trees straight to zero-dependency C99 at up to 222 million docs per second!
 
 [0:28–0:52]
-Across 428 real multimodal items from MMSD2.0 and the_cauldron, three empirical results genuinely floored us. First: a single monolithic zero-shot prompt on sarcasm scores 51% — literally a coin flip with a headache — and collapses to 5% F1 at high precision! Second: our depth-1 joint multimodal stump hits 80% accuracy, rescues high-precision F1 all the way up to 79%, and in 256d int8 jumps 21 points over text-only with p equals 0.008. Third: zero mismatches against native XGBoost C++!
+Across 428 real multimodal items from MMSD2.0 and The Cauldron, three empirical results genuinely floored us. First: a single monolithic zero-shot prompt on sarcasm scores 51% — literally a coin flip with a headache — and collapses to 5.6% F1 at high precision! Second: our depth-1 joint multimodal stump hits 80% accuracy, rescues high-precision F1 all the way up to 79%, and in 256d int8 jumps 21 points over text-only with p equals 0.008. Third: zero mismatches against native XGBoost C++!
 
 [0:52–1:12]
-Now here's the genuine plot twist: cached training images even improve a pure-text classifier when you have literally zero images at test time! Using just three lines of train-only mean-centering to close the modality gap, image-only training hits 93.8% zero-shot accuracy on the_cauldron, boosts low-shot sarcasm F1 by 16 points at k=4, and lifts 256d int8 pure-text accuracy from 71% straight up to a clean 80%!
+Now here's the genuine plot twist: cached training images even improve a pure-text classifier when you have literally zero images at test time! Using just three lines of train-only mean-centering to close the modality gap, image-only training hits 93.8% zero-shot accuracy on The Cauldron, boosts low-shot sarcasm F1 by 16 points at four texts per class, and lifts 256d int8 pure-text accuracy from 71% straight up to 80%!
 
 [1:12–1:30]
 Now, please don't get greedy and overfit 19-feature trees onto 70 tiny validation rows — our simple depth-1 stumps generalized with zero gap, while deeper hybrid trees dropped 16 points on locked test. And remember: if the joke lives strictly inside an unseen photo, pure text still trails multimodal. Read the full blogpost and grab the code, benchmarks, and C99 compiler right on GitHub!
@@ -60,28 +60,28 @@ BEAT 2 | 0:09–0:28 (19s | 68 words | 215 WPM) — Core Trick: 256d int8 SQLite
   VISUAL ASSET:
     docs/figures/fig-mm-2-cache-tree-iteration-speedup.png (Full 2-panel comparison)
 
-BEAT 3 | 0:28–0:52 (24s | 80 words | 200 WPM) — Multimodal Results on 428 Real Items
+BEAT 3 | 0:28–0:52 (24s | 81 words | 203 WPM) — Multimodal Results on 428 Real Items
   VOICEOVER:
-    "Across 428 real multimodal items from MMSD2.0 and the_cauldron, three
+    "Across 428 real multimodal items from MMSD2.0 and The Cauldron, three
     empirical results genuinely floored us. First: a single monolithic zero-shot
     prompt on sarcasm scores 51% — literally a coin flip with a headache — and
-    collapses to 5% F1 at high precision! Second: our depth-1 joint multimodal
-    stump hits 80% accuracy, rescues high-precision F1 all the way up to 79%,
-    and in 256d int8 jumps 21 points over text-only with p equals 0.008.
-    Third: zero mismatches against native XGBoost C++!"
+    collapses to 5.6% F1 at high precision! Second: our depth-1 joint
+    multimodal stump hits 80% accuracy, rescues high-precision F1 all the way
+    up to 79%, and in 256d int8 jumps 21 points over text-only with p equals
+    0.008. Third: zero mismatches against native XGBoost C++!"
   ON-SCREEN CALLOUT:
     Mono ZS: 51.4% Acc, 5.6% HP-F1 -> Joint MM Stump: 80.0% Acc, 79.4% HP-F1 (256d: +21.4 pp, p=0.00813)
   VISUAL ASSET:
     docs/figures/fig-mm-1-sarcasm-modalities-and-trees.png (Full 2-panel scoreboard)
 
-BEAT 4 | 0:52–1:12 (20s | 68 words | 204 WPM) — Plot Twist: Cached Images Help Pure-Text!
+BEAT 4 | 0:52–1:12 (20s | 70 words | 210 WPM) — Plot Twist: Cached Images Help Pure-Text!
   VOICEOVER:
     "Now here's the genuine plot twist: cached training images even improve a
     pure-text classifier when you have literally zero images at test time!
     Using just three lines of train-only mean-centering to close the modality
-    gap, image-only training hits 93.8% zero-shot accuracy on the_cauldron,
-    boosts low-shot sarcasm F1 by 16 points at k=4, and lifts 256d int8
-    pure-text accuracy from 71% straight up to a clean 80%!"
+    gap, image-only training hits 93.8% zero-shot accuracy on The Cauldron,
+    boosts low-shot sarcasm F1 by 16 points at four texts per class, and lifts
+    256d int8 pure-text accuracy from 71% straight up to 80%!"
   ON-SCREEN CALLOUT:
     Zero test images! 3-line mean-centering: 93.75% ZS Cauldron | +16.1 pp F1 (k=4) | 71.4% -> 80.0% (256d)
   VISUAL ASSET:
