@@ -260,6 +260,29 @@ Instead of hand-writing every interaction & veto rule, you can train a shallow r
 
 ---
 
+### 4.5 Array of Maps (AoS) vs. Map of Arrays (SoA) Batch Scoring
+
+Flipping batch evaluation from row-major **Array of Maps** (`list[dict]`) to column-major **Map of Arrays** (`dict[str, np.ndarray]`) via `CompiledSchema.evaluate_embeddings(X, return_str_labels=False)` eliminates `N × Q` Python dictionary and string allocations while packing all questions into a single OpenBLAS `SGEMM`:
+
+<p align="center">
+  <img src="assets/gifs/aos_vs_soa_memory_flow.gif" alt="Array of Maps (AoS) vs. Map of Arrays (SoA) memory and compute flow" width="880" />
+</p>
+
+<p align="center">
+  <img src="assets/gifs/aos_vs_soa_speedup_waterfall.gif" alt="Step-by-step speedup waterfall from AoS to pure-array SoA and columnar CEL" width="880" />
+</p>
+
+* **Stage-2a Schema Scoring (`N=10,000, D=768`):** Mixed `Q=20` climbs from `21.8k docs/s` (`458.5 ms`, `Batch>AoS`) → `167.1k docs/s` (`SoA-PerQ`) → `262.8k docs/s` (`SoA-Pack`) → **`345.4k docs/s`** (`29.0 ms`, **`15.8×`** faster) with `return_str_labels=False`; `Q=40, K=4` reaches **`121.0k docs/s`** (**`15.8×`**).
+* **Stage-2b CEL Decision Rules (`N=10,000, D=768`):** Evaluating `ParameterizedCEL.eval_fast` directly on SoA arrays reaches **`135.8M docs/s`** (`Q=5`) and **`85.4M docs/s`** (`Q=40`, 8 active features), over `235,000×–300,000×` faster than AoS `cel-python`.
+* **100% Backward Compatible by Default (opt-in `return_str_labels=False`):**
+  ```python
+  res = schema.evaluate_embeddings(X, return_str_labels=False)  # int32 choice indices, 15.8x faster
+  row = res.for_sample(0)  # lazily resolves exact string labels identical to default mode
+  ```
+* **Full Illustrated Engineering Essay & All 4 Verified Benchmark Tables:** [Rows vs. Columns: AoS vs. SoA Batching](https://davidpham87.github.io/gemma-decision/aos-vs-soa.html) (`results/benchmark_aos_vs_soa.json`).
+
+---
+
 ## 5. Agent Skill: Training Decision Models with `gemma-decision`
 
 This repository includes a ready-to-use agent skill in [`skills/train-gemma-decision/`](skills/train-gemma-decision/):
