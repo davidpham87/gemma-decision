@@ -229,3 +229,48 @@ def test_soa_batch_split_invariance(
         joined = np.concatenate([p1.probs[k], p2.probs[k]], axis=0)
         assert np.allclose(full.probs[k], joined, atol=1e-5)
         assert full.probs[k].flags["C_CONTIGUOUS"]
+
+
+def _assert_lib_arr_parity(
+    res_def: Any, res_arr: Any, specs: list[dict[str, Any]], n: int,
+) -> None:
+    for k in res_def.scores_for_cel:
+        assert np.array_equal(
+            res_arr.scores_for_cel[k], res_def.scores_for_cel[k],
+        )
+    for sp in specs:
+        nm = sp["name"]
+        assert np.array_equal(res_arr.probs[nm], res_def.probs[nm])
+        if sp["kind"] == "choice":
+            assert isinstance(res_def.selected[nm], list)
+            assert all(isinstance(v, str) for v in res_def.selected[nm])
+            assert isinstance(res_arr.selected[nm], np.ndarray)
+            assert res_arr.selected[nm].dtype == np.int32
+        else:
+            assert np.array_equal(res_arr.selected[nm], res_def.selected[nm])
+    for i in range(n):
+        assert res_arr.for_sample(i) == res_def.for_sample(i)
+
+
+@settings(max_examples=25, deadline=None)
+@given(
+    n=st.integers(min_value=1, max_value=32),
+    dim=st.sampled_from([16, 64, 128]),
+    kinds=st.lists(
+        st.sampled_from(
+            ["binary_sigmoid", "binary_softmax", "choice", "score"]
+        ),
+        min_size=1, max_size=8,
+    ),
+    seed=st.integers(min_value=0, max_value=10000),
+)
+def test_compiled_schema_return_str_labels_contract(
+    n: int, dim: int, kinds: list[str], seed: int,
+) -> None:
+    """Contract: return_str_labels=False keeps bit-exact parity & for_sample."""
+    x = make_embeddings(n, dim, seed)
+    specs = _build_mixed_specs(kinds, dim, seed + 3)
+    schema = build_schema(specs)
+    res_def = schema.evaluate_embeddings(X_cls=x)
+    res_arr = schema.evaluate_embeddings(X_cls=x, return_str_labels=False)
+    _assert_lib_arr_parity(res_def, res_arr, specs, n)

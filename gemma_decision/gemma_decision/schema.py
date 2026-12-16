@@ -69,14 +69,15 @@ class BatchDecisionResult:
 
     num_samples: int
     probs: dict[str, np.ndarray]           # [N, K] for choice/score, [N] for binary
-    selected: dict[str, Any]               # list[str] for choice, [N] bool for binary, [N] float for score
+    selected: dict[str, Any]  # list[str] or [N] int32 (when return_str_labels=False) for choice, [N] bool/float
     scores_for_cel: dict[str, np.ndarray]  # [N] float32 per binary/score/class (ready for ParameterizedCEL)
     kinds: dict[str, str] = None  # type: ignore[assignment]
+    class_names: dict[str, tuple[str, ...]] | None = None
 
     def for_sample(self, idx: int) -> dict[str, Any]:
         """Extract single-sample human-readable decision dictionary."""
         out: dict[str, Any] = {}
-        kinds = self.kinds or {}
+        kinds, cnames = self.kinds or {}, self.class_names or {}
         for k, sel in self.selected.items():
             p = self.probs[k]
             kind = kinds.get(k, "binary_sigmoid" if p.ndim == 1 else "choice")
@@ -85,8 +86,18 @@ class BatchDecisionResult:
             elif kind == "score":
                 out[k] = {"expected_score": float(sel[idx]), "probabilities": p[idx].tolist()}
             else:
-                out[k] = {"selected": sel[idx], "probabilities": p[idx].tolist()}
+                lbl = _resolve_choice_label(sel, idx, cnames, k)
+                out[k] = {"selected": lbl, "probabilities": p[idx].tolist()}
         return out
+
+
+def _resolve_choice_label(
+    sel: Any, idx: int, cnames: dict[str, tuple[str, ...]], k: str,
+) -> Any:
+    if isinstance(sel, np.ndarray) and sel.dtype.kind in "iu":
+        val = int(sel[idx])
+        return cnames[k][val] if k in cnames else val
+    return sel[idx]
 
 
 def _softmax_2d(logits: np.ndarray) -> np.ndarray:
@@ -175,11 +186,16 @@ def _to_2d_embeddings(arr: np.ndarray | None, label: str) -> np.ndarray | None:
 def _score_choice_or_score(
     s: _QuestionSlot, z: np.ndarray, probs: dict[str, np.ndarray],
     selected: dict[str, Any], scores_for_cel: dict[str, np.ndarray],
+    return_str_labels: bool = True,
 ) -> None:
     pk = _softmax_2d(z)
     probs[s.name] = pk
     if s.kind == "choice":
-        selected[s.name] = [s.class_names[int(j)] for j in np.argmax(pk, axis=1)]
+        idxs = np.argmax(pk, axis=1)
+        selected[s.name] = (
+            [s.class_names[int(j)] for j in idxs]
+            if return_str_labels else idxs.astype(np.int32)
+        )
         for j, cname in enumerate(s.class_names):
             scores_for_cel[f"{s.name}_{cname}"] = pk[:, j]
         return
@@ -190,6 +206,7 @@ def _score_choice_or_score(
 def _score_slot(
     s: _QuestionSlot, z: np.ndarray, probs: dict[str, np.ndarray],
     selected: dict[str, Any], scores_for_cel: dict[str, np.ndarray],
+    return_str_labels: bool = True,
 ) -> None:
     if s.kind == "binary_sigmoid":
         p = _sigmoid(z[:, 0])
@@ -200,7 +217,9 @@ def _score_slot(
         pt = p2[:, idx]
         probs[s.name], selected[s.name], scores_for_cel[s.name] = pt, pt >= s.threshold, pt
     else:
-        _score_choice_or_score(s, z, probs, selected, scores_for_cel)
+        _score_choice_or_score(
+            s, z, probs, selected, scores_for_cel, return_str_labels,
+        )
 
 
 def _slice_renorm_weights(
@@ -334,40 +353,60 @@ class CompiledSchema:
 
     def evaluate_embeddings(
         self, X_cls: np.ndarray | None = None, X_qa: np.ndarray | None = None,
+        return_str_labels: bool = True,
     ) -> BatchDecisionResult:
         """Ultra-fast OpenBLAS NumPy matmul inference over precomputed `[N, D]` embeddings."""
         Xc, Xq, n_samples, dim = self._prepare_eval_matrices(X_cls, X_qa)
         W_cls_T, W_qa_T = self._get_transposed_weights(dim)
         L_cls = (Xc @ W_cls_T + self.b_cls) if (self.needs_cls and Xc is not None) else None
         L_qa = (Xq @ W_qa_T + self.b_qa) if (self.needs_qa and Xq is not None) else None
-        probs, selected, scores_for_cel, kinds = {}, {}, {}, {}
+        probs, selected, scores_for_cel, kinds, cnames = {}, {}, {}, {}, {}
         for s in self._slots:
             L = L_cls if s.prompt_mode == "cls" else L_qa
             assert L is not None
-            kinds[s.name] = s.kind
-            _score_slot(s, L[:, s.row_start : s.row_end] / s.temperature, probs, selected, scores_for_cel)
-        return BatchDecisionResult(n_samples, probs, selected, scores_for_cel, kinds)
+            kinds[s.name], cnames[s.name] = s.kind, s.class_names
+            z = L[:, s.row_start : s.row_end] / s.temperature
+            _score_slot(s, z, probs, selected, scores_for_cel, return_str_labels)
+        return BatchDecisionResult(
+            n_samples, probs, selected, scores_for_cel, kinds, cnames,
+        )
+
+    def _resolve_eval_cache(
+        self, cache: CacheSpec, embedder: GemmaEmbedder | None,
+        dim: int | None, use_int8: bool, dtype: EmbeddingDtype | None,
+    ) -> tuple[SchemaCache, int]:
+        eff_dim = self.dim if dim is None else int(dim)
+        cdtype: EmbeddingDtype | None = (
+            "int8" if (use_int8 and dtype is None) else dtype
+        )
+        mid = self.model_id or (embedder.model_id if embedder else "")
+        resolved = resolve_schema_cache(cache, mid, eff_dim, cdtype)
+        if resolved is None:
+            raise ValueError(
+                "evaluate() requires a cache instance, 'auto', or SQLite path."
+            )
+        verify_cache_model(resolved, self.model_id)
+        return resolved, eff_dim
 
     def evaluate(
         self, items: Sequence[ExampleInput], cache: CacheSpec,
         embedder: GemmaEmbedder | None = None, dim: int | None = None,
         use_int8: bool = False, dtype: EmbeddingDtype | None = None,
+        return_str_labels: bool = True,
     ) -> tuple[BatchDecisionResult, dict[str, Any]]:
         """End-to-end cached inference supporting InputCache, AssetCache, and SQLite."""
-        eff_dim = self.dim if dim is None else int(dim)
-        cache_dtype: EmbeddingDtype | None = "int8" if (use_int8 and dtype is None) else dtype
-        mid_hint = self.model_id or (embedder.model_id if embedder else "")
-        resolved = resolve_schema_cache(cache, mid_hint, eff_dim, cache_dtype)
-        if resolved is None:
-            raise ValueError("evaluate() requires a cache instance, 'auto', or SQLite path.")
-        verify_cache_model(resolved, self.model_id)
-        stats: dict[str, Any] = {}
-        Xc, Xq = None, None
+        resolved, eff_dim = self._resolve_eval_cache(
+            cache, embedder, dim, use_int8, dtype,
+        )
+        stats, Xc, Xq = {}, None, None
         if self.needs_cls:
             Xc, stats["cls"] = fetch_examples_with_stats(embedder, resolved, items, "cls", eff_dim, use_int8, dtype=dtype)
         if self.needs_qa:
             Xq, stats["qa"] = fetch_examples_with_stats(embedder, resolved, items, "qa", eff_dim, use_int8, dtype=dtype)
-        return self.evaluate_embeddings(X_cls=Xc, X_qa=Xq), stats
+        res = self.evaluate_embeddings(
+            X_cls=Xc, X_qa=Xq, return_str_labels=return_str_labels,
+        )
+        return res, stats
 
     def save(self, path: str | Path) -> Path:
         """Atomically persist compiled schema matrices & manifest to `<path>.npz` + `<path>.json`."""

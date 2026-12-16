@@ -182,6 +182,11 @@ def eval_soa_packed(schema: CompiledSchema, x: np.ndarray) -> Any:
     return schema.evaluate_embeddings(X_cls=x)
 
 
+def eval_soa_lib_arrays(schema: CompiledSchema, x: np.ndarray) -> Any:
+    """(d2) CompiledSchema.evaluate_embeddings(..., return_str_labels=False)."""
+    return schema.evaluate_embeddings(X_cls=x, return_str_labels=False)
+
+
 def eval_soa_packed_arrays(
     schema: CompiledSchema, x: np.ndarray,
 ) -> tuple[dict[str, np.ndarray], dict[str, np.ndarray]]:

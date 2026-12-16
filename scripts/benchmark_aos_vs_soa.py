@@ -25,8 +25,10 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
-import numpy as np
-from cytoolz import valmap
+os.environ.setdefault("OMP_WAIT_POLICY", "PASSIVE")
+
+import numpy as np  # noqa: E402
+from cytoolz import valmap  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from aos_soa_helpers import (  # noqa: E402
@@ -34,6 +36,7 @@ from aos_soa_helpers import (  # noqa: E402
     compile_c_kernels,
     eval_aos_per_obs,
     eval_batch_then_aos,
+    eval_soa_lib_arrays,
     eval_soa_packed,
     eval_soa_packed_arrays,
     eval_soa_per_question,
@@ -164,6 +167,7 @@ def run_schema_py_point(
     res["batch_to_aos"] = bench_fn(lambda: eval_batch_then_aos(schema, x))
     res["soa_per_q"] = bench_fn(lambda: eval_soa_per_question(x, specs))
     res["soa_packed"] = bench_fn(lambda: eval_soa_packed(schema, x))
+    res["soa_lib_arr"] = bench_fn(lambda: eval_soa_lib_arrays(schema, x))
     res["soa_arrays"] = bench_fn(lambda: eval_soa_packed_arrays(schema, x))
     variants = valmap(lambda v: _add_docs_per_s(v, n), res)
     return {"n": n, "q": q, "k": k, "d": d, "variants": variants}
@@ -199,6 +203,7 @@ def run_mixed_schema_point(n: int, q: int, d: int) -> dict[str, Any]:
     res["batch_to_aos"] = bench_fn(lambda: eval_batch_then_aos(schema, x))
     res["soa_per_q"] = bench_fn(lambda: eval_soa_per_question(x, specs))
     res["soa_packed"] = bench_fn(lambda: eval_soa_packed(schema, x))
+    res["soa_lib_arr"] = bench_fn(lambda: eval_soa_lib_arrays(schema, x))
     res["soa_arrays"] = bench_fn(lambda: eval_soa_packed_arrays(schema, x))
     variants = valmap(lambda v: _add_docs_per_s(v, n), res)
     return {"n": n, "q": q, "d": d, "variants": variants}
