@@ -56,7 +56,7 @@ static inline void score_one_obs_q(
       best_k = k;
     }
   }
-  *out_label = best_k;
+  *out_label = (K == 2 && logits[1] >= logits[0]) ? 1 : best_k;
   if (out_prob != NULL) {
     float sum_exp = 0.0f;
     for (int k = 0; k < K; ++k) {
@@ -81,6 +81,7 @@ void aos_eval_f32_1t(
     float inv_temp,
     int32_t* __restrict__ out_labels,
     float* __restrict__ out_probs) {
+  if (N <= 0 || Q <= 0 || D <= 0 || K < 1 || K > 64) return;
   for (int i = 0; i < N; ++i) {
     const float* xi = X + (size_t)i * D;
     for (int q = 0; q < Q; ++q) {
@@ -104,6 +105,7 @@ void aos_eval_f32_omp(
     float inv_temp,
     int32_t* __restrict__ out_labels,
     float* __restrict__ out_probs) {
+  if (N <= 0 || Q <= 0 || D <= 0 || K < 1 || K > 64) return;
   #pragma omp parallel for collapse(2) schedule(static) if ((size_t)N * Q >= 256)
   for (int i = 0; i < N; ++i) {
     for (int q = 0; q < Q; ++q) {
@@ -128,6 +130,7 @@ void soa_eval_f32_1t(
     float inv_temp,
     int32_t* __restrict__ out_labels,
     float* __restrict__ out_probs) {
+  if (N <= 0 || Q <= 0 || D <= 0 || K < 1 || K > 64) return;
   for (int q = 0; q < Q; ++q) {
     const int row_base = q * K;
     const float* Wq = W + (size_t)row_base * D;
@@ -153,6 +156,7 @@ void soa_eval_f32_omp(
     float inv_temp,
     int32_t* __restrict__ out_labels,
     float* __restrict__ out_probs) {
+  if (N <= 0 || Q <= 0 || D <= 0 || K < 1 || K > 64) return;
   #pragma omp parallel for collapse(2) schedule(static) if ((size_t)N * Q >= 256)
   for (int q = 0; q < Q; ++q) {
     for (int i = 0; i < N; ++i) {

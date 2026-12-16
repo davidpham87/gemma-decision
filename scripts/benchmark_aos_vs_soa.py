@@ -6,7 +6,7 @@ question-major SoA (`dict[str, np.ndarray]` / `[Q, N]`) across:
   (b) Python/NumPy Batch GEMM -> AoS materialization (for_sample)
   (c) Python/NumPy SoA per-subquestion one-shot -> dict[str, ndarray]
   (d) Python/NumPy SoA packed GEMM (CompiledSchema + pure-array int argmax)
-  (e) C99/OpenMP AoS (obs-major) vs SoA (question-major) kernels (1T & OMP)
+  (e) C99/OpenMP AoS vs SoA kernels (1T & OMP, isolated from OpenBLAS)
   (f) Mixed-question-type schema (binary_sigmoid, binary_softmax, choice, score)
   (g) Stage-2 CEL (celpy, C row-major zero-copy & packed, NumPy, C col 1T/OMP)
 """
@@ -15,7 +15,11 @@ from __future__ import annotations
 
 import argparse
 import ctypes
+import gc
 import json
+import os
+import platform
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -45,19 +49,18 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT_JSON = ROOT / "results" / "benchmark_aos_vs_soa.json"
 
 
-def bench_fn(
-    fn: Callable[[], Any], warmup: int = 2, iters: int = 7,
-) -> dict[str, float]:
-    """Warm up and measure median/p95 latency in milliseconds."""
+def bench_fn(fn: Callable[[], Any], warmup: int = 2) -> dict[str, float]:
+    """Warm up, collect GC, and measure median/p95 latency in ms."""
+    gc.collect()
     for _ in range(warmup):
         fn()
     times, t_start = [], time.perf_counter()
-    while len(times) < iters or (time.perf_counter() - t_start) < 0.02:
+    while len(times) < 7 or (time.perf_counter() - t_start) < 0.02:
         t0 = time.perf_counter()
         fn()
         times.append((time.perf_counter() - t0) * 1000.0)
         elapsed = time.perf_counter() - t_start
-        if len(times) >= 50 or (len(times) >= 3 and elapsed >= 0.5):
+        if len(times) >= 50 or (len(times) >= 5 and elapsed >= 0.5):
             break
     arr = np.asarray(times, dtype=np.float64)
     return {
@@ -147,10 +150,10 @@ def _bench_c_variants(
     }
 
 
-def run_schema_point(
+def run_schema_py_point(
     n: int, q: int, k: int, d: int, lib: ctypes.CDLL,
 ) -> dict[str, Any]:
-    """Benchmark all AoS vs SoA schema variants for one (N, Q, K, D) point."""
+    """Benchmark Python/NumPy AoS vs SoA variants for one (N, Q, K, D)."""
     x, specs = make_embeddings(n, d), make_specs(q, k, d)
     schema = build_schema(specs)
     if n <= 256:
@@ -162,7 +165,6 @@ def run_schema_point(
     res["soa_per_q"] = bench_fn(lambda: eval_soa_per_question(x, specs))
     res["soa_packed"] = bench_fn(lambda: eval_soa_packed(schema, x))
     res["soa_arrays"] = bench_fn(lambda: eval_soa_packed_arrays(schema, x))
-    res.update(_bench_c_variants(x, schema, lib, q, k))
     variants = valmap(lambda v: _add_docs_per_s(v, n), res)
     return {"n": n, "q": q, "k": k, "d": d, "variants": variants}
 
@@ -220,10 +222,8 @@ def build_cel_pair(
 
 
 def _verify_cel_parity(
-    scores: dict[str, np.ndarray],
-    mat: np.ndarray,
-    cel_1t: ParameterizedCEL,
-    cel_omp: ParameterizedCEL,
+    scores: dict[str, np.ndarray], mat: np.ndarray,
+    cel_1t: ParameterizedCEL, cel_omp: ParameterizedCEL,
     params: dict[str, float],
 ) -> None:
     y_omp = cel_omp.eval_c(scores, params)
@@ -254,7 +254,8 @@ def _bench_cel_variants(
         ("cel_soa_c_omp", lambda: cel_omp.eval_c(scores, params)),
     ]
     if n <= 256:
-        pairs.insert(0, ("cel_aos_celpy", lambda: cel_omp.eval_celpy(scores, params)))
+        fn = lambda: cel_omp.eval_celpy(scores, params)  # noqa: E731
+        pairs.insert(0, ("cel_aos_celpy", fn))
     return {key: bench_fn(fn) for key, fn in pairs}
 
 
@@ -268,7 +269,10 @@ def run_cel_point(n: int, q: int, d: int) -> dict[str, Any]:
     _verify_cel_parity(scores, mat, cel_1t, cel_omp, params)
     res = _bench_cel_variants(n, scores, mat, cel_1t, cel_omp, params)
     variants = valmap(lambda v: _add_docs_per_s(v, n), res)
-    return {"n": n, "q": q, "d": d, "variants": variants}
+    return {
+        "n": n, "q": q, "active_features": len(cel_1t.feature_names),
+        "d": d, "variants": variants,
+    }
 
 
 def _fmt_rate(docs_s: float) -> str:
@@ -290,7 +294,7 @@ def _print_schema_table(rows: list[dict[str, Any]]) -> None:
         v = r["variants"]
         b_aos = v["batch_to_aos"]["docs_per_s"]
         s_arr = v["soa_arrays"]["docs_per_s"]
-        row = (
+        print(
             f"{r['n']:<5} {r['q']:<2} | {_fmt_rate(b_aos):<9} "
             f"{_fmt_rate(v['soa_packed']['docs_per_s']):<8} "
             f"{_fmt_rate(s_arr):<8} "
@@ -298,7 +302,6 @@ def _print_schema_table(rows: list[dict[str, Any]]) -> None:
             f"{_fmt_rate(v['c_soa_omp']['docs_per_s']):<9} | "
             f"{s_arr / max(b_aos, 1e-9):>4.1f}x"
         )
-        print(row)
 
 
 def _print_mixed_table(rows: list[dict[str, Any]]) -> None:
@@ -322,7 +325,7 @@ def _print_mixed_table(rows: list[dict[str, Any]]) -> None:
 
 def _print_cel_table(rows: list[dict[str, Any]]) -> None:
     hdr = "N     | celpy    Mat-ZC    Mat-Pack  SoA-NP   SoA-C-1T  SoA-C-OMP"
-    print("\n=== Stage-2 CEL Evaluation (Q=40, docs/sec) ===")
+    print("\n=== Stage-2 CEL (Q=40 map, 8 active features, docs/sec) ===")
     print(hdr)
     print("-" * len(hdr))
     for r in rows:
@@ -341,37 +344,89 @@ def _print_cel_table(rows: list[dict[str, Any]]) -> None:
         )
 
 
+def _sweep_grid(
+    quick: bool,
+) -> tuple[tuple[int, ...], list[tuple[int, int, int]]]:
+    ns = (1, 64, 1024) if quick else (1, 16, 128, 1024, 10000)
+    qs = (5, 40) if quick else (5, 20, 40, 100)
+    return ns, [(q, 4, 768) for q in qs] + [(40, 2, 256)]
+
+
+def _run_c_only(quick: bool) -> list[dict[str, dict[str, float]]]:
+    lib = compile_c_kernels()
+    ns, cfgs = _sweep_grid(quick)
+    out = []
+    for q, k, d in cfgs:
+        for n in ns:
+            x, specs = make_embeddings(n, d), make_specs(q, k, d)
+            sc = build_schema(specs)
+            res = _bench_c_variants(x, sc, lib, q, k)
+            out.append(valmap(lambda v: _add_docs_per_s(v, n), res))
+    return out
+
+
+def _run_isolated_c(quick: bool) -> list[dict[str, dict[str, float]]]:
+    env = {
+        **os.environ, "OPENBLAS_NUM_THREADS": "1",
+        "OMP_WAIT_POLICY": "PASSIVE",
+    }
+    cmd = [sys.executable, __file__, "--c-only"]
+    if quick:
+        cmd.append("--quick")
+    proc = subprocess.run(
+        cmd, env=env, capture_output=True, text=True, check=True,
+    )
+    return json.loads(proc.stdout)
+
+
+def _collect_provenance() -> dict[str, Any]:
+    sha = subprocess.check_output(
+        ["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, text=True,
+    ).strip()
+    return {
+        "cpu_count": os.cpu_count(),
+        "machine": platform.machine(),
+        "python": platform.python_version(),
+        "openblas_threads_c_subprocess": "1",
+        "omp_wait_policy": os.environ.get("OMP_WAIT_POLICY", "unset"),
+        "git_sha": sha,
+    }
+
+
 def parse_args() -> argparse.Namespace:
-    """Parse CLI flags for quick or full sweep."""
+    """Parse CLI flags for quick, full, or isolated C-only sweep."""
     p = argparse.ArgumentParser(description="AoS vs SoA batch benchmark")
     p.add_argument("--quick", action="store_true", help="Run reduced sweep")
+    p.add_argument("--c-only", action="store_true", help="Run C99 only")
     p.add_argument("--out", type=Path, default=OUT_JSON, help="JSON out path")
     return p.parse_args()
 
 
-def _run_all_sweeps(
-    quick: bool, lib: ctypes.CDLL,
-) -> dict[str, Any]:
-    ns = (1, 64, 1024) if quick else (1, 16, 128, 1024, 10000)
-    qs = (5, 40) if quick else (5, 20, 40, 100)
-    cfgs = [(q, 4, 768) for q in qs] + [(40, 2, 256)]
+def _run_full_sweep(quick: bool) -> dict[str, Any]:
+    c_rows = _run_isolated_c(quick)
+    lib = compile_c_kernels()
+    ns, cfgs = _sweep_grid(quick)
+    s_rows = [
+        run_schema_py_point(n, q, k, d, lib) for (q, k, d) in cfgs for n in ns
+    ]
+    for row, c_res in zip(s_rows, c_rows, strict=True):
+        row["variants"].update(c_res)
+    m_rows = [run_mixed_schema_point(n, 20, 768) for n in ns]
     cel_qs = (40,) if quick else (5, 40)
+    c2_rows = [run_cel_point(n, q, 768) for q in cel_qs for n in ns]
     return {
-        "schema_sweep": [
-            run_schema_point(n, q, k, d, lib) for (q, k, d) in cfgs for n in ns
-        ],
-        "mixed_schema_sweep": [run_mixed_schema_point(n, 20, 768) for n in ns],
-        "cel_stage2_sweep": [
-            run_cel_point(n, q, 768) for q in cel_qs for n in ns
-        ],
+        "provenance": _collect_provenance(), "schema_sweep": s_rows,
+        "mixed_schema_sweep": m_rows, "cel_stage2_sweep": c2_rows,
     }
 
 
 def main() -> None:
     """Run AoS vs SoA benchmark sweep, print ASCII tables, and save JSON."""
     args = parse_args()
-    lib = compile_c_kernels()
-    payload = _run_all_sweeps(args.quick, lib)
+    if args.c_only:
+        print(json.dumps(_run_c_only(args.quick)))
+        return
+    payload = _run_full_sweep(args.quick)
     _print_schema_table(payload["schema_sweep"])
     _print_mixed_table(payload["mixed_schema_sweep"])
     _print_cel_table(payload["cel_stage2_sweep"])

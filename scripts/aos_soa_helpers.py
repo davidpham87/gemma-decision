@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import ctypes
+import hashlib
+import os
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -13,7 +15,7 @@ from gemma_decision.schema import CompiledSchema, _pack_question_specs
 
 ROOT = Path(__file__).resolve().parent.parent
 C_SRC = ROOT / "scripts" / "batch_aos_vs_soa.c"
-SO_PATH = Path("/tmp/batch_aos_vs_soa.so")
+_SO_CACHE = Path.home() / ".cache" / "gemma_decision" / "aos_soa_so"
 
 _MIXED_KINDS = ("binary_sigmoid", "binary_softmax", "choice", "score")
 
@@ -145,18 +147,17 @@ def eval_batch_then_aos(
     return [res.for_sample(i) for i in range(res.num_samples)]
 
 
-def _eval_one_q_batch(
-    x: np.ndarray, sp: dict[str, Any],
+def _dispatch_batch_scores(
+    kind: str, z: np.ndarray, threshold: float,
 ) -> tuple[np.ndarray, np.ndarray]:
-    lg = (x @ sp["W"].T + sp["b"]) / sp["temperature"]
-    if sp["kind"] == "binary_sigmoid":
-        p = _sigmoid(lg[:, 0])
-        return (p >= sp["threshold"]).astype(np.int32), p
-    pr = _softmax_2d(lg)
-    if sp["kind"] == "binary_softmax":
+    if kind == "binary_sigmoid":
+        p = _sigmoid(z[:, 0])
+        return (p >= threshold).astype(np.int32), p
+    pr = _softmax_2d(z)
+    if kind == "binary_softmax":
         pt = pr[:, 1]
-        return (pt >= sp["threshold"]).astype(np.int32), pt
-    if sp["kind"] == "score":
+        return (pt >= threshold).astype(np.int32), pt
+    if kind == "score":
         vals = np.linspace(0.0, 1.0, pr.shape[1], dtype=np.float32)
         return (pr @ vals).astype(np.float32), pr
     return np.argmax(pr, axis=1).astype(np.int32), pr
@@ -169,29 +170,16 @@ def eval_soa_per_question(
     labels: dict[str, np.ndarray] = {}
     probs: dict[str, np.ndarray] = {}
     for sp in specs:
-        labels[sp["name"]], probs[sp["name"]] = _eval_one_q_batch(x, sp)
+        z = (x @ sp["W"].T + sp["b"]) / sp["temperature"]
+        labels[sp["name"]], probs[sp["name"]] = _dispatch_batch_scores(
+            sp["kind"], z, sp["threshold"],
+        )
     return labels, probs
 
 
 def eval_soa_packed(schema: CompiledSchema, x: np.ndarray) -> Any:
     """(d1) CompiledSchema.evaluate_embeddings -> BatchDecisionResult."""
     return schema.evaluate_embeddings(X_cls=x)
-
-
-def _score_slot_arrays(
-    s: Any, z: np.ndarray,
-) -> tuple[np.ndarray, np.ndarray]:
-    if s.kind == "binary_sigmoid":
-        p = _sigmoid(z[:, 0])
-        return (p >= s.threshold).astype(np.int32), p
-    pr = _softmax_2d(z)
-    if s.kind == "binary_softmax":
-        pt = pr[:, 1]
-        return (pt >= s.threshold).astype(np.int32), pt
-    if s.kind == "score":
-        vals = np.linspace(0.0, 1.0, pr.shape[1], dtype=np.float32)
-        return (pr @ vals).astype(np.float32), pr
-    return np.argmax(pr, axis=1).astype(np.int32), pr
 
 
 def eval_soa_packed_arrays(
@@ -203,18 +191,30 @@ def eval_soa_packed_arrays(
     probs: dict[str, np.ndarray] = {}
     for s in schema._slots:
         z = logits[:, s.row_start : s.row_end] / s.temperature
-        labels[s.name], probs[s.name] = _score_slot_arrays(s, z)
+        labels[s.name], probs[s.name] = _dispatch_batch_scores(
+            s.kind, z, s.threshold,
+        )
     return labels, probs
 
 
+def _build_c_so() -> Path:
+    digest = hashlib.sha256(C_SRC.read_bytes()).hexdigest()[:16]
+    _SO_CACHE.mkdir(parents=True, exist_ok=True)
+    so_path = _SO_CACHE / f"aos_soa_{digest}.so"
+    if not so_path.exists():
+        tmp = _SO_CACHE / f"aos_soa_{digest}.{os.getpid()}.tmp.so"
+        cmd = [
+            "gcc", "-O3", "-march=native", "-fopenmp", "-shared", "-fPIC",
+            str(C_SRC), "-o", str(tmp), "-lm",
+        ]
+        subprocess.run(cmd, check=True)
+        os.replace(tmp, so_path)
+    return so_path
+
+
 def compile_c_kernels() -> ctypes.CDLL:
-    """Compile batch_aos_vs_soa.c with gcc -O3 -march=native -fopenmp."""
-    cmd = [
-        "gcc", "-O3", "-march=native", "-fopenmp", "-shared", "-fPIC",
-        str(C_SRC), "-o", str(SO_PATH), "-lm",
-    ]
-    subprocess.run(cmd, check=True)
-    lib = ctypes.CDLL(str(SO_PATH))
+    """Compile batch_aos_vs_soa.c atomically into user-private cache."""
+    lib = ctypes.CDLL(str(_build_c_so()))
     for fn_name in (
         "aos_eval_f32_1t", "aos_eval_f32_omp",
         "soa_eval_f32_1t", "soa_eval_f32_omp",
@@ -225,19 +225,32 @@ def compile_c_kernels() -> ctypes.CDLL:
     return lib
 
 
+def _validate_c_inputs(
+    x: np.ndarray, w: np.ndarray, b: np.ndarray, q: int, k: int,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, int, int]:
+    xc = np.ascontiguousarray(x, dtype=np.float32)
+    wc = np.ascontiguousarray(w, dtype=np.float32)
+    bc = np.ascontiguousarray(b, dtype=np.float32)
+    n, d = xc.shape
+    if n <= 0 or q <= 0 or d <= 0 or not (1 <= k <= 64):
+        raise ValueError(f"Invalid dims n={n}, q={q}, d={d}, k={k}")
+    if wc.shape != (q * k, d) or bc.shape != (q * k,):
+        raise ValueError(f"Shape mismatch W={wc.shape}, b={bc.shape}")
+    return xc, wc, bc, n, d
+
+
 def run_c_kernel(
     fn: Any, x: np.ndarray, w: np.ndarray, b: np.ndarray,
     q: int, k: int, inv_temp: float, soa_layout: bool,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Invoke a C99 AoS [N, Q] or SoA [Q, N] kernel."""
-    n, d = x.shape
-    shape = (q, n) if soa_layout else (n, q)
-    lbl = np.empty(shape, dtype=np.int32)
-    prb = np.empty(shape, dtype=np.float32)
+    """Validate shapes/dtypes and invoke a C99 AoS or SoA kernel."""
+    xc, wc, bc, n, d = _validate_c_inputs(x, w, b, q, k)
+    lbl = np.empty((q, n) if soa_layout else (n, q), dtype=np.int32)
+    prb = np.empty((q, n) if soa_layout else (n, q), dtype=np.float32)
     fn(
-        x.ctypes.data_as(ctypes.POINTER(ctypes.c_float)), n, d,
-        w.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
-        b.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
+        xc.ctypes.data_as(ctypes.POINTER(ctypes.c_float)), n, d,
+        wc.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
+        bc.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
         q, k, ctypes.c_float(inv_temp),
         lbl.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
         prb.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
