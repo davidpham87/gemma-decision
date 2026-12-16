@@ -12,11 +12,43 @@ Zero top-level MediaPipe imports.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
 
 from gemma_decision import FittedLinearHead, normalize_l2
+
+
+@dataclass(frozen=True)
+class SplitBundle:
+    """Bundled train/val/test modality matrices and labels for Regime B."""
+
+    X_txt_tr: np.ndarray
+    X_img_tr: np.ndarray
+    y_tr: np.ndarray
+    X_txt_val: np.ndarray
+    X_img_val: np.ndarray
+    y_val: np.ndarray
+    X_txt_te: np.ndarray
+    y_te: np.ndarray
+    classes: tuple[str, ...]
+    X_img_te: np.ndarray | None = None
+    X_mm_tr: np.ndarray | None = None
+    X_mm_val: np.ndarray | None = None
+
+
+@dataclass(frozen=True)
+class CrossModalPolicy:
+    """Hyperparameter grids and seed settings for Regime B experiments."""
+
+    reg_grid: tuple[float, ...] = (0.001, 0.005, 0.02, 0.08)
+    pool_regs: tuple[float, ...] = (0.002, 0.01, 0.05)
+    w_img_grid: tuple[float, ...] = (0.1, 0.25, 0.5, 1.0)
+    lupi_alphas: tuple[float, ...] = (0.25, 0.5, 0.75)
+    lupi_temps: tuple[float, ...] = (1.0, 2.0)
+    n_seeds: int = 5
+    base_seed: int = 42
 
 
 def compute_modality_gap(
@@ -121,10 +153,11 @@ def stratified_subsample(y: np.ndarray, k_per_class: int, seed: int) -> np.ndarr
 def _tune_reg_soft(
     X_tr: np.ndarray, y_soft: np.ndarray, X_val: np.ndarray, y_val: np.ndarray,
     classes: tuple[str, ...], sw: np.ndarray,
+    policy: CrossModalPolicy = CrossModalPolicy(),
 ) -> FittedLinearHead:
     k = len(classes)
     best_hd, best_f1 = None, -1.0
-    for reg in (0.001, 0.005, 0.02, 0.08):
+    for reg in policy.reg_grid:
         hd = fit_weighted_multiclass(X_tr, y_soft, classes, sample_weights=sw, reg=reg)
         f1 = eval_multiclass(y_val, predict_head(hd, X_val)[0], k)["macro_f1"]
         if f1 > best_f1:
@@ -136,27 +169,28 @@ def _tune_reg_soft(
 def _tune_reg(
     X_tr: np.ndarray, y_tr: np.ndarray, X_val: np.ndarray, y_val: np.ndarray,
     classes: tuple[str, ...], sw: np.ndarray | None = None,
+    policy: CrossModalPolicy = CrossModalPolicy(),
 ) -> FittedLinearHead:
     k = len(classes)
     w = _balanced_weights(y_tr, k) if sw is None else sw
-    return _tune_reg_soft(X_tr, _one_hot(y_tr, k), X_val, y_val, classes, w)
+    return _tune_reg_soft(X_tr, _one_hot(y_tr, k), X_val, y_val, classes, w, policy)
 
 
 def _fit_pooled_text_img(
-    X_txt_sub: np.ndarray, y_sub: np.ndarray, X_img_tr: np.ndarray, y_img_tr: np.ndarray,
-    X_txt_val: np.ndarray, y_val: np.ndarray, classes: tuple[str, ...],
+    X_txt_sub: np.ndarray, y_sub: np.ndarray, X_img_tr: np.ndarray,
+    b: SplitBundle, policy: CrossModalPolicy = CrossModalPolicy(),
 ) -> FittedLinearHead:
-    k = len(classes)
+    k = len(b.classes)
     X_pool = np.vstack([X_txt_sub, X_img_tr])
-    y_pool = _one_hot(np.concatenate([y_sub, y_img_tr]), k)
+    y_pool = _one_hot(np.concatenate([y_sub, b.y_tr]), k)
     w_txt = _balanced_weights(y_sub, k)
-    w_img_base = _balanced_weights(y_img_tr, k)
+    w_img_base = _balanced_weights(b.y_tr, k)
     best_hd, best_f1 = None, -1.0
-    for w_img in (0.1, 0.25, 0.5, 1.0):
+    for w_img in policy.w_img_grid:
         sw = np.concatenate([w_txt, w_img * w_img_base])
-        for reg in (0.002, 0.01, 0.05):
-            hd = fit_weighted_multiclass(X_pool, y_pool, classes, sample_weights=sw, reg=reg)
-            f1 = eval_multiclass(y_val, predict_head(hd, X_txt_val)[0], k)["macro_f1"]
+        for reg in policy.pool_regs:
+            hd = fit_weighted_multiclass(X_pool, y_pool, b.classes, sample_weights=sw, reg=reg)
+            f1 = eval_multiclass(b.y_val, predict_head(hd, b.X_txt_val)[0], k)["macro_f1"]
             if f1 > best_f1:
                 best_f1, best_hd = f1, hd
     assert best_hd is not None
@@ -170,21 +204,31 @@ def _build_teacher_feats(
     return normalize_l2(np.hstack(cols)).astype(np.float32)
 
 
+def _fit_mm_teacher_logits(
+    b: SplitBundle, idx: np.ndarray, policy: CrossModalPolicy
+) -> np.ndarray:
+    xm_sub = None if b.X_mm_tr is None else b.X_mm_tr[idx]
+    X_m_tr = _build_teacher_feats(b.X_txt_tr[idx], b.X_img_tr[idx], xm_sub)
+    X_m_val = _build_teacher_feats(b.X_txt_val, b.X_img_val, b.X_mm_val)
+    teacher = _tune_reg(X_m_tr, b.y_tr[idx], X_m_val, b.y_val, b.classes, policy=policy)
+    return X_m_tr @ teacher.weights.T + teacher.biases
+
+
 def fit_lupi_student(
-    X_txt_sub: np.ndarray, X_img_sub: np.ndarray, y_sub: np.ndarray,
-    X_txt_val: np.ndarray, X_img_val: np.ndarray, y_val: np.ndarray,
-    classes: tuple[str, ...], X_mm_sub: np.ndarray | None = None, X_mm_val: np.ndarray | None = None,
+    b: SplitBundle, sub: np.ndarray | None = None,
+    policy: CrossModalPolicy = CrossModalPolicy(),
 ) -> FittedLinearHead:
     """Train MM Teacher, distill onto Pure-Text Student with val-tuned reg."""
-    k, y_oh, sw = len(classes), _one_hot(y_sub, len(classes)), _balanced_weights(y_sub, len(classes))
-    X_m_tr = _build_teacher_feats(X_txt_sub, X_img_sub, X_mm_sub)
-    teacher = _tune_reg(X_m_tr, y_sub, _build_teacher_feats(X_txt_val, X_img_val, X_mm_val), y_val, classes)
-    t_logits = X_m_tr @ teacher.weights.T + teacher.biases
+    idx = np.arange(len(b.y_tr)) if sub is None else sub
+    y_sub, k = b.y_tr[idx], len(b.classes)
+    y_oh, sw = _one_hot(y_sub, k), _balanced_weights(y_sub, k)
+    t_logits = _fit_mm_teacher_logits(b, idx, policy)
     best_st, best_f1 = None, -1.0
-    for alpha in (0.25, 0.5, 0.75):
-        for temp in (1.0, 2.0):
-            st = _tune_reg_soft(X_txt_sub, (1.0 - alpha) * y_oh + alpha * _softmax(t_logits / temp), X_txt_val, y_val, classes, sw)
-            f1 = eval_multiclass(y_val, predict_head(st, X_txt_val)[0], k)["macro_f1"]
+    for alpha in policy.lupi_alphas:
+        for temp in policy.lupi_temps:
+            y_soft = (1.0 - alpha) * y_oh + alpha * _softmax(t_logits / temp)
+            st = _tune_reg_soft(b.X_txt_tr[idx], y_soft, b.X_txt_val, b.y_val, b.classes, sw, policy)
+            f1 = eval_multiclass(b.y_val, predict_head(st, b.X_txt_val)[0], k)["macro_f1"]
             if f1 > best_f1:
                 best_f1, best_st = f1, st
     assert best_st is not None
@@ -192,73 +236,56 @@ def fit_lupi_student(
 
 
 def _eval_zero_text_k0(
-    X_txt_tr: np.ndarray, X_img_tr: np.ndarray, y_tr: np.ndarray,
-    X_txt_val: np.ndarray, y_val: np.ndarray, X_txt_te: np.ndarray, y_te: np.ndarray,
-    classes: tuple[str, ...],
+    b: SplitBundle, policy: CrossModalPolicy = CrossModalPolicy()
 ) -> dict[str, dict[str, float]]:
-    k = len(classes)
-    mu_t, mu_i = np.mean(X_txt_tr, axis=0), np.mean(X_img_tr, axis=0)
-    X_img_al = align_image_to_text(X_img_tr, mu_i, mu_t)
-    hd_raw = _tune_reg(X_img_tr, y_tr, X_txt_val, y_val, classes)
-    hd_cen = _tune_reg(X_img_al, y_tr, X_txt_val, y_val, classes)
-    _, p_t = predict_head(hd_cen, X_txt_tr)
-    st0 = fit_weighted_multiclass(X_txt_tr, p_t, classes, reg=0.01)
+    k = len(b.classes)
+    mu_t, mu_i = np.mean(b.X_txt_tr, axis=0), np.mean(b.X_img_tr, axis=0)
+    X_img_al = align_image_to_text(b.X_img_tr, mu_i, mu_t)
+    hd_raw = _tune_reg(b.X_img_tr, b.y_tr, b.X_txt_val, b.y_val, b.classes, policy=policy)
+    hd_cen = _tune_reg(X_img_al, b.y_tr, b.X_txt_val, b.y_val, b.classes, policy=policy)
+    _, p_t = predict_head(hd_cen, b.X_txt_tr)
+    st0 = fit_weighted_multiclass(b.X_txt_tr, p_t, b.classes, reg=0.01)
     return {
         "text_only": {"acc": round(1.0 / k, 4), "macro_f1": round(1.0 / k, 4)},
-        "image_only_to_text_raw": eval_multiclass(y_te, predict_head(hd_raw, X_txt_te)[0], k),
-        "image_only_to_text_centered": eval_multiclass(y_te, predict_head(hd_cen, X_txt_te)[0], k),
-        "naive_text_plus_images": eval_multiclass(y_te, predict_head(hd_raw, X_txt_te)[0], k),
-        "centered_text_plus_images": eval_multiclass(y_te, predict_head(hd_cen, X_txt_te)[0], k),
-        "lupi_distilled_text_student": eval_multiclass(y_te, predict_head(st0, X_txt_te)[0], k),
+        "image_only_to_text_raw": eval_multiclass(b.y_te, predict_head(hd_raw, b.X_txt_te)[0], k),
+        "image_only_to_text_centered": eval_multiclass(b.y_te, predict_head(hd_cen, b.X_txt_te)[0], k),
+        "naive_text_plus_images": eval_multiclass(b.y_te, predict_head(hd_raw, b.X_txt_te)[0], k),
+        "centered_text_plus_images": eval_multiclass(b.y_te, predict_head(hd_cen, b.X_txt_te)[0], k),
+        "lupi_distilled_text_student": eval_multiclass(b.y_te, predict_head(st0, b.X_txt_te)[0], k),
     }
 
 
 def _fit_seed_heads(
-    X_txt_tr: np.ndarray, X_img_tr: np.ndarray, y_tr: np.ndarray,
-    X_txt_val: np.ndarray, X_img_val: np.ndarray, y_val: np.ndarray,
-    classes: tuple[str, ...], k_pc: int, seed: int,
-    X_mm_tr: np.ndarray | None = None, X_mm_val: np.ndarray | None = None,
+    b: SplitBundle, k_pc: int, seed: int,
+    policy: CrossModalPolicy = CrossModalPolicy(),
 ) -> dict[str, FittedLinearHead]:
-    sub = stratified_subsample(y_tr, k_pc, seed)
-    X_img_al = align_image_to_text(X_img_tr, np.mean(X_img_tr, axis=0), np.mean(X_txt_tr, axis=0))
-    xm_sub = None if X_mm_tr is None else X_mm_tr[sub]
+    sub = stratified_subsample(b.y_tr, k_pc, seed)
+    X_img_al = align_image_to_text(b.X_img_tr, np.mean(b.X_img_tr, axis=0), np.mean(b.X_txt_tr, axis=0))
     return {
-        "text_only": _tune_reg(X_txt_tr[sub], y_tr[sub], X_txt_val, y_val, classes),
-        "image_only_to_text_raw": _tune_reg(X_img_tr, y_tr, X_txt_val, y_val, classes),
-        "image_only_to_text_centered": _tune_reg(X_img_al, y_tr, X_txt_val, y_val, classes),
-        "naive_text_plus_images": _fit_pooled_text_img(X_txt_tr[sub], y_tr[sub], X_img_tr, y_tr, X_txt_val, y_val, classes),
-        "centered_text_plus_images": _fit_pooled_text_img(X_txt_tr[sub], y_tr[sub], X_img_al, y_tr, X_txt_val, y_val, classes),
-        "lupi_distilled_text_student": fit_lupi_student(X_txt_tr[sub], X_img_tr[sub], y_tr[sub], X_txt_val, X_img_val, y_val, classes, xm_sub, X_mm_val),
+        "text_only": _tune_reg(b.X_txt_tr[sub], b.y_tr[sub], b.X_txt_val, b.y_val, b.classes, policy=policy),
+        "image_only_to_text_raw": _tune_reg(b.X_img_tr, b.y_tr, b.X_txt_val, b.y_val, b.classes, policy=policy),
+        "image_only_to_text_centered": _tune_reg(X_img_al, b.y_tr, b.X_txt_val, b.y_val, b.classes, policy=policy),
+        "naive_text_plus_images": _fit_pooled_text_img(b.X_txt_tr[sub], b.y_tr[sub], b.X_img_tr, b, policy),
+        "centered_text_plus_images": _fit_pooled_text_img(b.X_txt_tr[sub], b.y_tr[sub], X_img_al, b, policy),
+        "lupi_distilled_text_student": fit_lupi_student(b, sub=sub, policy=policy),
     }
 
 
 def _eval_one_seed(
-    X_txt_tr: np.ndarray, X_img_tr: np.ndarray, y_tr: np.ndarray,
-    X_txt_val: np.ndarray, X_img_val: np.ndarray, y_val: np.ndarray,
-    X_txt_te: np.ndarray, y_te: np.ndarray, classes: tuple[str, ...],
-    k_pc: int, seed: int,
-    X_mm_tr: np.ndarray | None = None, X_mm_val: np.ndarray | None = None,
+    b: SplitBundle, k_pc: int, seed: int,
+    policy: CrossModalPolicy = CrossModalPolicy(),
 ) -> dict[str, dict[str, float]]:
-    k = len(classes)
-    heads = _fit_seed_heads(
-        X_txt_tr, X_img_tr, y_tr, X_txt_val, X_img_val, y_val,
-        classes, k_pc, seed, X_mm_tr, X_mm_val,
-    )
-    return {m: eval_multiclass(y_te, predict_head(hd, X_txt_te)[0], k) for m, hd in heads.items()}
+    k = len(b.classes)
+    heads = _fit_seed_heads(b, k_pc, seed, policy)
+    return {m: eval_multiclass(b.y_te, predict_head(hd, b.X_txt_te)[0], k) for m, hd in heads.items()}
 
 
 def fit_full_pure_text_heads(
-    X_txt_tr: np.ndarray, X_img_tr: np.ndarray, y_tr: np.ndarray,
-    X_txt_val: np.ndarray, X_img_val: np.ndarray, y_val: np.ndarray,
-    classes: tuple[str, ...],
-    X_mm_tr: np.ndarray | None = None, X_mm_val: np.ndarray | None = None,
+    b: SplitBundle, policy: CrossModalPolicy = CrossModalPolicy()
 ) -> dict[str, FittedLinearHead]:
     """Fit all Regime B heads at full training size (k = min class count)."""
-    max_pc = int(np.bincount(y_tr, minlength=len(classes)).min())
-    return _fit_seed_heads(
-        X_txt_tr, X_img_tr, y_tr, X_txt_val, X_img_val, y_val,
-        classes, max_pc, 42, X_mm_tr, X_mm_val,
-    )
+    max_pc = int(np.bincount(b.y_tr, minlength=len(b.classes)).min())
+    return _fit_seed_heads(b, max_pc, policy.base_seed, policy)
 
 
 def _avg_seed_results(runs: list[dict[str, dict[str, float]]]) -> dict[str, dict[str, float]]:
@@ -273,42 +300,38 @@ def _avg_seed_results(runs: list[dict[str, dict[str, float]]]) -> dict[str, dict
 
 
 def run_images_help_text_curve(
-    X_txt_tr: np.ndarray, X_img_tr: np.ndarray, y_tr: np.ndarray,
-    X_txt_val: np.ndarray, X_img_val: np.ndarray, y_val: np.ndarray,
-    X_txt_te: np.ndarray, y_te: np.ndarray, classes: tuple[str, ...],
-    k_grid: tuple[int, ...], n_seeds: int = 5,
-    X_mm_tr: np.ndarray | None = None, X_mm_val: np.ndarray | None = None,
+    b: SplitBundle, k_grid: tuple[int, ...],
+    policy: CrossModalPolicy = CrossModalPolicy(),
 ) -> dict[str, Any]:
     """Run Regime B pure-text evaluation across k_text_per_class."""
-    max_per_cls = min(int(np.bincount(y_tr, minlength=len(classes)).min()), max(k_grid))
+    max_per_cls = min(int(np.bincount(b.y_tr, minlength=len(b.classes)).min()), max(k_grid))
     curve = []
     for k_pc in k_grid:
         if k_pc == 0:
-            res = _eval_zero_text_k0(X_txt_tr, X_img_tr, y_tr, X_txt_val, y_val, X_txt_te, y_te, classes)
+            res = _eval_zero_text_k0(b, policy)
         else:
-            seeds = [42] if k_pc >= max_per_cls else list(range(42, 42 + n_seeds))
-            runs = [_eval_one_seed(X_txt_tr, X_img_tr, y_tr, X_txt_val, X_img_val, y_val, X_txt_te, y_te, classes, k_pc, s, X_mm_tr, X_mm_val) for s in seeds]
+            s0 = policy.base_seed
+            seeds = [s0] if k_pc >= max_per_cls else list(range(s0, s0 + policy.n_seeds))
+            runs = [_eval_one_seed(b, k_pc, s, policy) for s in seeds]
             res = _avg_seed_results(runs)
         curve.append({"k_text_per_class": k_pc, "methods": res})
-    return {"modality_gap_train": compute_modality_gap(X_txt_tr, X_img_tr), "curve": curve}
+    return {"modality_gap_train": compute_modality_gap(b.X_txt_tr, b.X_img_tr), "curve": curve}
 
 
 def run_cauldron_fusion_comparison(
-    X_txt_tr: np.ndarray, X_img_tr: np.ndarray, y_tr: np.ndarray,
-    X_txt_val: np.ndarray, X_img_val: np.ndarray, y_val: np.ndarray,
-    X_txt_te: np.ndarray, X_img_te: np.ndarray, y_te: np.ndarray,
-    classes: tuple[str, ...],
+    b: SplitBundle, policy: CrossModalPolicy = CrossModalPolicy()
 ) -> dict[str, dict[str, float]]:
     """Compare text_only vs image_only vs multimodal fusion at test time."""
-    k = len(classes)
-    hd_t = _tune_reg(X_txt_tr, y_tr, X_txt_val, y_val, classes)
-    hd_i = _tune_reg(X_img_tr, y_tr, X_img_val, y_val, classes)
-    X_mm_tr = normalize_l2(np.hstack([X_txt_tr, X_img_tr]))
-    X_mm_val = normalize_l2(np.hstack([X_txt_val, X_img_val]))
-    X_mm_te = normalize_l2(np.hstack([X_txt_te, X_img_te]))
-    hd_mm = _tune_reg(X_mm_tr, y_tr, X_mm_val, y_val, classes)
+    assert b.X_img_te is not None
+    k = len(b.classes)
+    hd_t = _tune_reg(b.X_txt_tr, b.y_tr, b.X_txt_val, b.y_val, b.classes, policy=policy)
+    hd_i = _tune_reg(b.X_img_tr, b.y_tr, b.X_img_val, b.y_val, b.classes, policy=policy)
+    X_mm_tr = normalize_l2(np.hstack([b.X_txt_tr, b.X_img_tr]))
+    X_mm_val = normalize_l2(np.hstack([b.X_txt_val, b.X_img_val]))
+    X_mm_te = normalize_l2(np.hstack([b.X_txt_te, b.X_img_te]))
+    hd_mm = _tune_reg(X_mm_tr, b.y_tr, X_mm_val, b.y_val, b.classes, policy=policy)
     return {
-        "text_only": eval_multiclass(y_te, predict_head(hd_t, X_txt_te)[0], k),
-        "image_only": eval_multiclass(y_te, predict_head(hd_i, X_img_te)[0], k),
-        "multimodal_fusion": eval_multiclass(y_te, predict_head(hd_mm, X_mm_te)[0], k),
+        "text_only": eval_multiclass(b.y_te, predict_head(hd_t, b.X_txt_te)[0], k),
+        "image_only": eval_multiclass(b.y_te, predict_head(hd_i, b.X_img_te)[0], k),
+        "multimodal_fusion": eval_multiclass(b.y_te, predict_head(hd_mm, X_mm_te)[0], k),
     }

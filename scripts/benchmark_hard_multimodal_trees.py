@@ -11,6 +11,7 @@ then runs Experiments 1 & 2 and writes JSON results to results/.
 from __future__ import annotations
 
 import json
+import os
 import sys
 import tempfile
 import time
@@ -20,7 +21,7 @@ from typing import Any
 import numpy as np
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-SHARED_ROOT = Path("/home/antigravity/davidpham87/gemma-decision")
+REPO_ROOT = Path(os.environ.get("GEMMA_DECISION_ROOT", str(BASE_DIR)))
 for p in (str(BASE_DIR), str(BASE_DIR / "gemma_decision")):
     if p not in sys.path:
         sys.path.insert(0, p)
@@ -32,6 +33,7 @@ from gemma_decision import (
     normalize_l2,
 )
 from scripts._mm_image_helps_text import (
+    SplitBundle,
     fit_full_pure_text_heads,
     predict_head,
     run_cauldron_fusion_comparison,
@@ -58,12 +60,12 @@ MODEL_NAME = "embeddinggemma-2-text-vision-440m.litertlm"
 
 def _resolve_model() -> Path:
     local_m = BASE_DIR / "models" / MODEL_NAME
-    return local_m if local_m.exists() else SHARED_ROOT / "models" / MODEL_NAME
+    return local_m if local_m.exists() else REPO_ROOT / "models" / MODEL_NAME
 
 
 def _resolve_data(sub: str) -> Path:
     local_d = BASE_DIR / "data" / sub
-    return local_d if local_d.exists() else SHARED_ROOT / "data" / sub
+    return local_d if local_d.exists() else REPO_ROOT / "data" / sub
 
 
 def _load_splits(data_dir: Path) -> dict[str, list[dict[str, Any]]]:
@@ -386,25 +388,39 @@ def load_cls_idx(splits: dict[str, list[dict[str, Any]]], classes: tuple[str, ..
     }
 
 
-def _aug_stats_for_dim(mats: dict[str, Any]) -> dict[str, Any]:
-    classes = ("non_sarcastic", "sarcastic")
+def _mats_to_bundle(mats: dict[str, Any]) -> SplitBundle:
     tr, va, te = mats["train"], mats["val"], mats["test"]
-    heads = fit_full_pure_text_heads(
-        tr["Xt"], tr["Xi"], tr["y"], va["Xt"], va["Xi"], va["y"],
-        classes, X_mm_tr=tr["Xm"], X_mm_val=va["Xm"],
+    return SplitBundle(
+        X_txt_tr=tr["Xt"], X_img_tr=tr["Xi"], y_tr=tr["y"],
+        X_txt_val=va["Xt"], X_img_val=va["Xi"], y_val=va["y"],
+        X_txt_te=te["Xt"], y_te=te["y"],
+        classes=("non_sarcastic", "sarcastic"),
+        X_mm_tr=tr["Xm"], X_mm_val=va["Xm"],
     )
-    p_txt = predict_head(heads["text_only"], te["Xt"])[0]
+
+
+def _cauldron_bundle(
+    c_mats: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]],
+    yc: dict[str, np.ndarray],
+) -> SplitBundle:
+    return SplitBundle(
+        X_txt_tr=c_mats["train"][0], X_img_tr=c_mats["train"][1], y_tr=yc["train"],
+        X_txt_val=c_mats["val"][0], X_img_val=c_mats["val"][1], y_val=yc["val"],
+        X_txt_te=c_mats["test"][0], y_te=yc["test"],
+        classes=CAULDRON_CLASSES, X_img_te=c_mats["test"][1],
+    )
+
+
+def _aug_stats_for_dim(mats: dict[str, Any]) -> dict[str, Any]:
+    b = _mats_to_bundle(mats)
+    heads = fit_full_pure_text_heads(b)
+    p_txt = predict_head(heads["text_only"], b.X_txt_te)[0]
     targets = ("naive_text_plus_images", "centered_text_plus_images", "lupi_distilled_text_student")
-    return {f"{m}_vs_text_only": _pair_stat(te["y"], p_txt, predict_head(heads[m], te["Xt"])[0]) for m in targets}
+    return {f"{m}_vs_text_only": _pair_stat(b.y_te, p_txt, predict_head(heads[m], b.X_txt_te)[0]) for m in targets}
 
 
 def _run_mmsd2_b2(mats: dict[str, Any]) -> dict[str, Any]:
-    tr, va, te = mats["train"], mats["val"], mats["test"]
-    return run_images_help_text_curve(
-        tr["Xt"], tr["Xi"], tr["y"], va["Xt"], va["Xi"], va["y"],
-        te["Xt"], te["y"], ("non_sarcastic", "sarcastic"),
-        (0, 4, 8, 16, 40, 80), X_mm_tr=tr["Xm"], X_mm_val=va["Xm"],
-    )
+    return run_images_help_text_curve(_mats_to_bundle(mats), (0, 4, 8, 16, 40, 80))
 
 
 def run_experiment_2() -> dict[str, Any]:
@@ -412,19 +428,17 @@ def run_experiment_2() -> dict[str, Any]:
     caul_dir, mmsd_dir = _resolve_data("cauldron_120"), _resolve_data("mmsd2_300")
     caul_splits, m_splits = _load_splits(caul_dir), _load_splits(mmsd_dir)
     with SqliteAssetCache(db_path=caul_dir / "cauldron_cache.sqlite", embedding_dim=768, embedding_dtype="float32", store_256_int8=True) as cc:
-        c_768 = {sp: _fetch_split_emb(cc, caul_splits[sp], 768, False) for sp in caul_splits}
-        c_256 = {sp: _fetch_split_emb(cc, caul_splits[sp], 256, True) for sp in caul_splits}
-    yc = load_cls_idx(caul_splits, CAULDRON_CLASSES)
-    b1_768 = run_images_help_text_curve(c_768["train"][0], c_768["train"][1], yc["train"], c_768["val"][0], c_768["val"][1], yc["val"], c_768["test"][0], yc["test"], CAULDRON_CLASSES, (0, 1, 2, 4, 8, 16))
-    b1_256 = run_images_help_text_curve(c_256["train"][0], c_256["train"][1], yc["train"], c_256["val"][0], c_256["val"][1], yc["val"], c_256["test"][0], yc["test"], CAULDRON_CLASSES, (0, 1, 2, 4, 8, 16))
-    fus_768 = run_cauldron_fusion_comparison(c_768["train"][0], c_768["train"][1], yc["train"], c_768["val"][0], c_768["val"][1], yc["val"], c_768["test"][0], c_768["test"][1], yc["test"], CAULDRON_CLASSES)
-    fus_256 = run_cauldron_fusion_comparison(c_256["train"][0], c_256["train"][1], yc["train"], c_256["val"][0], c_256["val"][1], yc["val"], c_256["test"][0], c_256["test"][1], yc["test"], CAULDRON_CLASSES)
+        b_768 = _cauldron_bundle({sp: _fetch_split_emb(cc, caul_splits[sp], 768, False) for sp in caul_splits}, load_cls_idx(caul_splits, CAULDRON_CLASSES))
+        b_256 = _cauldron_bundle({sp: _fetch_split_emb(cc, caul_splits[sp], 256, True) for sp in caul_splits}, load_cls_idx(caul_splits, CAULDRON_CLASSES))
     with SqliteAssetCache(db_path=mmsd_dir / "mmsd2_cache.sqlite", embedding_dim=768, embedding_dtype="float32", store_256_int8=True) as mc:
         m_768, m_256 = _load_mmsd2_mats(mc, m_splits, 768, False), _load_mmsd2_mats(mc, m_splits, 256, True)
     return {
-        "regime_b1_cauldron_768d": b1_768, "regime_b1_cauldron_256d": b1_256,
-        "cauldron_fusion_768d": fus_768, "cauldron_fusion_256d": fus_256,
-        "regime_b2_mmsd2_768d": _run_mmsd2_b2(m_768), "regime_b2_mmsd2_256d": _run_mmsd2_b2(m_256),
+        "regime_b1_cauldron_768d": run_images_help_text_curve(b_768, (0, 1, 2, 4, 8, 16)),
+        "regime_b1_cauldron_256d": run_images_help_text_curve(b_256, (0, 1, 2, 4, 8, 16)),
+        "cauldron_fusion_768d": run_cauldron_fusion_comparison(b_768),
+        "cauldron_fusion_256d": run_cauldron_fusion_comparison(b_256),
+        "regime_b2_mmsd2_768d": _run_mmsd2_b2(m_768),
+        "regime_b2_mmsd2_256d": _run_mmsd2_b2(m_256),
         "pure_text_vs_image_aug_stats": {"fp32_768d": _aug_stats_for_dim(m_768), "int8_256d": _aug_stats_for_dim(m_256)},
     }
 

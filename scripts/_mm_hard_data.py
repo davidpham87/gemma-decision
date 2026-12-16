@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import time
 from typing import Any
@@ -13,10 +14,15 @@ import urllib.request
 from cytoolz import groupby, valmap
 from PIL import Image
 
-SHARED_DATA_ROOT = Path("/home/antigravity/davidpham87/gemma-decision/data")
+REPO_ROOT = Path(__file__).resolve().parent.parent
+SHARED_DATA_ROOT = Path(
+    os.environ.get("GEMMA_DECISION_DATA_ROOT", str(REPO_ROOT / "data"))
+)
 SHARED_MODEL_PATH = Path(
-    "/home/antigravity/davidpham87/gemma-decision/models"
-    "/embeddinggemma-2-text-vision-440m.litertlm"
+    os.environ.get(
+        "GEMMA_DECISION_MODEL_PATH",
+        str(REPO_ROOT / "models" / "embeddinggemma-2-text-vision-440m.litertlm"),
+    )
 )
 MODEL_ID = "embeddinggemma-2-text-vision-440m.litertlm:vt70"
 

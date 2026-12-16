@@ -4,7 +4,7 @@ gemma-decision — Multimodal 90-Second Short Video Script & Teleprompter Pack
 Title:       Cache Once, Sweep 132 Trees in 1.85 Seconds (Multimodal in 90s)
 Style:       Rapid-fire satirical explainer (John Oliver cadence & energy)
 Duration:    1:30 (90 seconds)
-Word Count:  315 spoken words (exact across all 5 beats)
+Word Count:  315 spoken words (exact across all 5 beats, excluding em-dashes)
 Target Pace: 210.0 WPM (205–220 WPM per beat)
 Visuals:     3 Publication Figures (fig-mm-1, fig-mm-2, fig-mm-3)
 Blogpost:    docs/MULTIMODAL_CACHE_DECISION_TREES.md
@@ -20,16 +20,16 @@ PART 1: CLEAN TELEPROMPTER SCRIPT (SPOKEN VOICEOVER ONLY — 315 WORDS · 210 WP
 Try catching visual sarcasm with a text-only model, and you're basically guessing blindfolded inside a category-five hurricane. Worse, re-embedding 300 multimodal items across 132 decision-tree tweaks burns 60 straight hours of expensive CPU!
 
 [0:09–0:28]
-Stop melting your poor laptop! With gemma-decision, you embed each text, image, and joint pair once into our default 256d int8 SQLite cache. That shrinks database storage 6.8x down to just 560 kilobytes, cuts the entire 132-tree sweep from 60 hours down to 1.85 seconds — over 116,000x faster — and compiles your winning trees straight to zero-dependency C99 at up to 222 million docs per second!
+Stop melting your poor laptop! With gemma-decision, you embed each text, image, and joint pair once into our default 256d int8 SQLite cache. That shrinks database storage 6.8x down to 560 kilobytes, runs the entire 132-tree sweep in 1.85 seconds — 2.0x faster than our 768d cache and over 116,000x faster than re-embedding every sweep — and compiles winning trees to zero-dependency C99 at up to 222 million docs per second!
 
 [0:28–0:52]
-Across 428 real multimodal items from MMSD2.0 and The Cauldron, three empirical results genuinely floored us. First: a single monolithic zero-shot prompt on sarcasm scores 51% — literally a coin flip with a headache — and collapses to 5.6% F1 at high precision! Second: our depth-1 joint multimodal stump hits 80% accuracy, rescues high-precision F1 all the way up to 79%, and in 256d int8 jumps 21 points over text-only with p equals 0.008. Third: zero mismatches against native XGBoost C++!
+Across 428 real multimodal items from MMSD2.0 and The Cauldron, three empirical findings stood out. First: a single monolithic zero-shot prompt on sarcasm scores 51% — literally a coin flip — and collapses to 5.6% F1 at high precision! Second: on 70 locked test items, depth-1 joint multimodal stumps hit 80% accuracy, 79% high-precision F1 at 82% precision, and plus 10 points in 768d, while 256d int8 jumps 21 points over text-only with nominal p equals 0.008. Third: zero mismatches against native XGBoost C++!
 
 [0:52–1:12]
-Now here's the genuine plot twist: cached training images even improve a pure-text classifier when you have literally zero images at test time! Using just three lines of train-only mean-centering to close the modality gap, image-only training hits 93.8% zero-shot accuracy on The Cauldron, boosts low-shot sarcasm F1 by 16 points at four texts per class, and lifts 256d int8 pure-text accuracy from 71% straight up to 80%!
+Now here's the genuine plot twist: when labeled images are abundant and text labels are scarce, cached training images even improve a pure-text classifier with zero test images! Three-line train-only mean-centering rescues 256d int8 image-to-text zero-shot on The Cauldron from 87.5% up to 93.8%, adds 16 F1 points at four texts per class, and delivers a directional 71% to 80% lift on full 256d sarcasm with p equals 0.24.
 
 [1:12–1:30]
-Now, please don't get greedy and overfit 19-feature trees onto 70 tiny validation rows — our simple depth-1 stumps generalized with zero gap, while deeper hybrid trees dropped 16 points on locked test. And remember: if the joke lives strictly inside an unseen photo, pure text still trails multimodal. Read the full blogpost and grab the code, benchmarks, and C99 compiler right on GitHub!
+Finally, don't get greedy and overfit 19-feature hybrid trees onto 70 tiny validation rows — comparing F1-to-F1, depth-1 joint stumps lost just 1 F1 point from validation to test, while hybrid trees dropped 10 to 16 F1 points. And remember: if sarcasm lives strictly inside an unseen photo, pure text still trails multimodal. Grab the full blogpost, benchmarks, and C99 compiler on GitHub!
 
 
 --------------------------------------------------------------------------------
@@ -47,56 +47,57 @@ BEAT 1 | 0:00–0:09 (9s | 33 words | 220 WPM) — The Hook: 60 Hours of Blindfo
   VISUAL ASSET:
     docs/figures/fig-mm-2-cache-tree-iteration-speedup.png (Left Panel zoom: 59.7 h bar)
 
-BEAT 2 | 0:09–0:28 (19s | 68 words | 215 WPM) — Core Trick: 256d int8 SQLite + C99 CEL
+BEAT 2 | 0:09–0:28 (19s | 69 words | 218 WPM) — Core Trick: 256d int8 SQLite + C99 CEL
   VOICEOVER:
     "Stop melting your poor laptop! With gemma-decision, you embed each text,
     image, and joint pair once into our default 256d int8 SQLite cache. That
-    shrinks database storage 6.8x down to just 560 kilobytes, cuts the entire
-    132-tree sweep from 60 hours down to 1.85 seconds — over 116,000x faster
-    — and compiles your winning trees straight to zero-dependency C99 at up to
-    222 million docs per second!"
+    shrinks database storage 6.8x down to 560 kilobytes, runs the entire
+    132-tree sweep in 1.85 seconds — 2.0x faster than our 768d cache and over
+    116,000x faster than re-embedding every sweep — and compiles winning trees
+    to zero-dependency C99 at up to 222 million docs per second!"
   ON-SCREEN CALLOUT:
-    SqliteAssetCache (256d int8): 560 KB (6.8x smaller) | 132-tree sweep: 1.85 s (116,358x) | C99: 222M docs/s
+    SqliteAssetCache (256d int8): 560 KB (6.8x smaller) | 132-tree sweep: 1.85 s (2.0x vs 768d / 116,358x vs uncached) | C99: 222M docs/s
   VISUAL ASSET:
     docs/figures/fig-mm-2-cache-tree-iteration-speedup.png (Full 2-panel comparison)
 
-BEAT 3 | 0:28–0:52 (24s | 81 words | 203 WPM) — Multimodal Results on 428 Real Items
+BEAT 3 | 0:28–0:52 (24s | 82 words | 205 WPM) — Multimodal Results on 428 Real Items
   VOICEOVER:
     "Across 428 real multimodal items from MMSD2.0 and The Cauldron, three
-    empirical results genuinely floored us. First: a single monolithic zero-shot
-    prompt on sarcasm scores 51% — literally a coin flip with a headache — and
-    collapses to 5.6% F1 at high precision! Second: our depth-1 joint
-    multimodal stump hits 80% accuracy, rescues high-precision F1 all the way
-    up to 79%, and in 256d int8 jumps 21 points over text-only with p equals
-    0.008. Third: zero mismatches against native XGBoost C++!"
+    empirical findings stood out. First: a single monolithic zero-shot prompt
+    on sarcasm scores 51% — literally a coin flip — and collapses to 5.6% F1
+    at high precision! Second: on 70 locked test items, depth-1 joint
+    multimodal stumps hit 80% accuracy, 79% high-precision F1 at 82%
+    precision, and plus 10 points in 768d, while 256d int8 jumps 21 points
+    over text-only with nominal p equals 0.008. Third: zero mismatches against
+    native XGBoost C++!"
   ON-SCREEN CALLOUT:
-    Mono ZS: 51.4% Acc, 5.6% HP-F1 -> Joint MM Stump: 80.0% Acc, 79.4% HP-F1 (256d: +21.4 pp, p=0.00813)
+    Mono ZS: 51.4% Acc, 5.6% HP-F1 -> Joint MM: 80.0% Acc, 79.4% HP-F1 (81.8% P; +10 pp 768d, p=0.248 | 256d +21.4 pp, nominal p=0.008)
   VISUAL ASSET:
     docs/figures/fig-mm-1-sarcasm-modalities-and-trees.png (Full 2-panel scoreboard)
 
-BEAT 4 | 0:52–1:12 (20s | 70 words | 210 WPM) — Plot Twist: Cached Images Help Pure-Text!
+BEAT 4 | 0:52–1:12 (20s | 69 words | 207 WPM) — Plot Twist: Cached Images Help Pure-Text!
   VOICEOVER:
-    "Now here's the genuine plot twist: cached training images even improve a
-    pure-text classifier when you have literally zero images at test time!
-    Using just three lines of train-only mean-centering to close the modality
-    gap, image-only training hits 93.8% zero-shot accuracy on The Cauldron,
-    boosts low-shot sarcasm F1 by 16 points at four texts per class, and lifts
-    256d int8 pure-text accuracy from 71% straight up to 80%!"
+    "Now here's the genuine plot twist: when labeled images are abundant and
+    text labels are scarce, cached training images even improve a pure-text
+    classifier with zero test images! Three-line train-only mean-centering
+    rescues 256d int8 image-to-text zero-shot on The Cauldron from 87.5% up to
+    93.8%, adds 16 F1 points at four texts per class, and delivers a
+    directional 71% to 80% lift on full 256d sarcasm with p equals 0.24."
   ON-SCREEN CALLOUT:
-    Zero test images! 3-line mean-centering: 93.75% ZS Cauldron | +16.1 pp F1 (k=4) | 71.4% -> 80.0% (256d)
+    Abundant imgs / scarce text! 256d ZS Cauldron: 87.5% -> 93.8% | k=4: +16.1 pp F1 | k=80 256d: 71.4% -> 80.0% (directional, p=0.24)
   VISUAL ASSET:
     docs/figures/fig-mm-3-images-for-text-classifiers.png (Learning curves A & B)
 
-BEAT 5 | 1:12–1:30 (18s | 63 words | 210 WPM) — Honest Caveats & CTA
+BEAT 5 | 1:12–1:30 (18s | 62 words | 207 WPM) — Honest Caveats & CTA
   VOICEOVER:
-    "Now, please don't get greedy and overfit 19-feature trees onto 70 tiny
-    validation rows — our simple depth-1 stumps generalized with zero gap,
-    while deeper hybrid trees dropped 16 points on locked test. And remember:
-    if the joke lives strictly inside an unseen photo, pure text still trails
-    multimodal. Read the full blogpost and grab the code, benchmarks, and C99
-    compiler right on GitHub!"
+    "Finally, don't get greedy and overfit 19-feature hybrid trees onto 70 tiny
+    validation rows — comparing F1-to-F1, depth-1 joint stumps lost just 1 F1
+    point from validation to test, while hybrid trees dropped 10 to 16 F1
+    points. And remember: if sarcasm lives strictly inside an unseen photo,
+    pure text still trails multimodal. Grab the full blogpost, benchmarks, and
+    C99 compiler on GitHub!"
   ON-SCREEN CALLOUT:
-    Caveat: Keep depth=1 on small val sets (0.0 pp gap). Code: github.com/davidpham87/gemma-decision
+    Caveat: F1-to-F1 val->test: joint_mm -1.1 pp vs mm_tree_hybrid -9.7 to -16.3 pp. Code: github.com/davidpham87/gemma-decision
   VISUAL ASSET:
     docs/MULTIMODAL_CACHE_DECISION_TREES.md (ASCII architecture + GitHub CTA)
 
@@ -104,14 +105,14 @@ BEAT 5 | 1:12–1:30 (18s | 63 words | 210 WPM) — Honest Caveats & CTA
 --------------------------------------------------------------------------------
 PART 3: FACT-CHECK CARD (100% VERIFIED FROM results/*.json)
 --------------------------------------------------------------------------------
-- 300 items, 132 tree tweaks, 60h -> 1.85s (116,000x+): `MMSD2.0_300`, `n_sweep_iters=132`, `proj_132iter_3mode_hours=59.652`, `int8_256d_sweep_ms=1845.57` (1.85s), `int8_256d_speedup_vs_3mode=116358.2`.
+- 300 items, 132 tree tweaks, 60h -> 1.85s (2.0x vs 768d cache; 116,000x+ vs uncached re-embedding): `MMSD2.0_300`, `n_sweep_iters=132`, `proj_132iter_3mode_hours=59.652`, `fp32_768d_sweep_ms=3757.09` (3.76s), `int8_256d_sweep_ms=1845.57` (1.85s), `int8_256d_speedup_vs_3mode=116358.2`.
 - 6.8x smaller / 560 KB: `db_size_comparison` (`n_embeddings=900`): `fp32_768d_only_kb=3808.0` vs `int8_256d_kb=560.0` (`compression_ratio=6.8`).
 - 222 million docs/s C99 CEL: `int8_256d.cel_models.joint_mm.throughput.c99_m_docs_s=221.998` (`c99_10k_ms=0.045`, `parity_ok=true`).
 - 428 real multimodal items: `300` (`MMSD2.0_300`) + `128` (`the_cauldron` N=128) = `428`.
-- Monolithic ZS 51% Acc / 5% HP-F1: `fp32_768d.mono_zs_baseline.test_metrics.max_f1.acc=0.5143`, `high_precision.f1=0.0556`.
-- Depth-1 joint_mm 80% Acc / 79% HP-F1: `fp32_768d.cel_models.joint_mm.test_metrics.max_f1.acc=0.80` (val `0.80`, 0.0 pp gap), `high_precision.f1=0.7941`.
-- 256d int8 +21 pts over text-only (p=0.008): `int8_256d.stats.joint_mm_vs_text_only.delta_acc=0.2142` (`54.29% -> 75.71%`), `mcnemar_exact_p=0.00813`.
-- Pure-text 93.8% ZS on the_cauldron: `regime_b1_cauldron_768d` & `256d` `k=0` `image_only_to_text_centered.acc=0.9375`.
-- Low-shot sarcasm +16 pts F1 at k=4: `regime_b2_mmsd2_768d` `k=4` `text_only.macro_f1=0.5409` -> `centered_text_plus_images.macro_f1=0.7023` (`+16.14 pp`).
-- 256d int8 pure-text 71% -> 80% at k=80: `regime_b2_mmsd2_256d` `k=80` `text_only.acc=0.7143` -> `centered_text_plus_images.acc=0.80` (`macro_f1`: `0.7122 -> 0.7993`).
-- 19-feature trees overfit 70 val rows: `mm_tree_hybrid` drops `85.0% -> 75.29%` F1 (`768d`) and `82.05% -> 65.71%` (`256d`) from `N_val=70` to `N_test=70`.
+- Monolithic ZS 51% Acc / 5.6% HP-F1: `fp32_768d.mono_zs_baseline.test_metrics.max_f1.acc=0.5143`, `high_precision.f1=0.0556`.
+- Depth-1 joint_mm 80% Acc / 79% HP-F1 at 82% P (+10 pts in 768d): `fp32_768d.cel_models.joint_mm.test_metrics.max_f1.acc=0.80`, `high_precision.f1=0.7941`, `high_precision.precision=0.8182`; `fp32_768d.stats.joint_mm_vs_text_only.delta_acc=0.10` (`p=0.247789`).
+- 256d int8 +21 pts over text-only (nominal p=0.008): `int8_256d.stats.joint_mm_vs_text_only.delta_acc=0.2142` (`54.29% -> 75.71%`), `mcnemar_exact_p=0.00813` (Bonferroni `0.114` across 14 tests).
+- 256d int8 image-to-text ZS on the_cauldron (87.5% -> 93.8%): `regime_b1_cauldron_256d` `k=0` `image_only_to_text_raw.acc=0.875` (`28/32`) -> `image_only_to_text_centered.acc=0.9375` (`30/32`, `+2` items; `768d` raw is already `0.9375`).
+- Low-shot sarcasm +16 pts F1 at k=4 (abundant images / scarce text): `regime_b2_mmsd2_768d` `k=4` `text_only.macro_f1=0.5409` -> `centered_text_plus_images.macro_f1=0.7023` (`+16.14 pp`).
+- Directional 256d int8 pure-text 71% -> 80% at k=80 (p=0.24): `regime_b2_mmsd2_256d` `k=80` `text_only.acc=0.7143` -> `centered_text_plus_images.acc=0.80` (`macro_f1`: `0.7122 -> 0.7993`), `pure_text_vs_image_aug_stats.int8_256d.centered_text_plus_images_vs_text_only.mcnemar_exact_p=0.237885`, `ci95_acc=[-0.0429, +0.2000]`.
+- F1-to-F1 generalization on 70 val rows: `joint_mm` val->test F1 drops `-1.1 pp` (`0.8056 -> 0.7941` in `768d`, `0.7901 -> 0.7792` in `256d`) vs. `mm_tree_hybrid` dropping `-9.7 pp` (`0.8500 -> 0.7529` in `768d`) and `-16.3 pp` (`0.8205 -> 0.6571` in `256d`).

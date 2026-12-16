@@ -15,6 +15,8 @@ for p in (str(ROOT), str(ROOT / "gemma_decision")):
 
 from gemma_decision import SqliteAssetCache, normalize_l2
 from scripts._mm_image_helps_text import (
+    CrossModalPolicy,
+    SplitBundle,
     align_image_to_text,
     compute_modality_gap,
     fit_full_pure_text_heads,
@@ -140,16 +142,14 @@ def test_lupi_pure_text_student_contract() -> None:
     y_tr = np.array([0, 1, 2] * 8, dtype=np.int64)
     y_va = np.array([0, 1, 2] * 4, dtype=np.int64)
     y_te = np.array([0, 1, 2] * 4, dtype=np.int64)
-    classes = ("c0", "c1", "c2")
-    st_hd = fit_lupi_student(Xt_tr, Xi_tr, y_tr, Xt_va, Xi_va, y_va, classes)
+    b = SplitBundle(Xt_tr, Xi_tr, y_tr, Xt_va, Xi_va, y_va, Xt_te, y_te, ("c0", "c1", "c2"))
+    st_hd = fit_lupi_student(b)
     assert st_hd.weights.shape == (3, 16)
     preds, probs = predict_head(st_hd, Xt_te)
     assert preds.shape == (12,) and np.allclose(np.sum(probs, axis=1), 1.0, atol=1e-5)
     gap = compute_modality_gap(Xt_tr, Xi_tr)
     assert gap["centroid_l2_gap"] >= 0.0
-    curve = run_images_help_text_curve(
-        Xt_tr, Xi_tr, y_tr, Xt_va, Xi_va, y_va, Xt_te, y_te, classes, (0, 2), n_seeds=2,
-    )
+    curve = run_images_help_text_curve(b, (0, 2), CrossModalPolicy(n_seeds=2))
     assert len(curve["curve"]) == 2
 
 
@@ -189,7 +189,8 @@ def test_error_analysis_and_full_heads() -> None:
     assert [r["id"] for r in err["both_fail"]] == ["i2", "i3"]
     Xt, Xi, Xm = _synth_norm_vecs(12, 8, 1), _synth_norm_vecs(12, 8, 2), _synth_norm_vecs(12, 8, 3)
     y = np.array([0, 1] * 6, dtype=np.int64)
-    heads = fit_full_pure_text_heads(Xt, Xi, y, Xt[:4], Xi[:4], y[:4], ("c0", "c1"), Xm, Xm[:4])
+    b = SplitBundle(Xt, Xi, y, Xt[:4], Xi[:4], y[:4], Xt[:4], y[:4], ("c0", "c1"), X_mm_tr=Xm, X_mm_val=Xm[:4])
+    heads = fit_full_pure_text_heads(b)
     assert {"text_only", "naive_text_plus_images", "centered_text_plus_images", "lupi_distilled_text_student"} <= set(heads)
 
 
