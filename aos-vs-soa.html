@@ -12,11 +12,11 @@
       }
     } catch {}
   </script>
-  <title>Rows vs. Columns: Why Batching by Sub-Question Makes Decision Schemas 16× Faster | gemma-decision</title>
-  <meta name="description" content="An introductory engineering guide to Array of Maps (AoS) vs. Map of Arrays (SoA) batch inference in gemma-decision: why evaluating one sub-question across 10,000 documents in one shot beats per-document loops by 15.8x, and how Stage-2 CEL reaches 135.8M docs/s.">
+  <title>Rows vs. Columns: Why One Loop Flip Makes Decision Schemas 16× Faster | gemma-decision</title>
+  <meta name="description" content="An introductory engineering guide to Array of Maps (AoS) vs. Map of Arrays (SoA) batch inference in gemma-decision: flip one loop to score 10,000 docs 15.8x faster and run Stage-2 CEL at 135.8M docs/s.">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Rows vs. Columns: Why Batching by Sub-Question Makes Decision Schemas 16× Faster">
-  <meta property="og:description" content="How flipping from Array of Maps (AoS) to Map of Arrays (SoA) eliminates 400,000 Python dicts, packs all questions into one OpenBLAS GEMM, and scales Stage-2 CEL to 135.8M docs/s.">
+  <meta property="og:title" content="Rows vs. Columns: Why One Loop Flip Makes Decision Schemas 16× Faster">
+  <meta property="og:description" content="Flip from Array of Maps (AoS) to Map of Arrays (SoA) to skip 400,000 Python dicts, pack all questions into one OpenBLAS GEMM, and run Stage-2 CEL at 135.8M docs/s.">
   <meta property="og:url" content="https://davidpham87.github.io/gemma-decision/aos-vs-soa.html">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%231e3a5f'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Georgia,serif' font-size='38' font-weight='bold' fill='%23f8fafc'%3Eg%3C/text%3E%3C/svg%3E">
 
@@ -52,9 +52,9 @@
 
   <header class="blog-header">
     <p class="blog-kicker">Systems &amp; Performance Deep Dive &middot; Batch Inference</p>
-    <h1 id="paper-title" tabindex="-1">Rows vs. Columns: Why Batching by Sub-Question Makes Decision Schemas 16&times; Faster</h1>
+    <h1 id="paper-title" tabindex="-1">Rows vs. Columns: Why One Loop Flip Makes Decision Schemas 16&times; Faster</h1>
     <p class="blog-standfirst">
-      Evaluating 10,000 documents against 40 questions one document at a time creates 400,000 tiny Python dictionaries. Flipping the loop inside out &mdash; evaluating each sub-question across the whole batch in one shot &mdash; turns scattered objects into contiguous arrays and unlocks a 15.8&times; speedup.
+      Scoring 10,000 documents against 40 questions one row at a time builds 400,000 tiny Python dicts. Flip the loop inside out. Score each question across the whole batch in one shot, and your CPU runs 15.8&times; faster.
     </p>
     <div class="blog-byline">
       <span>By <strong>David Pham</strong></span>
@@ -75,13 +75,13 @@
     <article>
       <div class="blog-lede">
         <p>
-          Suppose you have a batch of <strong>10,000 cached document embeddings</strong> and a policy schema with <strong>40 yes/no or multiple-choice questions</strong>. What is the fastest way to score all 10,000 documents?
+          Suppose you hold <strong>10,000 cached document embeddings</strong> and a schema with <strong>40 questions</strong>. You want answers for every document before lunch.
         </p>
         <p>
-          Most codebases start with the most natural mental model: loop over each document, run the 40 questions, and return a list of dictionaries &mdash; one dictionary per document. In systems programming, that layout is called an <strong>Array of Structures (AoS)</strong>, or in Python terms, an <strong>Array of Maps</strong> (<code>list[dict]</code>).
+          Most teams start with the obvious loop. Pick one document, run all 40 questions, and store a Python dictionary. Repeat 10,000 times. Systems engineers call this layout an <strong>Array of Structures (AoS)</strong>. In Python, it is an <strong>Array of Maps</strong> (<code>list[dict]</code>).
         </p>
         <p>
-          What happens if we transpose that mental model? Instead of <em>1 document &times; 40 questions, repeated 10,000 times</em>, we evaluate <em>1 sub-question across all 10,000 documents in one shot</em> &mdash; returning a <strong>Map of Arrays</strong> (<code>dict[str, np.ndarray]</code>), also known as a <strong>Structure of Arrays (SoA)</strong>. Here is what actually happens when you benchmark both on CPU, step by step, without any hand-waving.
+          Now flip the grid sideways. Instead of <em>1 document &times; 40 questions</em>, run <em>1 question across all 10,000 documents in one shot</em>. You get a <strong>Map of Arrays</strong> (<code>dict[str, np.ndarray]</code>), or <strong>Structure of Arrays (SoA)</strong>. Your data stays identical. Your CPU stops filing a complaint with HR.
         </p>
       </div>
 
@@ -105,7 +105,7 @@
       </div>
 
       <div class="blog-note no-print">
-        <strong>New to <code>gemma-decision</code>?</strong> You don&rsquo;t need any ML-systems background for this post. If you want the broader story of why we embed documents once into 260-byte vectors and compile rules to C99, start with the <a href="index.html">main engineering essay</a>.
+        <strong>New to <code>gemma-decision</code>?</strong> You need zero ML-systems background here. Want the bigger story on 260-byte embeddings and C99 rules? Start with the <a href="index.html">main engineering essay</a>.
       </div>
 
       <details class="blog-jump no-print">
@@ -134,20 +134,20 @@
       <!-- SECTION 1                                                        -->
       <!-- ================================================================ -->
       <section id="sec-mental-model" class="blog-section">
-        <h2>1. The Mental Model: Rows vs. Columns (Array of Maps vs. Map of Arrays)</h2>
+        <h2>1. The Mental Model: Index Cards vs. Spreadsheet Columns</h2>
         <p>
-          Imagine you are grading 10,000 emails against a 40-question checklist. You can organize your gradebook in two completely equivalent ways:
+          Picture grading 10,000 emails with a 40-question checklist. You can store the grades in two ways:
         </p>
         <ul>
           <li>
-            <strong>Row-by-row (Array of Maps / AoS):</strong> You keep 10,000 separate index cards. Card&nbsp;#0 holds all 40 answers for Email&nbsp;#0; Card&nbsp;#1 holds all 40 answers for Email&nbsp;#1; and so on. In Python, that is a <code>list[dict]</code> with <code>10,000 &times; 40 = 400,000</code> dictionary entries.
+            <strong>Row-by-row (Array of Maps / AoS):</strong> You fill 10,000 paper index cards. Card&nbsp;#0 holds all 40 answers for Email&nbsp;#0. Card&nbsp;#1 holds all 40 answers for Email&nbsp;#1. In Python, that becomes a <code>list[dict]</code> with <code>10,000 &times; 40 = 400,000</code> entries.
           </li>
           <li>
-            <strong>Column-by-column (Map of Arrays / SoA):</strong> You keep 40 spreadsheet columns &mdash; one column per question &mdash; where each column is a single contiguous block of 10,000 numbers. In Python, that is a <code>dict[str, np.ndarray]</code> with just <strong>40 keys</strong> and zero per-document dictionaries.
+            <strong>Column-by-column (Map of Arrays / SoA):</strong> You fill 40 spreadsheet columns. Each column holds one question across all 10,000 emails in a flat block of memory. In Python, that is a <code>dict[str, np.ndarray]</code> with just <strong>40 keys</strong>.
           </li>
         </ul>
         <p>
-          Both layouts hold the exact same information. If you ever need Email&nbsp;#42&rsquo;s answers as a Python dictionary, you can still slice index <code>42</code> out of each column on demand (<code>res.for_sample(42)</code>). The difference is what your CPU and Python interpreter have to do while computing the answers.
+          Both layouts hold the exact same facts. Need Email&nbsp;#42 as a plain Python dict? Call <code>res.for_sample(42)</code> to slice row&nbsp;42 out of each column on demand.
         </p>
 
         <pre aria-label="ASCII diagram comparing Array of Maps (AoS) row-major layout against Map of Arrays (SoA) column-major layout"><code>AoS (Array of Maps): 10,000 rows x 40 dicts = 400,000 tiny Python dicts
@@ -166,13 +166,13 @@ SoA (Map of Arrays): 40 keys -&gt; contiguous float32 arrays of length N=10,000
             <img src="figures/aos_vs_soa_memory_flow.gif" alt="Animated side-by-side comparison of Array of Maps (AoS) hopping row-by-row across 10,000 documents and allocating N times Q Python dicts versus Map of Arrays (SoA) sweeping column-by-column in one packed OpenBLAS SGEMM with zero per-document dict allocation." width="900" height="480" fetchpriority="high" decoding="async">
           </button>
           <figcaption>
-            <strong>Array of Maps (AoS) vs. Map of Arrays (SoA):</strong> Evaluating one document at a time traps Python in <code>N &times; Q</code> dictionary allocations and tiny matrix-vector calls. Evaluating each sub-question across the full batch turns the entire schema into contiguous NumPy arrays fed by a single BLAS matrix multiply.
+            <strong>Array of Maps (AoS) vs. Map of Arrays (SoA):</strong> Row-by-row loops trap Python in <code>N &times; Q</code> dict allocations and tiny math calls. Columnar batches turn the schema into flat NumPy arrays fed by one BLAS matrix multiply.
             <span class="figure-hint">(Click animation to zoom)</span>
           </figcaption>
         </figure>
 
         <p>
-          Why does this matter so much in Python? Because Python dictionaries are hash tables with per-object headers, reference counts, and pointer chasing. Creating 400,000 of them inside a loop dominates your runtime before the CPU even finishes warming up its math units.
+          Python dicts are hash tables with headers, reference counts, and scattered pointers. Building 400,000 of them in a loop burns your budget before your CPU math units even wake up. Python still smiles and builds every single dict, the same way a barista smiles while spelling your name wrong on 400,000 cups.
         </p>
       </section>
 
@@ -180,9 +180,9 @@ SoA (Map of Arrays): 40 keys -&gt; contiguous float32 arrays of length N=10,000
       <!-- SECTION 2                                                        -->
       <!-- ================================================================ -->
       <section id="sec-speedup" class="blog-section">
-        <h2>2. Step-by-Step Speedup Breakdown (16&times; Faster, Layer by Layer)</h2>
+        <h2>2. Step-by-Step Speedup: Where the 16&times; Actually Comes From</h2>
         <p>
-          When people say &ldquo;columnar is faster,&rdquo; it is easy to lump four completely different optimizations together. To see where the <strong>16&times; speedup</strong> actually comes from, we benchmarked each step in isolation on <code>N = 10,000</code> cached 768-dimensional documents.
+          People love to shout &ldquo;columnar is faster!&rdquo; and walk off stage. In reality, four separate wins hide inside that <strong>16&times; speedup</strong>. We timed each layer alone on <code>N = 10,000</code> cached 768-dimensional documents.
         </p>
 
         <figure class="paper-figure" id="fig-2">
@@ -190,27 +190,27 @@ SoA (Map of Arrays): 40 keys -&gt; contiguous float32 arrays of length N=10,000
             <img src="figures/aos_vs_soa_speedup_waterfall.gif" alt="Animated horizontal bar waterfall showing throughput climbing from AoS per-observation loops to Batch-to-AoS, SoA per-question BLAS, CompiledSchema packed SGEMM, and pure-array SoA with return_str_labels=False, alongside Stage-2 CEL jumping from cel-python to columnar NumPy and C99." width="900" height="480" loading="lazy" decoding="async">
           </button>
           <figcaption>
-            <strong>Where the 16&times; batch speedup comes from (<code>N = 10,000</code>):</strong> Panel&nbsp;A breaks down Stage-2 schema scoring across four distinct layers; Panel&nbsp;B shows Stage-2 CEL policy evaluation jumping orders of magnitude when it stays on columnar arrays.
+            <strong>Where the 16&times; batch speedup comes from (<code>N = 10,000</code>):</strong> Panel&nbsp;A splits Stage-2a schema scoring into four layers. Panel&nbsp;B shows Stage-2b CEL rules jumping orders of magnitude on flat arrays.
             <span class="figure-hint">(Click animation to zoom)</span>
           </figcaption>
         </figure>
 
         <ol>
           <li>
-            <strong>Layer 1 &mdash; BLAS Matrix Multiply (<code>SoA-PerQ</code> vs. <code>AoS-Obs</code>):</strong>
-            Instead of running 10,000 tiny <code>1 &times; 768</code> vector-matrix products in a Python loop (<code>AoS-Obs</code>), <code>SoA-PerQ</code> evaluates one sub-question across all 10,000 documents at once (<code>X @ W_q.T + b_q</code>). OpenBLAS can now use wide AVX2/FMA SIMD registers and L2 cache blocking, jumping throughput by roughly <strong>100&times;</strong> over the naive Python per-observation loop (which runs at <code>~1.7k&nbsp;docs/s</code> on mixed <code>Q = 20</code>).
+            <strong>Layer 1 &mdash; One-Shot BLAS (<code>SoA-PerQ</code> vs. <code>AoS-Obs</code>).</strong>
+            <code>AoS-Obs</code> runs 10,000 tiny <code>1 &times; 768</code> products in Python (~<code>1.7k&nbsp;docs/s</code> on mixed <code>Q = 20</code>). <code>SoA-PerQ</code> runs one question across all 10,000 rows at once (<code>X @ W_q.T + b_q</code>). OpenBLAS unlocks wide AVX2/FMA SIMD registers and cache tiling, jumping roughly <strong>100&times;</strong>.
           </li>
           <li>
-            <strong>Layer 2 &mdash; Avoiding <code>N &times; Q</code> Python Dicts (<code>Batch&gt;AoS</code> vs. <code>SoA-PerQ</code>):</strong>
-            Suppose you already use a fast batch matrix multiply, <em>but</em> you immediately convert the output back into a Python list of per-document dictionaries (<code>[res.for_sample(i) for i in range(N)]</code>, called <code>Batch&gt;AoS</code>). On a mixed 20-question schema at <code>N = 10,000</code>, building those 10,000 nested dicts drags throughput down to <strong>21.8k&nbsp;docs/s</strong> (<code>458.5&nbsp;ms</code>), whereas keeping the output as a SoA map of arrays (<code>SoA-PerQ</code>) runs at <strong>167.1k&nbsp;docs/s</strong> (<code>59.9&nbsp;ms</code>) &mdash; already <strong>7.7&times; faster</strong> just by not materializing dicts!
+            <strong>Layer 2 &mdash; Skip <code>N &times; Q</code> Dicts (<code>Batch&gt;AoS</code> vs. <code>SoA-PerQ</code>).</strong>
+            Fast math stalls when you unpack 10,000 dicts via <code>[res.for_sample(i) for i in range(N)]</code>. On mixed <code>Q = 20</code>, <code>Batch&gt;AoS</code> crawls at <strong>21.8k&nbsp;docs/s</strong> (<code>458.5&nbsp;ms</code>). Keeping a flat SoA map (<code>SoA-PerQ</code>) hits <strong>167.1k&nbsp;docs/s</strong> (<code>59.9&nbsp;ms</code>) &mdash; <strong>7.7&times; faster</strong> just by leaving the cups in the cupboard.
           </li>
           <li>
-            <strong>Layer 3 &mdash; Packing All Questions into One GEMM (<code>CompiledSchema</code> <code>SoA-Pack</code>):</strong>
-            Why call BLAS 20 or 40 separate times when you can stack all question weights into one matrix <code>W</code> and run a <strong>single packed <code>SGEMM</code></strong>? <code>CompiledSchema.evaluate_embeddings(X)</code> does exactly that, slicing the resulting <code>[N, Q_total]</code> matrix into per-question views. On mixed <code>Q = 20</code>, that lifts throughput from <strong>167.1k</strong> to <strong>262.8k&nbsp;docs/s</strong> (<code>38.1&nbsp;ms</code>, <strong>12.1&times;</strong> vs. <code>Batch&gt;AoS</code>).
+            <strong>Layer 3 &mdash; Pack All Questions in One GEMM (<code>SoA-Pack</code>).</strong>
+            Why call BLAS 40 times when one call scores the schema? <code>CompiledSchema.evaluate_embeddings(X)</code> stacks all weights into one matrix <code>W</code> and runs one <code>SGEMM</code>. On mixed <code>Q = 20</code>, throughput rises from <strong>167.1k</strong> to <strong>262.8k&nbsp;docs/s</strong> (<code>38.1&nbsp;ms</code>, <strong>12.1&times;</strong> vs. <code>Batch&gt;AoS</code>).
           </li>
           <li>
-            <strong>Layer 4 &mdash; Skipping <code>list[str]</code> Choice-Label Allocation (<code>return_str_labels=False</code>):</strong>
-            Even with a packed GEMM, multiple-choice questions still have to pick a winning class label per document. By default, <code>CompiledSchema</code> builds a Python <code>list[str]</code> of <code>N</code> string labels for each choice question &mdash; which allocates <code>N &times; Q_choice</code> Python strings. Passing <code>return_str_labels=False</code> keeps the winning class as a compact <code>np.int32</code> index array instead, pushing throughput to <strong>345.4k&nbsp;docs/s</strong> (<code>29.0&nbsp;ms</code>, <strong>15.8&times;</strong> faster than <code>Batch&gt;AoS</code> on mixed <code>Q = 20</code>, <strong>15.8&times;</strong> on <code>Q = 40, K = 4</code>, and <strong>22.1&times;</strong> on <code>Q = 100, K = 4</code>), while <code>res.for_sample(i)</code> still resolves the exact string label lazily whenever you ask for a single row.
+            <strong>Layer 4 &mdash; Drop the <code>list[str]</code> Loop (<code>return_str_labels=False</code>).</strong>
+            One last Python loop hid inside multiple-choice questions. By default, <code>CompiledSchema</code> allocates a <code>list[str]</code> of <code>N</code> string labels per choice question. Pass <code>return_str_labels=False</code> to keep a compact <code>np.int32</code> index array instead. Throughput hits <strong>345.4k&nbsp;docs/s</strong> (<code>29.0&nbsp;ms</code>) &mdash; <strong>15.8&times; faster</strong> on mixed <code>Q = 20</code>. It also hits <strong>15.8&times;</strong> on <code>Q = 40, K = 4</code> and <strong>22.1&times;</strong> on <code>Q = 100, K = 4</code>. Call <code>res.for_sample(i)</code> anytime to get exact string labels on demand.
           </li>
         </ol>
       </section>
@@ -219,35 +219,35 @@ SoA (Map of Arrays): 40 keys -&gt; contiguous float32 arrays of length N=10,000
       <!-- SECTION 3                                                        -->
       <!-- ================================================================ -->
       <section id="sec-c99-detour" class="blog-section">
-        <h2>3. The Honest Systems Detour: Why C99 Tied 1.0&times; (And the Thread-Contention Trap We Caught)</h2>
+        <h2>3. The Honest Detour: Why C99 Tied 1.0&times; (And the Thread Fight We Caught)</h2>
         <p>
-          If SoA is 15.8&times; faster in Python/NumPy, shouldn&rsquo;t a hand-written C99/OpenMP SoA loop (<code>for q..Q: for i..N:</code>) also beat a C99 AoS loop (<code>for i..N: for q..Q:</code>) by a huge margin?
+          SoA beats AoS by 15.8&times; in Python. Surely a hand-written C99 SoA loop (<code>for q..Q: for i..N:</code>) crushes a C99 AoS loop (<code>for i..N: for q..Q:</code>), right?
         </p>
         <p>
-          We wrote both C99 kernels and measured them. Initially, our benchmark showed C99 SoA beating C99 AoS by <strong>1.8&times;</strong> &mdash; until we audited the measurement and caught a classic systems trap: <strong>thread-pool contention</strong>.
+          We wrote both C99 kernels and timed them. At first, C99 SoA beat C99 AoS by a magical <strong>1.8&times;</strong>. Then our skeptical reviewer checked the threads, and the magic trick fell apart on live TV.
         </p>
         <div class="example-box">
-          <p class="example-box-title">The OpenBLAS + libgomp Trap (and How Subprocess Isolation Fixed It)</p>
+          <p class="example-box-title">The OpenBLAS + libgomp Trap (Two Bands, One Stage)</p>
           <p>
-            When NumPy runs inside the same process as a C99 OpenMP shared library, OpenBLAS spawns its own worker threads and <code>libgomp</code> spawns a second set of worker threads. Both pools spin-wait on the same 4 CPU cores, creating artificial jitter that made OpenMP C99 look 1.8&times; slower or faster depending on which kernel ran first.
+            Run NumPy and an OpenMP C library in one process, and you get two thread pools. OpenBLAS spawns worker threads. <code>libgomp</code> spawns a second set of worker threads. Both pools spin-wait on the same four CPU cores like two bands booked on the same stage at the same time.
           </p>
           <p>
-            Once we isolated the C99 benchmarks into a clean <code>--c-only</code> subprocess with <code>OPENBLAS_NUM_THREADS=1</code> and <code>OMP_WAIT_POLICY=PASSIVE</code>, the artifact vanished completely.
+            We moved the C99 sweep into a clean <code>--c-only</code> subprocess with <code>OPENBLAS_NUM_THREADS=1</code> and <code>OMP_WAIT_POLICY=PASSIVE</code>. Once we gave each band its own room, the 1.8&times; illusion vanished completely.
           </p>
         </div>
         <p>
-          In the clean, isolated C99 runs, single-threaded AoS and SoA sit at <strong>0.97&times;&ndash;1.06&times; parity</strong> (<code>0.99&times;&ndash;1.03&times;</code> on <code>Q=40, K=4</code> in Table&nbsp;3 &mdash; effectively a <code>1.0&times;</code> tie). Why? Two physical hardware reasons:
+          In clean isolated runs, single-threaded C99 AoS and SoA tie at <strong>0.97&times;&ndash;1.06&times;</strong> (<code>0.99&times;&ndash;1.03&times;</code> on <code>Q=40, K=4</code> in Table&nbsp;3). Two hardware facts explain the tie:
         </p>
         <ul>
           <li>
-            <strong>45&nbsp;MiB L3 Cache Fit:</strong> At <code>N = 10,000, D = 768</code>, the entire embedding matrix is <code>29.3&nbsp;MiB (30.7&nbsp;MB)</code> &mdash; it fits comfortably inside our Xeon&rsquo;s 45&nbsp;MiB L3 cache, so neither layout suffers DRAM cache thrashing.
+            <strong>45&nbsp;MiB L3 Cache Fit:</strong> At <code>N = 10,000, D = 768</code>, the embedding matrix takes <code>29.3&nbsp;MiB (30.7&nbsp;MB)</code>. It fits inside our Xeon&rsquo;s 45&nbsp;MiB L3 cache, so neither layout hits DRAM thrashing.
           </li>
           <li>
-            <strong>Scalar IEEE Reduction vs. OpenBLAS AVX2/FMA:</strong> Our C99 reference kernels use strict scalar <code>float</code> accumulation (<code>for k..D</code>) for bit-exact reproducibility, whereas OpenBLAS <code>SGEMM</code> uses hand-tuned AVX2/FMA vector registers and cache tiling &mdash; which is why NumPy&rsquo;s packed <code>SoA-Pack</code> actually beats the scalar C99 loops at large batch sizes!
+            <strong>Scalar IEEE Math vs. OpenBLAS SIMD:</strong> Our C99 kernels use strict scalar <code>float</code> loops (<code>for k..D</code>) for bit-exact parity. OpenBLAS <code>SGEMM</code> uses hand-tuned AVX2/FMA vector blocks, so NumPy <code>SoA-Pack</code> beats scalar C99 at large batches.
           </li>
         </ul>
         <p>
-          <strong>Where C99 still wins:</strong> At <code>N = 1</code> (a single real-time API request), Python/NumPy dispatch overhead (~<code>124&ndash;212&nbsp;&mu;s</code> at <code>Q=5</code>) dominates the math, so C99 still beats Python by <strong>2&times;&ndash;4&times;</strong> (<code>~51&ndash;54&nbsp;&mu;s</code> vs. <code>124&ndash;212&nbsp;&mu;s</code>).
+          <strong>Where C99 still wins:</strong> At <code>N = 1</code>, Python dispatch overhead (~<code>124&ndash;212&nbsp;&mu;s</code> at <code>Q=5</code>) costs more than the math. C99 skips the interpreter and runs <strong>2&times;&ndash;4&times; faster</strong> (<code>~51&ndash;54&nbsp;&mu;s</code>).
         </p>
       </section>
 
@@ -257,17 +257,17 @@ SoA (Map of Arrays): 40 keys -&gt; contiguous float32 arrays of length N=10,000
       <section id="sec-cel" class="blog-section">
         <h2>4. Stage-2 CEL Decision Rules: Columnar All the Way Down</h2>
         <p>
-          Once Stage-2a produces a Map of Arrays (<code>scores_for_cel: dict[str, np.ndarray]</code>), Stage-2b evaluates your policy&rsquo;s Common Expression Language (CEL) rule &mdash; combining thresholds, boolean vetoes, and corroboration counts.
+          Stage-2a hands you a Map of Arrays (<code>scores_for_cel: dict[str, np.ndarray]</code>). Next, Stage-2b runs your Common Expression Language (CEL) rule with thresholds, vetoes, and score checks.
         </p>
         <p>
-          If you evaluate that CEL rule document-by-document using standard <code>cel-python</code> (the AoS path), it takes roughly <strong>2.3&ndash;2.8 milliseconds per document</strong> (~<code>362&ndash;426&nbsp;docs/s</code>). By keeping the scores in SoA arrays and evaluating the compiled expression column-by-column in NumPy (<code>ParameterizedCEL.eval_fast</code>) or C99 (<code>eval_c</code> / <code>eval_c_matrix</code>):
+          Run that rule row-by-row in stock <code>cel-python</code> (the AoS path), and you spend <strong>2.3&ndash;2.8 milliseconds per document</strong> (~<code>362&ndash;426&nbsp;docs/s</code>). At that pace, a million comments takes forty minutes and an existential crisis. Keep the scores in flat SoA arrays with <code>ParameterizedCEL.eval_fast</code> or C99 (<code>eval_c</code> / <code>eval_c_matrix</code>) instead:
         </p>
         <ul>
-          <li><strong>5-question policy (<code>N = 10,000</code>):</strong> SoA NumPy runs at <strong>135.8M&nbsp;docs/s</strong> (<code>0.074&nbsp;ms</code> for all 10,000 docs) &mdash; over <strong>300,000&times; faster</strong> than AoS <code>cel-python</code>.</li>
-          <li><strong>8-feature policy with vetoes over a 40-question schema (<code>N = 10,000</code>, <code>Q = 40</code>):</strong> SoA NumPy runs at <strong>85.4M&nbsp;docs/s</strong> (<code>0.117&nbsp;ms</code> for all 10,000 docs) &mdash; over <strong>235,000&times; faster</strong> than AoS <code>cel-python</code>.</li>
+          <li><strong>5-question policy (<code>N = 10,000</code>).</strong> SoA NumPy hits <strong>135.8M&nbsp;docs/s</strong> (<code>0.074&nbsp;ms</code> total) &mdash; over <strong>300,000&times; faster</strong> than AoS <code>cel-python</code>.</li>
+          <li><strong>8-feature policy with vetoes (<code>N = 10,000</code>, <code>Q = 40</code> schema).</strong> SoA NumPy hits <strong>85.4M&nbsp;docs/s</strong> (<code>0.117&nbsp;ms</code> total) &mdash; over <strong>235,000&times; faster</strong> than AoS <code>cel-python</code>.</li>
         </ul>
         <p>
-          Because there is zero dictionary packing between Stage-2a and Stage-2b, the arrays flow straight from OpenBLAS into the vectorized CEL kernel with zero copies.
+          Zero dicts sit between Stage-2a and Stage-2b. Flat arrays flow straight from OpenBLAS into the CEL kernel with zero copies.
         </p>
       </section>
 
@@ -277,7 +277,7 @@ SoA (Map of Arrays): 40 keys -&gt; contiguous float32 arrays of length N=10,000
       <section id="sec-quickstart" class="blog-section">
         <h2>5. Copy-Paste Quickstart &amp; When to Use Which</h2>
         <p>
-          You get the fast pure-array SoA path with one opt-in flag: <code>return_str_labels=False</code>. Existing code using <code>schema.evaluate_embeddings(X)</code> continues to work identically, and <code>res.for_sample(i)</code> resolves integer indices back to string class names automatically if you ever inspect a single item.
+          Turn on pure-array SoA with one opt-in flag: <code>return_str_labels=False</code>. Existing code using <code>schema.evaluate_embeddings(X)</code> keeps working with zero changes. Need one flagged row as a readable dict? Call <code>res.for_sample(i)</code> to resolve integer indices back into exact strings.
         </p>
 
         <div class="example-box">
@@ -298,18 +298,18 @@ print(res.for_sample(flagged_idx))  # Resolves int32 choice indices -&gt; exact 
         </div>
 
         <div class="decision-guide" role="region" aria-label="When to use SoA pure-array vs AoS or C99">
-          <p class="decision-guide-title">Quick Decision Guide: Which Layout Should You Use?</p>
+          <p class="decision-guide-title">Quick Decision Guide: Pick Your Layout</p>
           <div class="decision-row decision-row-highlight">
             <div class="decision-when">Batch / Offline / ML Pipeline (<code>N &ge; 16</code>)</div>
-            <div>Use <strong>SoA pure-array</strong>: <code>schema.evaluate_embeddings(X, return_str_labels=False)</code> + <code>cel.eval_fast(...)</code>. Up to <strong>15.8&times;&ndash;22.1&times;</strong> faster than materializing AoS dicts.</div>
+            <div>Use <strong>SoA pure-array</strong>: <code>schema.evaluate_embeddings(X, return_str_labels=False)</code> + <code>cel.eval_fast(...)</code>. Runs <strong>15.8&times;&ndash;22.1&times; faster</strong> than building AoS dicts.</div>
           </div>
           <div class="decision-row">
             <div class="decision-when">Interactive Notebook / Legacy Consumer</div>
-            <div>Use default <code>schema.evaluate_embeddings(X)</code> and call <code>res.for_sample(i)</code> on demand. Identical math and <code>list[str]</code> labels.</div>
+            <div>Use default <code>schema.evaluate_embeddings(X)</code> and call <code>res.for_sample(i)</code> when needed. Same math, same <code>list[str]</code> labels, zero migration drama.</div>
           </div>
           <div class="decision-row">
             <div class="decision-when">Single-Request Low-Latency API (<code>N = 1</code>)</div>
-            <div>Use <strong>C99</strong> (<code>eval_c</code> / native C kernel) or default <code>for_sample(0)</code>. C99 avoids Python/NumPy dispatch overhead (<code>~51&ndash;54&nbsp;&mu;s</code> vs. <code>124&ndash;212&nbsp;&mu;s</code>).</div>
+            <div>Use <strong>C99</strong> (<code>eval_c</code> / native C kernel) or default <code>for_sample(0)</code>. C99 skips Python dispatch overhead (<code>~51&ndash;54&nbsp;&mu;s</code> vs. <code>124&ndash;212&nbsp;&mu;s</code>).</div>
           </div>
         </div>
       </section>
@@ -320,7 +320,7 @@ print(res.for_sample(flagged_idx))  # Resolves int32 choice indices -&gt; exact 
       <section id="sec-benchmarks" class="blog-section">
         <h2>6. Complete Verified Benchmark Tables &amp; Reproducibility</h2>
         <p>
-          Every number below is measured on <code>x86_64</code> (4&nbsp;vCPUs, Python&nbsp;3.12.16) and recorded in <code>results/benchmark_aos_vs_soa.json</code>. All variants are verified for exact numerical and label parity via <strong>Hypothesis property-based testing</strong> in <code>gemma_decision/tests/test_aos_vs_soa_pbt.py</code>.
+          We ran every number below on <code>x86_64</code> (4&nbsp;vCPUs, Python&nbsp;3.12.16) and saved the raw JSON in <code>results/benchmark_aos_vs_soa.json</code>. <strong>Hypothesis property-based tests</strong> in <code>gemma_decision/tests/test_aos_vs_soa_pbt.py</code> verify exact numerical and label parity across all variants.
         </p>
 
         <!-- TABLE 1: Homogeneous Schema Sweep -->
