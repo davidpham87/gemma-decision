@@ -329,22 +329,30 @@ def run_decision_tree_apo_sweep(
     }
 
 
+def _err_rec(
+    it: dict[str, Any], yt: int, pa: int, pb: int, sc: float
+) -> dict[str, Any]:
+    return {
+        "id": it["id"], "text": it.get("text", ""), "y_true": yt,
+        "pred_a": pa, "pred_b": pb, "score_b": round(sc, 4),
+    }
+
+
 def collect_error_examples(
-    items_te: list[dict[str, Any]],
-    y_te: np.ndarray,
-    pred_txt: np.ndarray,
-    pred_mm: np.ndarray,
-    scores_mm: np.ndarray,
-    max_n: int = 5,
+    items_te: list[dict[str, Any]], y_te: np.ndarray,
+    pred_a: np.ndarray, pred_b: np.ndarray, scores_b: np.ndarray,
+    win_key: str = "txt_fail_mm_win", lose_key: str = "mm_fail_txt_win",
+    max_n: int = 6,
 ) -> dict[str, list[dict[str, Any]]]:
-    """Collect real test examples where Text-Only failed and MM won (or both missed)."""
-    wins, both_miss = [], []
+    """Collect test examples for A-fail/B-win, B-fail/A-win, and both-fail."""
+    wins, losses, both_miss = [], [], []
     for i, it in enumerate(items_te):
-        yt, pt, pm = int(y_te[i]), int(pred_txt[i]), int(pred_mm[i])
-        rec = {"id": it["id"], "text": it.get("text", ""), "y_true": yt,
-               "pred_txt": pt, "pred_mm": pm, "score_mm": round(float(scores_mm[i]), 4)}
-        if pt != yt and pm == yt and len(wins) < max_n:
+        yt, pa, pb = int(y_te[i]), int(pred_a[i]), int(pred_b[i])
+        rec = _err_rec(it, yt, pa, pb, float(scores_b[i]))
+        if pa != yt and pb == yt and len(wins) < max_n:
             wins.append(rec)
-        elif pt != yt and pm != yt and len(both_miss) < max_n:
+        elif pa == yt and pb != yt and len(losses) < max_n:
+            losses.append(rec)
+        elif pa != yt and pb != yt and len(both_miss) < max_n:
             both_miss.append(rec)
-    return {"txt_fail_mm_win": wins, "both_fail": both_miss}
+    return {win_key: wins, lose_key: losses, "both_fail": both_miss}

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import sys
+import tempfile
 import time
 from pathlib import Path
 from typing import Any
@@ -31,6 +32,8 @@ from gemma_decision import (
     normalize_l2,
 )
 from scripts._mm_image_helps_text import (
+    fit_full_pure_text_heads,
+    predict_head,
     run_cauldron_fusion_comparison,
     run_images_help_text_curve,
 )
@@ -56,6 +59,11 @@ MODEL_NAME = "embeddinggemma-2-text-vision-440m.litertlm"
 def _resolve_model() -> Path:
     local_m = BASE_DIR / "models" / MODEL_NAME
     return local_m if local_m.exists() else SHARED_ROOT / "models" / MODEL_NAME
+
+
+def _resolve_data(sub: str) -> Path:
+    local_d = BASE_DIR / "data" / sub
+    return local_d if local_d.exists() else SHARED_ROOT / "data" / sub
 
 
 def _load_splits(data_dir: Path) -> dict[str, list[dict[str, Any]]]:
@@ -224,37 +232,148 @@ def _pair_stat(y_te: np.ndarray, p_a: np.ndarray, p_b: np.ndarray) -> dict[str, 
 
 
 def _stat_comparisons(
-    y_te: np.ndarray, cel_models: dict[str, Any], mono: dict[str, Any], items_te: list[dict[str, Any]]
+    y_te: np.ndarray, cel_models: dict[str, Any], mono: dict[str, Any]
 ) -> dict[str, Any]:
-    p_hyb = cel_models["mm_tree_hybrid"]["test_preds_max_f1"]
     p_txt = cel_models["text_only"]["test_preds_max_f1"]
     p_img = cel_models["image_only"]["test_preds_max_f1"]
+    p_jnt = cel_models["joint_mm"]["test_preds_max_f1"]
+    p_lf = cel_models["late_fusion_linear"]["test_preds_max_f1"]
+    p_hyb = cel_models["mm_tree_hybrid"]["test_preds_max_f1"]
+    p_mono = mono["test_preds_max_f1"]
     return {
+        "joint_mm_vs_text_only": _pair_stat(y_te, p_txt, p_jnt),
+        "joint_mm_vs_image_only": _pair_stat(y_te, p_img, p_jnt),
+        "joint_mm_vs_mono_zs": _pair_stat(y_te, p_mono, p_jnt),
+        "late_fusion_vs_text_only": _pair_stat(y_te, p_txt, p_lf),
         "hybrid_vs_text_only": _pair_stat(y_te, p_txt, p_hyb),
+        "hybrid_vs_mono_zs": _pair_stat(y_te, p_mono, p_hyb),
         "hybrid_vs_image_only": _pair_stat(y_te, p_img, p_hyb),
-        "hybrid_vs_mono_zs": _pair_stat(y_te, mono["test_preds_max_f1"], p_hyb),
-        "error_analysis": collect_error_examples(
-            items_te, y_te, p_txt, p_hyb, cel_models["mm_tree_hybrid"]["test_scores"],
+    }
+
+
+def _error_analyses(
+    items_te: list[dict[str, Any]], y_te: np.ndarray, cel_models: dict[str, Any]
+) -> dict[str, Any]:
+    p_txt = cel_models["text_only"]["test_preds_max_f1"]
+    p_jnt = cel_models["joint_mm"]["test_preds_max_f1"]
+    p_hyb = cel_models["mm_tree_hybrid"]["test_preds_max_f1"]
+    return {
+        "joint_mm_vs_text_only": collect_error_examples(
+            items_te, y_te, p_txt, p_jnt, cel_models["joint_mm"]["test_scores"],
+            win_key="txt_fail_joint_win", lose_key="joint_fail_txt_win", max_n=6,
         ),
+        "hybrid_vs_text_only": collect_error_examples(
+            items_te, y_te, p_txt, p_hyb, cel_models["mm_tree_hybrid"]["test_scores"],
+            win_key="txt_fail_hybrid_win", lose_key="hybrid_fail_txt_win", max_n=6,
+        ),
+    }
+
+
+def _avg_call_ms(fn: Any, items: list[Any]) -> float:
+    t0 = time.perf_counter()
+    for x in items:
+        fn(x)
+    return (time.perf_counter() - t0) * 1000.0 / max(len(items), 1)
+
+
+def _measure_cold_latency_5item(
+    emb: GemmaEmbedder | None, items: list[dict[str, Any]]
+) -> dict[str, float]:
+    if emb is None:
+        return {"n_items": 0, "txt_ms": 0.0, "img_ms": 0.0, "joint_mm_ms": 0.0, "sum3_ms": 0.0}
+    sample = items[:5]
+    pairs = [(it["text"], Path(it["image_path"]).read_bytes()) for it in sample]
+    txt_ms = _avg_call_ms(lambda p: emb.embed_text(p[0], mode="cls"), pairs)
+    img_ms = _avg_call_ms(lambda p: emb.embed_image(p[1], mode="cls"), pairs)
+    jnt_ms = _avg_call_ms(lambda p: emb.embed_image(p[1], prompt_text=p[0], mode="cls"), pairs)
+    return {
+        "n_items": len(sample), "txt_ms": round(txt_ms, 2),
+        "img_ms": round(img_ms, 2), "joint_mm_ms": round(jnt_ms, 2),
+        "sum3_ms": round(txt_ms + img_ms + jnt_ms, 2),
+    }
+
+
+def _build_cold_latency_summary(
+    lat: dict[str, float], n_total: int, r768: dict[str, Any], r256: dict[str, Any]
+) -> dict[str, Any]:
+    n_iters = int(r768["sweep"]["n_configs"])
+    sw768, sw256 = float(r768["sweep"]["total_sweep_ms"]), float(r256["sweep"]["total_sweep_ms"])
+    ms_3mode, ms_jnt = n_iters * n_total * lat["sum3_ms"], n_iters * n_total * lat["joint_mm_ms"]
+    return {
+        **lat, "n_total_items": n_total, "n_sweep_iters": n_iters,
+        "proj_1pass_3mode_min": round(n_total * lat["sum3_ms"] / 60000.0, 3),
+        "proj_132iter_3mode_hours": round(ms_3mode / 3600000.0, 3),
+        "proj_132iter_joint_hours": round(ms_jnt / 3600000.0, 3),
+        "fp32_768d_sweep_ms": round(sw768, 2), "int8_256d_sweep_ms": round(sw256, 2),
+        "fp32_768d_speedup_vs_3mode": round(ms_3mode / max(sw768, 1e-6), 1),
+        "int8_256d_speedup_vs_3mode": round(ms_3mode / max(sw256, 1e-6), 1),
+        "fp32_768d_speedup_vs_joint": round(ms_jnt / max(sw768, 1e-6), 1),
+        "int8_256d_speedup_vs_joint": round(ms_jnt / max(sw256, 1e-6), 1),
+    }
+
+
+def _populate_temp_db(
+    cache: SqliteAssetCache, splits: dict[str, list[dict[str, Any]]], mats768: dict[str, Any]
+) -> int:
+    count = 0
+    for sp in ("train", "val", "test"):
+        for i, it in enumerate(splits[sp]):
+            cache.register(id=it.get("text_asset_id", f"{it['id']}::txt"), embedding=mats768[sp]["Xt"][i])
+            cache.register(id=it.get("image_asset_id", f"{it['id']}::img"), embedding=mats768[sp]["Xi"][i])
+            cache.register(id=it.get("mm_asset_id", f"{it['id']}::mm"), embedding=mats768[sp]["Xm"][i])
+            count += 3
+    return count
+
+
+def _measure_db_size_comparison(
+    splits: dict[str, list[dict[str, Any]]], mats768: dict[str, Any]
+) -> dict[str, Any]:
+    with tempfile.TemporaryDirectory() as td:
+        p256, p768 = Path(td) / "mmsd2_256_int8.sqlite", Path(td) / "mmsd2_768_fp32.sqlite"
+        with SqliteAssetCache(p256) as c256:
+            n_emb = _populate_temp_db(c256, splits, mats768)
+        with SqliteAssetCache(p768, embedding_dim=768, embedding_dtype="float32", store_256_int8=False) as c768:
+            _populate_temp_db(c768, splits, mats768)
+        kb256 = round(p256.stat().st_size / 1024.0, 2)
+        kb768 = round(p768.stat().st_size / 1024.0, 2)
+    return {
+        "n_embeddings": n_emb, "int8_256d_kb": kb256, "fp32_768d_only_kb": kb768,
+        "compression_ratio": round(kb768 / max(kb256, 1e-6), 2),
+    }
+
+
+def _pack_exp1_dim(
+    r_dim: dict[str, Any], items_te: list[dict[str, Any]]
+) -> dict[str, Any]:
+    mono_clean = {k: v for k, v in r_dim["mono"].items() if k != "test_preds_max_f1"}
+    y_te = r_dim["mats"]["test"]["y"]
+    return {
+        "sweep": r_dim["sweep"],
+        "cel_models": _strip_preds(r_dim["cel_models"]),
+        "mono_zs_baseline": mono_clean,
+        "slab": r_dim["slab"],
+        "stats": _stat_comparisons(y_te, r_dim["cel_models"], r_dim["mono"]),
+        "error_analysis": _error_analyses(items_te, y_te, r_dim["cel_models"]),
     }
 
 
 def run_experiment_1(emb: GemmaEmbedder | None) -> dict[str, Any]:
     """Run Experiment 1: MMSD2.0 Hard Multimodal Trees + 768d vs 256d."""
-    data_dir = SHARED_ROOT / "data" / "mmsd2_300"
+    data_dir = _resolve_data("mmsd2_300")
     splits, db_path = _load_splits(data_dir), data_dir / "mmsd2_cache.sqlite"
     with SqliteAssetCache(db_path=db_path, embedding_dim=768, embedding_dtype="float32", store_256_int8=True) as cache:
         sc_txt, sc_img, sc_mono = _compile_mmsd2_schemas(emb, cache)
         r768 = _run_exp1_for_dim(cache, splits, sc_txt, sc_img, sc_mono, 768, False)
         r256 = _run_exp1_for_dim(cache, splits, sc_txt, sc_img, sc_mono, 256, True)
         db_kb = round(db_path.stat().st_size / 1024.0, 2)
-    m768 = {k: v for k, v in r768["mono"].items() if k != "test_preds_max_f1"}
-    m256 = {k: v for k, v in r256["mono"].items() if k != "test_preds_max_f1"}
+    n_total = sum(len(splits[sp]) for sp in ("train", "val", "test"))
+    lat = _measure_cold_latency_5item(emb, splits["test"])
     return {
         "dataset": "MMSD2.0_300", "sqlite_db_kb": db_kb,
-        "fp32_768d": {"sweep": r768["sweep"], "cel_models": _strip_preds(r768["cel_models"]), "mono_zs_baseline": m768,
-                      "slab": r768["slab"], "stats": _stat_comparisons(r768["mats"]["test"]["y"], r768["cel_models"], r768["mono"], splits["test"])},
-        "int8_256d": {"sweep": r256["sweep"], "cel_models": _strip_preds(r256["cel_models"]), "mono_zs_baseline": m256, "slab": r256["slab"]},
+        "cold_latency_5item": _build_cold_latency_summary(lat, n_total, r768, r256),
+        "db_size_comparison": _measure_db_size_comparison(splits, r768["mats"]),
+        "fp32_768d": _pack_exp1_dim(r768, splits["test"]),
+        "int8_256d": _pack_exp1_dim(r256, splits["test"]),
     }
 
 
@@ -267,10 +386,31 @@ def load_cls_idx(splits: dict[str, list[dict[str, Any]]], classes: tuple[str, ..
     }
 
 
+def _aug_stats_for_dim(mats: dict[str, Any]) -> dict[str, Any]:
+    classes = ("non_sarcastic", "sarcastic")
+    tr, va, te = mats["train"], mats["val"], mats["test"]
+    heads = fit_full_pure_text_heads(
+        tr["Xt"], tr["Xi"], tr["y"], va["Xt"], va["Xi"], va["y"],
+        classes, X_mm_tr=tr["Xm"], X_mm_val=va["Xm"],
+    )
+    p_txt = predict_head(heads["text_only"], te["Xt"])[0]
+    targets = ("naive_text_plus_images", "centered_text_plus_images", "lupi_distilled_text_student")
+    return {f"{m}_vs_text_only": _pair_stat(te["y"], p_txt, predict_head(heads[m], te["Xt"])[0]) for m in targets}
+
+
+def _run_mmsd2_b2(mats: dict[str, Any]) -> dict[str, Any]:
+    tr, va, te = mats["train"], mats["val"], mats["test"]
+    return run_images_help_text_curve(
+        tr["Xt"], tr["Xi"], tr["y"], va["Xt"], va["Xi"], va["y"],
+        te["Xt"], te["y"], ("non_sarcastic", "sarcastic"),
+        (0, 4, 8, 16, 40, 80), X_mm_tr=tr["Xm"], X_mm_val=va["Xm"],
+    )
+
+
 def run_experiment_2() -> dict[str, Any]:
     """Run Experiment 2: Regime B1 (the_cauldron) & Regime B2 (MMSD2.0)."""
-    caul_dir = SHARED_ROOT / "data" / "cauldron_120"
-    caul_splits = _load_splits(caul_dir)
+    caul_dir, mmsd_dir = _resolve_data("cauldron_120"), _resolve_data("mmsd2_300")
+    caul_splits, m_splits = _load_splits(caul_dir), _load_splits(mmsd_dir)
     with SqliteAssetCache(db_path=caul_dir / "cauldron_cache.sqlite", embedding_dim=768, embedding_dtype="float32", store_256_int8=True) as cc:
         c_768 = {sp: _fetch_split_emb(cc, caul_splits[sp], 768, False) for sp in caul_splits}
         c_256 = {sp: _fetch_split_emb(cc, caul_splits[sp], 256, True) for sp in caul_splits}
@@ -279,12 +419,14 @@ def run_experiment_2() -> dict[str, Any]:
     b1_256 = run_images_help_text_curve(c_256["train"][0], c_256["train"][1], yc["train"], c_256["val"][0], c_256["val"][1], yc["val"], c_256["test"][0], yc["test"], CAULDRON_CLASSES, (0, 1, 2, 4, 8, 16))
     fus_768 = run_cauldron_fusion_comparison(c_768["train"][0], c_768["train"][1], yc["train"], c_768["val"][0], c_768["val"][1], yc["val"], c_768["test"][0], c_768["test"][1], yc["test"], CAULDRON_CLASSES)
     fus_256 = run_cauldron_fusion_comparison(c_256["train"][0], c_256["train"][1], yc["train"], c_256["val"][0], c_256["val"][1], yc["val"], c_256["test"][0], c_256["test"][1], yc["test"], CAULDRON_CLASSES)
-    mmsd_dir = SHARED_ROOT / "data" / "mmsd2_300"
-    m_splits = _load_splits(mmsd_dir)
     with SqliteAssetCache(db_path=mmsd_dir / "mmsd2_cache.sqlite", embedding_dim=768, embedding_dtype="float32", store_256_int8=True) as mc:
-        m_768 = _load_mmsd2_mats(mc, m_splits, 768, False)
-    b2 = run_images_help_text_curve(m_768["train"]["Xt"], m_768["train"]["Xi"], m_768["train"]["y"], m_768["val"]["Xt"], m_768["val"]["Xi"], m_768["val"]["y"], m_768["test"]["Xt"], m_768["test"]["y"], ("non_sarcastic", "sarcastic"), (0, 4, 8, 16, 40, 80), X_mm_tr=m_768["train"]["Xm"], X_mm_val=m_768["val"]["Xm"])
-    return {"regime_b1_cauldron_768d": b1_768, "regime_b1_cauldron_256d": b1_256, "cauldron_fusion_768d": fus_768, "cauldron_fusion_256d": fus_256, "regime_b2_mmsd2_768d": b2}
+        m_768, m_256 = _load_mmsd2_mats(mc, m_splits, 768, False), _load_mmsd2_mats(mc, m_splits, 256, True)
+    return {
+        "regime_b1_cauldron_768d": b1_768, "regime_b1_cauldron_256d": b1_256,
+        "cauldron_fusion_768d": fus_768, "cauldron_fusion_256d": fus_256,
+        "regime_b2_mmsd2_768d": _run_mmsd2_b2(m_768), "regime_b2_mmsd2_256d": _run_mmsd2_b2(m_256),
+        "pure_text_vs_image_aug_stats": {"fp32_768d": _aug_stats_for_dim(m_768), "int8_256d": _aug_stats_for_dim(m_256)},
+    }
 
 
 def main() -> None:
@@ -292,7 +434,7 @@ def main() -> None:
     with GemmaEmbedder(model_p, l2_normalize=True, vision_tokens_per_image=70) as emb:
         exp1 = run_experiment_1(emb)
     exp2 = run_experiment_2()
-    res_dir = SHARED_ROOT / "results"
+    res_dir = BASE_DIR / "results"
     res_dir.mkdir(parents=True, exist_ok=True)
     p1 = res_dir / "benchmark_hard_multimodal_trees.json"
     p2 = res_dir / "benchmark_images_help_text.json"

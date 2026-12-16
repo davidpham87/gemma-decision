@@ -213,17 +213,16 @@ def _eval_zero_text_k0(
     }
 
 
-def _eval_one_seed(
+def _fit_seed_heads(
     X_txt_tr: np.ndarray, X_img_tr: np.ndarray, y_tr: np.ndarray,
     X_txt_val: np.ndarray, X_img_val: np.ndarray, y_val: np.ndarray,
-    X_txt_te: np.ndarray, y_te: np.ndarray, classes: tuple[str, ...],
-    k_pc: int, seed: int,
+    classes: tuple[str, ...], k_pc: int, seed: int,
     X_mm_tr: np.ndarray | None = None, X_mm_val: np.ndarray | None = None,
-) -> dict[str, dict[str, float]]:
-    k, sub = len(classes), stratified_subsample(y_tr, k_pc, seed)
+) -> dict[str, FittedLinearHead]:
+    sub = stratified_subsample(y_tr, k_pc, seed)
     X_img_al = align_image_to_text(X_img_tr, np.mean(X_img_tr, axis=0), np.mean(X_txt_tr, axis=0))
     xm_sub = None if X_mm_tr is None else X_mm_tr[sub]
-    heads = {
+    return {
         "text_only": _tune_reg(X_txt_tr[sub], y_tr[sub], X_txt_val, y_val, classes),
         "image_only_to_text_raw": _tune_reg(X_img_tr, y_tr, X_txt_val, y_val, classes),
         "image_only_to_text_centered": _tune_reg(X_img_al, y_tr, X_txt_val, y_val, classes),
@@ -231,7 +230,35 @@ def _eval_one_seed(
         "centered_text_plus_images": _fit_pooled_text_img(X_txt_tr[sub], y_tr[sub], X_img_al, y_tr, X_txt_val, y_val, classes),
         "lupi_distilled_text_student": fit_lupi_student(X_txt_tr[sub], X_img_tr[sub], y_tr[sub], X_txt_val, X_img_val, y_val, classes, xm_sub, X_mm_val),
     }
+
+
+def _eval_one_seed(
+    X_txt_tr: np.ndarray, X_img_tr: np.ndarray, y_tr: np.ndarray,
+    X_txt_val: np.ndarray, X_img_val: np.ndarray, y_val: np.ndarray,
+    X_txt_te: np.ndarray, y_te: np.ndarray, classes: tuple[str, ...],
+    k_pc: int, seed: int,
+    X_mm_tr: np.ndarray | None = None, X_mm_val: np.ndarray | None = None,
+) -> dict[str, dict[str, float]]:
+    k = len(classes)
+    heads = _fit_seed_heads(
+        X_txt_tr, X_img_tr, y_tr, X_txt_val, X_img_val, y_val,
+        classes, k_pc, seed, X_mm_tr, X_mm_val,
+    )
     return {m: eval_multiclass(y_te, predict_head(hd, X_txt_te)[0], k) for m, hd in heads.items()}
+
+
+def fit_full_pure_text_heads(
+    X_txt_tr: np.ndarray, X_img_tr: np.ndarray, y_tr: np.ndarray,
+    X_txt_val: np.ndarray, X_img_val: np.ndarray, y_val: np.ndarray,
+    classes: tuple[str, ...],
+    X_mm_tr: np.ndarray | None = None, X_mm_val: np.ndarray | None = None,
+) -> dict[str, FittedLinearHead]:
+    """Fit all Regime B heads at full training size (k = min class count)."""
+    max_pc = int(np.bincount(y_tr, minlength=len(classes)).min())
+    return _fit_seed_heads(
+        X_txt_tr, X_img_tr, y_tr, X_txt_val, X_img_val, y_val,
+        classes, max_pc, 42, X_mm_tr, X_mm_val,
+    )
 
 
 def _avg_seed_results(runs: list[dict[str, dict[str, float]]]) -> dict[str, dict[str, float]]:

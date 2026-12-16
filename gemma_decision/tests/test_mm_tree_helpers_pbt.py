@@ -17,19 +17,25 @@ from gemma_decision import SqliteAssetCache, normalize_l2
 from scripts._mm_image_helps_text import (
     align_image_to_text,
     compute_modality_gap,
+    fit_full_pure_text_heads,
     fit_lupi_student,
     predict_head,
     run_images_help_text_curve,
 )
 from scripts._mm_schema_defs import build_incongruity_features
 from scripts._mm_tree_eval import (
+    collect_error_examples,
     compute_oof_features,
     mcnemar_exact_p,
     paired_bootstrap_ci,
     run_decision_tree_apo_sweep,
     train_xgb_to_c99_cel,
 )
-from scripts.benchmark_hard_multimodal_trees import _fetch_split_emb, load_cls_idx
+from scripts.benchmark_hard_multimodal_trees import (
+    _fetch_split_emb,
+    _measure_db_size_comparison,
+    load_cls_idx,
+)
 
 
 def _synth_norm_vecs(n: int, d: int, seed: int) -> np.ndarray:
@@ -169,3 +175,29 @@ def test_sqlite_768_256_colon_contract(tmp_path: Path) -> None:
         Xt_q, Xi_q, Xm_q = _fetch_split_emb(c, items, 256, True)
     assert Xt.shape == (2, 768) and Xi.shape == (2, 768) and Xm.shape == (2, 768)
     assert Xt_q.shape == (2, 256) and Xi_q.shape == (2, 256) and Xm_q.shape == (2, 256)
+
+
+def test_error_analysis_and_full_heads() -> None:
+    """collect_error_examples separates wins/losses/both_fail; full heads fit."""
+    items = [{"id": f"i{k}", "text": f"t{k}"} for k in range(4)]
+    err = collect_error_examples(
+        items, np.array([1, 1, 0, 1]), np.array([0, 1, 1, 0]), np.array([1, 0, 1, 0]),
+        np.array([0.8, 0.2, 0.7, 0.1]), win_key="txt_fail_joint_win", lose_key="joint_fail_txt_win",
+    )
+    assert [r["id"] for r in err["txt_fail_joint_win"]] == ["i0"]
+    assert [r["id"] for r in err["joint_fail_txt_win"]] == ["i1"]
+    assert [r["id"] for r in err["both_fail"]] == ["i2", "i3"]
+    Xt, Xi, Xm = _synth_norm_vecs(12, 8, 1), _synth_norm_vecs(12, 8, 2), _synth_norm_vecs(12, 8, 3)
+    y = np.array([0, 1] * 6, dtype=np.int64)
+    heads = fit_full_pure_text_heads(Xt, Xi, y, Xt[:4], Xi[:4], y[:4], ("c0", "c1"), Xm, Xm[:4])
+    assert {"text_only", "naive_text_plus_images", "centered_text_plus_images", "lupi_distilled_text_student"} <= set(heads)
+
+
+def test_db_size_comparison_contract() -> None:
+    """_measure_db_size_comparison reports smaller int8_256d than fp32_768d."""
+    splits = {sp: [{"id": f"{sp}_{i}"} for i in range(4)] for sp in ("train", "val", "test")}
+    mats = {sp: {"Xt": _synth_norm_vecs(4, 768, 1), "Xi": _synth_norm_vecs(4, 768, 2), "Xm": _synth_norm_vecs(4, 768, 3)} for sp in splits}
+    res = _measure_db_size_comparison(splits, mats)
+    assert res["n_embeddings"] == 36
+    assert res["int8_256d_kb"] > 0 and res["fp32_768d_only_kb"] > res["int8_256d_kb"]
+    assert res["compression_ratio"] > 1.0
