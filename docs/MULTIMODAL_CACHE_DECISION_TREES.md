@@ -1,21 +1,21 @@
-# Multimodal Caching, Decision Trees, and Why Cached Images Help Pure-Text Classifiers
+# Multimodal Caching, Decision Trees, and Why Cached Images Help Text Classifiers
 
-**Embed text, images, and joint text+image pairs once into `SqliteAssetCache` (default `256d int8`), sweep 132 XGBoost-to-CEL architectures in `1.85 seconds` (`116,358x` faster than naive uncached re-embedding; `2.0x` faster than cached `768d fp32`), and serve bit-exact C99 decision rules at up to `222.0M docs/s` — plus an honest look at when cached training images help a *pure-text* classifier with zero images at test time.**
+**Cache each text, image, and joint pair once in `SqliteAssetCache` (default `256d int8`). Sweep 132 XGBoost-to-CEL trees in `1.85 seconds` — `116,358x` faster than uncached re-embedding and `2.0x` faster than cached `768d fp32`. Serve bit-exact C99 rules at up to `222.0M docs/s`, and learn when cached images even help a pure-text classifier.**
 
-> **TL;DR Highlights (Verified on `428` Real Multimodal Items: `300` `MMSD2.0` Tweets + `128` `the_cauldron` Conversations)**
-> * **Monolithic Zero-Shot Collapses on Hard Multimodal Sarcasm:** Asking a single zero-shot prompt (`mono_zs`) on `MMSD2.0` (`N_test = 70`) scores `51.43%` accuracy (`1.000` recall, `0.507` precision) at Max-F1 and collapses to **`0.0556` F1 (`2.86%` recall)** at High-Precision. A depth-1 `joint_mm` stump compiled to C99 CEL reaches **`80.00%` Acc / `0.7941` F1** in `768d fp32` (`p = 0.00119` vs. `mono_zs`; `+10.0 pp` Acc over `text_only`, `p = 0.248`; `-1.1 pp` val-to-test F1 gap; HP test `P = 0.818` vs. `0.900` for `late_fusion` and `1.000` for `mm_tree_hybrid`) and **`75.71%` Acc / `0.7792` F1** in `256d int8` (**`+21.42 pp` Acc over `text_only`**, nominal exact McNemar `p = 0.00813`, Bonferroni `0.114` across 14 tests; Holm-Bonferroni retains `joint_mm` vs. `mono_zs` `p < 0.005` in both dims).
-> * **`116,358x` Faster vs. Uncached Re-Embedding & `6.8x` Smaller SQLite Cache:** Re-embedding `300` items across `3` modalities on every one of `132` XGBoost iterations takes **`59.65 hours`** (`28.29 hours` joint-only). From `SqliteAssetCache`, the entire `132`-config sweep runs in **`3.76 s`** (`768d fp32`) and **`1.85 s`** (`256d int8` default — **`2.0x` faster** than `768d` cache, **`116,358x`** vs. uncached re-embedding), shrinking a standalone `900`-embedding SQLite DB from `3,808.0 KB` to **`560.0 KB`** (**`6.8x`**; the dual-column benchmark DB storing both + 30 option vectors + slabs is `4.47 MB`).
-> * **Bit-Exact C99 Serving Faster Than XGBoost C++:** Every transpiled model passes `0`-diff parity vs. `cel-python` and `xgboost.Booster`, running `10,000` docs in **`0.0450 ms` (`222.0M docs/s`)** for `joint_mm (256d)` and **`0.4295 ms` (`23.3M docs/s`)** for 20-tree `mm_tree_hybrid (768d)`.
-> * **Plot Twist — Cached Images Help *Pure-Text* Classifiers (Zero Test Images):** Bridging the EmbeddingGemma 2 modality gap (`centroid_l2_gap = 0.23–0.37`) with a 3-line train-only mean shift in the **abundant-image-labels / scarce-text-labels** regime (full cached training images + `k` text labels/class; `32` val texts select L2 `reg`) lifts `256d int8` raw `image_only -> text` on `the_cauldron` from **`87.5%` (`28/32`) to `93.75%` (`30/32`)** (in `768d`, raw already hits `93.75%`; `k=0` `text_only` `25%` is the `1/K` random baseline) and lifts `MMSD2.0` scarce-text F1 by **`+16.1 pp` at `k=4`** (`0.5409 -> 0.7023`). At matched full-train label budget (`k=80`), `768d` moves `70.0% -> 75.7%` naive / `71.4%` centered (`p = 1.0`), while `256d int8` shows a **directional, single-seed lift** from `71.43% -> 80.00%` (`0.7122 -> 0.7993` F1, `p = 0.24`, 95% CI `[-4.3, +20.0 pp]` on `N_test = 70`).
+> **TL;DR Highlights (Verified on `428` Real Items: `300` `MMSD2.0` Tweets + `128` `the_cauldron` Items)**
+> * **Monolithic Zero-Shot Stumbles on Multimodal Sarcasm:** One zero-shot prompt (`mono_zs`) scores `51.43%` accuracy (`1.000` recall, `0.507` precision) on `MMSD2.0` (`N_test = 70`). At High-Precision, it drops to **`0.0556` F1 (`2.86%` recall)**. A depth-1 `joint_mm` stump reaches **`80.00%` Acc (`0.7941` F1)** in `768d fp32`, beating `mono_zs` (`p = 0.00119`) and topping `text_only` by `+10.0 pp` Acc (`p = 0.248`). Its val-to-test F1 gap is `-1.1 pp`, and High-Precision reaches `P = 0.818` (`late_fusion` hits `0.900`, `mm_tree_hybrid` hits `1.000`). In `256d int8`, `joint_mm` hits **`75.71%` Acc (`0.7792` F1)** — **`+21.42 pp`** over `text_only` (nominal `p = 0.00813`, Bonferroni `0.114` across 14 tests). Holm-Bonferroni keeps `joint_mm` vs. `mono_zs` (`p < 0.005`) in both precisions.
+> * **`116,358x` Faster Sweeps and a `6.8x` Smaller Cache:** Re-embedding `300` items across `3` modes for `132` tree runs takes **`59.65 hours`** (`28.29 hours` joint-only). Reading from `SqliteAssetCache` finishes all `132` runs in **`3.76 s`** (`768d fp32`) and **`1.85 s`** (default `256d int8`). That makes `256d int8` **`2.0x` faster** than `768d` cache and **`116,358x`** faster than uncached sweeps. It shrinks a `900`-embedding DB from `3,808.0 KB` to **`560.0 KB`** (`6.8x`). Our dual-column DB holds both specs, 30 option vectors, and slabs (`4.47 MB`).
+> * **Bit-Exact C99 Serving Beats XGBoost C++:** Every transpiled model passes `0`-diff parity vs. `cel-python` and `xgboost.Booster`. C99 scores `10,000` docs in **`0.0450 ms` (`222.0M docs/s`)** for `joint_mm (256d)` and **`0.4295 ms` (`23.3M docs/s`)** for `mm_tree_hybrid (768d)`.
+> * **Plot Twist — Cached Images Help Pure-Text Classifiers:** A 3-line train-only mean shift bridges the modality gap (`centroid_l2_gap = 0.23–0.37`). We test the **abundant-image-labels / scarce-text-labels** setup: full cached training images plus `k` labeled texts per class, with `32` val texts picking `reg`. On `the_cauldron`, `256d` `image_only -> text` rises from **`87.5%` (`28/32`) to `93.75%` (`30/32`)**. In `768d`, raw already scores `93.75%`, and `k = 0` `text_only` (`25%`) is the `1/K` baseline. On `MMSD2.0`, scarce-text F1 rises **`+16.1 pp` at `k = 4`** (`0.5409 -> 0.7023`). At full `k = 80` text labels, `768d` shifts `70.0% -> 75.7%` naive / `71.4%` centered (`p = 1.0`). In `256d int8`, we see a directional single-seed lift from `71.43% -> 80.00%` (`0.7122 -> 0.7993` F1, `p = 0.24`, 95% CI `[-4.3, +20.0 pp]` on `N_test = 70`).
 
 ---
 
-## 1. The Multimodal Iteration Tax (and Why `256d int8` SQLite Caching Kills It)
+## 1. The 60-Hour Tax (And How `256d int8` SQLite Kills It)
 
-If you have ever built a multimodal classifier — say, detecting sarcasm when a cheerful tweet (*"happy new year, everyone! xoxo"*) is paired with a bleak nihilist meme — you already know the two ways teams waste their week:
+Picture trying to spot sarcasm in a cheerful tweet (*"happy new year, everyone! xoxo"*) pasted under a bleak nihilist meme. Read the text alone and you miss the joke. Most multimodal teams lose their week to two avoidable traps:
 
-1. **Re-running the vision-language encoder during hyperparameter search.** On a 2-vCPU Xeon box, EmbeddingGemma 2 `440M` takes **`316.88 ms/item`** for text, **`2,534.25 ms/item`** for images (`vt=70`), and **`2,571.78 ms/item`** for joint text+image (**`5,422.91 ms/item`** combined, averaged over `5` items). Projecting that to `300` items means **one** uncached pass takes `27.115 minutes`. Sweeping `132` XGBoost tree configurations (`depth x rounds x reg_lambda x feature_set`) would take **`59.652 hours`** across 3 modes (`28.29 hours` joint-only) if you re-embedded on every iteration.
-2. **Storing bloated `fp32` vectors everywhere.** A standalone `900`-embedding SQLite store in `768d fp32` takes `3,808.0 KB` (our dual-column benchmark DB storing **both** `768d fp32` + `256d int8` + 30 option vectors + cached slabs is `4.47 MB` / `4,468.0 KB`). Matryoshka truncation + symmetric int8 quantization (`256d int8`) packs the same `900` embeddings into **`560.0 KB`** (**`6.8x` smaller** than `768d fp32`-only), loads a `70`-row test slab in **`0.828 ms`** (`70.0 KB` vs. `210.0 KB`), and cuts the full `132`-iteration sweep to **`1.85 seconds` (`1,845.57 ms`)** — **`2.0x` faster** than cached `768d fp32` (`3.76 s`) and **`116,358.2x` faster** than naive uncached re-embedding.
+1. **Re-running the vision-language encoder on every tree tweak.** On 2 Xeon vCPUs, EmbeddingGemma 2 `440M` takes **`316.88 ms/item`** for text and **`2,534.25 ms/item`** for images (`vt=70`). Joint text+image takes **`2,571.78 ms/item`**, averaging **`5,422.91 ms/item`** combined across `5` items. One cold pass over `300` items takes `27.115 minutes`. Sweeping `132` XGBoost configs (`depth × rounds × reg_lambda × feature_set`) would burn **`59.652 hours`** across 3 modes (`28.29 hours` joint-only). That is two and a half days of fan noise just to learn your tree depth was wrong.
+2. **Storing bloated `fp32` vectors everywhere.** A standalone `900`-embedding SQLite store in `768d fp32` takes `3,808.0 KB`. Our dual-column DB holds both specs, 30 option vectors, and slabs (`4.47 MB` / `4,468.0 KB`). Quantizing to `256d int8` packs those `900` vectors into **`560.0 KB`** (**`6.8x` smaller**). It loads a `70`-row slab in **`0.828 ms`** (`70.0 KB` vs. `210.0 KB`). It finishes all `132` tree sweeps in **`1.85 seconds`** (`1,845.57 ms`). That beats cached `768d fp32` (`3.76 s`) by **`2.0x`**, and beats uncached sweeps by **`116,358.2x`**. Your laptop stops acting like a space heater with an opinion on irony.
 
 ```text
 +------------------------------------------------------------------------------+
@@ -54,11 +54,13 @@ If you have ever built a multimodal classifier — say, detecting sarcasm when a
 
 ---
 
-## 2. Hard Multimodal Sarcasm (`MMSD2.0`, `N = 300`): What Actually Wins?
+## 2. Hard Multimodal Sarcasm (`MMSD2.0`, `N = 300`): Why Boring Stumps Win
 
-`MMSD2.0` (`160` train / `70` val / `70` locked test, 50/50 balanced) is deliberately nasty: text alone is often literal (*"amazing. everything about this is amazing."*), and images alone can look completely benign unless juxtaposed with the caption.
+`MMSD2.0` (`160` train, `70` val, `70` locked test, 50/50 split) strips `#sarcasm` tags and hides irony in image-caption clashes. Literal lines like *"amazing. everything about this is amazing."* look sarcastic only next to the photo.
 
-We benchmarked `7` tree/schema architectures plus the monolithic zero-shot baseline (`mono_zs`) across both `768d fp32` and `256d int8` on the exact same locked `70`-item test split (`results/benchmark_hard_multimodal_trees.json`):
+Ask a monolithic zero-shot prompt (`mono_zs`) for sarcasm, and it scores `51.43%` accuracy at Max-F1 and `0.0556` F1 (`1/35` recall) at High-Precision. A coin flip hits roughly the same accuracy, without 440M weights or an XNNPACK cache.
+
+We tested `7` cached models plus `mono_zs` across both `768d fp32` and `256d int8` on the exact same `70`-item test split (`results/benchmark_hard_multimodal_trees.json`):
 
 ![MMSD2.0 Locked Test Max-F1, Accuracy, and High-Precision Rescue](figures/fig-mm-1-sarcasm-modalities-and-trees.png)
 
@@ -83,11 +85,11 @@ We benchmarked `7` tree/schema architectures plus the monolithic zero-shot basel
 | `raw_emb_xgb` (`256d int8`) | `d=2, T=5, L2=2` | 0.7692 (74.3%) | 0.7568 | 74.29% | 0.718 / 0.800 | 0.5769 (0.88 / 0.43) | `0.1769` (`56.5M`) | `1.5223` (`6.6M`) |
 | **`joint_mm` (`256d int8`)** | `d=1, T=20, L2=2` | 0.7901 (75.7%) | **0.7792** | **75.71%** | 0.714 / **0.857** | 0.5769 (**0.88** / 0.43) | **`0.0450` (`222.0M`)** | `0.3587` (`27.9M`) |
 
-Every single C99 CEL model above has **`parity_ok: true` (`0` mismatches out of `70` test items)** against both `cel-python` and `xgboost.Booster`.
+Every C99 CEL model above passes `parity_ok: true` (`0` mismatches out of `70` test items) against `cel-python` and `xgboost.Booster`.
 
 ### 2.2 Paired Bootstrap 95% CIs & Exact McNemar Significance
 
-With `N_test = 70`, reporting point estimates without confidence intervals is how teams fool themselves. Here is the full paired significance table:
+Point scores on `N_test = 70` can fool you fast. Check the full paired uncertainty table below:
 
 | Comparison (`dim / dtype`) | `delta_f1` `[95% CI]` | `delta_acc` `[95% CI]` | `P_boot(delta_F1 > 0)` | Exact McNemar `p` |
 | :--- | :---: | :---: | :---: | :---: |
@@ -99,37 +101,37 @@ With `N_test = 70`, reporting point estimates without confidence intervals is ho
 | `joint_mm` vs. `mono_zs` (`256d int8`) | **`+0.1192`** `[+0.0142, +0.2202]` | **`+0.2428`** `[+0.1000, +0.3714]` | `0.9840` | **`0.001514`** |
 | `mm_tree_hybrid` vs. `image_only` (`256d int8`) | `-0.1143` `[-0.2353, -0.0138]` | `-0.1143` `[-0.2143, -0.0286]` | `0.0110` | `0.057373` |
 
-*Multiple-testing & target-precision note:* Across all `14` McNemar comparisons in `results/benchmark_hard_multimodal_trees.json`, Holm-Bonferroni retains `joint_mm` vs. `mono_zs` (`p < 0.005` in both `768d` and `256d`), whereas `256d` `joint_mm` vs. `text_only` is nominal `p = 0.00813` (Bonferroni `0.114`) and `768d` `joint_mm` vs. `text_only` is `p = 0.248`. At High-Precision (`P >= 0.85` val target), `joint_mm` (`768d`) reaches `P = 0.818` on test (just shy of `0.85`), while `late_fusion_linear` hits `P = 0.900` (`0.6545` F1) and `mm_tree_hybrid` hits `P = 1.000` (`0.3721` F1).
+*Multiple-testing and target-precision note:* Across all `14` McNemar tests in `results/benchmark_hard_multimodal_trees.json`, Holm-Bonferroni keeps `joint_mm` vs. `mono_zs` (`p < 0.005` in both `768d` and `256d`). By contrast, `256d` `joint_mm` vs. `text_only` is nominal `p = 0.00813` (Bonferroni `0.114`). In `768d`, `joint_mm` vs. `text_only` sits at `p = 0.248`. At High-Precision (`P >= 0.85` val target), `joint_mm` (`768d`) scores `P = 0.818` on test (`late_fusion_linear` hits `0.900` / `0.6545` F1; `mm_tree_hybrid` hits `1.000` / `0.3721` F1).
 
-### 2.3 Real Error Analysis: Where Joint Multimodal Wins (and Where Both Still Fail)
+### 2.3 Real Error Analysis: Where Joint Inputs Win (and Where Both Miss)
 
-Inspecting the locked `MMSD2.0` test predictions (`fp32_768d`) shows *why* text-only fails and why depth-1 `joint_mm` stumps beat 19-feature trees:
+Real predictions on locked `MMSD2.0` test tweets (`fp32_768d`) show why `text_only` fails and why simple stumps hold up:
 
-* **Text-only false alarms rescued by `joint_mm` (`txt_fail_joint_win`, 6 items):**
-  * `mmsd_test_0_14` (`y=0`, non-sarcastic): `"amazing . everything about this is amazing ."` — Text-only sees pure hyperbole and flags sarcasm (`pred=1`); `joint_mm` sees the genuine photo and clears it (`pred=0`).
-  * `mmsd_test_0_15` (`y=0`): `"i couldn 't resist ! ! ! # loadsoffun <user> ..."` — Text-only flags exclamation spam (`pred=1`); `joint_mm` clears it (`pred=0`).
-  * `mmsd_test_0_08` (`y=0`): `"ehehehehe yeeees riding bull machine mccreed color sketches . i am sooo not sorry * runs away *"` — Text-only triggers (`pred=1`); `joint_mm` clears it (`pred=0`).
-* **Sarcasm rescued by `mm_tree_hybrid` (`txt_fail_hybrid_win`, 6 items):**
-  * `mmsd_test_1_00` (`y=1`, sarcastic): `"happy new year , everyone ! xoxo # year2016 # partyhard # nihilistmemes"` — Text-only misses it (`pred=0`); `mm_tree_hybrid` catches the nihilist meme incongruity (`pred=1`).
-  * `mmsd_test_1_02` (`y=1`): `"so sorry sorry # tomhiddleston # judgementaltom # hateusbecausetheyaintus # stupidity"` — Text-only misses (`pred=0`); `mm_tree_hybrid` catches (`pred=1`).
-* **Where BOTH `text_only` and `joint_mm` fail (`both_fail`, 4 items):**
-  * `mmsd_test_1_09` (`y=1`): `"i went to the eiffel tower and all i got was a crummy case of ptsd # heights # paris2016"` — Dry deadpan humor where both miss (`pred=0`).
-  * `mmsd_test_0_01` (`y=0`): `"will smith is the cause of all traffic in this city . # celebrityciting"` — Playful exaggeration about a movie shoot/billboard that both models misread as sarcasm (`pred=1`).
+* **Text-only false alarms fixed by `joint_mm` (`txt_fail_joint_win`, 6 items):**
+  * `mmsd_test_0_14` (`y=0`): `"amazing . everything about this is amazing ."` — `text_only` flags pure praise as sarcastic (`pred=1`). `joint_mm` checks the genuine photo and clears it (`pred=0`).
+  * `mmsd_test_0_15` (`y=0`): `"i couldn 't resist ! ! ! # loadsoffun <user> ..."` — `text_only` trips on exclamation spam (`pred=1`). `joint_mm` clears it (`pred=0`).
+  * `mmsd_test_0_08` (`y=0`): `"ehehehehe yeeees riding bull machine mccreed color sketches . i am sooo not sorry * runs away *"` — `text_only` fires (`pred=1`). `joint_mm` clears it (`pred=0`).
+* **Sarcasm caught by `mm_tree_hybrid` (`txt_fail_hybrid_win`, 6 items):**
+  * `mmsd_test_1_00` (`y=1`): `"happy new year , everyone ! xoxo # year2016 # partyhard # nihilistmemes"` — `text_only` misses the irony (`pred=0`). `mm_tree_hybrid` spots the nihilist meme clash (`pred=1`).
+  * `mmsd_test_1_02` (`y=1`): `"so sorry sorry # tomhiddleston # judgementaltom # hateusbecausetheyaintus # stupidity"` — `text_only` misses (`pred=0`). `mm_tree_hybrid` catches (`pred=1`).
+* **Where both `text_only` and `joint_mm` fail (`both_fail`, 4 items):**
+  * `mmsd_test_1_09` (`y=1`): `"i went to the eiffel tower and all i got was a crummy case of ptsd # heights # paris2016"` — Deadpan humor fools both models (`pred=0`).
+  * `mmsd_test_0_01` (`y=0`): `"will smith is the cause of all traffic in this city . # celebrityciting"` — Both models read playful exaggeration as sarcasm (`pred=1`).
 
-> **Why did `mm_tree_hybrid` overfit while `joint_mm` generalized cleanly (F1-to-F1)?**
-> `mm_tree_hybrid` feeds `19` features (`oof_txt`, `oof_img`, `oof_joint_mm`, `cos_txt_img`, `exag_x_incongruity`, plus `14` zero-shot sub-questions) into depth-2..4 trees tuned on only `70` validation rows. Comparing strictly **F1-to-F1**, `mm_tree_hybrid` climbs to `0.8500` val F1 (`768d`) and `0.8205` (`256d`) — then drops **`-9.7 pp`** (`0.8500 -> 0.7529` in `768d`) and **`-16.3 pp`** (`0.8205 -> 0.6571` in `256d`) on locked test (even depth-1 `late_fusion_linear` in `256d` dropped `-4.5 pp` F1, `0.7674 -> 0.7229`). Meanwhile, `joint_mm` (`max_depth=1`, `20` stumps on `oof_joint_mm`) loses only **`-1.1 pp` F1** (`0.8056 -> 0.7941` in `768d`, `0.7901 -> 0.7792` in `256d`, `0.0 pp` Acc gap) and runs at **`198.2M – 222.0M docs/s`**. Lesson: when `N_val < 150`, keep both tree depth (`1`) and feature count small!
+> **Why did `mm_tree_hybrid` overfit while `joint_mm` held steady (F1-to-F1)?**
+> `mm_tree_hybrid` feeds `19` features (`oof_txt`, `oof_img`, `oof_joint_mm`, `cos_txt_img`, `exag_x_incongruity`, plus `14` zero-shot checks) into depth-2..4 trees tuned on `70` val rows. On val, it hits `0.8500` F1 (`768d`) and `0.8205` (`256d`). On test, it drops **`-9.7 pp`** (`0.8500 -> 0.7529`) in `768d` and **`-16.3 pp`** (`0.8205 -> 0.6571`) in `256d`. It aced the practice quiz and bombed the final. Even depth-1 `late_fusion_linear` (`256d`) dropped `-4.5 pp` (`0.7674 -> 0.7229`). Meanwhile, `joint_mm` (`max_depth=1` stumps on `oof_joint_mm`) loses just **`-1.1 pp` F1** (`0.8056 -> 0.7941` in `768d`, `0.7901 -> 0.7792` in `256d`) at `198.2M – 222.0M docs/s`. When `N_val < 150`, keep both tree depth (`1`) and feature count small.
 
 ---
 
-## 3. Wait — Can Cached Images Actually Improve a *Pure-Text* Classifier (Zero Images at Test Time)?
+## 3. Plot Twist: Can Cached Images Help a *Pure-Text* Classifier?
 
-Suppose you have paired `(text, image)` data in your **training cache** (product photos + listings, memes + captions, support screenshots + tickets), but at **test time** you only receive raw text — **zero images**. Can those cached training images still make your pure-text linear head smarter?
+Suppose your training cache holds paired `(text, image)` rows: product shots with listings, or support screenshots with tickets. At test time, however, your API receives **zero images** — only raw text. Can cached training images still help your pure-text linear head?
 
-**Yes — if you fix the modality gap first.**
+**Yes — once you introduce the two sides of the room.**
 
 ### 3.1 The Modality Gap Geometry (Measured on Train Only)
 
-Even in a shared 768-dim (or 256-dim) contrastive space, text and image embeddings live in two slightly offset cones (`results/benchmark_images_help_text.json`):
+Even in one shared embedding space, text and image vectors stand in separate corners (`results/benchmark_images_help_text.json`):
 
 | Dataset (`dim`) | `centroid_l2_gap` `||mu_txt - mu_img||_2` | `matched_cos_mean` | `unmatched_cos_mean` | Separation Margin |
 | :--- | :---: | :---: | :---: | :---: |
@@ -138,11 +140,11 @@ Even in a shared 768-dim (or 256-dim) contrastive space, text and image embeddin
 | `MMSD2.0` (`768d fp32`) | `0.2404` | `0.7486` | `0.6972` | `+0.0514` |
 | `MMSD2.0` (`256d int8`) | `0.2325` | `0.7626` | `0.7101` | `+0.0525` |
 
-Because `centroid_l2_gap` is `0.23–0.37`, naively dumping image vectors into a text classifier's training set shifts the bias term and confuses low-shot decision boundaries.
+That `0.23–0.37` gap shifts the bias term when you mix raw images into text training data. Low-shot boundaries absorb the offset and drift.
 
-### 3.2 The 3-Line Train-Only Modality Mean-Centering Fix
+### 3.2 Three Lines to Fix the Modality Gap
 
-Using **only** the training split centroids `mu_img_tr` and `mu_txt_tr` (zero test-set leakage):
+Compute both centroids on the training split only (`mu_img_tr` and `mu_txt_tr`) so test data never leaks:
 
 ```python
 mu_txt_tr = np.mean(X_txt_tr, axis=0)
@@ -150,13 +152,13 @@ mu_img_tr = np.mean(X_img_tr, axis=0)
 X_img_aligned = normalize_l2(X_img_tr - mu_img_tr + mu_txt_tr)
 ```
 
-We also compared **LUPI Teacher-Student Distillation** (`lupi_distilled_text_student`), where a multimodal teacher trained on `(text + image)` generates soft probability targets for a pure-text student.
+We also tested **LUPI Teacher-Student Distillation** (`lupi_distilled_text_student`). A multimodal teacher fits `(text + image)` and writes soft targets for a pure-text student.
 
 ![Cached Training Images Improve Pure-Text Classifiers](figures/fig-mm-3-images-for-text-classifiers.png)
 
 ### 3.3 Empirical Results: Pure-Text Test Queries (Zero Images at Test Time)
 
-In all `k < full` curves below, we model the **abundant-image-labels / scarce-text-labels** regime: the pooled heads train on the full cached training image bank (`64` on `the_cauldron`, `160` on `MMSD2.0`) plus `k` labeled texts per class, while `32` (`the_cauldron`) or `70` (`MMSD2.0`) validation texts select L2 `reg` and `w_img`. At `k = 0`, `text_only` reports the theoretical `1/K` random baseline (`25.00%` / `0.5000`).
+All `k < full` curves below test the **abundant-image-labels / scarce-text-labels** setup. Each pooled head trains on all cached training images (`64` on `the_cauldron`, `160` on `MMSD2.0`) plus `k` labeled texts per class. Then `32` (`the_cauldron`) or `70` (`MMSD2.0`) val texts pick L2 `reg` and `w_img`. At `k = 0`, `text_only` reports the theoretical `1/K` random baseline (`25.00%` / `0.5000`).
 
 #### Regime B1: `the_cauldron` (`N = 128`, 4-Class: `chartqa` / `docvqa` / `ai2d` / `aokvqa`)
 
@@ -169,7 +171,7 @@ In all `k < full` curves below, we model the **abundant-image-labels / scarce-te
 | `8` | `98.13%` | `93.75%` / `93.75%` | **`98.75%`** | `96.88%` | **`98.75%`** |
 | `16` | `100.00%` | `93.75%` / `93.75%` | `100.00%` | `96.88%` | `96.88%` |
 
-Notice the `768d` vs. `256d int8` contrast at `k = 0`: in `768d`, raw `image_only -> text` already scores **`93.75%` (`30/32`)** so centering adds `0` there; in `256d int8`, raw `image_only -> text` drops to `87.50%` (`28/32`), and 3-line train-only mean-centering lifts it back to **`93.75%` (`30/32`, `+2` items)**.
+Notice what happens at `k = 0`. In `768d`, raw `image_only -> text` already scores **`93.75%` (`30/32`)**, so mean-centering adds `0`. In `256d int8`, raw `image_only -> text` drops to `87.50%` (`28/32`), and our 3-line shift lifts it back to **`93.75%` (`30/32`, `+2` items)**.
 
 #### Regime B2: `MMSD2.0` (`N = 300`, Binary Sarcasm, Pure-Text Test)
 
@@ -182,17 +184,17 @@ Notice the `768d` vs. `256d int8` contrast at `k = 0`: in `768d`, raw `image_onl
 | `40` | `0.7356` | **`0.7566`** (`+2.1 pp`) | `0.7708` | `70.9% / 0.7071` | **`77.43% / 0.7723`** |
 | **`80`** | `0.6999` | `0.7143` (`+1.4 pp`) | **`0.7571`** (`+5.7 pp`) | `71.43% / 0.7122` | **`80.00% / 0.7993`** |
 
-### 3.4 Honest Boundaries (Don't Oversell This)
+### 3.4 Honest Boundaries (Keep Expectations Grounded)
 
-1. **Wide confidence intervals & directional `k = 80` lifts at `N_test = 70`:** At the matched full-train label budget (`k = 80` on `MMSD2.0`), `768d` moves `70.0% -> 75.7%` naive (`delta_f1 = +0.0564` `[-0.0166, +0.1369]`, `mcnemar p = 0.21875`) and `71.4%` centered (`p = 1.0`). In `256d int8`, `centered_text_plus_images vs. text_only` (`71.43% -> 80.00%` Acc, `0.7122 -> 0.7993` F1) is a **directional, single-seed lift** (`delta_acc = +0.0857`, 95% CI `[-4.3, +20.0 pp]`, `mcnemar p = 0.237885`; `delta_f1 = +0.1004` `[-0.0460, +0.2496]`, `p_boot = 0.9135`). The scarce-text / abundant-image regime (`k = 0..8`) is where cached images provide the largest directional F1 gains.
-2. **If sarcasm lives *only* in the unseen photo, pure text still hits a ceiling.** On `the_cauldron`, `text_only` reaches `100%` by `k = 16` because the text questions alone encode domain vocabulary; on `MMSD2.0`, some test tweets are genuinely literal without their photo.
-3. **LUPI distillation (`lupi_distilled_text_student`) trails direct mixing** (`0.7285` vs. `0.7571` naive mixing in `768d` at `k = 80`; `0.5530` vs. `0.7023` centered in `768d` at `k = 4`; and `0.7122` vs. `0.7993` centered in `256d` at `k = 80`) because the teacher's soft targets still only project onto what the linear text student can represent. Direct mean-centered embedding mixing is simpler and stronger.
+1. **Wide confidence intervals at `N_test = 70`.** At `k = 80` on `MMSD2.0`, `768d` moves `70.0% -> 75.7%` naive (`delta_f1 = +0.0564`, `[-0.0166, +0.1369]`, `mcnemar p = 0.21875`). Centered `768d` hits `71.4%` (`p = 1.0`). In `256d int8`, `centered_text_plus_images` moves Acc `71.43% -> 80.00%` and F1 `0.7122 -> 0.7993`. That single-seed lift is directional (`delta_acc = +0.0857`, 95% CI `[-4.3, +20.0 pp]`, `mcnemar p = 0.237885`). Its F1 gain sits at `delta_f1 = +0.1004` (`[-0.0460, +0.2496]`, `p_boot = 0.9135`). Scarce text with abundant images (`k = 0..8`) drives the largest gains.
+2. **Visual-only jokes still beat pure text.** On `the_cauldron`, `text_only` hits `100%` by `k = 16` because the questions carry clear domain words. On `MMSD2.0`, literal tweets whose irony lives only inside the photo keep `joint_mm` ahead.
+3. **Direct mixing beats LUPI distillation here.** On `MMSD2.0`, `lupi_distilled_text_student` trails direct mixing: `0.7285` vs. `0.7571` (`768d`, `k = 80`), `0.5530` vs. `0.7023` (`768d`, `k = 4`), and `0.7122` vs. `0.7993` (`256d`, `k = 80`). When two workers share one vector space, just walk across the room instead of passing notes through a teacher.
 
 ---
 
-## 4. Reproducible Library Snippets & CLI Commands
+## 4. Run It Yourself (Code and CLI)
 
-### 4.1 Cache Once (`256d int8` Default) -> Train Trees -> Serve C99 CEL
+Follow three steps: cache embeddings once, fit shallow trees, and compile to C99.
 
 ```python
 from gemma_decision import (
@@ -204,7 +206,7 @@ from gemma_decision import (
     xgboost_to_cel,
 )
 
-# 1. Embed & cache once into SQLite (default: embedding_dim=256, embedding_dtype="int8")
+# 1. Embed and cache once into SQLite (default: embedding_dim=256, embedding_dtype="int8")
 with SqliteAssetCache("data/mmsd2_300/mmsd2_cache.sqlite") as cache:
     with GemmaEmbedder("models/embeddinggemma-2-text-vision-440m.litertlm") as emb:
         schema = CompiledSchema.compile(
@@ -216,7 +218,7 @@ with SqliteAssetCache("data/mmsd2_300/mmsd2_cache.sqlite") as cache:
         )
         res_tr, _ = schema.evaluate(train_items, cache, embedder=emb, dim=256, use_int8=True)
 
-# 2. Train shallow XGBoost on schema scores (13.98 ms/iter in 256d int8) & transpile to C99
+# 2. Fit shallow XGBoost on schema scores (13.98 ms/iter in 256d int8) and transpile to C99
 cel_expr, base_margin = xgboost_to_cel(booster, feature_names=feat_names)
 cel = ParameterizedCEL(cel_expr, param_map_name="op")
 cel.compile_c()
@@ -224,7 +226,7 @@ mat = cel.pack_score_matrix(test_features_dict)
 preds = cel.eval_c_matrix(mat, {"t_score": best_t})  # 0-diff C99 .so, up to 222M docs/s
 ```
 
-### 4.2 Reproduce All Benchmarks & Blog Figures
+Run these commands to regenerate every benchmark JSON and all three figures:
 
 ```bash
 # Run the full MMSD2.0 + the_cauldron benchmark suite (reads cached SQLite DBs)

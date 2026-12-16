@@ -255,8 +255,11 @@ Instead of hand-writing every interaction & veto rule, you can train a shallow r
 * **GoEmotions 2,000:** `XGB_20T_d2_TrainOOF_Hybrid → C99 CEL` reaches **`0.7925` Test F1** (`+7.7 F1` over hand-authored CEL, `+3.1 F1` over direct linear ceiling, `+9.8 F1` over raw-embedding XGBoost).
 * **Jigsaw 2,000:** Reaches **`0.8696` Test F1** (`0.95 P / 0.80 R`) at **`0.157 ms`** per `10,000` docs (`63.6M docs/s`).
 * **Full Illustrated Walkthrough (Mermaid trees, gain/transpilation math, real `tree_0..19` CEL + C99 dumps, & GIFs):** [`docs/XGBOOST_ON_SCHEMAS_TO_CEL.md`](docs/XGBOOST_ON_SCHEMAS_TO_CEL.md)
-* **Multimodal Caching, Decision Trees & Cross-Modal Pure-Text Classifiers:** [`docs/MULTIMODAL_CACHE_DECISION_TREES.md`](docs/MULTIMODAL_CACHE_DECISION_TREES.md) — `SqliteAssetCache` (`256d int8` default, `6.8×` smaller DB, `2.0×` faster than `768d` cache / **`116,358×`** vs. uncached re-embedding for 132-tree sweeps in `1.85 s`), `MMSD2.0` sarcasm (`80.0%` Acc / `0.794` HP-F1 in `768d` vs. `5.6%` mono ZS; `256d` `+21.4 pp` over `text_only`, nominal `p = 0.008`), and when cached training images help **pure-text** classifiers with zero test images (scarce-text/abundant-image `93.8%` `256d` ZS `the_cauldron` from `87.5%`, directional `k=80` `71.4% → 80.0%`, `p = 0.24`).
-* **90-Second Multimodal Explainer Script (Teleprompter + Storyboard):** [`docs/video-script-multimodal.txt`](docs/video-script-multimodal.txt)
+* **Multimodal Caching & Decision Trees ([`docs/MULTIMODAL_CACHE_DECISION_TREES.md`](docs/MULTIMODAL_CACHE_DECISION_TREES.md)):**
+  * `SqliteAssetCache` defaults to `256d int8` (`6.8×` smaller DB). It runs `132` XGBoost-to-CEL sweeps in `1.85 s` (`2.0×` faster than `768d` cache, `116,358×` vs. uncached re-embedding).
+  * On `MMSD2.0` sarcasm, depth-1 `joint_mm` C99 stumps hit `80.0%` Acc (`0.794` HP-F1 vs. `5.6%` mono ZS). In `256d`, `joint_mm` leads `text_only` by `+21.4 pp` (nominal `p = 0.008`, Holm-Bonferroni retains vs. `mono_zs`).
+  * Cached training images also help pure-text classifiers with zero test images. Scarce-text/abundant-image `256d` ZS `the_cauldron` rises from `87.5%` to `93.8%`, and `k = 80` `MMSD2.0` lifts directionally (`71.4% → 80.0%`, `p = 0.24`).
+* **90-Second Multimodal Script ([`docs/video-script-multimodal.txt`](docs/video-script-multimodal.txt)):** Word-timed STE and dry late-night teleprompter script (`315` words, `210 WPM`) with verified fact card.
 
 ---
 
