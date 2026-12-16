@@ -255,6 +255,8 @@ Instead of hand-writing every interaction & veto rule, you can train a shallow r
 * **GoEmotions 2,000:** `XGB_20T_d2_TrainOOF_Hybrid → C99 CEL` reaches **`0.7925` Test F1** (`+7.7 F1` over hand-authored CEL, `+3.1 F1` over direct linear ceiling, `+9.8 F1` over raw-embedding XGBoost).
 * **Jigsaw 2,000:** Reaches **`0.8696` Test F1** (`0.95 P / 0.80 R`) at **`0.157 ms`** per `10,000` docs (`63.6M docs/s`).
 * **Full Illustrated Walkthrough (Mermaid trees, gain/transpilation math, real `tree_0..19` CEL + C99 dumps, & GIFs):** [`docs/XGBOOST_ON_SCHEMAS_TO_CEL.md`](docs/XGBOOST_ON_SCHEMAS_TO_CEL.md)
+* **Multimodal Caching, Decision Trees & Cross-Modal Pure-Text Classifiers:** [`docs/MULTIMODAL_CACHE_DECISION_TREES.md`](docs/MULTIMODAL_CACHE_DECISION_TREES.md) — `SqliteAssetCache` (`256d int8` default, `6.8×` smaller DB, **`116,358×` faster** 132-tree sweeps in `1.85 s`), `MMSD2.0` sarcasm (`80.0%` Acc / `0.794` HP-F1 at `198M–222M docs/s`), and why cached training images improve **pure-text** classifiers with zero images at test time (`93.75%` ZS `the_cauldron`, `71.4% → 80.0%` `256d` `MMSD2.0`).
+* **90-Second Multimodal Explainer Script (Teleprompter + Storyboard):** [`docs/video-script-multimodal.txt`](docs/video-script-multimodal.txt)
 
 ---
 
