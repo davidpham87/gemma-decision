@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const s = localStorage.getItem('color-scheme');
+      if (s === 'light' || s === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = s;
+      }
+    } catch {}
+  </script>
+  <title>Rows vs. Columns: Why Batching by Sub-Question Makes Decision Schemas 16× Faster | gemma-decision</title>
+  <meta name="description" content="An introductory engineering guide to Array of Maps (AoS) vs. Map of Arrays (SoA) batch inference in gemma-decision: why evaluating one sub-question across 10,000 documents in one shot beats per-document loops by 15.8x, and how Stage-2 CEL reaches 135.8M docs/s.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Rows vs. Columns: Why Batching by Sub-Question Makes Decision Schemas 16× Faster">
+  <meta property="og:description" content="How flipping from Array of Maps (AoS) to Map of Arrays (SoA) eliminates 400,000 Python dicts, packs all questions into one OpenBLAS GEMM, and scales Stage-2 CEL to 135.8M docs/s.">
+  <meta property="og:url" content="https://davidpham87.github.io/gemma-decision/aos-vs-soa.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%231e3a5f'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Georgia,serif' font-size='38' font-weight='bold' fill='%23f8fafc'%3Eg%3C/text%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://unpkg.com/latex.css@1.14.0/style.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="paper.css">
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="paper.js"></script>
+</head>
+<body class="blog-post">
+  <a href="#paper-title" class="skip-link visually-hidden">Skip to main content</a>
+
+  <div class="paper-toolbar" role="region" aria-label="Blog navigation and display controls">
+    <div class="paper-toolbar-links">
+      <span><strong>gemma-decision</strong> &middot; Engineering Blog</span>
+      <a href="index.html">&larr; Main Essay</a>
+      <a href="video-script.html" class="toolbar-cta">90s Video Script</a>
+      <a href="#sec-benchmarks">Benchmark Tables</a>
+      <a href="https://github.com/davidpham87/gemma-decision" rel="noopener">GitHub</a>
+    </div>
+    <div class="paper-toolbar-actions">
+      <button type="button" id="print-paper-btn" class="toolbar-btn">Print / PDF</button>
+      <button type="button" id="theme-toggle" class="toolbar-btn theme-toggle">
+        <span class="label-to-dark">Dark Mode</span>
+        <span class="label-to-light">Light Mode</span>
+      </button>
+    </div>
+  </div>
+
+  <header class="blog-header">
+    <p class="blog-kicker">Systems &amp; Performance Deep Dive &middot; Batch Inference</p>
+    <h1 id="paper-title" tabindex="-1">Rows vs. Columns: Why Batching by Sub-Question Makes Decision Schemas 16&times; Faster</h1>
+    <p class="blog-standfirst">
+      Evaluating 10,000 documents against 40 questions one document at a time creates 400,000 tiny Python dictionaries. Flipping the loop inside out &mdash; evaluating each sub-question across the whole batch in one shot &mdash; turns scattered objects into contiguous arrays and unlocks a 15.8&times; speedup.
+    </p>
+    <div class="blog-byline">
+      <span>By <strong>David Pham</strong></span>
+      <span>&middot;</span>
+      <span>December 16, 2026</span>
+      <span>&middot;</span>
+      <span>6 min read (+ full verified benchmark tables)</span>
+    </div>
+    <div class="blog-header-actions">
+      <a href="index.html" class="badge-cta">&larr; Read the Main Essay</a>
+      <a href="https://github.com/davidpham87/gemma-decision" rel="noopener">GitHub Repo</a>
+      <a href="#sec-quickstart">Copy-Paste Quickstart</a>
+      <a href="#sec-benchmarks">Skip to 4 Benchmark Tables</a>
+    </div>
+  </header>
+
+  <main id="content">
+    <article>
+      <div class="blog-lede">
+        <p>
+          Suppose you have a batch of <strong>10,000 cached document embeddings</strong> and a policy schema with <strong>40 yes/no or multiple-choice questions</strong>. What is the fastest way to score all 10,000 documents?
+        </p>
+        <p>
+          Most codebases start with the most natural mental model: loop over each document, run the 40 questions, and return a list of dictionaries &mdash; one dictionary per document. In systems programming, that layout is called an <strong>Array of Structures (AoS)</strong>, or in Python terms, an <strong>Array of Maps</strong> (<code>list[dict]</code>).
+        </p>
+        <p>
+          What happens if we transpose that mental model? Instead of <em>1 document &times; 40 questions, repeated 10,000 times</em>, we evaluate <em>1 sub-question across all 10,000 documents in one shot</em> &mdash; returning a <strong>Map of Arrays</strong> (<code>dict[str, np.ndarray]</code>), also known as a <strong>Structure of Arrays (SoA)</strong>. Here is what actually happens when you benchmark both on CPU, step by step, without any hand-waving.
+        </p>
+      </div>
+
+      <div class="metric-strip" aria-label="Headline benchmark metrics">
+        <div class="metric-item">
+          <strong>15.8&times;</strong>
+          <span>Mixed Q=20 SoA vs. Batch&rarr;AoS</span>
+        </div>
+        <div class="metric-item">
+          <strong>345.4k docs/s</strong>
+          <span>Pure-array SoA (N=10k, Q=20)</span>
+        </div>
+        <div class="metric-item">
+          <strong>135.8M docs/s</strong>
+          <span>Stage-2 CEL on SoA arrays</span>
+        </div>
+        <div class="metric-item">
+          <strong>100% Parity</strong>
+          <span>0-diff Hypothesis PBT verified</span>
+        </div>
+      </div>
+
+      <div class="blog-note no-print">
+        <strong>New to <code>gemma-decision</code>?</strong> You don&rsquo;t need any ML-systems background for this post. If you want the broader story of why we embed documents once into 260-byte vectors and compile rules to C99, start with the <a href="index.html">main engineering essay</a>.
+      </div>
+
+      <details class="blog-jump no-print">
+        <summary>Jump to a section</summary>
+        <div class="toc-grid">
+          <div class="toc-group">
+            <h3>The Intuition &amp; Architecture</h3>
+            <ol>
+              <li><a href="#sec-mental-model">The Mental Model: Rows vs. Columns</a></li>
+              <li><a href="#sec-speedup">Step-by-Step Speedup Breakdown (16&times; Faster)</a></li>
+              <li><a href="#sec-c99-detour">The Honest Systems Detour: Why C99 Tied 1.0&times;</a></li>
+            </ol>
+          </div>
+          <div class="toc-group">
+            <h3>Code &amp; Verified Numbers</h3>
+            <ol start="4">
+              <li><a href="#sec-cel">Stage-2 CEL: Columnar All the Way Down</a></li>
+              <li><a href="#sec-quickstart">Copy-Paste Quickstart &amp; When to Use Which</a></li>
+              <li><a href="#sec-benchmarks">Complete Verified Benchmark Tables</a></li>
+            </ol>
+          </div>
+        </div>
+      </details>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 1                                                        -->
+      <!-- ================================================================ -->
+      <section id="sec-mental-model" class="blog-section">
+        <h2>1. The Mental Model: Rows vs. Columns (Array of Maps vs. Map of Arrays)</h2>
+        <p>
+          Imagine you are grading 10,000 emails against a 40-question checklist. You can organize your gradebook in two completely equivalent ways:
+        </p>
+        <ul>
+          <li>
+            <strong>Row-by-row (Array of Maps / AoS):</strong> You keep 10,000 separate index cards. Card&nbsp;#0 holds all 40 answers for Email&nbsp;#0; Card&nbsp;#1 holds all 40 answers for Email&nbsp;#1; and so on. In Python, that is a <code>list[dict]</code> with <code>10,000 &times; 40 = 400,000</code> dictionary entries.
+          </li>
+          <li>
+            <strong>Column-by-column (Map of Arrays / SoA):</strong> You keep 40 spreadsheet columns &mdash; one column per question &mdash; where each column is a single contiguous block of 10,000 numbers. In Python, that is a <code>dict[str, np.ndarray]</code> with just <strong>40 keys</strong> and zero per-document dictionaries.
+          </li>
+        </ul>
+        <p>
+          Both layouts hold the exact same information. If you ever need Email&nbsp;#42&rsquo;s answers as a Python dictionary, you can still slice index <code>42</code> out of each column on demand (<code>res.for_sample(42)</code>). The difference is what your CPU and Python interpreter have to do while computing the answers.
+        </p>
+
+        <pre aria-label="ASCII diagram comparing Array of Maps (AoS) row-major layout against Map of Arrays (SoA) column-major layout"><code>AoS (Array of Maps): 10,000 rows x 40 dicts = 400,000 tiny Python dicts
+  [ {"q0": 0.91, "q1": 0.04, ..., "q39": 0.12},   &lt;- doc 0 (scatter in RAM)
+    {"q0": 0.15, "q1": 0.88, ..., "q39": 0.03},   &lt;- doc 1
+    ... 10,000 separate dict objects ... ]
+
+SoA (Map of Arrays): 40 keys -&gt; contiguous float32 arrays of length N=10,000
+  { "q0":  array([0.91, 0.15, ..., 0.42], dtype=float32),   &lt;- 1 BLAS GEMM
+    "q1":  array([0.04, 0.88, ..., 0.77], dtype=float32),      writes all
+    ...                                                        columns at
+    "q39": array([0.12, 0.03, ..., 0.09], dtype=float32) }     once!</code></pre>
+
+        <figure class="paper-figure" id="fig-1">
+          <button type="button" class="figure-frame" data-full-src="figures/aos_vs_soa_memory_flow.gif" data-caption-title="Figure 1: Array of Maps (AoS) vs. Map of Arrays (SoA) Memory &amp; Compute Flow">
+            <img src="figures/aos_vs_soa_memory_flow.gif" alt="Animated side-by-side comparison of Array of Maps (AoS) hopping row-by-row across 10,000 documents and allocating N times Q Python dicts versus Map of Arrays (SoA) sweeping column-by-column in one packed OpenBLAS SGEMM with zero per-document dict allocation." width="900" height="480" fetchpriority="high" decoding="async">
+          </button>
+          <figcaption>
+            <strong>Array of Maps (AoS) vs. Map of Arrays (SoA):</strong> Evaluating one document at a time traps Python in <code>N &times; Q</code> dictionary allocations and tiny matrix-vector calls. Evaluating each sub-question across the full batch turns the entire schema into contiguous NumPy arrays fed by a single BLAS matrix multiply.
+            <span class="figure-hint">(Click animation to zoom)</span>
+          </figcaption>
+        </figure>
+
+        <p>
+          Why does this matter so much in Python? Because Python dictionaries are hash tables with per-object headers, reference counts, and pointer chasing. Creating 400,000 of them inside a loop dominates your runtime before the CPU even finishes warming up its math units.
+        </p>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 2                                                        -->
+      <!-- ================================================================ -->
+      <section id="sec-speedup" class="blog-section">
+        <h2>2. Step-by-Step Speedup Breakdown (16&times; Faster, Layer by Layer)</h2>
+        <p>
+          When people say &ldquo;columnar is faster,&rdquo; it is easy to lump four completely different optimizations together. To see where the <strong>16&times; speedup</strong> actually comes from, we benchmarked each step in isolation on <code>N = 10,000</code> cached 768-dimensional documents.
+        </p>
+
+        <figure class="paper-figure" id="fig-2">
+          <button type="button" class="figure-frame" data-full-src="figures/aos_vs_soa_speedup_waterfall.gif" data-caption-title="Figure 2: Step-by-Step Waterfall — Where the 16× Batch Speedup Comes From (N=10,000)">
+            <img src="figures/aos_vs_soa_speedup_waterfall.gif" alt="Animated horizontal bar waterfall showing throughput climbing from AoS per-observation loops to Batch-to-AoS, SoA per-question BLAS, CompiledSchema packed SGEMM, and pure-array SoA with return_str_labels=False, alongside Stage-2 CEL jumping from cel-python to columnar NumPy and C99." width="900" height="480" loading="lazy" decoding="async">
+          </button>
+          <figcaption>
+            <strong>Where the 16&times; batch speedup comes from (<code>N = 10,000</code>):</strong> Panel&nbsp;A breaks down Stage-2 schema scoring across four distinct layers; Panel&nbsp;B shows Stage-2 CEL policy evaluation jumping orders of magnitude when it stays on columnar arrays.
+            <span class="figure-hint">(Click animation to zoom)</span>
+          </figcaption>
+        </figure>
+
+        <ol>
+          <li>
+            <strong>Layer 1 &mdash; BLAS Matrix Multiply (<code>SoA-PerQ</code> vs. <code>AoS-Obs</code>):</strong>
+            Instead of running 10,000 tiny <code>1 &times; 768</code> vector-matrix products in a Python loop (<code>AoS-Obs</code>), <code>SoA-PerQ</code> evaluates one sub-question across all 10,000 documents at once (<code>X @ W_q.T + b_q</code>). OpenBLAS can now use wide AVX2/FMA SIMD registers and L2 cache blocking, jumping throughput by roughly <strong>100&times;</strong> over the naive Python per-observation loop (which runs at <code>~1.7k&nbsp;docs/s</code> on mixed <code>Q = 20</code>).
+          </li>
+          <li>
+            <strong>Layer 2 &mdash; Avoiding <code>N &times; Q</code> Python Dicts (<code>Batch&gt;AoS</code> vs. <code>SoA-PerQ</code>):</strong>
+            Suppose you already use a fast batch matrix multiply, <em>but</em> you immediately convert the output back into a Python list of per-document dictionaries (<code>[res.for_sample(i) for i in range(N)]</code>, called <code>Batch&gt;AoS</code>). On a mixed 20-question schema at <code>N = 10,000</code>, building those 10,000 nested dicts drags throughput down to <strong>21.8k&nbsp;docs/s</strong> (<code>458.5&nbsp;ms</code>), whereas keeping the output as a SoA map of arrays (<code>SoA-PerQ</code>) runs at <strong>167.1k&nbsp;docs/s</strong> (<code>59.9&nbsp;ms</code>) &mdash; already <strong>7.7&times; faster</strong> just by not materializing dicts!
+          </li>
+          <li>
+            <strong>Layer 3 &mdash; Packing All Questions into One GEMM (<code>CompiledSchema</code> <code>SoA-Pack</code>):</strong>
+            Why call BLAS 20 or 40 separate times when you can stack all question weights into one matrix <code>W</code> and run a <strong>single packed <code>SGEMM</code></strong>? <code>CompiledSchema.evaluate_embeddings(X)</code> does exactly that, slicing the resulting <code>[N, Q_total]</code> matrix into per-question views. On mixed <code>Q = 20</code>, that lifts throughput from <strong>167.1k</strong> to <strong>262.8k&nbsp;docs/s</strong> (<code>38.1&nbsp;ms</code>, <strong>12.1&times;</strong> vs. <code>Batch&gt;AoS</code>).
+          </li>
+          <li>
+            <strong>Layer 4 &mdash; Skipping <code>list[str]</code> Choice-Label Allocation (<code>return_str_labels=False</code>):</strong>
+            Even with a packed GEMM, multiple-choice questions still have to pick a winning class label per document. By default, <code>CompiledSchema</code> builds a Python <code>list[str]</code> of <code>N</code> string labels for each choice question &mdash; which allocates <code>N &times; Q_choice</code> Python strings. Passing <code>return_str_labels=False</code> keeps the winning class as a compact <code>np.int32</code> index array instead, pushing throughput to <strong>345.4k&nbsp;docs/s</strong> (<code>29.0&nbsp;ms</code>, <strong>15.8&times;</strong> faster than <code>Batch&gt;AoS</code> on mixed <code>Q = 20</code>, <strong>15.8&times;</strong> on <code>Q = 40, K = 4</code>, and <strong>22.1&times;</strong> on <code>Q = 100, K = 4</code>), while <code>res.for_sample(i)</code> still resolves the exact string label lazily whenever you ask for a single row.
+          </li>
+        </ol>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 3                                                        -->
+      <!-- ================================================================ -->
+      <section id="sec-c99-detour" class="blog-section">
+        <h2>3. The Honest Systems Detour: Why C99 Tied 1.0&times; (And the Thread-Contention Trap We Caught)</h2>
+        <p>
+          If SoA is 15.8&times; faster in Python/NumPy, shouldn&rsquo;t a hand-written C99/OpenMP SoA loop (<code>for q..Q: for i..N:</code>) also beat a C99 AoS loop (<code>for i..N: for q..Q:</code>) by a huge margin?
+        </p>
+        <p>
+          We wrote both C99 kernels and measured them. Initially, our benchmark showed C99 SoA beating C99 AoS by <strong>1.8&times;</strong> &mdash; until we audited the measurement and caught a classic systems trap: <strong>thread-pool contention</strong>.
+        </p>
+        <div class="example-box">
+          <p class="example-box-title">The OpenBLAS + libgomp Trap (and How Subprocess Isolation Fixed It)</p>
+          <p>
+            When NumPy runs inside the same process as a C99 OpenMP shared library, OpenBLAS spawns its own worker threads and <code>libgomp</code> spawns a second set of worker threads. Both pools spin-wait on the same 4 CPU cores, creating artificial jitter that made OpenMP C99 look 1.8&times; slower or faster depending on which kernel ran first.
+          </p>
+          <p>
+            Once we isolated the C99 benchmarks into a clean <code>--c-only</code> subprocess with <code>OPENBLAS_NUM_THREADS=1</code> and <code>OMP_WAIT_POLICY=PASSIVE</code>, the artifact vanished completely.
+          </p>
+        </div>
+        <p>
+          In the clean, isolated C99 runs, single-threaded AoS and SoA sit at <strong>0.97&times;&ndash;1.06&times; parity</strong> (<code>0.99&times;&ndash;1.03&times;</code> on <code>Q=40, K=4</code> in Table&nbsp;3 &mdash; effectively a <code>1.0&times;</code> tie). Why? Two physical hardware reasons:
+        </p>
+        <ul>
+          <li>
+            <strong>45&nbsp;MiB L3 Cache Fit:</strong> At <code>N = 10,000, D = 768</code>, the entire embedding matrix is <code>29.3&nbsp;MiB (30.7&nbsp;MB)</code> &mdash; it fits comfortably inside our Xeon&rsquo;s 45&nbsp;MiB L3 cache, so neither layout suffers DRAM cache thrashing.
+          </li>
+          <li>
+            <strong>Scalar IEEE Reduction vs. OpenBLAS AVX2/FMA:</strong> Our C99 reference kernels use strict scalar <code>float</code> accumulation (<code>for k..D</code>) for bit-exact reproducibility, whereas OpenBLAS <code>SGEMM</code> uses hand-tuned AVX2/FMA vector registers and cache tiling &mdash; which is why NumPy&rsquo;s packed <code>SoA-Pack</code> actually beats the scalar C99 loops at large batch sizes!
+          </li>
+        </ul>
+        <p>
+          <strong>Where C99 still wins:</strong> At <code>N = 1</code> (a single real-time API request), Python/NumPy dispatch overhead (~<code>124&ndash;212&nbsp;&mu;s</code> at <code>Q=5</code>) dominates the math, so C99 still beats Python by <strong>2&times;&ndash;4&times;</strong> (<code>~51&ndash;54&nbsp;&mu;s</code> vs. <code>124&ndash;212&nbsp;&mu;s</code>).
+        </p>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 4                                                        -->
+      <!-- ================================================================ -->
+      <section id="sec-cel" class="blog-section">
+        <h2>4. Stage-2 CEL Decision Rules: Columnar All the Way Down</h2>
+        <p>
+          Once Stage-2a produces a Map of Arrays (<code>scores_for_cel: dict[str, np.ndarray]</code>), Stage-2b evaluates your policy&rsquo;s Common Expression Language (CEL) rule &mdash; combining thresholds, boolean vetoes, and corroboration counts.
+        </p>
+        <p>
+          If you evaluate that CEL rule document-by-document using standard <code>cel-python</code> (the AoS path), it takes roughly <strong>2.3&ndash;2.8 milliseconds per document</strong> (~<code>362&ndash;426&nbsp;docs/s</code>). By keeping the scores in SoA arrays and evaluating the compiled expression column-by-column in NumPy (<code>ParameterizedCEL.eval_fast</code>) or C99 (<code>eval_c</code> / <code>eval_c_matrix</code>):
+        </p>
+        <ul>
+          <li><strong>5-question policy (<code>N = 10,000</code>):</strong> SoA NumPy runs at <strong>135.8M&nbsp;docs/s</strong> (<code>0.074&nbsp;ms</code> for all 10,000 docs) &mdash; over <strong>300,000&times; faster</strong> than AoS <code>cel-python</code>.</li>
+          <li><strong>8-feature policy with vetoes over a 40-question schema (<code>N = 10,000</code>, <code>Q = 40</code>):</strong> SoA NumPy runs at <strong>85.4M&nbsp;docs/s</strong> (<code>0.117&nbsp;ms</code> for all 10,000 docs) &mdash; over <strong>235,000&times; faster</strong> than AoS <code>cel-python</code>.</li>
+        </ul>
+        <p>
+          Because there is zero dictionary packing between Stage-2a and Stage-2b, the arrays flow straight from OpenBLAS into the vectorized CEL kernel with zero copies.
+        </p>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 5                                                        -->
+      <!-- ================================================================ -->
+      <section id="sec-quickstart" class="blog-section">
+        <h2>5. Copy-Paste Quickstart &amp; When to Use Which</h2>
+        <p>
+          You get the fast pure-array SoA path with one opt-in flag: <code>return_str_labels=False</code>. Existing code using <code>schema.evaluate_embeddings(X)</code> continues to work identically, and <code>res.for_sample(i)</code> resolves integer indices back to string class names automatically if you ever inspect a single item.
+        </p>
+
+        <div class="example-box">
+          <p class="example-box-title">12-Line SoA Batch Inference Quickstart (100% Backward Compatible)</p>
+          <pre><code>import numpy as np
+from gemma_decision import CompiledSchema, ParameterizedCEL
+
+# X: cached L2-normalized embeddings, shape (10_000, 768), dtype float32
+res = schema.evaluate_embeddings(X, return_str_labels=False)  # Pure-array SoA!
+
+# Stage-2b: Evaluate parameterized CEL directly on SoA arrays (85.4M-135.8M docs/s)
+cel = ParameterizedCEL("(insult &gt;= op.t_insult || threat &gt;= op.t_threat) &amp;&amp; quote &lt; op.v_quote")
+decisions = cel.eval_fast(res.scores_for_cel, {"t_insult": 0.65, "t_threat": 0.55, "v_quote": 0.70})
+
+# Need a human-readable dict for one flagged document? Lazy AoS slice is identical:
+flagged_idx = int(np.flatnonzero(decisions)[0])
+print(res.for_sample(flagged_idx))  # Resolves int32 choice indices -&gt; exact str labels</code></pre>
+        </div>
+
+        <div class="decision-guide" role="region" aria-label="When to use SoA pure-array vs AoS or C99">
+          <p class="decision-guide-title">Quick Decision Guide: Which Layout Should You Use?</p>
+          <div class="decision-row decision-row-highlight">
+            <div class="decision-when">Batch / Offline / ML Pipeline (<code>N &ge; 16</code>)</div>
+            <div>Use <strong>SoA pure-array</strong>: <code>schema.evaluate_embeddings(X, return_str_labels=False)</code> + <code>cel.eval_fast(...)</code>. Up to <strong>15.8&times;&ndash;22.1&times;</strong> faster than materializing AoS dicts.</div>
+          </div>
+          <div class="decision-row">
+            <div class="decision-when">Interactive Notebook / Legacy Consumer</div>
+            <div>Use default <code>schema.evaluate_embeddings(X)</code> and call <code>res.for_sample(i)</code> on demand. Identical math and <code>list[str]</code> labels.</div>
+          </div>
+          <div class="decision-row">
+            <div class="decision-when">Single-Request Low-Latency API (<code>N = 1</code>)</div>
+            <div>Use <strong>C99</strong> (<code>eval_c</code> / native C kernel) or default <code>for_sample(0)</code>. C99 avoids Python/NumPy dispatch overhead (<code>~51&ndash;54&nbsp;&mu;s</code> vs. <code>124&ndash;212&nbsp;&mu;s</code>).</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 6                                                        -->
+      <!-- ================================================================ -->
+      <section id="sec-benchmarks" class="blog-section">
+        <h2>6. Complete Verified Benchmark Tables &amp; Reproducibility</h2>
+        <p>
+          Every number below is measured on <code>x86_64</code> (4&nbsp;vCPUs, Python&nbsp;3.12.16) and recorded in <code>results/benchmark_aos_vs_soa.json</code>. All variants are verified for exact numerical and label parity via <strong>Hypothesis property-based testing</strong> in <code>gemma_decision/tests/test_aos_vs_soa_pbt.py</code>.
+        </p>
+
+        <!-- TABLE 1: Homogeneous Schema Sweep -->
+        <div class="scroll-wrapper" role="region" tabindex="0" aria-labelledby="cap-tab1">
+          <table>
+            <caption id="cap-tab1"><strong>Table 1:</strong> Homogeneous schema scoring sweep (<code>K=4</code> choice questions, Python/NumPy variants). Throughput in <code>docs/s</code> (median latency in <code>ms</code>).</caption>
+            <thead>
+              <tr>
+                <th scope="col">Config (<code>N, Q, D</code>)</th>
+                <th scope="col"><code>AoS-Obs</code></th>
+                <th scope="col"><code>Batch&gt;AoS</code></th>
+                <th scope="col"><code>SoA-PerQ</code></th>
+                <th scope="col"><code>SoA-Pack</code></th>
+                <th scope="col"><code>SoA-LibArr</code></th>
+                <th scope="col"><code>SoA-Arr</code></th>
+              </tr>
+            </thead>
+            <tbody id="tab1-body">
+              <tr><th scope="row">N=1, Q=5, K=4, D=768</th><td>8.1k/s <span class="ci">(0.12&nbsp;ms)</span></td><td>4.7k/s <span class="ci">(0.21&nbsp;ms)</span></td><td>6.2k/s <span class="ci">(0.16&nbsp;ms)</span></td><td>5.1k/s <span class="ci">(0.20&nbsp;ms)</span></td><td><strong>5.4k/s <span class="ci">(0.18&nbsp;ms)</span></strong></td><td>6.8k/s <span class="ci">(0.15&nbsp;ms)</span></td></tr>
+              <tr><th scope="row">N=16, Q=5, K=4, D=768</th><td>7.9k/s <span class="ci">(2.03&nbsp;ms)</span></td><td>38.5k/s <span class="ci">(0.42&nbsp;ms)</span></td><td>72.0k/s <span class="ci">(0.22&nbsp;ms)</span></td><td>62.2k/s <span class="ci">(0.26&nbsp;ms)</span></td><td><strong>71.9k/s <span class="ci">(0.22&nbsp;ms)</span></strong></td><td>86.1k/s <span class="ci">(0.19&nbsp;ms)</span></td></tr>
+              <tr><th scope="row">N=128, Q=5, K=4, D=768</th><td>6.9k/s <span class="ci">(18.50&nbsp;ms)</span></td><td>76.6k/s <span class="ci">(1.67&nbsp;ms)</span></td><td>224.0k/s <span class="ci">(0.57&nbsp;ms)</span></td><td>239.2k/s <span class="ci">(0.54&nbsp;ms)</span></td><td><strong>330.2k/s <span class="ci">(0.39&nbsp;ms)</span></strong></td><td>409.3k/s <span class="ci">(0.31&nbsp;ms)</span></td></tr>
+              <tr><th scope="row">N=1,024, Q=5, K=4, D=768</th><td>&mdash;</td><td>91.9k/s <span class="ci">(11.14&nbsp;ms)</span></td><td>627.0k/s <span class="ci">(1.63&nbsp;ms)</span></td><td>417.5k/s <span class="ci">(2.45&nbsp;ms)</span></td><td><strong>735.2k/s <span class="ci">(1.39&nbsp;ms)</span></strong></td><td>807.0k/s <span class="ci">(1.27&nbsp;ms)</span></td></tr>
+              <tr class="highlight-row"><th scope="row">N=10,000, Q=5, K=4, D=768</th><td>&mdash;</td><td>70.2k/s <span class="ci">(142.52&nbsp;ms)</span></td><td>528.7k/s <span class="ci">(18.92&nbsp;ms)</span></td><td>487.6k/s <span class="ci">(20.51&nbsp;ms)</span></td><td><strong>905.6k/s <span class="ci">(11.04&nbsp;ms)</span></strong></td><td>901.7k/s <span class="ci">(11.09&nbsp;ms)</span></td></tr>
+              <tr><th scope="row">N=1, Q=20, K=4, D=768</th><td>1.9k/s <span class="ci">(0.51&nbsp;ms)</span></td><td>1.2k/s <span class="ci">(0.82&nbsp;ms)</span></td><td>1.3k/s <span class="ci">(0.75&nbsp;ms)</span></td><td>1.3k/s <span class="ci">(0.79&nbsp;ms)</span></td><td><strong>1.4k/s <span class="ci">(0.72&nbsp;ms)</span></strong></td><td>1.7k/s <span class="ci">(0.60&nbsp;ms)</span></td></tr>
+              <tr><th scope="row">N=16, Q=20, K=4, D=768</th><td>1.9k/s <span class="ci">(8.40&nbsp;ms)</span></td><td>10.4k/s <span class="ci">(1.54&nbsp;ms)</span></td><td>17.3k/s <span class="ci">(0.92&nbsp;ms)</span></td><td>14.6k/s <span class="ci">(1.09&nbsp;ms)</span></td><td><strong>16.3k/s <span class="ci">(0.98&nbsp;ms)</span></strong></td><td>21.3k/s <span class="ci">(0.75&nbsp;ms)</span></td></tr>
+              <tr><th scope="row">N=128, Q=20, K=4, D=768</th><td>1.8k/s <span class="ci">(70.52&nbsp;ms)</span></td><td>21.2k/s <span class="ci">(6.03&nbsp;ms)</span></td><td>56.3k/s <span class="ci">(2.27&nbsp;ms)</span></td><td>36.0k/s <span class="ci">(3.55&nbsp;ms)</span></td><td><strong>86.6k/s <span class="ci">(1.48&nbsp;ms)</span></strong></td><td>95.8k/s <span class="ci">(1.34&nbsp;ms)</span></td></tr>
+              <tr><th scope="row">N=1,024, Q=20, K=4, D=768</th><td>&mdash;</td><td>22.1k/s <span class="ci">(46.40&nbsp;ms)</span></td><td>86.6k/s <span class="ci">(11.83&nbsp;ms)</span></td><td>106.9k/s <span class="ci">(9.58&nbsp;ms)</span></td><td><strong>212.0k/s <span class="ci">(4.83&nbsp;ms)</span></strong></td><td>220.9k/s <span class="ci">(4.63&nbsp;ms)</span></td></tr>
+              <tr><th scope="row">N=10,000, Q=20, K=4, D=768</th><td>&mdash;</td><td>15.0k/s <span class="ci">(664.53&nbsp;ms)</span></td><td>125.2k/s <span class="ci">(79.87&nbsp;ms)</span></td><td>116.1k/s <span class="ci">(86.12&nbsp;ms)</span></td><td><strong>229.5k/s <span class="ci">(43.58&nbsp;ms)</span></strong></td><td>237.2k/s <span class="ci">(42.16&nbsp;ms)</span></td></tr>
+              <tr><th scope="row">N=1, Q=40, K=4, D=768</th><td>849/s <span class="ci">(1.18&nbsp;ms)</span></td><td>594/s <span class="ci">(1.68&nbsp;ms)</span></td><td>714/s <span class="ci">(1.40&nbsp;ms)</span></td><td>676/s <span class="ci">(1.48&nbsp;ms)</span></td><td><strong>733/s <span class="ci">(1.36&nbsp;ms)</span></strong></td><td>816/s <span class="ci">(1.23&nbsp;ms)</span></td></tr>
+              <tr><th scope="row">N=16, Q=40, K=4, D=768</th><td>876/s <span class="ci">(18.27&nbsp;ms)</span></td><td>4.9k/s <span class="ci">(3.26&nbsp;ms)</span></td><td>8.1k/s <span class="ci">(1.97&nbsp;ms)</span></td><td>7.3k/s <span class="ci">(2.19&nbsp;ms)</span></td><td><strong>8.4k/s <span class="ci">(1.92&nbsp;ms)</span></strong></td><td>10.0k/s <span class="ci">(1.60&nbsp;ms)</span></td></tr>
+              <tr><th scope="row">N=128, Q=40, K=4, D=768</th><td>&mdash;</td><td>10.1k/s <span class="ci">(12.64&nbsp;ms)</span></td><td>28.1k/s <span class="ci">(4.55&nbsp;ms)</span></td><td>30.9k/s <span class="ci">(4.14&nbsp;ms)</span></td><td><strong>47.1k/s <span class="ci">(2.72&nbsp;ms)</span></strong></td><td>50.4k/s <span class="ci">(2.54&nbsp;ms)</span></td></tr>
+              <tr><th scope="row">N=1,024, Q=40, K=4, D=768</th><td>&mdash;</td><td>9.3k/s <span class="ci">(110.39&nbsp;ms)</span></td><td>69.1k/s <span class="ci">(14.81&nbsp;ms)</span></td><td>53.0k/s <span class="ci">(19.33&nbsp;ms)</span></td><td><strong>107.0k/s <span class="ci">(9.57&nbsp;ms)</span></strong></td><td>111.4k/s <span class="ci">(9.19&nbsp;ms)</span></td></tr>
+              <tr class="highlight-row"><th scope="row">N=10,000, Q=40, K=4, D=768</th><td>&mdash;</td><td>7.6k/s <span class="ci">(1309.83&nbsp;ms)</span></td><td>67.3k/s <span class="ci">(148.52&nbsp;ms)</span></td><td>59.4k/s <span class="ci">(168.32&nbsp;ms)</span></td><td><strong>121.0k/s <span class="ci">(82.66&nbsp;ms)</span></strong></td><td>123.4k/s <span class="ci">(81.07&nbsp;ms)</span></td></tr>
+              <tr><th scope="row">N=1, Q=100, K=4, D=768</th><td>386/s <span class="ci">(2.59&nbsp;ms)</span></td><td>277/s <span class="ci">(3.62&nbsp;ms)</span></td><td>282/s <span class="ci">(3.54&nbsp;ms)</span></td><td>288/s <span class="ci">(3.47&nbsp;ms)</span></td><td><strong>306/s <span class="ci">(3.27&nbsp;ms)</span></strong></td><td>364/s <span class="ci">(2.74&nbsp;ms)</span></td></tr>
+              <tr><th scope="row">N=16, Q=100, K=4, D=768</th><td>378/s <span class="ci">(42.32&nbsp;ms)</span></td><td>2.2k/s <span class="ci">(7.28&nbsp;ms)</span></td><td>3.4k/s <span class="ci">(4.77&nbsp;ms)</span></td><td>3.4k/s <span class="ci">(4.75&nbsp;ms)</span></td><td><strong>3.9k/s <span class="ci">(4.15&nbsp;ms)</span></strong></td><td>4.5k/s <span class="ci">(3.56&nbsp;ms)</span></td></tr>
+              <tr><th scope="row">N=128, Q=100, K=4, D=768</th><td>&mdash;</td><td>4.2k/s <span class="ci">(30.13&nbsp;ms)</span></td><td>11.2k/s <span class="ci">(11.39&nbsp;ms)</span></td><td>13.0k/s <span class="ci">(9.88&nbsp;ms)</span></td><td><strong>19.3k/s <span class="ci">(6.63&nbsp;ms)</span></strong></td><td>21.3k/s <span class="ci">(6.00&nbsp;ms)</span></td></tr>
+              <tr><th scope="row">N=1,024, Q=100, K=4, D=768</th><td>&mdash;</td><td>3.5k/s <span class="ci">(291.21&nbsp;ms)</span></td><td>29.4k/s <span class="ci">(34.86&nbsp;ms)</span></td><td>21.5k/s <span class="ci">(47.70&nbsp;ms)</span></td><td><strong>42.8k/s <span class="ci">(23.92&nbsp;ms)</span></strong></td><td>43.9k/s <span class="ci">(23.33&nbsp;ms)</span></td></tr>
+              <tr><th scope="row">N=10,000, Q=100, K=4, D=768</th><td>&mdash;</td><td>2.1k/s <span class="ci">(4660.08&nbsp;ms)</span></td><td>26.9k/s <span class="ci">(371.96&nbsp;ms)</span></td><td>25.3k/s <span class="ci">(395.75&nbsp;ms)</span></td><td><strong>47.5k/s <span class="ci">(210.51&nbsp;ms)</span></strong></td><td>47.3k/s <span class="ci">(211.26&nbsp;ms)</span></td></tr>
+              <tr><th scope="row">N=1, Q=40, K=2, D=256</th><td>1.4k/s <span class="ci">(0.72&nbsp;ms)</span></td><td>896/s <span class="ci">(1.12&nbsp;ms)</span></td><td>862/s <span class="ci">(1.16&nbsp;ms)</span></td><td>897/s <span class="ci">(1.11&nbsp;ms)</span></td><td><strong>937/s <span class="ci">(1.07&nbsp;ms)</span></strong></td><td>933/s <span class="ci">(1.07&nbsp;ms)</span></td></tr>
+              <tr><th scope="row">N=16, Q=40, K=2, D=256</th><td>1.4k/s <span class="ci">(11.60&nbsp;ms)</span></td><td>8.3k/s <span class="ci">(1.93&nbsp;ms)</span></td><td>10.1k/s <span class="ci">(1.58&nbsp;ms)</span></td><td>12.2k/s <span class="ci">(1.31&nbsp;ms)</span></td><td><strong>11.9k/s <span class="ci">(1.34&nbsp;ms)</span></strong></td><td>11.5k/s <span class="ci">(1.39&nbsp;ms)</span></td></tr>
+              <tr><th scope="row">N=128, Q=40, K=2, D=256</th><td>&mdash;</td><td>21.0k/s <span class="ci">(6.10&nbsp;ms)</span></td><td>47.7k/s <span class="ci">(2.68&nbsp;ms)</span></td><td>67.3k/s <span class="ci">(1.90&nbsp;ms)</span></td><td><strong>67.8k/s <span class="ci">(1.89&nbsp;ms)</span></strong></td><td>68.3k/s <span class="ci">(1.88&nbsp;ms)</span></td></tr>
+              <tr><th scope="row">N=1,024, Q=40, K=2, D=256</th><td>&mdash;</td><td>24.7k/s <span class="ci">(41.47&nbsp;ms)</span></td><td>97.5k/s <span class="ci">(10.50&nbsp;ms)</span></td><td>159.3k/s <span class="ci">(6.43&nbsp;ms)</span></td><td><strong>161.3k/s <span class="ci">(6.35&nbsp;ms)</span></strong></td><td>160.9k/s <span class="ci">(6.37&nbsp;ms)</span></td></tr>
+              <tr class="highlight-row"><th scope="row">N=10,000, Q=40, K=2, D=256</th><td>&mdash;</td><td>20.9k/s <span class="ci">(478.76&nbsp;ms)</span></td><td>135.8k/s <span class="ci">(73.62&nbsp;ms)</span></td><td>194.2k/s <span class="ci">(51.50&nbsp;ms)</span></td><td><strong>197.1k/s <span class="ci">(50.74&nbsp;ms)</span></strong></td><td>190.6k/s <span class="ci">(52.46&nbsp;ms)</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- TABLE 2: Mixed Schema Sweep -->
+        <div class="scroll-wrapper" role="region" tabindex="0" aria-labelledby="cap-tab2">
+          <table>
+            <caption id="cap-tab2"><strong>Table 2:</strong> Mixed schema sweep (<code>Q=20</code> mixed binary_sigmoid, binary_softmax, choice, and score questions, <code>D=768</code>).</caption>
+            <thead>
+              <tr>
+                <th scope="col">Batch <code>N</code></th>
+                <th scope="col"><code>AoS-Obs</code></th>
+                <th scope="col"><code>Batch&gt;AoS</code></th>
+                <th scope="col"><code>SoA-PerQ</code></th>
+                <th scope="col"><code>SoA-Pack</code></th>
+                <th scope="col"><code>SoA-LibArr</code></th>
+                <th scope="col"><code>SoA-LibArr / Batch&gt;AoS</code></th>
+              </tr>
+            </thead>
+            <tbody id="tab2-body">
+              <tr><th scope="row">N=1</th><td>1.8k/s <span class="ci">(0.55&nbsp;ms)</span></td><td>1.3k/s <span class="ci">(0.79&nbsp;ms)</span></td><td>1.3k/s <span class="ci">(0.76&nbsp;ms)</span></td><td>1.3k/s <span class="ci">(0.76&nbsp;ms)</span></td><td><strong>1.4k/s <span class="ci">(0.73&nbsp;ms)</span></strong></td><td><strong>1.1&times;</strong></td></tr>
+              <tr><th scope="row">N=16</th><td>1.8k/s <span class="ci">(8.92&nbsp;ms)</span></td><td>11.2k/s <span class="ci">(1.43&nbsp;ms)</span></td><td>16.5k/s <span class="ci">(0.97&nbsp;ms)</span></td><td>17.9k/s <span class="ci">(0.89&nbsp;ms)</span></td><td><strong>18.8k/s <span class="ci">(0.85&nbsp;ms)</span></strong></td><td><strong>1.7&times;</strong></td></tr>
+              <tr><th scope="row">N=128</th><td>1.7k/s <span class="ci">(74.05&nbsp;ms)</span></td><td>27.7k/s <span class="ci">(4.62&nbsp;ms)</span></td><td>58.8k/s <span class="ci">(2.18&nbsp;ms)</span></td><td>84.8k/s <span class="ci">(1.51&nbsp;ms)</span></td><td><strong>101.3k/s <span class="ci">(1.26&nbsp;ms)</span></strong></td><td><strong>3.7&times;</strong></td></tr>
+              <tr><th scope="row">N=1,024</th><td>&mdash;</td><td>29.1k/s <span class="ci">(35.22&nbsp;ms)</span></td><td>173.3k/s <span class="ci">(5.91&nbsp;ms)</span></td><td>202.2k/s <span class="ci">(5.06&nbsp;ms)</span></td><td><strong>274.7k/s <span class="ci">(3.73&nbsp;ms)</span></strong></td><td><strong>9.4&times;</strong></td></tr>
+              <tr class="highlight-row"><th scope="row">N=10,000</th><td>&mdash;</td><td>21.8k/s <span class="ci">(458.52&nbsp;ms)</span></td><td>167.1k/s <span class="ci">(59.86&nbsp;ms)</span></td><td>262.8k/s <span class="ci">(38.05&nbsp;ms)</span></td><td><strong>345.4k/s <span class="ci">(28.95&nbsp;ms)</span></strong></td><td><strong>15.8&times;</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- TABLE 3: C99/OpenMP Isolated Parity -->
+        <div class="scroll-wrapper" role="region" tabindex="0" aria-labelledby="cap-tab3">
+          <table>
+            <caption id="cap-tab3"><strong>Table 3:</strong> Isolated C99/OpenMP subprocess sweep (<code>--c-only</code>, <code>OPENBLAS_NUM_THREADS=1</code>, <code>OMP_WAIT_POLICY=PASSIVE</code>) showing <code>0.97&times;&ndash;1.06&times;</code> single-threaded AoS vs. SoA parity.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Config (<code>N, Q, D</code>)</th>
+                <th scope="col"><code>C-AoS-1T</code></th>
+                <th scope="col"><code>C-AoS-OMP</code></th>
+                <th scope="col"><code>C-SoA-1T</code></th>
+                <th scope="col"><code>C-SoA-OMP</code></th>
+                <th scope="col"><code>SoA / AoS (1T)</code></th>
+              </tr>
+            </thead>
+            <tbody id="tab3-body">
+              <tr><th scope="row">N=1, Q=5, K=4, D=768</th><td>18.4k/s <span class="ci">(0.05&nbsp;ms)</span></td><td>17.5k/s <span class="ci">(0.06&nbsp;ms)</span></td><td>19.5k/s <span class="ci">(0.05&nbsp;ms)</span></td><td>18.8k/s <span class="ci">(0.05&nbsp;ms)</span></td><td>1.06&times;</td></tr>
+              <tr><th scope="row">N=1,024, Q=5, K=4, D=768</th><td>42.5k/s <span class="ci">(24.09&nbsp;ms)</span></td><td>164.8k/s <span class="ci">(6.21&nbsp;ms)</span></td><td>41.3k/s <span class="ci">(24.79&nbsp;ms)</span></td><td>154.5k/s <span class="ci">(6.63&nbsp;ms)</span></td><td>0.97&times;</td></tr>
+              <tr><th scope="row">N=10,000, Q=5, K=4, D=768</th><td>42.6k/s <span class="ci">(234.75&nbsp;ms)</span></td><td>158.6k/s <span class="ci">(63.06&nbsp;ms)</span></td><td>42.4k/s <span class="ci">(236.12&nbsp;ms)</span></td><td>151.1k/s <span class="ci">(66.20&nbsp;ms)</span></td><td>0.99&times;</td></tr>
+              <tr><th scope="row">N=1, Q=20, K=4, D=768</th><td>8.1k/s <span class="ci">(0.12&nbsp;ms)</span></td><td>8.2k/s <span class="ci">(0.12&nbsp;ms)</span></td><td>8.4k/s <span class="ci">(0.12&nbsp;ms)</span></td><td>8.3k/s <span class="ci">(0.12&nbsp;ms)</span></td><td>1.04&times;</td></tr>
+              <tr><th scope="row">N=1,024, Q=20, K=4, D=768</th><td>10.6k/s <span class="ci">(96.19&nbsp;ms)</span></td><td>42.0k/s <span class="ci">(24.36&nbsp;ms)</span></td><td>10.6k/s <span class="ci">(96.44&nbsp;ms)</span></td><td>41.7k/s <span class="ci">(24.53&nbsp;ms)</span></td><td>1.00&times;</td></tr>
+              <tr><th scope="row">N=10,000, Q=20, K=4, D=768</th><td>10.8k/s <span class="ci">(927.47&nbsp;ms)</span></td><td>38.8k/s <span class="ci">(257.86&nbsp;ms)</span></td><td>10.6k/s <span class="ci">(946.13&nbsp;ms)</span></td><td>41.4k/s <span class="ci">(241.57&nbsp;ms)</span></td><td>0.98&times;</td></tr>
+              <tr><th scope="row">N=1, Q=40, K=4, D=768</th><td>4.4k/s <span class="ci">(0.23&nbsp;ms)</span></td><td>4.5k/s <span class="ci">(0.22&nbsp;ms)</span></td><td>4.6k/s <span class="ci">(0.22&nbsp;ms)</span></td><td>4.5k/s <span class="ci">(0.22&nbsp;ms)</span></td><td>1.03&times;</td></tr>
+              <tr><th scope="row">N=1,024, Q=40, K=4, D=768</th><td>5.4k/s <span class="ci">(190.44&nbsp;ms)</span></td><td>20.6k/s <span class="ci">(49.68&nbsp;ms)</span></td><td>5.3k/s <span class="ci">(192.47&nbsp;ms)</span></td><td>19.7k/s <span class="ci">(51.92&nbsp;ms)</span></td><td>0.99&times;</td></tr>
+              <tr><th scope="row">N=10,000, Q=40, K=4, D=768</th><td>5.3k/s <span class="ci">(1884.70&nbsp;ms)</span></td><td>19.5k/s <span class="ci">(512.59&nbsp;ms)</span></td><td>5.4k/s <span class="ci">(1863.49&nbsp;ms)</span></td><td>20.3k/s <span class="ci">(491.59&nbsp;ms)</span></td><td>1.01&times;</td></tr>
+              <tr><th scope="row">N=1, Q=100, K=4, D=768</th><td>1.9k/s <span class="ci">(0.52&nbsp;ms)</span></td><td>1.9k/s <span class="ci">(0.52&nbsp;ms)</span></td><td>2.0k/s <span class="ci">(0.50&nbsp;ms)</span></td><td>1.9k/s <span class="ci">(0.52&nbsp;ms)</span></td><td>1.02&times;</td></tr>
+              <tr><th scope="row">N=1,024, Q=100, K=4, D=768</th><td>2.1k/s <span class="ci">(484.42&nbsp;ms)</span></td><td>8.2k/s <span class="ci">(125.63&nbsp;ms)</span></td><td>2.1k/s <span class="ci">(487.64&nbsp;ms)</span></td><td>8.3k/s <span class="ci">(123.23&nbsp;ms)</span></td><td>0.99&times;</td></tr>
+              <tr><th scope="row">N=10,000, Q=100, K=4, D=768</th><td>2.1k/s <span class="ci">(4718.77&nbsp;ms)</span></td><td>8.2k/s <span class="ci">(1214.06&nbsp;ms)</span></td><td>2.1k/s <span class="ci">(4762.00&nbsp;ms)</span></td><td>8.3k/s <span class="ci">(1202.15&nbsp;ms)</span></td><td>0.99&times;</td></tr>
+              <tr><th scope="row">N=1, Q=40, K=2, D=256</th><td>17.2k/s <span class="ci">(0.06&nbsp;ms)</span></td><td>16.6k/s <span class="ci">(0.06&nbsp;ms)</span></td><td>17.1k/s <span class="ci">(0.06&nbsp;ms)</span></td><td>16.7k/s <span class="ci">(0.06&nbsp;ms)</span></td><td>1.00&times;</td></tr>
+              <tr><th scope="row">N=1,024, Q=40, K=2, D=256</th><td>33.0k/s <span class="ci">(31.04&nbsp;ms)</span></td><td>120.9k/s <span class="ci">(8.47&nbsp;ms)</span></td><td>32.4k/s <span class="ci">(31.63&nbsp;ms)</span></td><td>112.9k/s <span class="ci">(9.07&nbsp;ms)</span></td><td>0.98&times;</td></tr>
+              <tr><th scope="row">N=10,000, Q=40, K=2, D=256</th><td>33.2k/s <span class="ci">(301.62&nbsp;ms)</span></td><td>125.4k/s <span class="ci">(79.77&nbsp;ms)</span></td><td>32.5k/s <span class="ci">(307.86&nbsp;ms)</span></td><td>120.4k/s <span class="ci">(83.04&nbsp;ms)</span></td><td>0.98&times;</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- TABLE 4: Stage-2 CEL Sweep -->
+        <div class="scroll-wrapper" role="region" tabindex="0" aria-labelledby="cap-tab4">
+          <table>
+            <caption id="cap-tab4"><strong>Table 4:</strong> Stage-2 CEL decision rule evaluation sweep (<code>Q=5</code> with 5 active features and <code>Q=40</code> with 8 active features, <code>D=768</code>).</caption>
+            <thead>
+              <tr>
+                <th scope="col">Config (<code>N, Q</code>)</th>
+                <th scope="col"><code>AoS celpy</code></th>
+                <th scope="col"><code>C-Mat-ZC</code></th>
+                <th scope="col"><code>C-Mat-Pack</code></th>
+                <th scope="col"><code>SoA-NumPy</code></th>
+                <th scope="col"><code>C-SoA-1T</code></th>
+                <th scope="col"><code>C-SoA-OMP</code></th>
+              </tr>
+            </thead>
+            <tbody id="tab4-body">
+              <tr><th scope="row">N=1, Q=5</th><td>408/s <span class="ci">(2.45&nbsp;ms)</span></td><td>47.8k/s <span class="ci">(0.02&nbsp;ms)</span></td><td>32.5k/s <span class="ci">(0.03&nbsp;ms)</span></td><td><strong>67.3k/s <span class="ci">(0.01&nbsp;ms)</span></strong></td><td>23.8k/s <span class="ci">(0.04&nbsp;ms)</span></td><td>22.8k/s <span class="ci">(0.04&nbsp;ms)</span></td></tr>
+              <tr><th scope="row">N=16, Q=5</th><td>426/s <span class="ci">(37.54&nbsp;ms)</span></td><td>755.3k/s <span class="ci">(0.02&nbsp;ms)</span></td><td>512.5k/s <span class="ci">(0.03&nbsp;ms)</span></td><td><strong>1.1M/s <span class="ci">(0.02&nbsp;ms)</span></strong></td><td>355.7k/s <span class="ci">(0.04&nbsp;ms)</span></td><td>339.8k/s <span class="ci">(0.05&nbsp;ms)</span></td></tr>
+              <tr><th scope="row">N=128, Q=5</th><td>419/s <span class="ci">(305.35&nbsp;ms)</span></td><td>6.0M/s <span class="ci">(0.02&nbsp;ms)</span></td><td>4.1M/s <span class="ci">(0.03&nbsp;ms)</span></td><td><strong>7.8M/s <span class="ci">(0.02&nbsp;ms)</span></strong></td><td>2.9M/s <span class="ci">(0.04&nbsp;ms)</span></td><td>2.8M/s <span class="ci">(0.05&nbsp;ms)</span></td></tr>
+              <tr><th scope="row">N=1,024, Q=5</th><td>&mdash;</td><td>44.6M/s <span class="ci">(0.02&nbsp;ms)</span></td><td>27.6M/s <span class="ci">(0.04&nbsp;ms)</span></td><td><strong>44.7M/s <span class="ci">(0.02&nbsp;ms)</span></strong></td><td>20.0M/s <span class="ci">(0.05&nbsp;ms)</span></td><td>19.3M/s <span class="ci">(0.05&nbsp;ms)</span></td></tr>
+              <tr class="highlight-row"><th scope="row">N=10,000, Q=5</th><td>&mdash;</td><td>59.2M/s <span class="ci">(0.17&nbsp;ms)</span></td><td>43.2M/s <span class="ci">(0.23&nbsp;ms)</span></td><td><strong>135.8M/s <span class="ci">(0.07&nbsp;ms)</span></strong></td><td>52.6M/s <span class="ci">(0.19&nbsp;ms)</span></td><td>43.4M/s <span class="ci">(0.23&nbsp;ms)</span></td></tr>
+              <tr><th scope="row">N=1, Q=40</th><td>364/s <span class="ci">(2.75&nbsp;ms)</span></td><td>46.6k/s <span class="ci">(0.02&nbsp;ms)</span></td><td>29.8k/s <span class="ci">(0.03&nbsp;ms)</span></td><td><strong>43.6k/s <span class="ci">(0.02&nbsp;ms)</span></strong></td><td>17.9k/s <span class="ci">(0.06&nbsp;ms)</span></td><td>17.3k/s <span class="ci">(0.06&nbsp;ms)</span></td></tr>
+              <tr><th scope="row">N=16, Q=40</th><td>373/s <span class="ci">(42.95&nbsp;ms)</span></td><td>739.5k/s <span class="ci">(0.02&nbsp;ms)</span></td><td>469.4k/s <span class="ci">(0.03&nbsp;ms)</span></td><td><strong>691.6k/s <span class="ci">(0.02&nbsp;ms)</span></strong></td><td>266.1k/s <span class="ci">(0.06&nbsp;ms)</span></td><td>258.5k/s <span class="ci">(0.06&nbsp;ms)</span></td></tr>
+              <tr><th scope="row">N=128, Q=40</th><td>362/s <span class="ci">(353.64&nbsp;ms)</span></td><td>6.0M/s <span class="ci">(0.02&nbsp;ms)</span></td><td>3.7M/s <span class="ci">(0.03&nbsp;ms)</span></td><td><strong>5.3M/s <span class="ci">(0.02&nbsp;ms)</span></strong></td><td>2.1M/s <span class="ci">(0.06&nbsp;ms)</span></td><td>2.0M/s <span class="ci">(0.06&nbsp;ms)</span></td></tr>
+              <tr><th scope="row">N=1,024, Q=40</th><td>&mdash;</td><td>43.1M/s <span class="ci">(0.02&nbsp;ms)</span></td><td>15.9M/s <span class="ci">(0.06&nbsp;ms)</span></td><td><strong>29.0M/s <span class="ci">(0.04&nbsp;ms)</span></strong></td><td>14.8M/s <span class="ci">(0.07&nbsp;ms)</span></td><td>14.1M/s <span class="ci">(0.07&nbsp;ms)</span></td></tr>
+              <tr class="highlight-row"><th scope="row">N=10,000, Q=40</th><td>&mdash;</td><td>50.1M/s <span class="ci">(0.20&nbsp;ms)</span></td><td>33.2M/s <span class="ci">(0.30&nbsp;ms)</span></td><td><strong>85.4M/s <span class="ci">(0.12&nbsp;ms)</span></strong></td><td>33.3M/s <span class="ci">(0.30&nbsp;ms)</span></td><td>28.9M/s <span class="ci">(0.35&nbsp;ms)</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tldr-box">
+          <h2>Reproduce Everything Locally</h2>
+          <pre><code># 1. Run Hypothesis property-based parity tests &amp; contract tests
+.venv/bin/pytest gemma_decision/tests/test_aos_vs_soa_pbt.py
+(cd gemma_decision &amp;&amp; ../.venv/bin/pytest tests/test_gemma_decision.py -k test_6)
+
+# 2. Regenerate the full AoS vs SoA benchmark JSON (with isolated C99 subprocess)
+.venv/bin/python scripts/benchmark_aos_vs_soa.py</code></pre>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <footer class="paper-footer">
+    Typeset with <a href="https://latex.vercel.app/" rel="noopener">LaTeX.css</a> &amp; <a href="https://katex.org/" rel="noopener">KaTeX</a> &middot; <a href="index.html">Main Engineering Essay</a> &middot; <a href="video-script.html">90s Video Script</a> &middot; Published from <a href="https://github.com/davidpham87/gemma-decision" rel="noopener">davidpham87/gemma-decision</a>
+  </footer>
+
+  <!-- Native modal dialog lightbox for full-resolution figure inspection -->
+  <dialog id="figure-lightbox" class="figure-lightbox" closedby="any" aria-labelledby="lightbox-title">
+    <div class="lightbox-header">
+      <p id="lightbox-title" class="lightbox-title"></p>
+      <div class="lightbox-actions">
+        <a id="lightbox-full-link" href="#" target="_blank" rel="noopener" class="toolbar-btn">Open Image</a>
+        <form method="dialog" class="inline-form">
+          <button type="submit" class="toolbar-btn">Close</button>
+        </form>
+      </div>
+    </div>
+    <div class="lightbox-img-wrap">
+      <img id="lightbox-img" src="figures/aos_vs_soa_memory_flow.gif" alt="" width="900" height="480" fetchpriority="low" loading="lazy" decoding="async">
+    </div>
+  </dialog>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: '\\[', right: '\\]', display: true },
+            { left: '\\(', right: '\\)', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    });
+  </script>
+</body>
+</html>
