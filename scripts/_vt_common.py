@@ -14,6 +14,7 @@ SAMPLE_N = 2000
 FULL_N = 24635
 SAMPLE_SEED = 42
 TEST_GLOBAL_OFFSET = 19816 + 2410
+VALID_SOFT_TOKENS = (70, 140, 280, 560, 1120)
 
 
 def sample_stratified_test_indices(

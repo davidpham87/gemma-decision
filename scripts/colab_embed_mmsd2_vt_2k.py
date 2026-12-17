@@ -24,6 +24,7 @@ from _vt_common import (  # noqa: E402
     DATASET_ID,
     MODEL_ID,
     MRL_DIM,
+    VALID_SOFT_TOKENS,
     predict_full_runtime,
     quantize_256d_int8,
     sample_stratified_test_indices,
@@ -49,9 +50,12 @@ def _load_model() -> tuple[Any, Any]:
 
 
 def _set_soft_tokens(proc: Any, vt: int) -> None:
-    """Configure image processor max_soft_tokens."""
-    if hasattr(proc.image_processor, "max_soft_tokens"):
-        proc.image_processor.max_soft_tokens = int(vt)
+    """Validate and configure image processor max_soft_tokens."""
+    if int(vt) not in VALID_SOFT_TOKENS:
+        raise ValueError(f"Unsupported soft_tokens={vt}: {VALID_SOFT_TOKENS}")
+    if not hasattr(proc.image_processor, "max_soft_tokens"):
+        raise RuntimeError("image_processor missing max_soft_tokens")
+    proc.image_processor.max_soft_tokens = int(vt)
 
 
 def _encode_batch(
@@ -129,6 +133,12 @@ def _log_chunk(
     )
 
 
+def _load_chunk(cp: Path) -> dict[str, np.ndarray]:
+    """Load one checkpoint archive and close its file handle."""
+    with np.load(cp) as d:
+        return {k: d[k].copy() for k in ("embs", "seq", "w", "h", "sec")}
+
+
 def _collect_chunks(
     ckpt_dir: Path, proc: Any, model: Any, sp: Any,
     test_idx: np.ndarray, bs: int, ckpt_every: int, vt: int,
@@ -140,7 +150,7 @@ def _collect_chunks(
         cp = ckpt_dir / f"ckpt_{st:04d}_{en:04d}.npz"
         if not cp.exists():
             np.savez(cp, **_run_chunk(proc, model, sp, test_idx[st:en], bs))
-        d = np.load(cp)
+        d = _load_chunk(cp)
         parts.append(d)
         tot_sec += float(d["sec"][0])
         _log_chunk(vt, en, len(test_idx), tot_sec, d["seq"])
