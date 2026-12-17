@@ -37,6 +37,7 @@ from scripts.benchmark_mmsd2_positive_apo import (
 NEGATION_WORDS = (
     "no", "not", "without", "zero", "never", "non-ironic",
     "unironic", "lack", "absent", "free of", "nothing", "neither", "nor",
+    "don't", "isn't", "none", "nobody", "cannot",
 )
 AFFIRMATIVE_WORDS = (
     "mocking", "praise", "deadpan", "satire", "sunny", "joyful",

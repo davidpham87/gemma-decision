@@ -34,10 +34,11 @@ DEFAULT_BS = {70: 48, 140: 48, 280: 24, 560: 12, 1120: 6}
 
 
 def _mean_pool(hidden: torch.Tensor, mask: torch.Tensor) -> np.ndarray:
-    """Mean-pool hidden states over non-padding tokens and slice 256d."""
-    m = mask.unsqueeze(-1).type_as(hidden)
-    pooled = (hidden * m).sum(dim=1) / m.sum(dim=1).clamp(min=1e-9)
-    return pooled[:, :MRL_DIM].float().cpu().numpy()
+    """Mean-pool hidden states in float32 over non-padding tokens (256d)."""
+    h32 = hidden.float()
+    m32 = mask.unsqueeze(-1).float()
+    pooled = (h32 * m32).sum(dim=1) / m32.sum(dim=1).clamp(min=1e-9)
+    return pooled[:, :MRL_DIM].cpu().numpy()
 
 
 def _load_model() -> tuple[Any, Any]:

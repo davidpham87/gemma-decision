@@ -8256,6 +8256,8 @@
     "70": {
       "n_valid": 2000,
       "n_nan_overflow": 0,
+      "pos_rate": 0.5,
+      "biased_subset": false,
       "overall": {
         "n": 2000,
         "mean": 0.3137524561648038,
@@ -8567,6 +8569,8 @@
     "140": {
       "n_valid": 2000,
       "n_nan_overflow": 0,
+      "pos_rate": 0.5,
+      "biased_subset": false,
       "overall": {
         "n": 2000,
         "mean": 0.3179660481721025,
@@ -8878,6 +8882,8 @@
     "280": {
       "n_valid": 2000,
       "n_nan_overflow": 0,
+      "pos_rate": 0.5,
+      "biased_subset": false,
       "overall": {
         "n": 2000,
         "mean": 0.324773086430052,
@@ -9189,6 +9195,8 @@
     "560": {
       "n_valid": 2000,
       "n_nan_overflow": 0,
+      "pos_rate": 0.5,
+      "biased_subset": false,
       "overall": {
         "n": 2000,
         "mean": 0.3189465301262453,
@@ -9500,6 +9508,8 @@
     "1120": {
       "n_valid": 857,
       "n_nan_overflow": 1143,
+      "pos_rate": 0.5950991831971996,
+      "biased_subset": true,
       "overall": {
         "n": 857,
         "mean": 0.30708966159029,

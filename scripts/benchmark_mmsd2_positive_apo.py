@@ -299,7 +299,8 @@ def fit_and_verify_xgb_cel(
     cel.compile_c(use_openmp=False)
     c_pred = cel.eval_c(scores_matrix_to_dict(X_sel, feat_names), op_p)
     ref = (margins >= op_p["t_score"]).astype(np.int64)
-    assert int(np.sum(c_pred != ref)) == 0
+    if int(np.sum(c_pred != ref)) != 0:
+        raise RuntimeError("XGB C99 CEL parity mismatch")
     cel.verify_exact(scores_matrix_to_dict(X_sel[:100], feat_names), op_p)
     return {"cel": cel, "op": op_p, "expr": expr,
             "metrics": _split_binary_metrics(y, splits, c_pred, scores=margins)}
@@ -309,13 +310,14 @@ def fit_and_verify_dt_cel(
     X_sel: np.ndarray, feat_names: Sequence[str],
     y: np.ndarray, splits: np.ndarray,
 ) -> dict[str, Any]:
-    """Fit DecisionTree(max_depth=3), compile C99 CEL, assert 0-diff."""
+    """Fit DecisionTree(max_depth=3), compile C99 CEL, verify 0-diff."""
     clf = DecisionTreeClassifier(max_depth=3, min_samples_leaf=40, random_state=42)
     clf.fit(X_sel[splits == 0], y[splits == 0])
     cel, op_p = compile_sklearn_tree_cel(clf, feat_names, use_openmp=False)
     c_pred = cel.eval_c(scores_matrix_to_dict(X_sel, feat_names), op_p)
     ref = clf.predict(X_sel).astype(np.int64)
-    assert int(np.sum(c_pred != ref)) == 0
+    if int(np.sum(c_pred != ref)) != 0:
+        raise RuntimeError("DT C99 CEL parity mismatch")
     cel.verify_exact(scores_matrix_to_dict(X_sel[:100], feat_names), op_p)
     return {"cel": cel, "op": op_p, "metrics": _split_binary_metrics(y, splits, c_pred)}
 
@@ -347,16 +349,17 @@ def benchmark_c99_throughput(
     }
 
 
-def _load_finite_vt_npz(
-    npz_path: Path,
-) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, int]:
+def _load_vt_npz_with_mask(
+    npz_path: Path, mask: np.ndarray | None = None,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     with np.load(npz_path, allow_pickle=False) as z:
         fin = np.isfinite(z["img_scale"]) & np.isfinite(z["mm_scale"])
         fin &= np.abs(z["img_i8"]).sum(axis=1) > 0
-        txt = dequant_l2_256d(z["txt_i8"][fin], z["txt_scale"][fin])
-        img = dequant_l2_256d(z["img_i8"][fin], z["img_scale"][fin])
-        mm = dequant_l2_256d(z["mm_i8"][fin], z["mm_scale"][fin])
-        return txt, img, mm, z["labels"][fin].astype(np.int64), int((~fin).sum())
+        use = fin if mask is None else (fin & mask)
+        txt = dequant_l2_256d(z["txt_i8"][use], z["txt_scale"][use])
+        img = dequant_l2_256d(z["img_i8"][use], z["img_scale"][use])
+        mm = dequant_l2_256d(z["mm_i8"][use], z["mm_scale"][use])
+        return txt, img, mm, z["labels"][use].astype(np.int64), fin
 
 
 def _eval_single_vt(
@@ -364,17 +367,20 @@ def _eval_single_vt(
     meta: dict[str, dict[str, str]], sel_idx: Sequence[int],
     sel_names: Sequence[str], lr_clf: LogisticRegression, lr_th: float,
     xgb_cel: ParameterizedCEL, xgb_op: dict[str, float],
-) -> dict[str, Any]:
-    txt, img, mm, y, n_nan = _load_finite_vt_npz(npz_path)
+    row_mask: np.ndarray | None = None,
+) -> tuple[dict[str, Any], np.ndarray]:
+    txt, img, mm, y, fin = _load_vt_npz_with_mask(npz_path, row_mask)
     X_vt, _, _ = score_positive_features(specs, meta, txt, img, mm)
     X_sub = X_vt[:, sel_idx]
     sc_lr = lr_clf.predict_proba(X_sub)[:, 1]
     p_xgb = xgb_cel.eval_c(scores_matrix_to_dict(X_sub, sel_names), xgb_op)
-    return {
-        "n_rows": int(len(y)), "n_nan_overflow": n_nan,
+    out = {
+        "n_rows": int(len(y)), "n_nan_overflow": int((~fin).sum()),
+        "pos_rate": round(float(np.mean(y)), 4),
         "logreg": binary_metrics(y, (sc_lr >= lr_th).astype(np.int64), y_score=sc_lr),
         "xgb_c99_cel": binary_metrics(y, p_xgb),
     }
+    return out, fin
 
 
 def evaluate_multitoken_vt(
@@ -382,60 +388,18 @@ def evaluate_multitoken_vt(
     meta: dict[str, dict[str, str]], sel_idx: Sequence[int],
     sel_names: Sequence[str], lr_clf: LogisticRegression, lr_th: float,
     xgb_cel: ParameterizedCEL, xgb_op: dict[str, float],
-) -> dict[str, Any]:
-    """Evaluate fixed train-fit schema + models across vt=70..1120."""
-    results: dict[str, Any] = {}
-    for vt in VT_BUDGETS:
-        p = vt_dir / f"embeddings_vt{vt}_256d_int8.npz"
-        if p.exists():
-            results[f"vt_{vt}"] = _eval_single_vt(
-                p, specs, meta, sel_idx, sel_names, lr_clf, lr_th, xgb_cel, xgb_op,
-            )
-    return results
-
-
-def _plot_apo_panel(
-    ax: Any, traj: Sequence[dict[str, Any]], legacy_test_f1: float,
-) -> None:
-    qs = [r["n_subquestions"] for r in traj]
-    ax.plot(qs, [r["val_f1"] for r in traj], "o-", label="Val F1")
-    ax.plot(qs, [r["test_f1"] for r in traj], "s-", label="Test F1")
-    ax.plot(qs, [r["val_auc"] for r in traj], "^--", label="Val ROC-AUC")
-    lbl = f"Legacy Test F1 ({legacy_test_f1:.3f})"
-    ax.axhline(legacy_test_f1, color="gray", ls=":", label=lbl)
-    ax.set_xlabel("# Positive-Term Sub-Questions (Q)")
-    ax.set_ylabel("Score")
-    ax.set_title("Local CPU Positive-Terms APO Trajectory")
-    ax.legend(fontsize=8)
-    ax.grid(alpha=0.25)
-
-
-def _plot_vt_panel(ax: Any, vt_res: dict[str, Any]) -> None:
-    vts = [vt for vt in VT_BUDGETS if f"vt_{vt}" in vt_res]
-    if vts:
-        ax.plot(vts, [vt_res[f"vt_{v}"]["logreg"]["f1"] for v in vts], "o-", label="LogReg F1")
-        ax.plot(vts, [vt_res[f"vt_{v}"]["logreg"]["acc"] for v in vts], "s--", label="LogReg Acc")
-        ax.plot(vts, [vt_res[f"vt_{v}"]["xgb_c99_cel"]["f1"] for v in vts], "^-", label="XGB C99 CEL F1")
-        ax.set_xticks(vts)
-    ax.set_xlabel("Vision Token Budget (vt)")
-    ax.set_ylabel("Locked 2k Eval Score")
-    ax.set_title("Cross-Token Eval (vt = 70..1120)")
-    ax.legend(fontsize=8)
-    ax.grid(alpha=0.25)
-
-
-def plot_positive_apo_figure(
-    traj: Sequence[dict[str, Any]], vt_res: dict[str, Any],
-    legacy_test_f1: float, out_fig: Path = OUT_FIG,
-) -> None:
-    """Save 240-DPI 2-panel figure of APO trajectory and vt=70..1120 eval."""
-    out_fig.parent.mkdir(parents=True, exist_ok=True)
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.5, 4.4), dpi=240)
-    _plot_apo_panel(ax1, traj, legacy_test_f1)
-    _plot_vt_panel(ax2, vt_res)
-    fig.tight_layout()
-    fig.savefig(out_fig, dpi=240)
-    plt.close(fig)
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Evaluate schema across vt=70..1120 (all-finite + matched intersection)."""
+    paths = {vt: vt_dir / f"embeddings_vt{vt}_256d_int8.npz" for vt in VT_BUDGETS}
+    avail = {vt: p for vt, p in paths.items() if p.exists()}
+    args = (specs, meta, sel_idx, sel_names, lr_clf, lr_th, xgb_cel, xgb_op)
+    raw = {vt: _eval_single_vt(p, *args) for vt, p in avail.items()}
+    per_vt = {f"vt_{vt}": res for vt, (res, _) in raw.items()}
+    if not raw:
+        return per_vt, {}
+    common = np.logical_and.reduce([m for _, m in raw.values()])
+    matched = {f"vt_{vt}": _eval_single_vt(p, *args, common)[0] for vt, p in avail.items()}
+    return per_vt, matched
 
 
 def _legacy_test_f1() -> float:
@@ -448,20 +412,23 @@ def _legacy_test_f1() -> float:
 def _write_report(
     y: np.ndarray, names_all: Sequence[str], sel_names: Sequence[str],
     traj: Sequence[dict[str, Any]], combiners: dict[str, Any],
-    speed: dict[str, Any], vt_res: dict[str, Any], leg_f1: float,
+    speed: dict[str, Any], vt_res: dict[str, Any],
+    matched: dict[str, Any], leg_f1: float,
 ) -> None:
     report = {
         "dataset": "MMSD2.0", "n_rows": int(len(y)),
         "n_total_pool": len(names_all), "selected_n": len(sel_names),
         "selected_names": list(sel_names), "apo_trajectory": list(traj),
         "combiners": combiners, "c99_throughput_10k": speed,
-        "multitoken_vt": vt_res, "legacy_contrast_test_f1": leg_f1,
+        "multitoken_vt": vt_res, "multitoken_vt_matched_finite": matched,
+        "legacy_contrast_test_f1": leg_f1,
     }
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
     OUT_JSON.write_text(json.dumps(report, indent=2), encoding="utf-8")
 
 
 def main() -> None:
+    from scripts.plot_mmsd2_vt_distances import plot_positive_apo_figure
     b = load_full_and_prompts()
     tr, y, splits = b["splits"] == 0, b["labels"], b["splits"]
     meds = fit_train_image_medoids(b["img"][tr], y[tr], k_per_class=8)
@@ -470,16 +437,16 @@ def main() -> None:
     traj, sel_idx = run_iterative_positive_apo(X_all, names_all, y, splits)
     X_sel, sel_names = X_all[:, sel_idx], [names_all[i] for i in sel_idx]
     lr_clf, lr_th, lr_res = _fit_tuned_logreg(X_sel, y, splits)
-    xgb_out, dt_out = fit_and_verify_xgb_cel(X_sel, sel_names, y, splits), fit_and_verify_dt_cel(X_sel, sel_names, y, splits)
+    xgb_out = fit_and_verify_xgb_cel(X_sel, sel_names, y, splits)
+    dt_out = fit_and_verify_dt_cel(X_sel, sel_names, y, splits)
     speed = benchmark_c99_throughput(xgb_out["cel"], xgb_out["op"], X_sel, sel_names)
-    vt_res = evaluate_multitoken_vt(VT_DIR, specs, meta, sel_idx, sel_names, lr_clf, lr_th, xgb_out["cel"], xgb_out["op"])
+    vt_res, matched = evaluate_multitoken_vt(VT_DIR, specs, meta, sel_idx, sel_names, lr_clf, lr_th, xgb_out["cel"], xgb_out["op"])
     leg_f1 = _legacy_test_f1()
-    plot_positive_apo_figure(traj, vt_res, leg_f1)
+    plot_positive_apo_figure(list(traj), vt_res, matched, leg_f1, OUT_FIG, VT_BUDGETS)
     combiners = {"zs_pos_minus_lit": _eval_zero_shot_pos_minus_lit(X_sel, sel_names, meta, y, splits),
                  "logreg_val_c": lr_res, "xgb_c99_cel": xgb_out["metrics"], "dt_c99_cel": dt_out["metrics"]}
-    _write_report(y, names_all, sel_names, traj, combiners, speed, vt_res, leg_f1)
-    print(f"Done: Q={len(sel_names)} LR={lr_res['test']['f1']:.4f} "
-          f"XGB={xgb_out['metrics']['test']['f1']:.4f} Speed={speed['c99_mat_m_docs_s']:.2f}M/s")
+    _write_report(y, names_all, sel_names, traj, combiners, speed, vt_res, matched, leg_f1)
+    print(f"Done: Q={len(sel_names)} LR={lr_res['test']['f1']:.4f} XGB={xgb_out['metrics']['test']['f1']:.4f} Speed={speed['c99_mat_m_docs_s']:.2f}M/s")
 
 
 if __name__ == "__main__":

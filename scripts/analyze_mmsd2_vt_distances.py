@@ -35,14 +35,10 @@ def load_vt_npz(data_dir: Path, vt: int) -> dict[str, np.ndarray]:
     """Load and dequantize one visual-token budget NPZ file."""
     path = data_dir / f"embeddings_vt{vt}_256d_int8.npz"
     with np.load(path) as z:
-        img_sc, mm_sc = z["img_scale"], z["mm_scale"]
-        valid = np.isfinite(img_sc) & np.isfinite(mm_sc)
-        valid &= np.abs(z["img_i8"]).sum(axis=1) > 0
         return {
-            "img": dequantize_unit(z["img_i8"], img_sc),
+            "img": dequantize_unit(z["img_i8"], z["img_scale"]),
             "txt": dequantize_unit(z["txt_i8"], z["txt_scale"]),
-            "mm": dequantize_unit(z["mm_i8"], mm_sc),
-            "valid_mask": valid,
+            "mm": dequantize_unit(z["mm_i8"], z["mm_scale"]),
             "labels": z["labels"].astype(np.int64),
             "test_indices": z["test_indices"].astype(np.int64),
             "global_indices": z["global_indices"].astype(np.int64),
@@ -241,16 +237,16 @@ def analyze_cross_modal_vt(
     t_f, i_f, y_f = txt[mask], img[mask], labels[mask]
     d_cos, _, _ = pairwise_distances(t_f, i_f)
     y0, y1 = d_cos[y_f == 0], d_cos[y_f == 1]
-    gap = float(np.linalg.norm(t_f.mean(axis=0) - i_f.mean(axis=0)))
+    n_nan = int((~mask).sum())
     return {
-        "n_valid": int(mask.sum()), "n_nan_overflow": int((~mask).sum()),
+        "n_valid": int(mask.sum()), "n_nan_overflow": n_nan,
+        "pos_rate": float(np.mean(y_f)), "biased_subset": n_nan > 0,
         "overall": summarize_distribution(d_cos),
         "y0_non_sarcastic": summarize_distribution(y0),
         "y1_sarcastic": summarize_distribution(y1),
         "delta_mean_y1_minus_y0": float(np.mean(y1) - np.mean(y0)),
-        "cohen_d": unbiased_cohen_d(y0, y1),
-        "mann_whitney": mann_whitney_u_z(y0, y1),
-        "modality_gap_l2": gap,
+        "cohen_d": unbiased_cohen_d(y0, y1), "mann_whitney": mann_whitney_u_z(y0, y1),
+        "modality_gap_l2": float(np.linalg.norm(t_f.mean(axis=0) - i_f.mean(axis=0))),
         "cosine_margin": matched_unmatched_margin(t_f, i_f),
     }
 

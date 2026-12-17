@@ -28,6 +28,10 @@ _NEGATION_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("nothing", re.compile(r"\bnothing\b", re.IGNORECASE)),
     ("neither", re.compile(r"\bneither\b", re.IGNORECASE)),
     ("nor", re.compile(r"\bnor\b", re.IGNORECASE)),
+    ("n't", re.compile(r"n't\b", re.IGNORECASE)),
+    ("none", re.compile(r"\bnone\b", re.IGNORECASE)),
+    ("nobody", re.compile(r"\bnobody\b", re.IGNORECASE)),
+    ("cannot", re.compile(r"\bcannot\b", re.IGNORECASE)),
 )
 
 

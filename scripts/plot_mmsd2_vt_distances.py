@@ -127,9 +127,10 @@ def plot_fig1_distributions(res: dict[str, Any], out_path: Path) -> None:
     _plot_hist_group(axes[0, 1], conv_items, "B. Convergence Toward Max Budget (vt=1120)", "Cosine Distance d_cos(vt, 1120)")
     _plot_ecdfs(axes[1, 0], cb)
     _plot_heatmap(axes[1, 1], cb, budgets)
+    n_1120 = res["cross_modal"].get("1120", {}).get("n_valid", res["n_rows"])
     fig.suptitle(
-        f"MMSD2.0 (N={res['n_rows']:,}): Visual-Token Embedding Distance Distributions",
-        fontsize=12.5, fontweight="bold",
+        f"MMSD2.0 (N={res['n_rows']:,}; vt=1120 finite n={n_1120:,}): Visual-Token Distance Distributions",
+        fontsize=12.0, fontweight="bold",
     )
     fig.tight_layout(rect=[0, 0, 1, 0.96])
     fig.savefig(out_path, dpi=240)
@@ -170,11 +171,11 @@ def _plot_crossmodal_panel(ax: plt.Axes, res: dict[str, Any], budgets: list[int]
     ax2.plot(x, gap, ":D", color=GREEN, lw=1.8, label="Modality gap ||mu_txt - mu_img||_2")
     ax2.spines["top"].set_visible(False)
     ax2.set_ylabel("Modality Gap L2", fontsize=9.0, color=GREEN)
-    ax.set_xticks(x, [str(b) for b in budgets], fontsize=8.8)
-    ax.set_xlabel("Visual Token Budget (vt)", fontsize=9.5)
+    ax.set_xticks(x, [f"{b}*" if cm[str(b)].get("n_nan_overflow") else str(b) for b in budgets], fontsize=8.8)
+    ax.set_xlabel("Visual Token Budget (vt; * = finite subset)", fontsize=9.5)
     ax.set_ylabel("Cross-Modal Cosine Distance", fontsize=9.0)
     ax.set_title("B. Cross-Modal Text<->Image Distance & Gap", fontsize=10.5, fontweight="bold")
-    _combine_legends(ax, ax2, "upper left")
+    _combine_legends(ax, ax2, "lower left")
     _style_ax(ax)
 
 
@@ -249,6 +250,55 @@ def plot_fig2_crossmodal_runtime(res: dict[str, Any], out_path: Path) -> None:
     )
     fig.tight_layout(rect=[0, 0, 1, 0.96])
     fig.savefig(out_path, dpi=240)
+    plt.close(fig)
+
+
+def _plot_apo_panel(
+    ax: plt.Axes, traj: list[dict[str, Any]], legacy_test_f1: float,
+) -> None:
+    """Plot local CPU positive-terms APO trajectory."""
+    qs = [r["n_subquestions"] for r in traj]
+    ax.plot(qs, [r["val_f1"] for r in traj], "o-", label="Val F1")
+    ax.plot(qs, [r["test_f1"] for r in traj], "s-", label="Test F1")
+    ax.plot(qs, [r["val_auc"] for r in traj], "^--", label="Val ROC-AUC")
+    ax.axhline(legacy_test_f1, color="gray", ls=":", label=f"Legacy Test F1 ({legacy_test_f1:.3f})")
+    ax.set(xlabel="# Positive-Term Sub-Questions (Q)", ylabel="Score")
+    ax.set_title("Local CPU Positive-Terms APO Trajectory")
+    ax.legend(fontsize=8)
+    ax.grid(alpha=0.25)
+
+
+def _plot_vt_panel(
+    ax: plt.Axes, vt_res: dict[str, Any], matched: dict[str, Any], budgets: tuple[int, ...],
+) -> None:
+    """Plot matched-finite (n=857) vs full-2k cross-token transfer."""
+    vts = [vt for vt in budgets if f"vt_{vt}" in matched]
+    if vts:
+        n_m = matched[f"vt_{vts[0]}"]["n_rows"]
+        ax.plot(vts, [matched[f"vt_{v}"]["logreg"]["f1"] for v in vts], "o-", label=f"LogReg F1 (matched n={n_m})")
+        ax.plot(vts, [matched[f"vt_{v}"]["logreg"]["roc_auc"] for v in vts], "s--", label=f"LogReg AUC (matched n={n_m})")
+        ax.plot(vts, [matched[f"vt_{v}"]["xgb_c99_cel"]["f1"] for v in vts], "^-", label=f"XGB C99 F1 (matched n={n_m})")
+        full_vts = [v for v in vts if vt_res[f"vt_{v}"]["n_nan_overflow"] == 0]
+        ax.plot(full_vts, [vt_res[f"vt_{v}"]["logreg"]["f1"] for v in full_vts], "D:", label="LogReg F1 (full 2k)")
+        ax.set_xticks(vts)
+    ax.set(xlabel="Vision Token Budget (vt)", ylabel="Eval Score (Fixed vt=70 Schema)")
+    ax.set_title("Cross-Token Transfer (Matched Finite vs Full 2k)")
+    ax.legend(fontsize=7.5)
+    ax.grid(alpha=0.25)
+
+
+def plot_positive_apo_figure(
+    traj: list[dict[str, Any]], vt_res: dict[str, Any],
+    matched: dict[str, Any], legacy_test_f1: float,
+    out_fig: Path, budgets: tuple[int, ...] = (70, 140, 280, 560, 1120),
+) -> None:
+    """Save 240-DPI 2-panel figure of APO trajectory and vt=70..1120 eval."""
+    out_fig.parent.mkdir(parents=True, exist_ok=True)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.5, 4.4), dpi=240)
+    _plot_apo_panel(ax1, traj, legacy_test_f1)
+    _plot_vt_panel(ax2, vt_res, matched, budgets)
+    fig.tight_layout()
+    fig.savefig(out_fig, dpi=240)
     plt.close(fig)
 
 
