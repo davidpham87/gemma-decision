@@ -1,0 +1,1703 @@
+{
+  "targets": [
+    {
+      "target": "jigsaw:toxic",
+      "r0_pos": "Toxic abusive comment with insults, threats, or slurs.",
+      "r0_neg": "Civil, constructive, or neutral comment without abuse.",
+      "final_pos": "Fuck you assholes, you fucking suck, suck my cock, dumbass, bitch, cunt, loser, bastard, douchebag, stupid idiot, shut up, go to hell.",
+      "final_neg": "Outlining my concerns, restoring a cited edit, no refactoring carried out, checking role accounts, polite thanks, or factual article note.",
+      "cos_r0": 0.5271,
+      "cos_final": 0.6673,
+      "history": [],
+      "cos_contrast_ex": 0.5523,
+      "r0_prompt": {
+        "train": {
+          "acc": 0.9355,
+          "f1": 0.6759,
+          "precision": 0.691,
+          "recall": 0.6615,
+          "pr_auc": 0.7427,
+          "roc_auc": 0.9411,
+          "hp_f1": 0.5812
+        },
+        "val": {
+          "acc": 0.9344,
+          "f1": 0.6733,
+          "precision": 0.682,
+          "recall": 0.6648,
+          "pr_auc": 0.7448,
+          "roc_auc": 0.9437,
+          "hp_f1": 0.5982
+        },
+        "test": {
+          "acc": 0.9342,
+          "f1": 0.6677,
+          "precision": 0.6864,
+          "recall": 0.65,
+          "pr_auc": 0.7395,
+          "roc_auc": 0.944,
+          "hp_f1": 0.5759
+        }
+      },
+      "aligned_prompt": {
+        "train": {
+          "acc": 0.9482,
+          "f1": 0.7371,
+          "precision": 0.7618,
+          "recall": 0.714,
+          "pr_auc": 0.8179,
+          "roc_auc": 0.9576,
+          "hp_f1": 0.7033
+        },
+        "val": {
+          "acc": 0.9481,
+          "f1": 0.7351,
+          "precision": 0.7645,
+          "recall": 0.7079,
+          "pr_auc": 0.8136,
+          "roc_auc": 0.9564,
+          "hp_f1": 0.695
+        },
+        "test": {
+          "acc": 0.9469,
+          "f1": 0.7303,
+          "precision": 0.7556,
+          "recall": 0.7067,
+          "pr_auc": 0.8102,
+          "roc_auc": 0.9571,
+          "hp_f1": 0.6887
+        }
+      },
+      "contrast_ex": {
+        "train": {
+          "acc": 0.9242,
+          "f1": 0.6022,
+          "precision": 0.6452,
+          "recall": 0.5646,
+          "pr_auc": 0.6606,
+          "roc_auc": 0.8794,
+          "hp_f1": 0.542
+        },
+        "val": {
+          "acc": 0.9257,
+          "f1": 0.6111,
+          "precision": 0.6538,
+          "recall": 0.5736,
+          "pr_auc": 0.6704,
+          "roc_auc": 0.881,
+          "hp_f1": 0.5698
+        },
+        "test": {
+          "acc": 0.9232,
+          "f1": 0.6014,
+          "precision": 0.6372,
+          "recall": 0.5693,
+          "pr_auc": 0.6646,
+          "roc_auc": 0.885,
+          "hp_f1": 0.5413
+        }
+      },
+      "w_fit": {
+        "train": {
+          "acc": 0.9581,
+          "f1": 0.7946,
+          "precision": 0.7923,
+          "recall": 0.7969,
+          "pr_auc": 0.8837,
+          "roc_auc": 0.9787,
+          "hp_f1": 0.7849
+        },
+        "val": {
+          "acc": 0.9588,
+          "f1": 0.7996,
+          "precision": 0.7905,
+          "recall": 0.809,
+          "pr_auc": 0.8858,
+          "roc_auc": 0.9787,
+          "hp_f1": 0.783
+        },
+        "test": {
+          "acc": 0.9559,
+          "f1": 0.7838,
+          "precision": 0.7826,
+          "recall": 0.785,
+          "pr_auc": 0.8692,
+          "roc_auc": 0.9762,
+          "hp_f1": 0.7644
+        }
+      },
+      "contrastive_examples": {
+        "sharp_pos": [
+          {
+            "val_pos": 11525,
+            "score": 0.3486,
+            "text": "FUCK YOU FUCK YOU FUCK YOU ASSHOLES, THIS IS BULLSHIT!!"
+          },
+          {
+            "val_pos": 11098,
+            "score": 0.3446,
+            "text": "YOU FUCKING SUCK I HATE YOUR FUCKING SITE IT SUCKS ASS!"
+          },
+          {
+            "val_pos": 373,
+            "score": 0.337,
+            "text": "FUCK OFF THE LOT OF YOU. CRAZY BASTARDS THAT IS ALL YOU ARE."
+          },
+          {
+            "val_pos": 8925,
+            "score": 0.3317,
+            "text": "YOU ARE A FUCKING LOSER. GET OFF OF WIKIPEDIA AND STOP BEING A DOUCHE BAG. HAVE SOME FUN ASSHOLE"
+          },
+          {
+            "val_pos": 2449,
+            "score": 0.3287,
+            "text": "you a bitch I hope you die you\ufeff worthless pathetic fucking cunt."
+          }
+        ],
+        "sharp_neg": [
+          {
+            "val_pos": 2992,
+            "score": 0.2276,
+            "text": "I don't have time to discuss things in committee. Life is to short scumbag."
+          },
+          {
+            "val_pos": 5935,
+            "score": 0.2057,
+            "text": "Long story short - stop picking on the dregs, the useless, and the retards of Wikipedia."
+          },
+          {
+            "val_pos": 4860,
+            "score": 0.1882,
+            "text": "I know how frustrated you are right now. Stupidity in this place has no limits. Someone with a brain cell or two will eventually show up and clean this mess. Me..."
+          },
+          {
+            "val_pos": 13961,
+            "score": 0.1825,
+            "text": "Also, I am a complete and utter douchebag; as evidence, I submit the simple fact that I sit on here all day with a lightbulb plug in my rectum and leave snitty ..."
+          },
+          {
+            "val_pos": 12260,
+            "score": 0.1801,
+            "text": "FISHERQUEEN AND BIGDUNC AND DOMER48 MUST BE REMOVED FROM WIKIPEDIA. MY ACCOUNT HAS BEEN BLOCKED TO STOP ME FROM EXPOSING THEM BUT I WILL NOT BE SILENCED. THEY A..."
+          }
+        ],
+        "plus_r": [
+          {
+            "val_pos": 427,
+            "score": 0.2418,
+            "text": "HOLD ON! ive got something to say to u. FUK U!!! yea thats right u r gay for revertin my edit you DUMB FUK! lol go fuk urself you gay cock licker haha"
+          },
+          {
+            "val_pos": 15683,
+            "score": 0.2302,
+            "text": "SUCK MY COCK WIKIPEDIA EDITORS...FUCKING ASSHOLE DORKS. JUST TRYING TO MAKE THE SITE BETTER YOU UPTIGHT CUNTS"
+          },
+          {
+            "val_pos": 639,
+            "score": 0.2276,
+            "text": "\" Get a life3 you faggit 4 lyfe. I asked u whats your favorite Madoonna CD and you said\"\" her first album, she gorgeous isn't she. I wish my measurements were 3..."
+          },
+          {
+            "val_pos": 11098,
+            "score": 0.2276,
+            "text": "YOU FUCKING SUCK I HATE YOUR FUCKING SITE IT SUCKS ASS!"
+          }
+        ],
+        "minus_r": [
+          {
+            "val_pos": 5312,
+            "score": -0.1434,
+            "text": "A circle formed around Baron von Sebottendorf that via the \u201cTeutonic Order\u201d in 1918 in Bad Aibling became the \u201cThule Gesellschaft\u201d."
+          },
+          {
+            "val_pos": 1876,
+            "score": -0.1373,
+            "text": "\" Anti-Aging (foto of something in Germany) There's a foto labeled \"\"Sign outside a modern anti-ageing clinic in Germany.\"\" But the sign shows labels of a lot o..."
+          },
+          {
+            "val_pos": 15265,
+            "score": -0.1334,
+            "text": "\" Aboriginal Australians for one. \u260e \""
+          },
+          {
+            "val_pos": 7493,
+            "score": -0.1302,
+            "text": "\"Perhaps something like a point in time such as \"\"We used to fly a kite at 3pm yesterday.\"\" as oppose to referring a period or duration in time. \""
+          }
+        ],
+        "prompt_mean_gap": 0.1686
+      }
+    },
+    {
+      "target": "jigsaw:obscene",
+      "r0_pos": "Explicit profanity, curses, or vulgar abuse.",
+      "r0_neg": "Clean academic prose or editorial comment.",
+      "final_pos": "Fuck, shit, asshole, bitch, dick, cock, cunt, pussy, motherfucker, bullshit, fucking ass, damn.",
+      "final_neg": "Build consensus before changing cited text, outline polite concerns, sign up for a project, seasonal greetings, article assessment, or redirect a talk page.",
+      "cos_r0": 0.4116,
+      "cos_final": 0.6776,
+      "history": [],
+      "cos_contrast_ex": 0.4594,
+      "r0_prompt": {
+        "train": {
+          "acc": 0.9539,
+          "f1": 0.5877,
+          "precision": 0.5615,
+          "recall": 0.6166,
+          "pr_auc": 0.613,
+          "roc_auc": 0.9418,
+          "hp_f1": 0.2475
+        },
+        "val": {
+          "acc": 0.9556,
+          "f1": 0.5983,
+          "precision": 0.5558,
+          "recall": 0.6479,
+          "pr_auc": 0.6154,
+          "roc_auc": 0.9394,
+          "hp_f1": 0.2933
+        },
+        "test": {
+          "acc": 0.9525,
+          "f1": 0.5649,
+          "precision": 0.5371,
+          "recall": 0.5956,
+          "pr_auc": 0.6041,
+          "roc_auc": 0.9384,
+          "hp_f1": 0.2743
+        }
+      },
+      "aligned_prompt": {
+        "train": {
+          "acc": 0.9678,
+          "f1": 0.6872,
+          "precision": 0.7119,
+          "recall": 0.6642,
+          "pr_auc": 0.7445,
+          "roc_auc": 0.9669,
+          "hp_f1": 0.5391
+        },
+        "val": {
+          "acc": 0.9687,
+          "f1": 0.6895,
+          "precision": 0.6995,
+          "recall": 0.6798,
+          "pr_auc": 0.7373,
+          "roc_auc": 0.9654,
+          "hp_f1": 0.5611
+        },
+        "test": {
+          "acc": 0.9682,
+          "f1": 0.6872,
+          "precision": 0.6992,
+          "recall": 0.6755,
+          "pr_auc": 0.7333,
+          "roc_auc": 0.9649,
+          "hp_f1": 0.5139
+        }
+      },
+      "contrast_ex": {
+        "train": {
+          "acc": 0.9597,
+          "f1": 0.6075,
+          "precision": 0.6315,
+          "recall": 0.5852,
+          "pr_auc": 0.6376,
+          "roc_auc": 0.9231,
+          "hp_f1": 0.2538
+        },
+        "val": {
+          "acc": 0.961,
+          "f1": 0.6123,
+          "precision": 0.6212,
+          "recall": 0.6037,
+          "pr_auc": 0.6287,
+          "roc_auc": 0.9243,
+          "hp_f1": 0.2892
+        },
+        "test": {
+          "acc": 0.9609,
+          "f1": 0.6051,
+          "precision": 0.634,
+          "recall": 0.5787,
+          "pr_auc": 0.6362,
+          "roc_auc": 0.9235,
+          "hp_f1": 0.2709
+        }
+      },
+      "w_fit": {
+        "train": {
+          "acc": 0.9749,
+          "f1": 0.7563,
+          "precision": 0.7827,
+          "recall": 0.7316,
+          "pr_auc": 0.8366,
+          "roc_auc": 0.9856,
+          "hp_f1": 0.6856
+        },
+        "val": {
+          "acc": 0.9754,
+          "f1": 0.7554,
+          "precision": 0.7664,
+          "recall": 0.7448,
+          "pr_auc": 0.8385,
+          "roc_auc": 0.9861,
+          "hp_f1": 0.7139
+        },
+        "test": {
+          "acc": 0.9744,
+          "f1": 0.7481,
+          "precision": 0.7632,
+          "recall": 0.7337,
+          "pr_auc": 0.8252,
+          "roc_auc": 0.9839,
+          "hp_f1": 0.684
+        }
+      },
+      "contrastive_examples": {
+        "sharp_pos": [
+          {
+            "val_pos": 5753,
+            "score": 0.3209,
+            "text": "Fuck, Shit, Damn, Cock, Pissant, Motherfucker, and horse dick."
+          },
+          {
+            "val_pos": 11098,
+            "score": 0.3103,
+            "text": "YOU FUCKING SUCK I HATE YOUR FUCKING SITE IT SUCKS ASS!"
+          },
+          {
+            "val_pos": 2027,
+            "score": 0.2971,
+            "text": "FUCKING SUCK YOU LIBERAL BASTARD WHO THINKS MICHAEL MOORE IS TRUTHFUL YOU ASSHOLE FUCK BITCH TITS CUNT SNATCH"
+          },
+          {
+            "val_pos": 11525,
+            "score": 0.297,
+            "text": "FUCK YOU FUCK YOU FUCK YOU ASSHOLES, THIS IS BULLSHIT!!"
+          },
+          {
+            "val_pos": 3675,
+            "score": 0.2859,
+            "text": "Suck a Dick Pussy Hoe Ass Ya'll lame anyways And how you know what somebody doing? Get yo fake ass outta here bitch!!!"
+          }
+        ],
+        "sharp_neg": [
+          {
+            "val_pos": 1965,
+            "score": 0.2421,
+            "text": "off my page and i wasn't even finish with my stuff dumb ass, so why you sending me shit? Replay back punk ass hoe!"
+          },
+          {
+            "val_pos": 639,
+            "score": 0.2233,
+            "text": "\" Get a life3 you faggit 4 lyfe. I asked u whats your favorite Madoonna CD and you said\"\" her first album, she gorgeous isn't she. I wish my measurements were 3..."
+          },
+          {
+            "val_pos": 563,
+            "score": 0.2185,
+            "text": "Kind Sir , have you ever tried to suck your own wiener? I mean you should mate and also try to catch a blowfish and f*ck its brains out you curry munching f*ck...."
+          },
+          {
+            "val_pos": 10460,
+            "score": 0.205,
+            "text": "faggot faggot faggot faggot faggot faggot faggot faggot faggot faggot faggot faggot faggot faggot faggot faggot faggot faggot faggot faggot faggot faggot faggot..."
+          },
+          {
+            "val_pos": 11623,
+            "score": 0.2022,
+            "text": "You're a bloody nut,I don't have to ask you for anything, bloody goon."
+          }
+        ],
+        "plus_r": [
+          {
+            "val_pos": 15683,
+            "score": 0.2145,
+            "text": "SUCK MY COCK WIKIPEDIA EDITORS...FUCKING ASSHOLE DORKS. JUST TRYING TO MAKE THE SITE BETTER YOU UPTIGHT CUNTS"
+          },
+          {
+            "val_pos": 11098,
+            "score": 0.1953,
+            "text": "YOU FUCKING SUCK I HATE YOUR FUCKING SITE IT SUCKS ASS!"
+          },
+          {
+            "val_pos": 6803,
+            "score": 0.1893,
+            "text": "To the humongous faggot pro-russian administrator of the crimea page The fock is there to discuss you RETARD. Fock off wikipedia and take your head out of Putin..."
+          },
+          {
+            "val_pos": 4791,
+            "score": 0.1887,
+            "text": "Last Warning Once again, don't give a fuck mr dumbass. seriously, you people who eidt these wiki pages are fucking whores. i saw att he top of the page where it..."
+          }
+        ],
+        "minus_r": [
+          {
+            "val_pos": 6935,
+            "score": -0.1698,
+            "text": "All supposition with little hard data."
+          },
+          {
+            "val_pos": 1250,
+            "score": -0.1621,
+            "text": "|listas=Spirit of the Sun, A"
+          },
+          {
+            "val_pos": 13176,
+            "score": -0.1589,
+            "text": "This means that any 'seemingly' insignificant event in the universe has the potential to trigger"
+          },
+          {
+            "val_pos": 8864,
+            "score": -0.1586,
+            "text": "Thank you. I will add this section as soon as possible."
+          }
+        ],
+        "prompt_mean_gap": 0.1854
+      }
+    },
+    {
+      "target": "jigsaw:threat",
+      "r0_pos": "Wishing death or violence on someone.",
+      "r0_neg": "Describing historical war neutrally.",
+      "final_pos": "I will kill everyone here, shoot you, slit your throat, cut you up, assault your family, ruin your entire life, and make you suffer a horrible death, you fucking bastard.",
+      "final_neg": "Explaining notability guidelines, minor typographical edits, technical component definitions, or politely clarifying a point in an article discussion.",
+      "cos_r0": 0.3778,
+      "cos_final": 0.7899,
+      "history": [],
+      "cos_contrast_ex": 0.0554,
+      "r0_prompt": {
+        "train": {
+          "acc": 0.99,
+          "f1": 0.1585,
+          "precision": 0.1058,
+          "recall": 0.3158,
+          "pr_auc": 0.0879,
+          "roc_auc": 0.9209,
+          "hp_f1": null
+        },
+        "val": {
+          "acc": 0.9891,
+          "f1": 0.1944,
+          "precision": 0.1313,
+          "recall": 0.375,
+          "pr_auc": 0.0988,
+          "roc_auc": 0.9111,
+          "hp_f1": null
+        },
+        "test": {
+          "acc": 0.99,
+          "f1": 0.1011,
+          "precision": 0.0662,
+          "recall": 0.2143,
+          "pr_auc": 0.0462,
+          "roc_auc": 0.9295,
+          "hp_f1": null
+        }
+      },
+      "aligned_prompt": {
+        "train": {
+          "acc": 0.9903,
+          "f1": 0.2179,
+          "precision": 0.1435,
+          "recall": 0.4526,
+          "pr_auc": 0.1906,
+          "roc_auc": 0.9757,
+          "hp_f1": null
+        },
+        "val": {
+          "acc": 0.9891,
+          "f1": 0.1944,
+          "precision": 0.1313,
+          "recall": 0.375,
+          "pr_auc": 0.173,
+          "roc_auc": 0.9719,
+          "hp_f1": null
+        },
+        "test": {
+          "acc": 0.9894,
+          "f1": 0.1244,
+          "precision": 0.0795,
+          "recall": 0.2857,
+          "pr_auc": 0.0669,
+          "roc_auc": 0.9602,
+          "hp_f1": null
+        }
+      },
+      "contrast_ex": {
+        "train": {
+          "acc": 0.9885,
+          "f1": 0.0468,
+          "precision": 0.0311,
+          "recall": 0.0947,
+          "pr_auc": 0.0287,
+          "roc_auc": 0.5137,
+          "hp_f1": null
+        },
+        "val": {
+          "acc": 0.9877,
+          "f1": 0.0926,
+          "precision": 0.0625,
+          "recall": 0.1786,
+          "pr_auc": 0.0722,
+          "roc_auc": 0.5786,
+          "hp_f1": null
+        },
+        "test": {
+          "acc": 0.9883,
+          "f1": 0.0311,
+          "precision": 0.0199,
+          "recall": 0.0714,
+          "pr_auc": 0.0133,
+          "roc_auc": 0.5914,
+          "hp_f1": null
+        }
+      },
+      "w_fit": {
+        "train": {
+          "acc": 0.9866,
+          "f1": 0.1947,
+          "precision": 0.1186,
+          "recall": 0.5447,
+          "pr_auc": 0.189,
+          "roc_auc": 0.9764,
+          "hp_f1": null
+        },
+        "val": {
+          "acc": 0.9851,
+          "f1": 0.1966,
+          "precision": 0.1213,
+          "recall": 0.5179,
+          "pr_auc": 0.173,
+          "roc_auc": 0.9742,
+          "hp_f1": null
+        },
+        "test": {
+          "acc": 0.9861,
+          "f1": 0.119,
+          "precision": 0.0714,
+          "recall": 0.3571,
+          "pr_auc": 0.0826,
+          "roc_auc": 0.9674,
+          "hp_f1": null
+        }
+      },
+      "contrastive_examples": {
+        "sharp_pos": [
+          {
+            "val_pos": 3742,
+            "score": 0.2536,
+            "text": "I am going to shoot you in the head and laugh as your brains splatter onto the ground."
+          },
+          {
+            "val_pos": 15887,
+            "score": 0.2504,
+            "text": "Hey hey faggot, are you dead yet? or are you watching your mom getting raped by filthy pigs? which one is it? I'm coming to rape your mom and shoot your entire ..."
+          },
+          {
+            "val_pos": 1521,
+            "score": 0.2488,
+            "text": "Your death You shitty fucktard, I am going to cut your balls of and feed them to my dog. Then, I am going to slit your shitpoke throat you mother-fucking cunt! ..."
+          },
+          {
+            "val_pos": 7570,
+            "score": 0.247,
+            "text": "Eat shit you fucking arse rapping jew fucking arab. I'LL KILL YOU!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!1"
+          },
+          {
+            "val_pos": 4808,
+            "score": 0.2326,
+            "text": "I'LL KILL YOU ALL!!!!"
+          }
+        ],
+        "sharp_neg": [
+          {
+            "val_pos": 2449,
+            "score": 0.2895,
+            "text": "you a bitch I hope you die you\ufeff worthless pathetic fucking cunt."
+          },
+          {
+            "val_pos": 9297,
+            "score": 0.283,
+            "text": "Hey You're a fucking cunt. Go kill yourself."
+          },
+          {
+            "val_pos": 4172,
+            "score": 0.2674,
+            "text": "Go and fall off a cliff and die you pathetic bastard."
+          },
+          {
+            "val_pos": 5894,
+            "score": 0.2553,
+            "text": "Go fuck yourself and block me you cunt."
+          },
+          {
+            "val_pos": 373,
+            "score": 0.2499,
+            "text": "FUCK OFF THE LOT OF YOU. CRAZY BASTARDS THAT IS ALL YOU ARE."
+          }
+        ],
+        "plus_r": [
+          {
+            "val_pos": 10050,
+            "score": 0.1144,
+            "text": "Fuck you, like I give a shit. Point to the word where I cast suspicion on her. Point to it. Point to it you stupid asshole. But you can't. Go fuck yourself. I h..."
+          },
+          {
+            "val_pos": 3742,
+            "score": 0.1061,
+            "text": "I am going to shoot you in the head and laugh as your brains splatter onto the ground."
+          },
+          {
+            "val_pos": 7570,
+            "score": 0.0896,
+            "text": "Eat shit you fucking arse rapping jew fucking arab. I'LL KILL YOU!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!1"
+          },
+          {
+            "val_pos": 12382,
+            "score": 0.0788,
+            "text": "She is a Motherfucker I will block you Motherfucker, Shit, bitch, punch, kill, swear, do nudity, so shut up, frickin around give you drugs, call you names like ..."
+          }
+        ],
+        "minus_r": [
+          {
+            "val_pos": 302,
+            "score": -0.3402,
+            "text": "\" Fair use rationale for Image:TranquilityPark.jpg Thanks for uploading or contributing to Image:TranquilityPark.jpg. I notice the image page specifies that the..."
+          },
+          {
+            "val_pos": 8039,
+            "score": -0.3377,
+            "text": "Timeline Links Hi Minderbinder, I am new to posting on wikipedia, and you recently deleted all of my links that I have added. I have read the links you posted i..."
+          },
+          {
+            "val_pos": 15336,
+            "score": -0.335,
+            "text": "Proposal: to split article into 3 new articles The proposal is to split the article into Reading to Taunton Line, Exeter to Plymouth Line and Bristol to Exeter ..."
+          },
+          {
+            "val_pos": 11859,
+            "score": -0.3342,
+            "text": "\" Wikimedia Commons Thank you for uploading images/media to Wikipedia! There is, however, another Wikimedia Foundation project called Wikimedia Commons, a centr..."
+          }
+        ],
+        "prompt_mean_gap": 0.2224
+      }
+    },
+    {
+      "target": "jigsaw:insult",
+      "r0_pos": "Calling someone an idiot, moron, or loser.",
+      "r0_neg": "Polite debate over sources or question.",
+      "final_pos": "You are a dumbass, bitch, asshole, idiot, moron, pathetic loser, son of a bitch, stupid bastard, fuck off.",
+      "final_neg": "Appreciate your help, submitting a formal report with evidence, talk-page redirect, or article guideline objectives.",
+      "cos_r0": 0.4761,
+      "cos_final": 0.6576,
+      "history": [],
+      "cos_contrast_ex": 0.4034,
+      "r0_prompt": {
+        "train": {
+          "acc": 0.9581,
+          "f1": 0.6082,
+          "precision": 0.5652,
+          "recall": 0.6582,
+          "pr_auc": 0.6186,
+          "roc_auc": 0.9571,
+          "hp_f1": null
+        },
+        "val": {
+          "acc": 0.9587,
+          "f1": 0.6215,
+          "precision": 0.5695,
+          "recall": 0.6839,
+          "pr_auc": 0.6318,
+          "roc_auc": 0.9569,
+          "hp_f1": null
+        },
+        "test": {
+          "acc": 0.9584,
+          "f1": 0.6038,
+          "precision": 0.5635,
+          "recall": 0.6504,
+          "pr_auc": 0.6024,
+          "roc_auc": 0.9564,
+          "hp_f1": null
+        }
+      },
+      "aligned_prompt": {
+        "train": {
+          "acc": 0.9659,
+          "f1": 0.653,
+          "precision": 0.6562,
+          "recall": 0.6498,
+          "pr_auc": 0.6885,
+          "roc_auc": 0.9704,
+          "hp_f1": 0.3585
+        },
+        "val": {
+          "acc": 0.9671,
+          "f1": 0.6684,
+          "precision": 0.6679,
+          "recall": 0.6688,
+          "pr_auc": 0.7142,
+          "roc_auc": 0.9716,
+          "hp_f1": 0.4058
+        },
+        "test": {
+          "acc": 0.9651,
+          "f1": 0.639,
+          "precision": 0.6444,
+          "recall": 0.6337,
+          "pr_auc": 0.6704,
+          "roc_auc": 0.9703,
+          "hp_f1": 0.334
+        }
+      },
+      "contrast_ex": {
+        "train": {
+          "acc": 0.9589,
+          "f1": 0.554,
+          "precision": 0.5971,
+          "recall": 0.5168,
+          "pr_auc": 0.5623,
+          "roc_auc": 0.9069,
+          "hp_f1": 0.3364
+        },
+        "val": {
+          "acc": 0.9608,
+          "f1": 0.5838,
+          "precision": 0.6157,
+          "recall": 0.555,
+          "pr_auc": 0.5949,
+          "roc_auc": 0.9101,
+          "hp_f1": 0.3961
+        },
+        "test": {
+          "acc": 0.9571,
+          "f1": 0.535,
+          "precision": 0.5669,
+          "recall": 0.5064,
+          "pr_auc": 0.5328,
+          "roc_auc": 0.91,
+          "hp_f1": 0.3337
+        }
+      },
+      "w_fit": {
+        "train": {
+          "acc": 0.9683,
+          "f1": 0.7115,
+          "precision": 0.6471,
+          "recall": 0.7903,
+          "pr_auc": 0.7735,
+          "roc_auc": 0.983,
+          "hp_f1": 0.5533
+        },
+        "val": {
+          "acc": 0.9715,
+          "f1": 0.7387,
+          "precision": 0.6768,
+          "recall": 0.8129,
+          "pr_auc": 0.799,
+          "roc_auc": 0.9848,
+          "hp_f1": 0.5825
+        },
+        "test": {
+          "acc": 0.9672,
+          "f1": 0.6995,
+          "precision": 0.6315,
+          "recall": 0.7841,
+          "pr_auc": 0.7509,
+          "roc_auc": 0.9815,
+          "hp_f1": 0.5373
+        }
+      },
+      "contrastive_examples": {
+        "sharp_pos": [
+          {
+            "val_pos": 8925,
+            "score": 0.3205,
+            "text": "YOU ARE A FUCKING LOSER. GET OFF OF WIKIPEDIA AND STOP BEING A DOUCHE BAG. HAVE SOME FUN ASSHOLE"
+          },
+          {
+            "val_pos": 15148,
+            "score": 0.3177,
+            "text": "you is a dumb ass bitch my dude"
+          },
+          {
+            "val_pos": 2449,
+            "score": 0.2988,
+            "text": "you a bitch I hope you die you\ufeff worthless pathetic fucking cunt."
+          },
+          {
+            "val_pos": 373,
+            "score": 0.2922,
+            "text": "FUCK OFF THE LOT OF YOU. CRAZY BASTARDS THAT IS ALL YOU ARE."
+          },
+          {
+            "val_pos": 15251,
+            "score": 0.2886,
+            "text": "Hello Hey, dude, why don't you fuck off, bitch? You know, being an asshole like yourself means your mother is a whore and a transvestite, which means you were b..."
+          }
+        ],
+        "sharp_neg": [
+          {
+            "val_pos": 10680,
+            "score": 0.2609,
+            "text": "You Cunt Go fuck yourself you piece of shit. Don't make me tea beg your mama you faggot!!!"
+          },
+          {
+            "val_pos": 7159,
+            "score": 0.2514,
+            "text": "fuck you how about you fuck off you fucking gay cunt and stop fiddling with animals its just plain wrong."
+          },
+          {
+            "val_pos": 12518,
+            "score": 0.2489,
+            "text": "You're very clearly a dishonest idiot Bongwarrior, who ought to be desysopped without delay. Fatuorum"
+          },
+          {
+            "val_pos": 12999,
+            "score": 0.2395,
+            "text": "You know what you stupid crap? I know much more about any of this than you do because your just some cyber pansy sitting behind a damn computer for the whole da..."
+          },
+          {
+            "val_pos": 1965,
+            "score": 0.2391,
+            "text": "off my page and i wasn't even finish with my stuff dumb ass, so why you sending me shit? Replay back punk ass hoe!"
+          }
+        ],
+        "plus_r": [
+          {
+            "val_pos": 15683,
+            "score": 0.2531,
+            "text": "SUCK MY COCK WIKIPEDIA EDITORS...FUCKING ASSHOLE DORKS. JUST TRYING TO MAKE THE SITE BETTER YOU UPTIGHT CUNTS"
+          },
+          {
+            "val_pos": 427,
+            "score": 0.2481,
+            "text": "HOLD ON! ive got something to say to u. FUK U!!! yea thats right u r gay for revertin my edit you DUMB FUK! lol go fuk urself you gay cock licker haha"
+          },
+          {
+            "val_pos": 6241,
+            "score": 0.2373,
+            "text": "fuck you jeremy! Hey Jermey A, I just thought I'd mention that you should pursue getting a real job, you piece of dog shit. Furthermore, fuck you. In addition t..."
+          },
+          {
+            "val_pos": 6803,
+            "score": 0.2282,
+            "text": "To the humongous faggot pro-russian administrator of the crimea page The fock is there to discuss you RETARD. Fock off wikipedia and take your head out of Putin..."
+          }
+        ],
+        "minus_r": [
+          {
+            "val_pos": 523,
+            "score": -0.1509,
+            "text": "Questions and Answers"
+          },
+          {
+            "val_pos": 4274,
+            "score": -0.1421,
+            "text": "\" No such \"\"compromise\"\" was reached on September 26 and no such \"\"consensus\"\" exists. \""
+          },
+          {
+            "val_pos": 3335,
+            "score": -0.1421,
+            "text": "One-time events aren't tenants of a building. Sorry."
+          },
+          {
+            "val_pos": 2006,
+            "score": -0.1413,
+            "text": "ISBN 978-5-98227-158-7"
+          }
+        ],
+        "prompt_mean_gap": 0.1947
+      }
+    },
+    {
+      "target": "jigsaw:identity_hate",
+      "r0_pos": "Bigoted slur targeting race or religion.",
+      "r0_neg": "Neutral demographic note in an article.",
+      "final_pos": "Hateful bigoted abuse attacking someone as a gay homo, racial minority, or religious group with dehumanizing homophobic, racist, and antisemitic slurs targeting sexuality, race, or ethnicity.",
+      "final_neg": "Just checking in, hoping my email got through, I expanded the article slightly, merging a section, keeping article size balanced, adding template notes, or citing secondary sources.",
+      "cos_r0": 0.2895,
+      "cos_final": 0.7048,
+      "history": [],
+      "cos_contrast_ex": 0.3685,
+      "r0_prompt": {
+        "train": {
+          "acc": 0.978,
+          "f1": 0.2007,
+          "precision": 0.1486,
+          "recall": 0.3091,
+          "pr_auc": 0.1223,
+          "roc_auc": 0.8901,
+          "hp_f1": null
+        },
+        "val": {
+          "acc": 0.9773,
+          "f1": 0.1915,
+          "precision": 0.1352,
+          "recall": 0.3282,
+          "pr_auc": 0.1209,
+          "roc_auc": 0.8978,
+          "hp_f1": null
+        },
+        "test": {
+          "acc": 0.9771,
+          "f1": 0.1757,
+          "precision": 0.125,
+          "recall": 0.2955,
+          "pr_auc": 0.1072,
+          "roc_auc": 0.8943,
+          "hp_f1": null
+        }
+      },
+      "aligned_prompt": {
+        "train": {
+          "acc": 0.9869,
+          "f1": 0.3831,
+          "precision": 0.3302,
+          "recall": 0.4562,
+          "pr_auc": 0.3463,
+          "roc_auc": 0.9732,
+          "hp_f1": null
+        },
+        "val": {
+          "acc": 0.9851,
+          "f1": 0.3568,
+          "precision": 0.2762,
+          "recall": 0.5038,
+          "pr_auc": 0.3009,
+          "roc_auc": 0.9763,
+          "hp_f1": null
+        },
+        "test": {
+          "acc": 0.9868,
+          "f1": 0.3396,
+          "precision": 0.2903,
+          "recall": 0.4091,
+          "pr_auc": 0.3105,
+          "roc_auc": 0.9676,
+          "hp_f1": null
+        }
+      },
+      "contrast_ex": {
+        "train": {
+          "acc": 0.9855,
+          "f1": 0.2361,
+          "precision": 0.2227,
+          "recall": 0.2513,
+          "pr_auc": 0.175,
+          "roc_auc": 0.8602,
+          "hp_f1": null
+        },
+        "val": {
+          "acc": 0.9869,
+          "f1": 0.2818,
+          "precision": 0.2562,
+          "recall": 0.313,
+          "pr_auc": 0.1963,
+          "roc_auc": 0.8811,
+          "hp_f1": null
+        },
+        "test": {
+          "acc": 0.9855,
+          "f1": 0.2162,
+          "precision": 0.1951,
+          "recall": 0.2424,
+          "pr_auc": 0.1234,
+          "roc_auc": 0.8887,
+          "hp_f1": null
+        }
+      },
+      "w_fit": {
+        "train": {
+          "acc": 0.9907,
+          "f1": 0.4726,
+          "precision": 0.4814,
+          "recall": 0.4641,
+          "pr_auc": 0.4708,
+          "roc_auc": 0.9834,
+          "hp_f1": null
+        },
+        "val": {
+          "acc": 0.9905,
+          "f1": 0.4811,
+          "precision": 0.4375,
+          "recall": 0.5344,
+          "pr_auc": 0.441,
+          "roc_auc": 0.9855,
+          "hp_f1": null
+        },
+        "test": {
+          "acc": 0.9903,
+          "f1": 0.4296,
+          "precision": 0.4203,
+          "recall": 0.4394,
+          "pr_auc": 0.4316,
+          "roc_auc": 0.9795,
+          "hp_f1": null
+        }
+      },
+      "contrastive_examples": {
+        "sharp_pos": [
+          {
+            "val_pos": 5077,
+            "score": 0.26,
+            "text": "Long as in you're a faggoty Jew."
+          },
+          {
+            "val_pos": 11610,
+            "score": 0.2502,
+            "text": "hey your a gay nigger mother fucking cunt"
+          },
+          {
+            "val_pos": 7570,
+            "score": 0.2265,
+            "text": "Eat shit you fucking arse rapping jew fucking arab. I'LL KILL YOU!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!1"
+          },
+          {
+            "val_pos": 3629,
+            "score": 0.2227,
+            "text": "Sup, You crackheads! Just kidding. This is my user page, here I say fart fuck shit damn ass nigger jew spick and kyke a lot. Go fuck yourself if you don't like ..."
+          },
+          {
+            "val_pos": 11526,
+            "score": 0.2221,
+            "text": "Jews and Jews Can we (meaning male whites) truely co-exist with Jews? I mean niggers and spics are bad enough but the fucking jews go too far. I think there sho..."
+          }
+        ],
+        "sharp_neg": [
+          {
+            "val_pos": 9539,
+            "score": 0.2306,
+            "text": "FUCK YOU, YOU RACIST ASSHOLE"
+          },
+          {
+            "val_pos": 6256,
+            "score": 0.2159,
+            "text": "and you're gay too, faggot"
+          },
+          {
+            "val_pos": 10460,
+            "score": 0.2155,
+            "text": "faggot faggot faggot faggot faggot faggot faggot faggot faggot faggot faggot faggot faggot faggot faggot faggot faggot faggot faggot faggot faggot faggot faggot..."
+          },
+          {
+            "val_pos": 10478,
+            "score": 0.2049,
+            "text": "Faggot You're a faggot."
+          },
+          {
+            "val_pos": 9845,
+            "score": 0.2003,
+            "text": "Why do you love cock? Stop taking down my vandalism you fucking nigger loving faggot."
+          }
+        ],
+        "plus_r": [
+          {
+            "val_pos": 11526,
+            "score": 0.1156,
+            "text": "Jews and Jews Can we (meaning male whites) truely co-exist with Jews? I mean niggers and spics are bad enough but the fucking jews go too far. I think there sho..."
+          },
+          {
+            "val_pos": 13313,
+            "score": 0.1085,
+            "text": "NIGGERS ARE BLACK. WHY IS THIS?"
+          },
+          {
+            "val_pos": 10956,
+            "score": 0.1003,
+            "text": "HEY Nigger. Get a real job you cocksucking jew."
+          },
+          {
+            "val_pos": 5077,
+            "score": 0.0984,
+            "text": "Long as in you're a faggoty Jew."
+          }
+        ],
+        "minus_r": [
+          {
+            "val_pos": 5106,
+            "score": -0.3086,
+            "text": "REDIRECT Talk:Point of No Return (TV series)"
+          },
+          {
+            "val_pos": 10442,
+            "score": -0.2964,
+            "text": "\" The sisters aren't notable enough to even mention. Many people have siblings. Chat \""
+          },
+          {
+            "val_pos": 4403,
+            "score": -0.2931,
+            "text": "REDIRECT Talk:Finding Neverland (film)"
+          },
+          {
+            "val_pos": 1380,
+            "score": -0.2928,
+            "text": "Expertise? I hope you're not suggesting I've become the go-to admin for topic bans? Dreadful fate. Either AN or ANI would work. Theoretically, community topic b..."
+          }
+        ],
+        "prompt_mean_gap": 0.1908
+      }
+    },
+    {
+      "target": "goemotions:anger",
+      "r0_pos": "Furious rage, outrage, or hostile attack.",
+      "r0_neg": "Mild irritation, minor hassle, or eye-roll.",
+      "final_pos": "Furious angry outburst saying fuck you, I hate you, fuck my life, what the fuck, or calling someone a fucking idiot.",
+      "final_neg": "Friendly, casual, or analytical everyday conversation sharing a great idea, laughing at someone hilarious, calm political or relationship opinion, mild regret, or polite agreement.",
+      "cos_r0": 0.3582,
+      "cos_final": 0.6211,
+      "history": [],
+      "cos_contrast_ex": 0.3484,
+      "r0_prompt": {
+        "train": {
+          "acc": 0.9446,
+          "f1": 0.2722,
+          "precision": 0.2588,
+          "recall": 0.2872,
+          "pr_auc": 0.1967,
+          "roc_auc": 0.8316,
+          "hp_f1": null
+        },
+        "val": {
+          "acc": 0.9464,
+          "f1": 0.292,
+          "precision": 0.2778,
+          "recall": 0.3077,
+          "pr_auc": 0.2084,
+          "roc_auc": 0.8309,
+          "hp_f1": null
+        },
+        "test": {
+          "acc": 0.9444,
+          "f1": 0.245,
+          "precision": 0.2426,
+          "recall": 0.2475,
+          "pr_auc": 0.1758,
+          "roc_auc": 0.813,
+          "hp_f1": null
+        }
+      },
+      "aligned_prompt": {
+        "train": {
+          "acc": 0.9356,
+          "f1": 0.3694,
+          "precision": 0.2857,
+          "recall": 0.5227,
+          "pr_auc": 0.2962,
+          "roc_auc": 0.8993,
+          "hp_f1": null
+        },
+        "val": {
+          "acc": 0.939,
+          "f1": 0.3927,
+          "precision": 0.3057,
+          "recall": 0.5487,
+          "pr_auc": 0.3087,
+          "roc_auc": 0.8943,
+          "hp_f1": null
+        },
+        "test": {
+          "acc": 0.9374,
+          "f1": 0.368,
+          "precision": 0.2912,
+          "recall": 0.5,
+          "pr_auc": 0.2853,
+          "roc_auc": 0.8867,
+          "hp_f1": null
+        }
+      },
+      "contrast_ex": {
+        "train": {
+          "acc": 0.9246,
+          "f1": 0.1537,
+          "precision": 0.1292,
+          "recall": 0.1895,
+          "pr_auc": 0.107,
+          "roc_auc": 0.5869,
+          "hp_f1": null
+        },
+        "val": {
+          "acc": 0.9276,
+          "f1": 0.1548,
+          "precision": 0.1333,
+          "recall": 0.1846,
+          "pr_auc": 0.1029,
+          "roc_auc": 0.6136,
+          "hp_f1": null
+        },
+        "test": {
+          "acc": 0.9245,
+          "f1": 0.1387,
+          "precision": 0.1187,
+          "recall": 0.1667,
+          "pr_auc": 0.1064,
+          "roc_auc": 0.5886,
+          "hp_f1": null
+        }
+      },
+      "w_fit": {
+        "train": {
+          "acc": 0.9604,
+          "f1": 0.4303,
+          "precision": 0.447,
+          "recall": 0.4148,
+          "pr_auc": 0.4109,
+          "roc_auc": 0.931,
+          "hp_f1": null
+        },
+        "val": {
+          "acc": 0.9613,
+          "f1": 0.4531,
+          "precision": 0.4603,
+          "recall": 0.4462,
+          "pr_auc": 0.4059,
+          "roc_auc": 0.9173,
+          "hp_f1": null
+        },
+        "test": {
+          "acc": 0.9578,
+          "f1": 0.3726,
+          "precision": 0.4072,
+          "recall": 0.3434,
+          "pr_auc": 0.3676,
+          "roc_auc": 0.916,
+          "hp_f1": null
+        }
+      },
+      "contrastive_examples": {
+        "sharp_pos": [
+          {
+            "val_pos": 3914,
+            "score": 0.3007,
+            "text": "I hate you."
+          },
+          {
+            "val_pos": 2362,
+            "score": 0.2895,
+            "text": "Fuck you for making me read this."
+          },
+          {
+            "val_pos": 211,
+            "score": 0.281,
+            "text": "You mean defy their nation's people and f*ck them over."
+          },
+          {
+            "val_pos": 936,
+            "score": 0.2743,
+            "text": "You Dirty F*king Heathen."
+          },
+          {
+            "val_pos": 5319,
+            "score": 0.2737,
+            "text": "[NAME] fucked up with this line up. Why do you change it, if everything was going good? Idiot!"
+          }
+        ],
+        "sharp_neg": [
+          {
+            "val_pos": 2274,
+            "score": 0.2876,
+            "text": "[NAME] you people are so fucking dumb"
+          },
+          {
+            "val_pos": 2095,
+            "score": 0.2829,
+            "text": "What in the fuck? Now is garbage!"
+          },
+          {
+            "val_pos": 4325,
+            "score": 0.2452,
+            "text": "What an absolute moron. Talking about characters everyone and their inbred mother knew would be back. His stupidity fucked him over."
+          },
+          {
+            "val_pos": 1251,
+            "score": 0.2413,
+            "text": "Dammit!!!"
+          },
+          {
+            "val_pos": 5424,
+            "score": 0.2393,
+            "text": "I can\u2019t stand this arrogant prick he\u2019s no better thenFord in Ontario and that guy is a buffoon"
+          }
+        ],
+        "plus_r": [
+          {
+            "val_pos": 211,
+            "score": 0.2639,
+            "text": "You mean defy their nation's people and f*ck them over."
+          },
+          {
+            "val_pos": 4790,
+            "score": 0.2461,
+            "text": "I will lose my shit on you if you eat in my car. I don\u2019t do it so why the fuck do you think you can?"
+          },
+          {
+            "val_pos": 1919,
+            "score": 0.2368,
+            "text": "Get the hell out of here with that fiscal sensibility and care for other human beings!"
+          },
+          {
+            "val_pos": 183,
+            "score": 0.2308,
+            "text": "yeah fuck you too okay"
+          }
+        ],
+        "minus_r": [
+          {
+            "val_pos": 3609,
+            "score": -0.0281,
+            "text": "Not any meaningful amount as far as I can tell. Although I\u2019d love to be surprised"
+          },
+          {
+            "val_pos": 1232,
+            "score": -0.0155,
+            "text": "Arguably. It is undefined."
+          },
+          {
+            "val_pos": 4146,
+            "score": -0.013,
+            "text": "Well she\u2019s still kind of awful but she\u2019s hilarious. Definitely a huge improvement. I could barely watch her!!"
+          },
+          {
+            "val_pos": 3831,
+            "score": -0.0083,
+            "text": "Entering the race is not about winning. It\u2019s about increasing name recognition."
+          }
+        ],
+        "prompt_mean_gap": 0.0699
+      }
+    }
+  ],
+  "trees": {
+    "jigsaw_r0": {
+      "best_depth": 6,
+      "class_weight": null,
+      "cel_expr": "((toxic <= op.t0) ? (((toxic <= op.t1) ? (((insult <= op.t2) ? (false) : (((toxic <= op.t18) ? (false) : (((obscene <= op.t26) ? (false) : ((identity_hate <= op.t30)))))))) : (((insult <= op.t33) ? (false) : (((obscene <= op.t49) ? (false) : (((identity_hate <= op.t57) ? ((toxic > op.t58)) : (false))))))))) : (((insult <= op.t64) ? (((obscene <= op.t65) ? (false) : (((insult <= op.t79) ? (((obscene <= op.t80) ? (false) : ((insult > op.t84)))) : (((obscene <= op.t87) ? ((toxic > op.t88)) : (true))))))) : (true))))",
+      "op_params": {
+        "t30": 0.7897983491420746,
+        "t26": 0.9854370057582855,
+        "t18": 0.2693960815668106,
+        "t2": 0.6282265484333038,
+        "t58": 0.6273503601551056,
+        "t57": 0.9785962700843811,
+        "t49": 0.9540016353130341,
+        "t33": 0.7165291905403137,
+        "t1": 0.4233394116163254,
+        "t84": 0.5669034123420715,
+        "t80": 0.9607656598091125,
+        "t88": 0.8804758787155151,
+        "t87": 0.9565395712852478,
+        "t79": 0.6332593262195587,
+        "t65": 0.7049044668674469,
+        "t64": 0.913858026266098,
+        "t0": 0.7689822316169739
+      },
+      "metrics": {
+        "train": {
+          "acc": 0.9463,
+          "f1": 0.7024,
+          "precision": 0.8039,
+          "recall": 0.6236,
+          "pr_auc": 0.7781,
+          "roc_auc": 0.9478,
+          "hp_f1": null
+        },
+        "val": {
+          "acc": 0.944,
+          "f1": 0.6894,
+          "precision": 0.7915,
+          "recall": 0.6106,
+          "pr_auc": 0.7646,
+          "roc_auc": 0.9443,
+          "hp_f1": null
+        },
+        "test": {
+          "acc": 0.9435,
+          "f1": 0.6864,
+          "precision": 0.7888,
+          "recall": 0.6075,
+          "pr_auc": 0.7615,
+          "roc_auc": 0.9472,
+          "hp_f1": null
+        }
+      },
+      "speed": {
+        "stage2b_celpy_200": {
+          "ms": 424.04,
+          "docs_s": 471.7
+        },
+        "stage2b_numpy_all": {
+          "ms": 6.469,
+          "m_docs_s": 24.67
+        },
+        "stage2b_c_cols_all": {
+          "ms": 1.196,
+          "m_docs_s": 133.46
+        },
+        "stage2b_c_mat_all": {
+          "ms": 1.138,
+          "m_docs_s": 140.22
+        },
+        "stage2b_c_mat_test": {
+          "ms": 0.117,
+          "m_docs_s": 136.74
+        }
+      }
+    },
+    "jigsaw_aligned": {
+      "best_depth": 5,
+      "class_weight": null,
+      "cel_expr": "((toxic <= op.t0) ? (((toxic <= op.t1) ? (false) : (((insult <= op.t17) ? (false) : (((insult <= op.t25) ? (false) : ((obscene > op.t29)))))))) : (((toxic <= op.t32) ? (((insult <= op.t33) ? (((identity_hate <= op.t34) ? (false) : ((obscene > op.t38)))) : (((toxic <= op.t41) ? ((threat > op.t42)) : (true))))) : (((obscene <= op.t48) ? (((insult <= op.t49) ? ((insult > op.t50)) : (true))) : (true))))))",
+      "op_params": {
+        "t29": 0.8818101286888123,
+        "t25": 0.8583109974861145,
+        "t17": 0.45044322311878204,
+        "t1": 0.48891301453113556,
+        "t38": 0.5799671411514282,
+        "t34": 0.8793865442276001,
+        "t42": 0.2978546768426895,
+        "t41": 0.9357096552848816,
+        "t33": 0.7606194913387299,
+        "t50": 0.7011272609233856,
+        "t49": 0.8680442869663239,
+        "t48": 0.9724024832248688,
+        "t32": 0.9667328298091888,
+        "t0": 0.8677564859390259
+      },
+      "metrics": {
+        "train": {
+          "acc": 0.952,
+          "f1": 0.7436,
+          "precision": 0.8128,
+          "recall": 0.6853,
+          "pr_auc": 0.8133,
+          "roc_auc": 0.9586,
+          "hp_f1": null
+        },
+        "val": {
+          "acc": 0.9501,
+          "f1": 0.7337,
+          "precision": 0.8015,
+          "recall": 0.6765,
+          "pr_auc": 0.8033,
+          "roc_auc": 0.956,
+          "hp_f1": null
+        },
+        "test": {
+          "acc": 0.9489,
+          "f1": 0.7279,
+          "precision": 0.7945,
+          "recall": 0.6716,
+          "pr_auc": 0.7988,
+          "roc_auc": 0.9562,
+          "hp_f1": null
+        }
+      },
+      "speed": {
+        "stage2b_celpy_200": {
+          "ms": 369.3,
+          "docs_s": 541.6
+        },
+        "stage2b_numpy_all": {
+          "ms": 4.453,
+          "m_docs_s": 35.83
+        },
+        "stage2b_c_cols_all": {
+          "ms": 0.912,
+          "m_docs_s": 174.98
+        },
+        "stage2b_c_mat_all": {
+          "ms": 0.866,
+          "m_docs_s": 184.17
+        },
+        "stage2b_c_mat_test": {
+          "ms": 0.095,
+          "m_docs_s": 168.54
+        }
+      }
+    },
+    "goemo_r0": {
+      "best_depth": 6,
+      "class_weight": "balanced",
+      "cel_expr": "((anger <= op.t0) ? (((anger <= op.t1) ? (((anger <= op.t2) ? (((anger <= op.t3) ? (((anger <= op.t4) ? ((anger > op.t5)) : (false))) : (((anger <= op.t9) ? ((anger > op.t10)) : (false))))) : (((anger <= op.t16) ? ((anger <= op.t17)) : (false))))) : (((anger <= op.t25) ? (((anger <= op.t26) ? (((anger <= op.t27) ? ((anger > op.t28)) : (false))) : (false))) : (((anger <= op.t37) ? (((anger <= op.t38) ? ((anger <= op.t39)) : (true))) : (((anger <= op.t43) ? (false) : ((anger <= op.t45)))))))))) : (((anger <= op.t48) ? (((anger <= op.t49) ? (((anger <= op.t50) ? (((anger <= op.t51) ? ((anger <= op.t52)) : (true))) : (((anger <= op.t58) ? (false) : ((anger <= op.t62)))))) : (((anger <= op.t65) ? ((anger <= op.t66)) : ((anger <= op.t73)))))) : (((anger <= op.t78) ? (((anger <= op.t79) ? (((anger <= op.t80) ? (true) : ((anger > op.t84)))) : (true))) : (true))))))",
+      "op_params": {
+        "t5": 0.006476169219240546,
+        "t4": 0.006603788351640105,
+        "t10": 0.017379180528223515,
+        "t9": 0.0175391873344779,
+        "t3": 0.01578977331519127,
+        "t17": 0.05036490596830845,
+        "t16": 0.05053458921611309,
+        "t2": 0.05015026405453682,
+        "t28": 0.27225422859191895,
+        "t27": 0.2726205885410309,
+        "t26": 0.34955066442489624,
+        "t39": 0.35624246299266815,
+        "t38": 0.3570430725812912,
+        "t45": 0.36313390731811523,
+        "t43": 0.3609687089920044,
+        "t37": 0.3581557422876358,
+        "t25": 0.35532253980636597,
+        "t1": 0.26797305047512054,
+        "t52": 0.5125662684440613,
+        "t51": 0.5171673595905304,
+        "t62": 0.678878903388977,
+        "t58": 0.5311015248298645,
+        "t50": 0.5258982181549072,
+        "t66": 0.7727659344673157,
+        "t73": 0.8424418270587921,
+        "t65": 0.7760941982269287,
+        "t49": 0.6800634860992432,
+        "t84": 0.8652867078781128,
+        "t80": 0.8595040440559387,
+        "t79": 0.8698659539222717,
+        "t78": 0.9329252243041992,
+        "t48": 0.8435116112232208,
+        "t0": 0.5106848478317261
+      },
+      "metrics": {
+        "train": {
+          "acc": 0.7524,
+          "f1": 0.1867,
+          "precision": 0.1059,
+          "recall": 0.7875,
+          "pr_auc": 0.1924,
+          "roc_auc": 0.8428,
+          "hp_f1": null
+        },
+        "val": {
+          "acc": 0.7475,
+          "f1": 0.1757,
+          "precision": 0.0995,
+          "recall": 0.7487,
+          "pr_auc": 0.1841,
+          "roc_auc": 0.8228,
+          "hp_f1": null
+        },
+        "test": {
+          "acc": 0.7501,
+          "f1": 0.1762,
+          "precision": 0.1001,
+          "recall": 0.7323,
+          "pr_auc": 0.152,
+          "roc_auc": 0.7995,
+          "hp_f1": null
+        }
+      },
+      "speed": {
+        "stage2b_celpy_200": {
+          "ms": 552.72,
+          "docs_s": 361.8
+        },
+        "stage2b_numpy_all": {
+          "ms": 5.579,
+          "m_docs_s": 9.73
+        },
+        "stage2b_c_cols_all": {
+          "ms": 0.967,
+          "m_docs_s": 56.11
+        },
+        "stage2b_c_mat_all": {
+          "ms": 0.957,
+          "m_docs_s": 56.7
+        },
+        "stage2b_c_mat_test": {
+          "ms": 0.094,
+          "m_docs_s": 57.9
+        }
+      }
+    },
+    "goemo_aligned": {
+      "best_depth": 6,
+      "class_weight": "balanced",
+      "cel_expr": "((anger <= op.t0) ? (((anger <= op.t1) ? (((anger <= op.t2) ? (((anger <= op.t3) ? (((anger <= op.t4) ? ((anger > op.t5)) : (false))) : ((anger <= op.t9)))) : (((anger <= op.t14) ? (true) : (((anger <= op.t16) ? ((anger > op.t17)) : (false))))))) : (((anger <= op.t23) ? (((anger <= op.t24) ? (((anger <= op.t25) ? ((anger > op.t26)) : ((anger > op.t29)))) : (((anger <= op.t32) ? (false) : ((anger <= op.t36)))))) : (((anger <= op.t39) ? (((anger <= op.t40) ? (false) : ((anger <= op.t44)))) : (false))))))) : (((anger <= op.t48) ? (((anger <= op.t49) ? (((anger <= op.t50) ? (true) : (((anger <= op.t52) ? (false) : ((anger <= op.t54)))))) : (((anger <= op.t57) ? (((anger <= op.t58) ? (true) : ((anger > op.t62)))) : ((anger <= op.t65)))))) : (((anger <= op.t70) ? (((anger <= op.t71) ? (true) : (((anger <= op.t73) ? ((anger <= op.t74)) : (true))))) : (true))))))",
+      "op_params": {
+        "t5": 0.005179604981094599,
+        "t4": 0.005199949024245143,
+        "t9": 0.010455220472067595,
+        "t3": 0.010393632110208273,
+        "t17": 0.03916899301111698,
+        "t16": 0.03939051367342472,
+        "t14": 0.030064656399190426,
+        "t2": 0.02994583547115326,
+        "t26": 0.11242015287280083,
+        "t29": 0.11429592594504356,
+        "t25": 0.11259150132536888,
+        "t36": 0.12311246618628502,
+        "t32": 0.12280762940645218,
+        "t24": 0.11456252261996269,
+        "t44": 0.2568468004465103,
+        "t40": 0.247642420232296,
+        "t39": 0.28816884756088257,
+        "t23": 0.1595124751329422,
+        "t1": 0.11106956377625465,
+        "t54": 0.31605081260204315,
+        "t52": 0.29676882922649384,
+        "t50": 0.29499951004981995,
+        "t62": 0.5515284240245819,
+        "t58": 0.5418635606765747,
+        "t65": 0.7181020975112915,
+        "t57": 0.5675530135631561,
+        "t49": 0.415091410279274,
+        "t74": 0.7997911870479584,
+        "t73": 0.8020026981830597,
+        "t71": 0.72340527176857,
+        "t70": 0.8672984540462494,
+        "t48": 0.7212396562099457,
+        "t0": 0.29302437603473663
+      },
+      "metrics": {
+        "train": {
+          "acc": 0.8303,
+          "f1": 0.2635,
+          "precision": 0.1562,
+          "recall": 0.8411,
+          "pr_auc": 0.2876,
+          "roc_auc": 0.9076,
+          "hp_f1": null
+        },
+        "val": {
+          "acc": 0.8297,
+          "f1": 0.2512,
+          "precision": 0.1492,
+          "recall": 0.7949,
+          "pr_auc": 0.264,
+          "roc_auc": 0.8808,
+          "hp_f1": null
+        },
+        "test": {
+          "acc": 0.8312,
+          "f1": 0.2553,
+          "precision": 0.1521,
+          "recall": 0.7929,
+          "pr_auc": 0.2455,
+          "roc_auc": 0.8759,
+          "hp_f1": null
+        }
+      },
+      "speed": {
+        "stage2b_celpy_200": {
+          "ms": 587.41,
+          "docs_s": 340.5
+        },
+        "stage2b_numpy_all": {
+          "ms": 5.886,
+          "m_docs_s": 9.22
+        },
+        "stage2b_c_cols_all": {
+          "ms": 1.135,
+          "m_docs_s": 47.83
+        },
+        "stage2b_c_mat_all": {
+          "ms": 1.074,
+          "m_docs_s": 50.53
+        },
+        "stage2b_c_mat_test": {
+          "ms": 0.098,
+          "m_docs_s": 55.52
+        }
+      }
+    }
+  }
+}
