@@ -347,23 +347,31 @@ def benchmark_c99_throughput(
     }
 
 
+def _load_finite_vt_npz(
+    npz_path: Path,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, int]:
+    with np.load(npz_path, allow_pickle=False) as z:
+        fin = np.isfinite(z["img_scale"]) & np.isfinite(z["mm_scale"])
+        fin &= np.abs(z["img_i8"]).sum(axis=1) > 0
+        txt = dequant_l2_256d(z["txt_i8"][fin], z["txt_scale"][fin])
+        img = dequant_l2_256d(z["img_i8"][fin], z["img_scale"][fin])
+        mm = dequant_l2_256d(z["mm_i8"][fin], z["mm_scale"][fin])
+        return txt, img, mm, z["labels"][fin].astype(np.int64), int((~fin).sum())
+
+
 def _eval_single_vt(
     npz_path: Path, specs: Sequence[dict[str, Any]],
     meta: dict[str, dict[str, str]], sel_idx: Sequence[int],
     sel_names: Sequence[str], lr_clf: LogisticRegression, lr_th: float,
     xgb_cel: ParameterizedCEL, xgb_op: dict[str, float],
 ) -> dict[str, Any]:
-    with np.load(npz_path, allow_pickle=False) as z:
-        txt = dequant_l2_256d(z["txt_i8"], z["txt_scale"])
-        img = dequant_l2_256d(z["img_i8"], z["img_scale"])
-        mm = dequant_l2_256d(z["mm_i8"], z["mm_scale"])
-        y = z["labels"].astype(np.int64)
+    txt, img, mm, y, n_nan = _load_finite_vt_npz(npz_path)
     X_vt, _, _ = score_positive_features(specs, meta, txt, img, mm)
     X_sub = X_vt[:, sel_idx]
     sc_lr = lr_clf.predict_proba(X_sub)[:, 1]
     p_xgb = xgb_cel.eval_c(scores_matrix_to_dict(X_sub, sel_names), xgb_op)
     return {
-        "n_rows": int(len(y)),
+        "n_rows": int(len(y)), "n_nan_overflow": n_nan,
         "logreg": binary_metrics(y, (sc_lr >= lr_th).astype(np.int64), y_score=sc_lr),
         "xgb_c99_cel": binary_metrics(y, p_xgb),
     }

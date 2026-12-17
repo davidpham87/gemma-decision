@@ -35,10 +35,14 @@ def load_vt_npz(data_dir: Path, vt: int) -> dict[str, np.ndarray]:
     """Load and dequantize one visual-token budget NPZ file."""
     path = data_dir / f"embeddings_vt{vt}_256d_int8.npz"
     with np.load(path) as z:
+        img_sc, mm_sc = z["img_scale"], z["mm_scale"]
+        valid = np.isfinite(img_sc) & np.isfinite(mm_sc)
+        valid &= np.abs(z["img_i8"]).sum(axis=1) > 0
         return {
-            "img": dequantize_unit(z["img_i8"], z["img_scale"]),
+            "img": dequantize_unit(z["img_i8"], img_sc),
             "txt": dequantize_unit(z["txt_i8"], z["txt_scale"]),
-            "mm": dequantize_unit(z["mm_i8"], z["mm_scale"]),
+            "mm": dequantize_unit(z["mm_i8"], mm_sc),
+            "valid_mask": valid,
             "labels": z["labels"].astype(np.int64),
             "test_indices": z["test_indices"].astype(np.int64),
             "global_indices": z["global_indices"].astype(np.int64),
@@ -60,12 +64,22 @@ def load_all_vt_data(
     return data, meta
 
 
+def finite_row_mask(*arrs: np.ndarray) -> np.ndarray:
+    """Return boolean mask of rows that are finite and unit-length across arrays."""
+    mask = np.ones(arrs[0].shape[0], dtype=bool)
+    for arr in arrs:
+        mask &= np.isfinite(arr).all(axis=1)
+        mask &= np.linalg.norm(arr, axis=1) > 0.5
+    return mask
+
+
 def pairwise_distances(
     va: np.ndarray, vb: np.ndarray
 ) -> tuple[np.ndarray, np.ndarray, float]:
     """Compute cosine distance, L2 distance, and unit-sphere identity error."""
-    va64 = va.astype(np.float64)
-    vb64 = vb.astype(np.float64)
+    mask = finite_row_mask(va, vb)
+    va64 = va[mask].astype(np.float64)
+    vb64 = vb[mask].astype(np.float64)
     dots = np.clip(np.sum(va64 * vb64, axis=1), -1.0, 1.0)
     d_cos = 1.0 - dots
     d_l2 = np.linalg.norm(va64 - vb64, axis=1)
@@ -223,11 +237,13 @@ def analyze_cross_modal_vt(
     txt: np.ndarray, img: np.ndarray, labels: np.ndarray
 ) -> dict[str, Any]:
     """Analyze text-to-image cosine distance, class split, and modality gap."""
-    d_cos, _, _ = pairwise_distances(txt, img)
-    y0 = d_cos[labels == 0]
-    y1 = d_cos[labels == 1]
-    gap = float(np.linalg.norm(txt.mean(axis=0) - img.mean(axis=0)))
+    mask = finite_row_mask(txt, img)
+    t_f, i_f, y_f = txt[mask], img[mask], labels[mask]
+    d_cos, _, _ = pairwise_distances(t_f, i_f)
+    y0, y1 = d_cos[y_f == 0], d_cos[y_f == 1]
+    gap = float(np.linalg.norm(t_f.mean(axis=0) - i_f.mean(axis=0)))
     return {
+        "n_valid": int(mask.sum()), "n_nan_overflow": int((~mask).sum()),
         "overall": summarize_distribution(d_cos),
         "y0_non_sarcastic": summarize_distribution(y0),
         "y1_sarcastic": summarize_distribution(y1),
@@ -235,7 +251,7 @@ def analyze_cross_modal_vt(
         "cohen_d": unbiased_cohen_d(y0, y1),
         "mann_whitney": mann_whitney_u_z(y0, y1),
         "modality_gap_l2": gap,
-        "cosine_margin": matched_unmatched_margin(txt, img),
+        "cosine_margin": matched_unmatched_margin(t_f, i_f),
     }
 
 
@@ -290,13 +306,15 @@ def analyze_resolution_sensitivity(
     budgets: tuple[int, ...] = VT_BUDGETS,
 ) -> dict[str, Any]:
     """Correlate image pixel area with vt_min -> vt_max embedding drift."""
-    ref = data[budgets[0]]
-    w = ref["img_widths"].astype(np.float64)
-    h = ref["img_heights"].astype(np.float64)
+    ref, hi = data[budgets[0]], data[budgets[-1]]
+    mask = finite_row_mask(ref["img"], hi["img"])
+    w = ref["img_widths"][mask].astype(np.float64)
+    h = ref["img_heights"][mask].astype(np.float64)
     area = w * h
-    d_drift, _, _ = pairwise_distances(ref["img"], data[budgets[-1]]["img"])
+    d_drift, _, _ = pairwise_distances(ref["img"][mask], hi["img"][mask])
     corrs = pearson_and_spearman(np.log2(np.maximum(area, 1.0)), d_drift)
     return {
+        "n_valid": int(mask.sum()),
         "correlations": corrs,
         "buckets": _resolution_buckets(area, d_drift),
         "megapixel_bins": _bin_resolution_quantiles(area, d_drift),
