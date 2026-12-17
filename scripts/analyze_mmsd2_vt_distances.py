@@ -303,30 +303,37 @@ def analyze_resolution_sensitivity(
     }
 
 
-def _extract_elapsed_sec(meta: dict[str, Any], vt: int) -> float | None:
-    """Extract elapsed seconds for a budget from flexible metadata schemas."""
+def _extract_timing_entry(
+    meta: dict[str, Any], vt: int, default_n: int
+) -> tuple[float | None, int]:
+    """Extract (elapsed_sec, n_images) from flexible metadata schemas."""
     key = str(vt)
-    for container_key in ("timings", "per_vt", "budgets"):
+    for container_key in ("runs", "timings", "per_vt", "budgets"):
         block = meta.get(container_key, {})
         if isinstance(block, dict) and key in block:
             val = block[key]
             if isinstance(val, dict):
-                for tkey in ("elapsed_sec", "elapsed_s", "seconds", "wall_sec"):
-                    if tkey in val:
-                        return float(val[tkey])
+                entry_n = int(val.get("n_images", val.get("n_rows", default_n)))
+                for tk in ("elapsed_sec", "elapsed_s", "seconds", "wall_sec"):
+                    if tk in val:
+                        return float(val[tk]), entry_n
             elif isinstance(val, (int, float)):
-                return float(val)
-    return None
+                return float(val), default_n
+    return None, default_n
 
 
-def _runtime_row(sec_2k: float | None, n_rows: int) -> dict[str, Any]:
+def _runtime_row(
+    sec: float | None, entry_n: int, n_rows: int
+) -> dict[str, Any]:
     """Build one runtime & full-dataset completion-time row."""
-    if sec_2k is None or sec_2k <= 0.0:
+    if sec is None or sec <= 0.0 or entry_n <= 0:
         return {"measured_2k_sec": None}
-    sec_full = sec_2k * (FULL_DATASET_ROWS / max(n_rows, 1))
+    sec_full = sec * (FULL_DATASET_ROWS / entry_n)
     return {
-        "measured_2k_sec": float(sec_2k),
-        "throughput_img_per_sec": float(n_rows / sec_2k),
+        "measured_sec": float(sec),
+        "measured_n_images": int(entry_n),
+        "measured_2k_sec": float(sec * (n_rows / entry_n)),
+        "throughput_img_per_sec": float(entry_n / sec),
         "full_1x_t4_min": float(sec_full / 60.0),
         "full_4x_t4_min": float(sec_full / 240.0),
         "full_a100_5x_min": float(sec_full / 300.0),
@@ -339,9 +346,9 @@ def summarize_runtime(
     n_rows: int,
     budgets: tuple[int, ...] = VT_BUDGETS,
 ) -> dict[str, Any]:
-    """Build measured 2k runtime & predicted full 24,635-row completion table."""
+    """Build measured runtime & predicted full 24,635-row completion table."""
     per_vt = {
-        str(vt): _runtime_row(_extract_elapsed_sec(meta, vt), n_rows)
+        str(vt): _runtime_row(*_extract_timing_entry(meta, vt, n_rows), n_rows)
         for vt in budgets
     }
     return {

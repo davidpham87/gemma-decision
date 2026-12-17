@@ -127,7 +127,10 @@ def plot_fig1_distributions(res: dict[str, Any], out_path: Path) -> None:
     _plot_hist_group(axes[0, 1], conv_items, "B. Convergence Toward Max Budget (vt=1120)", "Cosine Distance d_cos(vt, 1120)")
     _plot_ecdfs(axes[1, 0], cb)
     _plot_heatmap(axes[1, 1], cb, budgets)
-    fig.suptitle("MMSD2.0 (N=2,000): Visual-Token Embedding Distance Distributions", fontsize=12.5, fontweight="bold")
+    fig.suptitle(
+        f"MMSD2.0 (N={res['n_rows']:,}): Visual-Token Embedding Distance Distributions",
+        fontsize=12.5, fontweight="bold",
+    )
     fig.tight_layout(rect=[0, 0, 1, 0.96])
     fig.savefig(out_path, dpi=240)
     plt.close(fig)
@@ -203,6 +206,13 @@ def _combine_legends(ax: plt.Axes, ax2: plt.Axes, loc: str) -> None:
     ax.legend(h1 + h2, l1 + l2, loc=loc, fontsize=7.6, frameon=False)
 
 
+RUNTIME_BAR_SPECS = (
+    (-0.25, "full_1x_t4_min", BLUE, "1x T4 (min)"),
+    (0.0, "full_4x_t4_min", SKY, "4x T4 (min)"),
+    (0.25, "full_a100_5x_min", GREEN, "Est. A100 5x (min)"),
+)
+
+
 def _plot_runtime_panel(ax: plt.Axes, res: dict[str, Any], budgets: list[int]) -> None:
     """Plot measured T4 throughput and predicted full 24,635-row runtime."""
     rt = res["runtime"]["per_vt"]
@@ -211,15 +221,17 @@ def _plot_runtime_panel(ax: plt.Axes, res: dict[str, Any], budgets: list[int]) -
         ax.text(0.5, 0.5, "Awaiting T4 runtime metadata", ha="center", va="center")
         ax.set_title("D. T4 Throughput & Full MMSD2.0 ETA", fontsize=10.5, fontweight="bold")
         return
-    x, w = np.arange(len(valid)), 0.25
-    ax.bar(x - w, [rt[str(b)]["full_1x_t4_min"] for b in valid], w, color=BLUE, label="1x T4 (min)")
-    ax.bar(x, [rt[str(b)]["full_4x_t4_min"] for b in valid], w, color=SKY, label="4x T4 (min)")
-    ax.bar(x + w, [rt[str(b)]["full_a100_5x_min"] for b in valid], w, color=GREEN, label="Est. A100 5x (min)")
+    x = np.arange(len(valid))
+    for off, key, col, lbl in RUNTIME_BAR_SPECS:
+        ax.bar(x + off, [rt[str(b)][key] for b in valid], 0.25, color=col, label=lbl)
+    ax2 = ax.twinx()
+    ax2.plot(x, [rt[str(b)]["throughput_img_per_sec"] for b in valid], "-o", color=ORANGE, lw=2.0, label="Measured T4 (img/s)")
+    ax2.spines["top"].set_visible(False)
+    ax2.set_ylabel("Measured T4 Throughput (img/s)", fontsize=9.0, color=ORANGE)
     ax.set_xticks(x, [str(b) for b in valid], fontsize=8.8)
-    ax.set_xlabel("Visual Token Budget (vt)", fontsize=9.5)
-    ax.set_ylabel("Predicted Full 24,635-Row Time (min)", fontsize=9.0)
-    ax.set_title("D. Full MMSD2.0 Completion Time Predictions", fontsize=10.5, fontweight="bold")
-    ax.legend(fontsize=7.8, frameon=False, loc="upper left")
+    ax.set(xlabel="Visual Token Budget (vt)", ylabel="Predicted Full 24,635-Row Time (min)")
+    ax.set_title("D. T4 Throughput & Full MMSD2.0 ETA", fontsize=10.5, fontweight="bold")
+    _combine_legends(ax, ax2, "upper left")
     _style_ax(ax)
 
 
@@ -231,8 +243,10 @@ def plot_fig2_crossmodal_runtime(res: dict[str, Any], out_path: Path) -> None:
     _plot_crossmodal_panel(axes[0, 1], res, budgets)
     _plot_resolution_panel(axes[1, 0], res)
     _plot_runtime_panel(axes[1, 1], res, budgets)
-    fig.suptitle("MMSD2.0 (N=2,000): Convergence, Cross-Modal Gap, Resolution & Runtime",
-                 fontsize=12.2, fontweight="bold")
+    fig.suptitle(
+        f"MMSD2.0 (N={res['n_rows']:,}): Convergence, Cross-Modal Gap, Resolution & Runtime",
+        fontsize=12.2, fontweight="bold",
+    )
     fig.tight_layout(rect=[0, 0, 1, 0.96])
     fig.savefig(out_path, dpi=240)
     plt.close(fig)

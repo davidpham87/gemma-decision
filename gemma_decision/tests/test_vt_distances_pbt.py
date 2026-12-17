@@ -152,3 +152,20 @@ def test_end_to_end_synthetic_analysis_and_plots(tmp_path: Path) -> None:
     assert len(outs) == 4
     for p in outs:
         assert p.exists() and p.stat().st_size > 10_000
+
+
+def test_runtime_runs_schema_mixed_n_images() -> None:
+    """Verify Subteam 1 'runs' schema handles mixed n_images (e.g. 24635 vs 2000)."""
+    from analyze_mmsd2_vt_distances import summarize_runtime
+
+    meta = {
+        "runs": {
+            "70": {"elapsed_sec": 1244.55, "n_images": 24635},
+            "140": {"elapsed_sec": 172.0, "n_images": 2000},
+        }
+    }
+    rt = summarize_runtime(meta, n_rows=2000, budgets=(70, 140))["per_vt"]
+    assert abs(rt["70"]["throughput_img_per_sec"] - (24635 / 1244.55)) < 1e-6
+    assert abs(rt["70"]["full_1x_t4_min"] - (1244.55 / 60.0)) < 1e-6
+    assert abs(rt["140"]["throughput_img_per_sec"] - (2000 / 172.0)) < 1e-6
+    assert abs(rt["140"]["full_1x_t4_min"] - (172.0 * 24635 / 2000 / 60.0)) < 1e-6
