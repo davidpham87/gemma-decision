@@ -1,0 +1,14 @@
+{
+  "dataset_id": "ag_news",
+  "model_id": "google/embeddinggemma-2",
+  "mrl_dim": 256,
+  "gpu_name": "Tesla T4",
+  "n_prompts": 23,
+  "total_sec": 921.861,
+  "text_sec": 907.838,
+  "file_bytes": {
+    "embeddings_256d_int8.npz": 24366281,
+    "prompt_embs_256d_int8.npz": 27403
+  },
+  "n_rows": 127600
+}

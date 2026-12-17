@@ -1,0 +1,14 @@
+{
+  "dataset_id": "jigsaw",
+  "model_id": "google/embeddinggemma-2",
+  "mrl_dim": 256,
+  "gpu_name": "Tesla T4",
+  "n_prompts": 25,
+  "total_sec": 2098.679,
+  "text_sec": 2069.489,
+  "file_bytes": {
+    "embeddings_256d_int8.npz": 30762732,
+    "prompt_embs_256d_int8.npz": 29676
+  },
+  "n_rows": 159571
+}

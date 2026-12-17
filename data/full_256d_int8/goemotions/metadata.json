@@ -1,0 +1,14 @@
+{
+  "dataset_id": "goemotions",
+  "model_id": "google/embeddinggemma-2",
+  "mrl_dim": 256,
+  "gpu_name": "Tesla T4",
+  "n_prompts": 25,
+  "total_sec": 124.795,
+  "text_sec": 113.387,
+  "file_bytes": {
+    "embeddings_256d_int8.npz": 10313547,
+    "prompt_embs_256d_int8.npz": 29626
+  },
+  "n_rows": 54263
+}

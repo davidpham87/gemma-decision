@@ -1,0 +1,14 @@
+{
+  "dataset_id": "banking77",
+  "model_id": "google/embeddinggemma-2",
+  "mrl_dim": 256,
+  "gpu_name": "Tesla T4",
+  "n_prompts": 25,
+  "total_sec": 40.991,
+  "text_sec": 31.541,
+  "file_bytes": {
+    "embeddings_256d_int8.npz": 2545814,
+    "prompt_embs_256d_int8.npz": 29837
+  },
+  "n_rows": 13069
+}

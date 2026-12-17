@@ -1,0 +1,16 @@
+{
+  "dataset_id": "scienceqa_mm",
+  "model_id": "google/embeddinggemma-2",
+  "mrl_dim": 256,
+  "gpu_name": "Tesla T4",
+  "n_prompts": 23,
+  "total_sec": 577.013,
+  "text_sec": 115.278,
+  "image_sec": 401.86,
+  "file_bytes": {
+    "embeddings_256d_int8.npz": 4974251,
+    "image_subq_embs_256d_int8.npz": 4556,
+    "prompt_embs_256d_int8.npz": 27312
+  },
+  "n_rows": 10332
+}

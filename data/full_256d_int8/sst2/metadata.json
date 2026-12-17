@@ -1,0 +1,14 @@
+{
+  "dataset_id": "sst2",
+  "model_id": "google/embeddinggemma-2",
+  "mrl_dim": 256,
+  "gpu_name": "Tesla T4",
+  "n_prompts": 21,
+  "total_sec": 171.902,
+  "text_sec": 160.482,
+  "file_bytes": {
+    "embeddings_256d_int8.npz": 12782796,
+    "prompt_embs_256d_int8.npz": 25091
+  },
+  "n_rows": 68221
+}

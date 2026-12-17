@@ -1,0 +1,27 @@
+{
+  "dataset": "coderchen01/MMSD2.0",
+  "config": "mmsd-v2",
+  "model_id": "google/embeddinggemma-2",
+  "soft_tokens": 70,
+  "mrl_dim": 256,
+  "quant": "per_row_symmetric_int8_127",
+  "mm_fusion": "l2_normalized_mean_txt_img",
+  "n_rows": 24635,
+  "splits": {
+    "train": 19816,
+    "val": 2410,
+    "test": 2409
+  },
+  "n_prompts": 92,
+  "gpu_name": "Tesla T4",
+  "file_bytes": {
+    "embeddings_256d_int8.npz": 14089612,
+    "prompt_embs_256d_int8.npz": 108306,
+    "image_subq_embs_256d_int8.npz": 27649
+  },
+  "prompts_sec": 1.12,
+  "text_sec": 53.084,
+  "image_sec": 1244.55,
+  "total_sec": 1329.437,
+  "items_per_sec": 18.98
+}
