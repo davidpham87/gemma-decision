@@ -9,7 +9,7 @@ os.environ.setdefault("OMP_WAIT_POLICY", "PASSIVE")
 import json, sys, time
 from pathlib import Path
 from typing import Any, Callable, Sequence
-import celpy, matplotlib, numpy as np, xgboost as xgb
+import matplotlib, numpy as np, xgboost as xgb
 from sklearn.cluster import KMeans
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
@@ -27,6 +27,7 @@ for p in (str(ROOT), str(ROOT / "gemma_decision")):
 from gemma_decision import (
     CompiledSchema, ParameterizedCEL, normalize_l2, xgboost_to_cel,
 )
+from scripts._mm_tree_eval import tune_1d_operating_points
 from scripts._mmsd2_positive_terms import all_positive_term_entries, lint_positive_term
 from scripts._mmsd2_tree_cel import (
     binary_metrics, build_prompt_lookup, compile_sklearn_tree_cel,
@@ -209,20 +210,19 @@ def run_iterative_positive_apo(
 ) -> tuple[list[dict[str, Any]], list[int]]:
     """Greedy forward positive-terms APO until val F1 plateaus."""
     tr, sel, unused = splits == 0, [0], list(range(1, len(names)))
-    added, traj, best_vf1, stale, rnd = [0], [], -1.0, 0, 0
+    added, traj, best_vf1, best_sel, stale, rnd = [0], [], -1.0, [0], 0, 0
     while True:
         t0 = time.perf_counter()
         m = _eval_lr_round(X, y, splits, sel)
         vf1 = m["val"]["f1"]
         traj.append(_make_traj_row(rnd, sel, added, names, m, round((time.perf_counter() - t0) * 1e3, 1)))
-        stale = stale + 1 if (vf1 - best_vf1) < 0.0005 else 0
-        best_vf1 = max(best_vf1, vf1)
+        stale = 0 if (vf1 - best_vf1) >= 0.0005 else stale + 1
+        best_vf1, best_sel = (vf1, list(sel)) if vf1 > best_vf1 else (best_vf1, best_sel)
         if not unused or stale >= 2:
-            return traj, sel
+            return traj, best_sel
         added = _select_next_batch(X[tr], y[tr], sel, unused, 3 if rnd == 0 else batch_size)
         sel.extend(added)
-        unused = [j for j in unused if j not in added]
-        rnd += 1
+        unused, rnd = [j for j in unused if j not in added], rnd + 1
 
 
 def _eval_zero_shot_pos_minus_lit(
@@ -272,32 +272,16 @@ def _fit_tuned_logreg(
     return clf_b, th_b, res
 
 
-def _verify_celpy_parity(
-    cel_expr: str, op_p: dict[str, float],
-    X_sub: np.ndarray, feat_names: Sequence[str], ref_pred: np.ndarray,
-) -> int:
-    env = celpy.Environment()
-    prog = env.program(env.compile(cel_expr))
-    op_act = celpy.json_to_cel(op_p)
-    diffs = 0
-    for i in range(len(X_sub)):
-        act = {
-            fn: celpy.celtypes.DoubleType(float(X_sub[i, j]))
-            for j, fn in enumerate(feat_names)
-        }
-        act["op"] = op_act
-        if bool(prog.evaluate(act)) != bool(ref_pred[i]):
-            diffs += 1
-    return diffs
-
-
 def _train_xgb_margins(
     X_sel: np.ndarray, feat_names: Sequence[str],
     y: np.ndarray, tr: np.ndarray,
 ) -> tuple[str, np.ndarray]:
     dm_tr = xgb.DMatrix(X_sel[tr], label=y[tr], feature_names=list(feat_names))
     dm_all = xgb.DMatrix(X_sel, feature_names=list(feat_names))
-    params = {"max_depth": 2, "eta": 0.15, "objective": "binary:logistic", "seed": 42}
+    params = {
+        "max_depth": 2, "eta": 0.15, "objective": "binary:logistic",
+        "tree_method": "exact", "seed": 42,
+    }
     booster = xgb.train(params, dm_tr, num_boost_round=16)
     expr, base_m = xgboost_to_cel(booster, feat_names)
     return expr, booster.predict(dm_all, output_margin=True) - base_m
@@ -310,13 +294,13 @@ def fit_and_verify_xgb_cel(
     """Fit shallow XGBoost, transpile to C99 CEL, assert 0-diff parity."""
     tr, va = splits == 0, splits == 1
     expr, margins = _train_xgb_margins(X_sel, feat_names, y, tr)
-    op_p = {"t_score": float(tune_val_thresholds(margins[va], y[va])["max_f1"])}
+    op_p = {"t_score": float(tune_1d_operating_points(margins[va], y[va])["max_f1"])}
     cel = ParameterizedCEL(expr)
     cel.compile_c(use_openmp=False)
     c_pred = cel.eval_c(scores_matrix_to_dict(X_sel, feat_names), op_p)
     ref = (margins >= op_p["t_score"]).astype(np.int64)
     assert int(np.sum(c_pred != ref)) == 0
-    assert _verify_celpy_parity(expr, op_p, X_sel[:100], feat_names, ref[:100]) == 0
+    cel.verify_exact(scores_matrix_to_dict(X_sel[:100], feat_names), op_p)
     return {"cel": cel, "op": op_p, "expr": expr,
             "metrics": _split_binary_metrics(y, splits, c_pred, scores=margins)}
 
@@ -332,11 +316,8 @@ def fit_and_verify_dt_cel(
     c_pred = cel.eval_c(scores_matrix_to_dict(X_sel, feat_names), op_p)
     ref = clf.predict(X_sel).astype(np.int64)
     assert int(np.sum(c_pred != ref)) == 0
-    assert _verify_celpy_parity(
-        cel.cel_expr, op_p, X_sel[:100], feat_names, ref[:100],
-    ) == 0
-    metrics = _split_binary_metrics(y, splits, c_pred)
-    return {"cel": cel, "op": op_p, "metrics": metrics}
+    cel.verify_exact(scores_matrix_to_dict(X_sel[:100], feat_names), op_p)
+    return {"cel": cel, "op": op_p, "metrics": _split_binary_metrics(y, splits, c_pred)}
 
 
 def _time_ms(fn: Callable[[], Any], reps: int = 50) -> float:

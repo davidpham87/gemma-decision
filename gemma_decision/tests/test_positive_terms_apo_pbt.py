@@ -18,7 +18,6 @@ for p in (str(ROOT), str(ROOT / "gemma_decision")):
 
 from gemma_decision import normalize_l2
 from scripts._mmsd2_positive_terms import (
-    MONOLITHIC_POSITIVE_TERM,
     POSITIVE_TERMS_BANK,
     all_positive_term_entries,
     export_positive_terms_prompts,
@@ -134,9 +133,10 @@ def _build_synthetic_features(seed: int = 11) -> tuple[np.ndarray, list[str], di
 def test_apo_loop_has_zero_test_leakage_and_c99_parity() -> None:
     X, names, d = _build_synthetic_features(11)
     traj1, sel1 = run_iterative_positive_apo(X, names, d["y"], d["splits"], batch_size=4)
-    y_flipped = d["y"].copy()
-    y_flipped[d["splits"] == 2] = 1 - y_flipped[d["splits"] == 2]
-    traj2, sel2 = run_iterative_positive_apo(X, names, y_flipped, d["splits"], batch_size=4)
+    y_flip, X_flip = d["y"].copy(), X.copy()
+    te = d["splits"] == 2
+    y_flip[te], X_flip[te] = 1 - y_flip[te], 1.0 - X_flip[te]
+    traj2, sel2 = run_iterative_positive_apo(X_flip, names, y_flip, d["splits"], batch_size=4)
     assert sel1 == sel2
     assert [r["val_f1"] for r in traj1] == [r["val_f1"] for r in traj2]
     assert [r["added_terms"] for r in traj1] == [r["added_terms"] for r in traj2]
