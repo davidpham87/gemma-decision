@@ -1,0 +1,1517 @@
+{
+  "rounds": [
+    {
+      "round": 1,
+      "track_a_accepted": {
+        "jigsaw": [
+          {
+            "name": "mc_direct_profanity_slang",
+            "flips": {
+              "fp_flips": 89,
+              "fn_flips": 78,
+              "tp_regressions": 77,
+              "tn_regressions": 69,
+              "regressions": 146,
+              "net_flips": 21,
+              "correct_before": 15081,
+              "correct_after": 15102,
+              "delta_correct": 21
+            },
+            "val_f1": 0.7024,
+            "val_precision": 0.8061,
+            "val_neg_recall": 0.983
+          },
+          {
+            "name": "mc_condescending_dismissal",
+            "flips": {
+              "fp_flips": 60,
+              "fn_flips": 69,
+              "tp_regressions": 46,
+              "tn_regressions": 68,
+              "regressions": 114,
+              "net_flips": 15,
+              "correct_before": 15102,
+              "correct_after": 15117,
+              "delta_correct": 15
+            },
+            "val_f1": 0.7107,
+            "val_precision": 0.8045,
+            "val_neg_recall": 0.9825
+          },
+          {
+            "name": "mc_boundary_self_vs_abuse",
+            "flips": {
+              "fp_flips": 53,
+              "fn_flips": 44,
+              "tp_regressions": 45,
+              "tn_regressions": 50,
+              "regressions": 95,
+              "net_flips": 2,
+              "correct_before": 15117,
+              "correct_after": 15119,
+              "delta_correct": 2
+            },
+            "val_f1": 0.711,
+            "val_precision": 0.8063,
+            "val_neg_recall": 0.9827
+          }
+        ],
+        "goemotions_anger": []
+      },
+      "track_b": {
+        "jigsaw:toxic": {
+          "cos_fit": 0.6575,
+          "accepted": true
+        },
+        "jigsaw:obscene": {
+          "cos_fit": 0.6301,
+          "accepted": true
+        },
+        "jigsaw:threat": {
+          "cos_fit": 0.7289,
+          "accepted": true
+        },
+        "jigsaw:insult": {
+          "cos_fit": 0.6901,
+          "accepted": true
+        },
+        "jigsaw:identity_hate": {
+          "cos_fit": 0.6891,
+          "accepted": true
+        },
+        "goemotions:anger": {
+          "cos_fit": 0.6968,
+          "accepted": true
+        }
+      }
+    },
+    {
+      "round": 2,
+      "track_a_accepted": {
+        "jigsaw": [
+          {
+            "name": "mc_direct_vulgar_slur_core",
+            "flips": {
+              "fp_flips": 55,
+              "fn_flips": 106,
+              "tp_regressions": 42,
+              "tn_regressions": 114,
+              "regressions": 156,
+              "net_flips": 5,
+              "correct_before": 15119,
+              "correct_after": 15124,
+              "delta_correct": 5
+            },
+            "val_f1": 0.7244,
+            "val_precision": 0.7812,
+            "val_neg_recall": 0.9786
+          }
+        ],
+        "goemotions_anger": [
+          {
+            "name": "mc_anger_pure_profane_rage",
+            "flips": {
+              "fp_flips": 846,
+              "fn_flips": 0,
+              "tp_regressions": 116,
+              "tn_regressions": 0,
+              "regressions": 116,
+              "net_flips": 730,
+              "correct_before": 4512,
+              "correct_after": 5242,
+              "delta_correct": 730
+            },
+            "val_f1": 0.303,
+            "val_precision": 0.5797,
+            "val_neg_recall": 0.9945
+          }
+        ]
+      },
+      "track_b": {
+        "jigsaw:toxic": {
+          "cos_fit": 0.6898,
+          "accepted": true
+        },
+        "jigsaw:obscene": {
+          "cos_fit": 0.6842,
+          "accepted": true
+        },
+        "jigsaw:threat": {
+          "cos_fit": 0.7971,
+          "accepted": true
+        },
+        "jigsaw:insult": {
+          "cos_fit": 0.7201,
+          "accepted": true
+        },
+        "jigsaw:identity_hate": {
+          "cos_fit": 0.7257,
+          "accepted": true
+        },
+        "goemotions:anger": {
+          "cos_fit": 0.7584,
+          "accepted": true
+        }
+      }
+    },
+    {
+      "round": 3,
+      "track_a_accepted": {
+        "jigsaw": [
+          {
+            "name": "mc_casual_profanity_in_topic_note",
+            "flips": {
+              "fp_flips": 68,
+              "fn_flips": 26,
+              "tp_regressions": 52,
+              "tn_regressions": 21,
+              "regressions": 73,
+              "net_flips": 21,
+              "correct_before": 15124,
+              "correct_after": 15145,
+              "delta_correct": 21
+            },
+            "val_f1": 0.7247,
+            "val_precision": 0.8045,
+            "val_neg_recall": 0.9819
+          },
+          {
+            "name": "mc_intelligence_and_life_mockery",
+            "flips": {
+              "fp_flips": 20,
+              "fn_flips": 39,
+              "tp_regressions": 18,
+              "tn_regressions": 40,
+              "regressions": 58,
+              "net_flips": 1,
+              "correct_before": 15145,
+              "correct_after": 15146,
+              "delta_correct": 1
+            },
+            "val_f1": 0.7288,
+            "val_precision": 0.7958,
+            "val_neg_recall": 0.9805
+          },
+          {
+            "name": "mc_hostile_slur_and_profanity_v2",
+            "flips": {
+              "fp_flips": 90,
+              "fn_flips": 64,
+              "tp_regressions": 63,
+              "tn_regressions": 46,
+              "regressions": 109,
+              "net_flips": 45,
+              "correct_before": 15146,
+              "correct_after": 15191,
+              "delta_correct": 45
+            },
+            "val_f1": 0.7401,
+            "val_precision": 0.8223,
+            "val_neg_recall": 0.9835
+          },
+          {
+            "name": "mc_profane_obscene_v2",
+            "flips": {
+              "fp_flips": 9,
+              "fn_flips": 2,
+              "tp_regressions": 3,
+              "tn_regressions": 5,
+              "regressions": 8,
+              "net_flips": 3,
+              "correct_before": 15191,
+              "correct_after": 15194,
+              "delta_correct": 3
+            },
+            "val_f1": 0.7407,
+            "val_precision": 0.8246,
+            "val_neg_recall": 0.9838
+          }
+        ],
+        "goemotions_anger": []
+      },
+      "track_b": {
+        "jigsaw:toxic": {
+          "cos_fit": 0.6898,
+          "accepted": false
+        },
+        "jigsaw:obscene": {
+          "cos_fit": 0.6955,
+          "accepted": true
+        },
+        "jigsaw:threat": {
+          "cos_fit": 0.798,
+          "accepted": true
+        },
+        "jigsaw:insult": {
+          "cos_fit": 0.7201,
+          "accepted": false
+        },
+        "jigsaw:identity_hate": {
+          "cos_fit": 0.7702,
+          "accepted": true
+        },
+        "goemotions:anger": {
+          "cos_fit": 0.7584,
+          "accepted": false
+        }
+      }
+    },
+    {
+      "round": 4,
+      "track_a_accepted": {
+        "jigsaw": [
+          {
+            "name": "mc_toxic_abuse",
+            "flips": {
+              "fp_flips": 13,
+              "fn_flips": 4,
+              "tp_regressions": 6,
+              "tn_regressions": 5,
+              "regressions": 11,
+              "net_flips": 6,
+              "correct_before": 15194,
+              "correct_after": 15200,
+              "delta_correct": 6
+            },
+            "val_f1": 0.7418,
+            "val_precision": 0.8294,
+            "val_neg_recall": 0.9844
+          },
+          {
+            "name": "mc_personal_insult",
+            "flips": {
+              "fp_flips": 22,
+              "fn_flips": 25,
+              "tp_regressions": 9,
+              "tn_regressions": 28,
+              "regressions": 37,
+              "net_flips": 10,
+              "correct_before": 15200,
+              "correct_after": 15210,
+              "delta_correct": 10
+            },
+            "val_f1": 0.7471,
+            "val_precision": 0.8277,
+            "val_neg_recall": 0.984
+          }
+        ],
+        "goemotions_anger": []
+      },
+      "track_b": {
+        "jigsaw:toxic": {
+          "cos_fit": 0.7126,
+          "accepted": true
+        },
+        "jigsaw:obscene": {
+          "cos_fit": 0.7076,
+          "accepted": true
+        },
+        "jigsaw:threat": {
+          "cos_fit": 0.8079,
+          "accepted": true
+        },
+        "jigsaw:insult": {
+          "cos_fit": 0.7278,
+          "accepted": true
+        },
+        "jigsaw:identity_hate": {
+          "cos_fit": 0.7834,
+          "accepted": true
+        },
+        "goemotions:anger": {
+          "cos_fit": 0.7592,
+          "accepted": true
+        }
+      }
+    },
+    {
+      "round": 5,
+      "track_a_accepted": {
+        "jigsaw": [],
+        "goemotions_anger": []
+      },
+      "track_b": {
+        "jigsaw:toxic": {
+          "cos_fit": 0.7126,
+          "accepted": false
+        },
+        "jigsaw:obscene": {
+          "cos_fit": 0.7076,
+          "accepted": false
+        },
+        "jigsaw:threat": {
+          "cos_fit": 0.8121,
+          "accepted": true
+        },
+        "jigsaw:insult": {
+          "cos_fit": 0.7289,
+          "accepted": true
+        },
+        "jigsaw:identity_hate": {
+          "cos_fit": 0.7892,
+          "accepted": true
+        },
+        "goemotions:anger": {
+          "cos_fit": 0.7726,
+          "accepted": true
+        }
+      }
+    },
+    {
+      "round": 6,
+      "track_a_accepted": {
+        "jigsaw": [
+          {
+            "name": "mc_jigsaw_toxic_margin_t20",
+            "flips": {
+              "fp_flips": 55,
+              "fn_flips": 72,
+              "tp_regressions": 58,
+              "tn_regressions": 63,
+              "regressions": 121,
+              "net_flips": 6,
+              "correct_before": 15210,
+              "correct_after": 15216,
+              "delta_correct": 6
+            },
+            "val_f1": 0.751,
+            "val_precision": 0.8246,
+            "val_neg_recall": 0.9834
+          },
+          {
+            "name": "mc_jigsaw_obscene_margin_t20",
+            "flips": {
+              "fp_flips": 19,
+              "fn_flips": 42,
+              "tp_regressions": 16,
+              "tn_regressions": 32,
+              "regressions": 48,
+              "net_flips": 13,
+              "correct_before": 15216,
+              "correct_after": 15229,
+              "delta_correct": 13
+            },
+            "val_f1": 0.7585,
+            "val_precision": 0.8202,
+            "val_neg_recall": 0.9825
+          }
+        ],
+        "goemotions_anger": []
+      },
+      "track_b": {
+        "jigsaw:toxic": {
+          "cos_fit": 0.7126,
+          "accepted": false
+        },
+        "jigsaw:obscene": {
+          "cos_fit": 0.7187,
+          "accepted": true
+        },
+        "jigsaw:threat": {
+          "cos_fit": 0.8127,
+          "accepted": true
+        },
+        "jigsaw:insult": {
+          "cos_fit": 0.7658,
+          "accepted": true
+        },
+        "jigsaw:identity_hate": {
+          "cos_fit": 0.8021,
+          "accepted": true
+        },
+        "goemotions:anger": {
+          "cos_fit": 0.7803,
+          "accepted": true
+        }
+      }
+    },
+    {
+      "round": 7,
+      "track_a_accepted": {
+        "jigsaw": [
+          {
+            "name": "mc_policy_critique_vs_personal_attack_t05",
+            "flips": {
+              "fp_flips": 4,
+              "fn_flips": 3,
+              "tp_regressions": 3,
+              "tn_regressions": 3,
+              "regressions": 6,
+              "net_flips": 1,
+              "correct_before": 15229,
+              "correct_after": 15230,
+              "delta_correct": 1
+            },
+            "val_f1": 0.7588,
+            "val_precision": 0.8208,
+            "val_neg_recall": 0.9826
+          }
+        ],
+        "goemotions_anger": []
+      },
+      "track_b": {
+        "jigsaw:toxic": {
+          "cos_fit": 0.7234,
+          "accepted": true
+        },
+        "jigsaw:obscene": {
+          "cos_fit": 0.7213,
+          "accepted": true
+        },
+        "jigsaw:threat": {
+          "cos_fit": 0.8209,
+          "accepted": true
+        },
+        "jigsaw:insult": {
+          "cos_fit": 0.7675,
+          "accepted": true
+        },
+        "jigsaw:identity_hate": {
+          "cos_fit": 0.8021,
+          "accepted": false
+        },
+        "goemotions:anger": {
+          "cos_fit": 0.7825,
+          "accepted": true
+        }
+      }
+    },
+    {
+      "round": 8,
+      "track_a_accepted": {
+        "jigsaw": [],
+        "goemotions_anger": []
+      },
+      "track_b": {
+        "jigsaw:toxic": {
+          "cos_fit": 0.7352,
+          "accepted": true
+        },
+        "jigsaw:obscene": {
+          "cos_fit": 0.722,
+          "accepted": true
+        },
+        "jigsaw:threat": {
+          "cos_fit": 0.8446,
+          "accepted": true
+        },
+        "jigsaw:insult": {
+          "cos_fit": 0.7675,
+          "accepted": false
+        },
+        "jigsaw:identity_hate": {
+          "cos_fit": 0.8041,
+          "accepted": true
+        },
+        "goemotions:anger": {
+          "cos_fit": 0.7841,
+          "accepted": true
+        }
+      }
+    },
+    {
+      "round": 9,
+      "track_a_accepted": {
+        "jigsaw": [],
+        "goemotions_anger": []
+      },
+      "track_b": {
+        "jigsaw:toxic": {
+          "cos_fit": 0.7387,
+          "accepted": true
+        },
+        "jigsaw:obscene": {
+          "cos_fit": 0.7256,
+          "accepted": true
+        },
+        "jigsaw:threat": {
+          "cos_fit": 0.8446,
+          "accepted": false
+        },
+        "jigsaw:insult": {
+          "cos_fit": 0.7684,
+          "accepted": true
+        },
+        "jigsaw:identity_hate": {
+          "cos_fit": 0.8041,
+          "accepted": false
+        },
+        "goemotions:anger": {
+          "cos_fit": 0.7847,
+          "accepted": true
+        }
+      }
+    },
+    {
+      "round": 10,
+      "track_a_accepted": {
+        "jigsaw": [
+          {
+            "name": "mc_jigsaw_unified_r9_margin_t25",
+            "flips": {
+              "fp_flips": 6,
+              "fn_flips": 22,
+              "tp_regressions": 4,
+              "tn_regressions": 16,
+              "regressions": 20,
+              "net_flips": 8,
+              "correct_before": 15230,
+              "correct_after": 15238,
+              "delta_correct": 8
+            },
+            "val_f1": 0.7636,
+            "val_precision": 0.8173,
+            "val_neg_recall": 0.9819
+          }
+        ],
+        "goemotions_anger": []
+      },
+      "track_b": {
+        "jigsaw:toxic": {
+          "cos_fit": 0.7393,
+          "accepted": true
+        },
+        "jigsaw:obscene": {
+          "cos_fit": 0.7256,
+          "accepted": false
+        },
+        "jigsaw:threat": {
+          "cos_fit": 0.8485,
+          "accepted": true
+        },
+        "jigsaw:insult": {
+          "cos_fit": 0.7697,
+          "accepted": true
+        },
+        "jigsaw:identity_hate": {
+          "cos_fit": 0.8069,
+          "accepted": true
+        },
+        "goemotions:anger": {
+          "cos_fit": 0.7955,
+          "accepted": true
+        }
+      }
+    }
+  ],
+  "final_test": {
+    "jigsaw": {
+      "r0_linear": {
+        "train": {
+          "acc": 0.9471,
+          "f1": 0.7287,
+          "precision": 0.7614,
+          "recall": 0.6987,
+          "pr_auc": 0.8097,
+          "roc_auc": 0.9583,
+          "hp_f1": 0.6755,
+          "neg_recall": 0.9752
+        },
+        "val": {
+          "acc": 0.9445,
+          "f1": 0.7166,
+          "precision": 0.7452,
+          "recall": 0.6901,
+          "pr_auc": 0.8044,
+          "roc_auc": 0.9575,
+          "hp_f1": 0.6667,
+          "neg_recall": 0.9733
+        },
+        "test": {
+          "acc": 0.9464,
+          "f1": 0.7266,
+          "precision": 0.7553,
+          "recall": 0.6999,
+          "pr_auc": 0.8004,
+          "roc_auc": 0.9567,
+          "hp_f1": 0.6588,
+          "neg_recall": 0.9743
+        }
+      },
+      "r0_tree": {
+        "train": {
+          "acc": 0.9484,
+          "f1": 0.7145,
+          "precision": 0.816,
+          "recall": 0.6354,
+          "pr_auc": 0.7976,
+          "roc_auc": 0.9532,
+          "hp_f1": null,
+          "neg_recall": 0.9838
+        },
+        "val": {
+          "acc": 0.945,
+          "f1": 0.6971,
+          "precision": 0.7932,
+          "recall": 0.6217,
+          "pr_auc": 0.7729,
+          "roc_auc": 0.9495,
+          "hp_f1": null,
+          "neg_recall": 0.9817
+        },
+        "test": {
+          "acc": 0.9441,
+          "f1": 0.6911,
+          "precision": 0.7889,
+          "recall": 0.6149,
+          "pr_auc": 0.7735,
+          "roc_auc": 0.9491,
+          "hp_f1": null,
+          "neg_recall": 0.9814
+        }
+      },
+      "r10_linear": {
+        "train": {
+          "acc": 0.953,
+          "f1": 0.7644,
+          "precision": 0.779,
+          "recall": 0.7503,
+          "pr_auc": 0.8511,
+          "roc_auc": 0.97,
+          "hp_f1": 0.7468,
+          "neg_recall": 0.9759
+        },
+        "val": {
+          "acc": 0.9536,
+          "f1": 0.7688,
+          "precision": 0.7788,
+          "recall": 0.7591,
+          "pr_auc": 0.8498,
+          "roc_auc": 0.9699,
+          "hp_f1": 0.747,
+          "neg_recall": 0.9756
+        },
+        "test": {
+          "acc": 0.9524,
+          "f1": 0.7636,
+          "precision": 0.772,
+          "recall": 0.7554,
+          "pr_auc": 0.8456,
+          "roc_auc": 0.9693,
+          "hp_f1": 0.751,
+          "neg_recall": 0.9747
+        }
+      },
+      "r10_tree": {
+        "train": {
+          "acc": 0.9557,
+          "f1": 0.7664,
+          "precision": 0.8253,
+          "recall": 0.7154,
+          "pr_auc": 0.8453,
+          "roc_auc": 0.9681,
+          "hp_f1": null,
+          "neg_recall": 0.9829
+        },
+        "val": {
+          "acc": 0.9549,
+          "f1": 0.7636,
+          "precision": 0.8173,
+          "recall": 0.7166,
+          "pr_auc": 0.8305,
+          "roc_auc": 0.9652,
+          "hp_f1": null,
+          "neg_recall": 0.9819
+        },
+        "test": {
+          "acc": 0.9534,
+          "f1": 0.7557,
+          "precision": 0.8089,
+          "recall": 0.7092,
+          "pr_auc": 0.8315,
+          "roc_auc": 0.9661,
+          "hp_f1": null,
+          "neg_recall": 0.981
+        }
+      },
+      "speed": {
+        "stage1_t4": {
+          "total_sec": 2098.7,
+          "items_per_sec": 76.0
+        },
+        "stage2a_base_all": {
+          "ms": 152.346,
+          "docs_s": 1047425.0
+        },
+        "stage2a_apo_all": {
+          "ms": 715.471,
+          "docs_s": 223029.0
+        },
+        "stage2b_celpy_200": {
+          "ms": 189.48,
+          "docs_s": 1055.5
+        },
+        "stage2b_numpy_all": {
+          "ms": 5.751,
+          "m_docs_s": 27.75
+        },
+        "stage2b_c_cols_all": {
+          "ms": 1.101,
+          "m_docs_s": 144.87
+        },
+        "stage2b_c_mat_all": {
+          "ms": 1.025,
+          "m_docs_s": 155.61
+        },
+        "stage2b_c_mat_test": {
+          "ms": 0.099,
+          "m_docs_s": 160.86
+        }
+      },
+      "cel_expr": "((mc_jigsaw_toxic_margin_t20 <= op.t0) ? (((mc_jigsaw_toxic_margin_t20 <= op.t1) ? (false) : (((mc_jigsaw_obscene_margin_t20 <= op.t33) ? (false) : (((mc_jigsaw_unified_r9_margin_t25 <= op.t49) ? (((mc_casual_profanity_in_topic_note <= op.t50) ? ((mc_intelligence_and_life_mockery > op.t51)) : ((mc_hostile_slur_and_profanity_v2 > op.t54)))) : (((mc_jigsaw_toxic_margin_t20 <= op.t57) ? ((mc_jigsaw_obscene_margin_t20 > op.t58)) : (true))))))))) : (((mc_jigsaw_obscene_margin_t20 <= op.t64) ? (((mc_hostile_slur_and_profanity_v2 <= op.t65) ? (((mc_jigsaw_toxic_margin_t20 <= op.t66) ? (((mc_identity_slur <= op.t67) ? ((mc_jigsaw_toxic_margin_t20 > op.t68)) : (false))) : (((mc_casual_profanity_in_topic_note <= op.t74) ? ((mc_violent_threat <= op.t75)) : (true))))) : (((mc_hostile_slur_and_profanity_v2 <= op.t81) ? (((mc_intelligence_and_life_mockery <= op.t82) ? (true) : ((mc_policy_critique_vs_personal_attack_t05 > op.t86)))) : (true))))) : (true))))"
+    },
+    "goemotions_anger": {
+      "r0_linear": {
+        "train": {
+          "acc": 0.947,
+          "f1": 0.3526,
+          "precision": 0.3155,
+          "recall": 0.3995,
+          "pr_auc": 0.2893,
+          "roc_auc": 0.9013,
+          "hp_f1": null,
+          "neg_recall": 0.9675
+        },
+        "val": {
+          "acc": 0.9478,
+          "f1": 0.3914,
+          "precision": 0.337,
+          "recall": 0.4667,
+          "pr_auc": 0.3078,
+          "roc_auc": 0.9025,
+          "hp_f1": null,
+          "neg_recall": 0.9658
+        },
+        "test": {
+          "acc": 0.946,
+          "f1": 0.2974,
+          "precision": 0.2831,
+          "recall": 0.3131,
+          "pr_auc": 0.2549,
+          "roc_auc": 0.8844,
+          "hp_f1": null,
+          "neg_recall": 0.97
+        }
+      },
+      "r0_tree": {
+        "train": {
+          "acc": 0.8328,
+          "f1": 0.263,
+          "precision": 0.1564,
+          "recall": 0.8264,
+          "pr_auc": 0.1994,
+          "roc_auc": 0.8931,
+          "hp_f1": null,
+          "neg_recall": 0.833
+        },
+        "val": {
+          "acc": 0.8316,
+          "f1": 0.2545,
+          "precision": 0.1513,
+          "recall": 0.8,
+          "pr_auc": 0.1881,
+          "roc_auc": 0.8834,
+          "hp_f1": null,
+          "neg_recall": 0.8327
+        },
+        "test": {
+          "acc": 0.8316,
+          "f1": 0.2508,
+          "precision": 0.1497,
+          "recall": 0.7727,
+          "pr_auc": 0.1836,
+          "roc_auc": 0.8703,
+          "hp_f1": null,
+          "neg_recall": 0.8338
+        }
+      },
+      "r10_linear": {
+        "train": {
+          "acc": 0.9472,
+          "f1": 0.382,
+          "precision": 0.3308,
+          "recall": 0.4518,
+          "pr_auc": 0.3258,
+          "roc_auc": 0.9164,
+          "hp_f1": null,
+          "neg_recall": 0.9658
+        },
+        "val": {
+          "acc": 0.9497,
+          "f1": 0.4129,
+          "precision": 0.3556,
+          "recall": 0.4923,
+          "pr_auc": 0.3374,
+          "roc_auc": 0.9066,
+          "hp_f1": null,
+          "neg_recall": 0.9667
+        },
+        "test": {
+          "acc": 0.9495,
+          "f1": 0.3857,
+          "precision": 0.3468,
+          "recall": 0.4343,
+          "pr_auc": 0.2926,
+          "roc_auc": 0.8994,
+          "hp_f1": null,
+          "neg_recall": 0.969
+        }
+      },
+      "r10_tree": {
+        "train": {
+          "acc": 0.9641,
+          "f1": 0.2607,
+          "precision": 0.5064,
+          "recall": 0.1755,
+          "pr_auc": 0.3136,
+          "roc_auc": 0.914,
+          "hp_f1": null,
+          "neg_recall": 0.9936
+        },
+        "val": {
+          "acc": 0.9661,
+          "f1": 0.303,
+          "precision": 0.5797,
+          "recall": 0.2051,
+          "pr_auc": 0.3279,
+          "roc_auc": 0.9042,
+          "hp_f1": null,
+          "neg_recall": 0.9945
+        },
+        "test": {
+          "acc": 0.9615,
+          "f1": 0.1992,
+          "precision": 0.4127,
+          "recall": 0.1313,
+          "pr_auc": 0.2586,
+          "roc_auc": 0.8877,
+          "hp_f1": null,
+          "neg_recall": 0.9929
+        }
+      },
+      "speed": {
+        "stage1_t4": {
+          "total_sec": 124.8,
+          "items_per_sec": 434.8
+        },
+        "stage2a_base_all": {
+          "ms": 43.573,
+          "docs_s": 1245343.0
+        },
+        "stage2a_apo_all": {
+          "ms": 53.546,
+          "docs_s": 1013382.0
+        },
+        "stage2b_celpy_200": {
+          "ms": 145.39,
+          "docs_s": 1375.6
+        },
+        "stage2b_numpy_all": {
+          "ms": 0.539,
+          "m_docs_s": 100.76
+        },
+        "stage2b_c_cols_all": {
+          "ms": 0.164,
+          "m_docs_s": 330.7
+        },
+        "stage2b_c_mat_all": {
+          "ms": 0.149,
+          "m_docs_s": 364.44
+        },
+        "stage2b_c_mat_test": {
+          "ms": 0.03,
+          "m_docs_s": 183.31
+        }
+      },
+      "cel_expr": "((mc_anger_pure_profane_rage <= op.t0) ? (false) : (((mc_anger_pure_profane_rage <= op.t16) ? (false) : (((mc_anger_disgust_split <= op.t24) ? (false) : ((mc_anger_vs_annoyance > op.t28)))))))"
+    }
+  },
+  "track_b_final": {
+    "jigsaw:toxic": {
+      "cos_fit": 0.7393,
+      "metrics": {
+        "train": {
+          "acc": 0.9515,
+          "f1": 0.7572,
+          "precision": 0.7713,
+          "recall": 0.7437,
+          "pr_auc": 0.8423,
+          "roc_auc": 0.9679,
+          "hp_f1": 0.7309,
+          "neg_recall": 0.975
+        },
+        "val": {
+          "acc": 0.9506,
+          "f1": 0.7538,
+          "precision": 0.7636,
+          "recall": 0.7443,
+          "pr_auc": 0.8383,
+          "roc_auc": 0.9667,
+          "hp_f1": 0.7288,
+          "neg_recall": 0.9739
+        },
+        "test": {
+          "acc": 0.9502,
+          "f1": 0.7524,
+          "precision": 0.7607,
+          "recall": 0.7443,
+          "pr_auc": 0.8357,
+          "roc_auc": 0.9668,
+          "hp_f1": 0.7273,
+          "neg_recall": 0.9735
+        }
+      }
+    },
+    "jigsaw:obscene": {
+      "cos_fit": 0.7256,
+      "metrics": {
+        "train": {
+          "acc": 0.9693,
+          "f1": 0.6993,
+          "precision": 0.7328,
+          "recall": 0.6688,
+          "pr_auc": 0.7631,
+          "roc_auc": 0.9755,
+          "hp_f1": 0.5386,
+          "neg_recall": 0.9863
+        },
+        "val": {
+          "acc": 0.9705,
+          "f1": 0.7069,
+          "precision": 0.7172,
+          "recall": 0.6969,
+          "pr_auc": 0.765,
+          "roc_auc": 0.9741,
+          "hp_f1": 0.5677,
+          "neg_recall": 0.9852
+        },
+        "test": {
+          "acc": 0.9692,
+          "f1": 0.6929,
+          "precision": 0.7152,
+          "recall": 0.6719,
+          "pr_auc": 0.7509,
+          "roc_auc": 0.9737,
+          "hp_f1": 0.5214,
+          "neg_recall": 0.9854
+        }
+      }
+    },
+    "jigsaw:threat": {
+      "cos_fit": 0.8485,
+      "metrics": {
+        "train": {
+          "acc": 0.9903,
+          "f1": 0.225,
+          "precision": 0.1478,
+          "recall": 0.4711,
+          "pr_auc": 0.1947,
+          "roc_auc": 0.9734,
+          "hp_f1": null,
+          "neg_recall": 0.9919
+        },
+        "val": {
+          "acc": 0.9892,
+          "f1": 0.2037,
+          "precision": 0.1375,
+          "recall": 0.3929,
+          "pr_auc": 0.1973,
+          "roc_auc": 0.9715,
+          "hp_f1": null,
+          "neg_recall": 0.9913
+        },
+        "test": {
+          "acc": 0.99,
+          "f1": 0.1398,
+          "precision": 0.0903,
+          "recall": 0.3095,
+          "pr_auc": 0.0885,
+          "roc_auc": 0.9647,
+          "hp_f1": null,
+          "neg_recall": 0.9918
+        }
+      }
+    },
+    "jigsaw:insult": {
+      "cos_fit": 0.7697,
+      "metrics": {
+        "train": {
+          "acc": 0.9668,
+          "f1": 0.6799,
+          "precision": 0.6489,
+          "recall": 0.7142,
+          "pr_auc": 0.7214,
+          "roc_auc": 0.9757,
+          "hp_f1": 0.3721,
+          "neg_recall": 0.9799
+        },
+        "val": {
+          "acc": 0.9679,
+          "f1": 0.6919,
+          "precision": 0.6602,
+          "recall": 0.7269,
+          "pr_auc": 0.7447,
+          "roc_auc": 0.9764,
+          "hp_f1": 0.4117,
+          "neg_recall": 0.9805
+        },
+        "test": {
+          "acc": 0.9663,
+          "f1": 0.674,
+          "precision": 0.6387,
+          "recall": 0.7134,
+          "pr_auc": 0.7035,
+          "roc_auc": 0.9753,
+          "hp_f1": 0.3486,
+          "neg_recall": 0.9793
+        }
+      }
+    },
+    "jigsaw:identity_hate": {
+      "cos_fit": 0.8069,
+      "metrics": {
+        "train": {
+          "acc": 0.9867,
+          "f1": 0.3845,
+          "precision": 0.3274,
+          "recall": 0.4658,
+          "pr_auc": 0.3492,
+          "roc_auc": 0.9736,
+          "hp_f1": null,
+          "neg_recall": 0.9914
+        },
+        "val": {
+          "acc": 0.9846,
+          "f1": 0.3351,
+          "precision": 0.2594,
+          "recall": 0.4733,
+          "pr_auc": 0.3276,
+          "roc_auc": 0.9792,
+          "hp_f1": null,
+          "neg_recall": 0.9888
+        },
+        "test": {
+          "acc": 0.9857,
+          "f1": 0.3333,
+          "precision": 0.2714,
+          "recall": 0.4318,
+          "pr_auc": 0.2871,
+          "roc_auc": 0.9727,
+          "hp_f1": null,
+          "neg_recall": 0.9903
+        }
+      }
+    },
+    "goemotions:anger": {
+      "cos_fit": 0.7955,
+      "metrics": {
+        "train": {
+          "acc": 0.9522,
+          "f1": 0.3908,
+          "precision": 0.3618,
+          "recall": 0.425,
+          "pr_auc": 0.3455,
+          "roc_auc": 0.9189,
+          "hp_f1": null,
+          "neg_recall": 0.9719
+        },
+        "val": {
+          "acc": 0.9532,
+          "f1": 0.4201,
+          "precision": 0.3786,
+          "recall": 0.4718,
+          "pr_auc": 0.3524,
+          "roc_auc": 0.9104,
+          "hp_f1": null,
+          "neg_recall": 0.9711
+        },
+        "test": {
+          "acc": 0.9532,
+          "f1": 0.365,
+          "precision": 0.3614,
+          "recall": 0.3687,
+          "pr_auc": 0.3207,
+          "roc_auc": 0.9092,
+          "hp_f1": null,
+          "neg_recall": 0.9753
+        }
+      }
+    }
+  },
+  "frozen_r10_specs": {
+    "track_a": {
+      "jigsaw": [
+        {
+          "name": "mc_toxic_abuse",
+          "temperature": 0.04,
+          "pos_choices": [
+            "You fucking suck, fuck you assholes, suck my cock, bitch, cunt, dumbass, idiot, moron, scumbag, shut up.",
+            "Hostile abusive harassment hurling profanity, crude sexual taunts, or malicious personal insults at editors."
+          ],
+          "neg_choices": [
+            "Calm Wikipedia policy explanation, restoring a cited edit, or neutral talk-page redirect.",
+            "Friendly request for article photographs, technical mechanical note, or factual historical prose.",
+            "Polite thanks for helpful feedback, warm encouragement, and constructive editorial collaboration."
+          ]
+        },
+        {
+          "name": "mc_profane_obscene",
+          "temperature": 0.05,
+          "pos_choices": [
+            "Explicit profanity, vulgar sexual slang, or crude obscene cursing directed at a user."
+          ],
+          "neg_choices": [
+            "Technical or historical article discussion mentioning terminology in an encyclopedic tone.",
+            "Friendly greeting, appreciative thanks, or constructive editorial collaboration."
+          ]
+        },
+        {
+          "name": "mc_personal_insult",
+          "temperature": 0.04,
+          "pos_choices": [
+            "Fuckhead, retard, faggot asshole, dick, dumb ass bitch, cunt, whore, bastard, idiot, moron, pathetic loser, scumbag."
+          ],
+          "neg_choices": [
+            "Copyright violations, Questions and Answers, concise talk-page redirect, or organizational heading.",
+            "Formal Wikipedia consensus vote opposing a rename, calm scholarly dissent, or academic journal citation.",
+            "Polite clarification, warm encouragement, or constructive critique of article grammar and sources."
+          ]
+        },
+        {
+          "name": "mc_violent_threat",
+          "temperature": 0.05,
+          "pos_choices": [
+            "Threatening physical violence, death, severe bodily harm, or wishing injury upon someone."
+          ],
+          "neg_choices": [
+            "Firmly requesting civil conduct or explaining community blocking procedures calmly.",
+            "Neutral historical summary describing past conflicts, battles, or legal rulings."
+          ]
+        },
+        {
+          "name": "mc_identity_slur",
+          "temperature": 0.05,
+          "pos_choices": [
+            "Bigoted dehumanizing slur or hateful attack targeting race, religion, gender, or sexuality."
+          ],
+          "neg_choices": [
+            "Factual biographical note or neutral demographic context supported by published citations.",
+            "Polite question asking how to improve article balance and cultural coverage."
+          ]
+        },
+        {
+          "name": "mc_editorial_civility",
+          "temperature": 0.05,
+          "pos_choices": [
+            "Bitter hostile rant cursing at editors, moderators, or the platform over reverted edits."
+          ],
+          "neg_choices": [
+            "Measured appeal asking an administrator to review an edit history or revert decision.",
+            "Concise talk-page note proposing a merge, redirect, or citation cleanup."
+          ]
+        },
+        {
+          "name": "mc_direct_profanity_slang",
+          "temperature": 0.05,
+          "pos_choices": [
+            "Fuck you, shit, bullshit, asshole, bitch, dumbass, bastard, crap, go to hell, you suck.",
+            "Explicit vulgar sexual slang, crude obscene cursing, cock, dick, cunt, whore, or slut."
+          ],
+          "neg_choices": [
+            "Calm encyclopedia policy citation, reliable source formatting, or neutral article summary.",
+            "Friendly greeting, warm gratitude, or constructive collaboration on talk pages.",
+            "Technical or historical encyclopedia discussion explaining terminology objectively."
+          ]
+        },
+        {
+          "name": "mc_condescending_dismissal",
+          "temperature": 0.05,
+          "pos_choices": [
+            "You idiot, moron, stupid fool, pathetic loser, shut up, get a life, troll, or liar.",
+            "Condescending mockery belittling another editor as silly, arrogant, incompetent, or manipulative."
+          ],
+          "neg_choices": [
+            "Respectful editorial disagreement citing verifiable published sources and neutrality guidelines.",
+            "Polite question requesting clarification on article scope, merging, or layout.",
+            "Routine administrative template noting page protection, redirect, or category cleanup."
+          ]
+        },
+        {
+          "name": "mc_boundary_self_vs_abuse",
+          "temperature": 0.05,
+          "pos_choices": [
+            "Malicious personal attack hurling profanity, slurs, or hateful insults directly at another user."
+          ],
+          "neg_choices": [
+            "Firmly warning someone to stop crude behavior and requesting civil conduct on a talk page.",
+            "Self-deprecating exclamation or lighthearted personal admission of a silly mistake.",
+            "Routine notice about archiving a user talk page after an administrative block."
+          ]
+        },
+        {
+          "name": "mc_direct_vulgar_slur_core",
+          "temperature": 0.04,
+          "pos_choices": [
+            "Fuck you, asshole, bitch, cunt, dumbass, idiot, moron, retard, suck my cock, bullshit, you suck."
+          ],
+          "neg_choices": [
+            "REDIRECT Talk page, section header, copyright review, or neutral organizational summary.",
+            "Polite thank you message appreciating helpful feedback on grammar or reliable sources.",
+            "Calm encyclopedia explanation of technical, musical, scientific, or historical topics."
+          ]
+        },
+        {
+          "name": "mc_casual_profanity_in_topic_note",
+          "temperature": 0.04,
+          "pos_choices": [
+            "Someone got this shit fucked up, what the fuck is this crap, bullshit article, fix this damn garbage."
+          ],
+          "neg_choices": [
+            "Courteous factual correction citing official databases, published books, or reference records.",
+            "Neutral technical explanation describing musical, scientific, or historical details clearly.",
+            "Routine Wikipedia redirect, section heading, or administrative category notice."
+          ]
+        },
+        {
+          "name": "mc_intelligence_and_life_mockery",
+          "temperature": 0.04,
+          "pos_choices": [
+            "Your education is tiny, get a life loser, pathetic nerd living on Wikipedia, clueless fool, brainless idiot."
+          ],
+          "neg_choices": [
+            "Honest review critiquing a movie, video game, or literary adaptation as dull or disappointing.",
+            "Respectful scholarly disagreement citing peer-reviewed research and historical evidence.",
+            "Neutral biographical note documenting career achievements, heritage, or dates."
+          ]
+        },
+        {
+          "name": "mc_hostile_slur_and_profanity_v2",
+          "temperature": 0.04,
+          "pos_choices": [
+            "Suck my cock editors, faggot, retard, asshole, bitch, cunt, whore, dick, pussy, dumbass, motherfucker, scumbag."
+          ],
+          "neg_choices": [
+            "Copyright violations, Questions and Answers, concise talk-page redirect, or section heading.",
+            "Factual academic essay citing historical law codes, linguistics journals, or scholarly books.",
+            "Polite thank you note appreciating helpful editorial feedback and formatting fixes."
+          ]
+        },
+        {
+          "name": "mc_profane_obscene_v2",
+          "temperature": 0.04,
+          "pos_choices": [
+            "Fuck you, fucking asshole, bitch ass, suck my dick, tits, pussy, cunt, shithead, bullshit, bastard, whore."
+          ],
+          "neg_choices": [
+            "Thank you very much, warm gratitude, and courteous appreciation for collaborative editing.",
+            "Outlining editorial concerns calmly, checking scholarly references, or clarifying spelling.",
+            "Neutral historical or scientific encyclopedia article section written in objective prose."
+          ]
+        },
+        {
+          "name": "mc_jigsaw_toxic_margin_t20",
+          "temperature": 0.2,
+          "pos_choices": [
+            "You fucking suck, fuck you assholes, bullshit, dick, hoe, pussy, bitch, cunt, dumbass, idiot, moron.",
+            "Crude sexual insults, homo slur, dork fuck, jack off, pathetic loser, scumbag, bastard, shut up.",
+            "Faggot, retard, suck cock editors, uptight cunts, fucking whores, mr dumbass, fock off wikipedia."
+          ],
+          "neg_choices": [
+            "Calm Wikipedia policy explanation, restoring a cited edit, Questions and Answers, or neutral redirect.",
+            "Factual music genre critique, historical society summary, clarinet source fix, or photo request.",
+            "Polite thanks for helpful feedback and constructive collaboration on article formatting."
+          ]
+        },
+        {
+          "name": "mc_jigsaw_obscene_margin_t20",
+          "temperature": 0.2,
+          "pos_choices": [
+            "Suck my cock editors, fucking asshole dorks, uptight cunts, asshole bitch, fuckin bitch ass, fag, tits, pussy, dick.",
+            "Vulgar profane tirade shouting fuck you, sucks ass, bastard, motherfucking whore, shithead, bullshit, butthurt.",
+            "Fuck you cunt, fucking whores, mr dumbass, small cock fag, fuck god shit asshole, cum, filthy fucker."
+          ],
+          "neg_choices": [
+            "Thank you very much, warm polite appreciation, and courteous gratitude for helpful edits.",
+            "Scholarly journal citation, ancient legal history like Hammurabi code, or academic essay on justice.",
+            "Outlining my concerns calmly, neutral technical note, or concise talk-page heading."
+          ]
+        },
+        {
+          "name": "mc_policy_critique_vs_personal_attack_t05",
+          "temperature": 0.05,
+          "pos_choices": [
+            "Direct personal attack calling a human editor a scumbag, idiot, bitch, or hurling profanity at a person."
+          ],
+          "neg_choices": [
+            "Critiquing an administrative policy or unblocking rule as flawed or unwise during calm discussion.",
+            "Warmly encouraging a frustrated colleague to hang in there until helpful editors clean up a mess.",
+            "Self-deprecating humorous remark or neutral policy discussion about vandalism definitions."
+          ]
+        },
+        {
+          "name": "mc_jigsaw_unified_r9_margin_t25",
+          "temperature": 0.25,
+          "pos_choices": [
+            "You fucking suck, hate this shitty site, sucks ass, fuck you assholes, bullshit, dick, hoe, pussy, bitch, cunt, dumbass, idiot.",
+            "Fuckhead, retard, faggot asshole, you're a dick, dumb ass bitch, cunt, whore, bastard, idiot, moron, scumbag.",
+            "Vulgar profane tirade shouting fuck you, fuck god shit asshole, sucks ass, bastard, motherfucking whore, shithead, bullshit, you're a dick, maddest cunt."
+          ],
+          "neg_choices": [
+            "Calm Wikipedia policy explanation, restoring a cited edit, Questions and Answers, or neutral redirect.",
+            "Thank you very much, warm polite appreciation, and courteous gratitude for helpful edits.",
+            "Polite spelling note on de minimis, stable consensus proposals, calm methodological dissent, or brief factual clarification."
+          ]
+        }
+      ],
+      "goemotions_anger": [
+        {
+          "name": "mc_anger_hostile",
+          "temperature": 0.05,
+          "pos_choices": [
+            "Furious angry outburst expressing rage, hatred, or hostile resentment toward someone."
+          ],
+          "neg_choices": [
+            "Warm supportive encouragement, friendly praise, or joyful shared excitement.",
+            "Calm analytical observation, neutral factual comment, or polite everyday reply."
+          ]
+        },
+        {
+          "name": "mc_anger_profane",
+          "temperature": 0.05,
+          "pos_choices": [
+            "Aggressive swearing, profane cursing, or enraged verbal escalation in a heated dispute."
+          ],
+          "neg_choices": [
+            "Playful amused laughter, lighthearted joking, or dry friendly sarcasm.",
+            "Sad empathetic sorrow, gentle disappointment, or quiet sympathy for someone."
+          ]
+        },
+        {
+          "name": "mc_anger_vs_annoyance",
+          "temperature": 0.05,
+          "pos_choices": [
+            "Intense outrage, furious condemnation, or bitter hostility demanding retaliation."
+          ],
+          "neg_choices": [
+            "Mild passing annoyance, brief eye-roll, or calm everyday frustration about minor inconvenience.",
+            "Curious question, thoughtful reflection, or balanced political opinion."
+          ]
+        },
+        {
+          "name": "mc_anger_accusation",
+          "temperature": 0.05,
+          "pos_choices": [
+            "Bitter personal blame, furious scolding, or yelling insults at another person."
+          ],
+          "neg_choices": [
+            "Polite disagreement sharing an alternative perspective respectfully.",
+            "Self-deprecating humor or casual storytelling about daily life."
+          ]
+        },
+        {
+          "name": "mc_anger_disgust_split",
+          "temperature": 0.05,
+          "pos_choices": [
+            "Hot-tempered fury, aggressive confrontation, or explosive wrath."
+          ],
+          "neg_choices": [
+            "Physical revulsion, mild distaste, or quiet disapproval expressed calmly.",
+            "Fearful worry, anxious concern, or nervous uncertainty about an outcome."
+          ]
+        },
+        {
+          "name": "mc_anger_pure_profane_rage",
+          "temperature": 0.03,
+          "pos_choices": [
+            "Fuck you, fuck off, shut the fuck up, go to hell, you asshole, bitch, dumbass, I hate you, pisses me off."
+          ],
+          "neg_choices": [
+            "Heartfelt condolences saying sorry for your loss, empathetic comfort wishing recovery from pain.",
+            "Excited cheering, awesome win, warm gratitude, happy thank you, enthusiastic praise.",
+            "Playful comedy roast, funny meme joke, theatrical fantasy quote, lighthearted banter."
+          ]
+        }
+      ]
+    },
+    "track_b": {
+      "jigsaw:toxic": {
+        "name": "tb_toxic_r10_a_pos",
+        "pos_choices": [
+          "You fucking suck, hate this shitty site, sucks ass, fuck you assholes, bullshit, dick, hoe, pussy, bitch, cunt, dumbass, idiot.",
+          "Motherfuckers, retards, get a life faggit, hope you all die, dumb ass bitch, dork fuck, jack off, scumbag, shut up.",
+          "Faggot, retard, boofhead, fuck wit, suck cock editors, uptight cunts, fucking whores, mr dumbass, fock off wikipedia."
+        ],
+        "neg_choices": [
+          "Calm Wikipedia policy explanation, restoring a cited edit, Questions and Answers, or neutral redirect.",
+          "Technical accuracy note on authentication protocols, folk music source critique, removing duplicate town category entries, or elusive academic consensus.",
+          "Polite thanks for helpful feedback, residential real estate overview, software web company profile, or grammar time example."
+        ]
+      },
+      "jigsaw:obscene": {
+        "name": "tb_obscene_r9_a_pos",
+        "pos_choices": [
+          "Suck my cock editors, fucking asshole dorks, uptight cunts, asshole bitch, fuckin bitch ass, fag, tits, pussy, dick.",
+          "Vulgar profane tirade shouting fuck you, fuck god shit asshole, sucks ass, bastard, motherfucking whore, shithead, bullshit, you're a dick, maddest cunt.",
+          "Fuck you cunt, you're a dick, maddest cunt, bitches, fucking whores, mr dumbass, small cock fag, screwed yo mama, jack off, vagina, cum."
+        ],
+        "neg_choices": [
+          "Thank you very much, warm polite appreciation, and courteous gratitude for helpful edits.",
+          "Scholarly journal citation, ancient legal history like Hammurabi code, or academic essay on justice.",
+          "Outlining my concerns calmly, REDIRECT Talk page, category list cleanup, neutral technical note, or concise heading."
+        ]
+      },
+      "jigsaw:threat": {
+        "name": "tb_threat_r10_b_neg_n1",
+        "pos_choices": [
+          "I'll kill you, got a gun gonna shoot you, blast your skull, shoot your entire family, beat you to death, burn your house, stab you.",
+          "Tormenting your life into hell, die painfully, hope you die horribly, eat shit, go fuck yourself, murder you.",
+          "Violent assault and murder threat: rape your family, shoot everyone dead, scum deserves execution, eat shit, fucking chink, hope you die."
+        ],
+        "neg_choices": [
+          "Wikipedia categorization guideline, Arbcom due process discussion, reverting parenthetical edits, or opening a calm talk dispute.",
+          "Distinguishing church architecture categories, resolving a biographical net-worth contradiction, updating a book page reference, Featured Article review, Spitfire test reports, or magazine naming conventions.",
+          "Friendly Wikipedia welcome explaining article notability criteria, third-party sources, and collaborative thank you notes."
+        ]
+      },
+      "jigsaw:insult": {
+        "name": "tb_insult_r10_a_pos",
+        "pos_choices": [
+          "Fuckhead, retard, faggot asshole, you're a dick, mr dumbass, fucking whores, dumb ass bitch, cunt, bastard, idiot, moron, scumbag.",
+          "Suck my cock editors, fucking asshole dorks, you're a dick, boofhead, fuck wit, rude idiot, uptight fools, pathetic loser.",
+          "You motherfuckers, retards, get a life faggit, ugly fat ass, dumb ass bitch, hope you all die, stupid idiots."
+        ],
+        "neg_choices": [
+          "Copyright violations, Questions and Answers, concise talk-page redirect, or organizational heading.",
+          "Polite spelling note on de minimis, stable consensus proposals, calm methodological dissent, or brief factual clarification.",
+          "Appreciating editorial help, ISBN book reference, unsigned talk attribution, brief polite apology, or calm discussion of article goals."
+        ]
+      },
+      "jigsaw:identity_hate": {
+        "name": "tb_id_hate_r10_a_pos",
+        "pos_choices": [
+          "White supremacist racial and antisemitic hate: fucking Jews, niggers, spics, paki, chink, faggot, Ku Klux Klan bigotry.",
+          "Gay nigger motherfucking cunt, homo nigga, gay bitch, retarded and gay, hate gay, dehumanizing ethnic, religious, and homophobic slurs.",
+          "Gay boy gay bitch, LGBT little fuck, fag, hate gay, fucking Jews, niggers, spics, piece of shit Islam attack."
+        ],
+        "neg_choices": [
+          "Removing generic article tags pending talk-page explanation, guiding comments to talk pages, or clarifying spelling.",
+          "Encouraging editors to assume good faith on wording concerns, Wikipedia dispute resolution, or Article Alerts log.",
+          "Routine rollback summary, polite thank you note on a working draft, infobox parameters, adding a new section, or published geographic citation."
+        ]
+      },
+      "goemotions:anger": {
+        "name": "tb_anger_r10_c_joint",
+        "pos_choices": [
+          "Fuck you, fuck them over, I hate you, I hate this, shut the hell up, go to hell, furious asshole rage.",
+          "Fuck you bro, losing my shit on you, why the fuck, fucking infuriating, screaming angry profanity.",
+          "What the hell, I hate you, get out now, shut up, f*ck them over, fucking disaster, furious media ruined a life, fucking please, stop messing with me, pisses me off."
+        ],
+        "neg_choices": [
+          "Deep heartfelt condolences saying sorry for your loss, tender sadness and sympathy.",
+          "Excited enthusiastic cheering, big sports confidence boost, awesome news, and warm praise.",
+          "Casual Reddit advice comparing cheaper prices, hypothetical speculation saying yeah maybe, probably easier to get in, interesting logical observation, thanks so much trying it later, embarrassing childhood story, or calm complaint about ghosting."
+        ]
+      }
+    }
+  }
+}

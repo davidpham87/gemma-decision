@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const s = localStorage.getItem('color-scheme');
+      if (s === 'light' || s === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = s;
+      }
+    } catch {}
+  </script>
+  <title>Ten Rounds, Zero Negations: Full 7-Dataset Positive-Choice APO &amp; Wave 4 Report | gemma-decision</title>
+  <meta name="description" content="Complete three-tier experiment report (Full Beginner, Full Practitioner, Full Expert) for 10-round positive-choice APO and Wave 4 pure atomic-fact C99 CEL trees across 7 datasets, 8 tasks, and 457,691 rows.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Ten Rounds, Zero Negations: Full 7-Dataset Positive-Choice APO &amp; Wave 4 Report">
+  <meta property="og:description" content="Exact locked-test results across 457,691 rows: 8/8 linear APO wins, 17/17 monotonic Track B cosine climbs, affirmative negative-pole TNR lifts, and Wave 4 pure atomic-fact C99 CEL trees up to 113.93M docs/s.">
+  <meta property="og:url" content="https://davidpham87.github.io/gemma-decision/apo-10round-report.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%231e3a5f'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Georgia,serif' font-size='38' font-weight='bold' fill='%23f8fafc'%3Eg%3C/text%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://unpkg.com/latex.css@1.14.0/style.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="paper.css">
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="paper.js"></script>
+
+  <style>
+    /* =====================================================================
+       Page-local styles matching apo-strategy.html: sequential 3-tier
+       layout (Beginner -> Practitioner -> Expert), accessible tablist,
+       Mermaid v11 diagrams, responsive container tables, and print output.
+       ===================================================================== */
+    :root {
+      --layer-beginner-accent: hsl(158, 56%, 32%);
+      --layer-practitioner-accent: hsl(214, 65%, 36%);
+      --layer-expert-accent: hsl(274, 46%, 40%);
+      --gain-pos: hsl(156, 56%, 30%);
+      --gain-neg: hsl(352, 62%, 44%);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
+        --layer-beginner-accent: hsl(156, 56%, 58%);
+        --layer-practitioner-accent: hsl(204, 78%, 72%);
+        --layer-expert-accent: hsl(276, 72%, 76%);
+        --gain-pos: hsl(156, 62%, 60%);
+        --gain-neg: hsl(352, 78%, 68%);
+      }
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+      --layer-beginner-accent: hsl(156, 56%, 58%);
+      --layer-practitioner-accent: hsl(204, 78%, 72%);
+      --layer-expert-accent: hsl(276, 72%, 76%);
+      --gain-pos: hsl(156, 62%, 60%);
+      --gain-neg: hsl(352, 78%, 68%);
+    }
+
+    .delta-pos {
+      color: var(--gain-pos);
+      font-weight: 700;
+    }
+
+    .delta-neg {
+      color: var(--gain-neg);
+      font-weight: 700;
+    }
+
+    .na-cell {
+      color: var(--muted-color);
+      font-style: italic;
+    }
+
+    /* Accessible single-row scrollable tier switcher */
+    .depth-switcher-shell {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      margin: 1.5rem 0 1.8rem;
+      padding: 0.7rem 0.9rem 0.65rem;
+      background: var(--body-bg-color);
+      border: 1px solid var(--surface-border);
+      border-radius: 4px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .depth-switcher-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.35rem 1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .depth-switcher-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted-color);
+    }
+
+    .depth-status {
+      font-size: 0.8rem;
+      color: var(--muted-color);
+    }
+
+    .depth-tablist {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      gap: 0.25rem;
+      border-bottom: 1px solid var(--surface-border);
+      scroll-snap-type: inline proximity;
+      scrollbar-width: thin;
+    }
+
+    .depth-tab {
+      position: relative;
+      flex: none;
+      scroll-snap-align: start;
+      appearance: none;
+      background: transparent;
+      border: 0;
+      padding: 0.45rem 0.85rem 0.55rem;
+      font-size: 0.88rem;
+      font-family: inherit;
+      color: var(--muted-color);
+      cursor: pointer;
+      white-space: nowrap;
+      line-height: 1.25;
+    }
+
+    .depth-tab:hover {
+      color: var(--body-color);
+    }
+
+    /* Non-color-alone selected indicator (survives Forced Colors Mode) */
+    .depth-tab[aria-selected="true"] {
+      color: var(--accent-color);
+    }
+
+    .depth-tab[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 3px solid var(--accent-color);
+    }
+
+    /* Outer tier wrapper carries hidden="until-found" with ZERO padding/border/bg */
+    .depth-block {
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+
+    .tier-inner {
+      margin-top: 2.2rem;
+      padding-top: 0.25rem;
+    }
+
+    .tier-banner {
+      margin: 0 0 1.4rem;
+      padding: 1.15rem 1.25rem 1.05rem;
+      background: var(--surface-subtle);
+      border: 1px solid var(--surface-border);
+      border-left: 5px solid var(--accent-color);
+      border-radius: 0 4px 4px 0;
+    }
+
+    .depth-block[data-layer="beginner"] .tier-banner {
+      border-left-color: var(--layer-beginner-accent);
+    }
+
+    .depth-block[data-layer="practitioner"] .tier-banner {
+      border-left-color: var(--layer-practitioner-accent);
+    }
+
+    .depth-block[data-layer="expert"] .tier-banner {
+      border-left-color: var(--layer-expert-accent);
+    }
+
+    .tier-badge {
+      display: inline-block;
+      margin: 0 0 0.4rem;
+      padding: 0.14rem 0.52rem;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border: 1px solid currentColor;
+      border-radius: 3px;
+      line-height: 1.35;
+    }
+
+    .badge-beginner {
+      color: var(--layer-beginner-accent);
+    }
+
+    .badge-practitioner {
+      color: var(--layer-practitioner-accent);
+    }
+
+    .badge-expert {
+      color: var(--layer-expert-accent);
+    }
+
+    .tier-banner > h2 {
+      margin: 0.15rem 0 0.45rem;
+      font-size: 1.56rem;
+      line-height: 1.24;
+      border-bottom: none;
+      padding-bottom: 0;
+      hyphens: none;
+    }
+
+    .tier-banner > p {
+      margin: 0.35rem 0 0;
+      font-size: 0.96rem;
+      color: var(--muted-color);
+    }
+
+    .tier-sub {
+      margin-top: 2rem;
+    }
+
+    .tier-sub > h3 {
+      font-size: 1.24rem;
+      line-height: 1.3;
+      margin: 1.8rem 0 0.6rem;
+      padding-bottom: 0.25rem;
+      border-bottom: 1px solid var(--surface-border);
+    }
+
+    .tier-sub p {
+      text-align: left;
+      font-size: 1.02rem;
+      line-height: 1.75;
+      margin-top: 0.9rem;
+    }
+
+    /* Mermaid diagram containers */
+    .mermaid-figure {
+      margin: 1.4rem 0;
+      padding: 1rem 1rem 0.75rem;
+      background: var(--surface-subtle);
+      border: 1px solid var(--surface-border);
+      border-radius: 4px;
+      overflow-x: auto;
+    }
+
+    .mermaid-figure pre.mermaid {
+      margin: 0;
+      padding: 0.25rem 0;
+      background: transparent;
+      border: 0;
+      text-align: center;
+      font-size: 0.85rem;
+    }
+
+    .mermaid-figure svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .mermaid-figure figcaption {
+      margin-top: 0.65rem;
+      padding-top: 0.55rem;
+      border-top: 1px solid var(--surface-border);
+      font-size: 0.84rem;
+      line-height: 1.45;
+      color: var(--muted-color);
+      text-align: left;
+    }
+
+    /* Container-aware responsive data tables */
+    .responsive-table-wrap {
+      container-type: inline-size;
+      overflow-x: auto;
+      max-inline-size: 100%;
+      margin: 1.35rem 0;
+      padding-bottom: 0.2rem;
+    }
+
+    .responsive-table-wrap > table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: var(--table-font-size);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .responsive-table-wrap thead th {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: var(--body-bg-color);
+      text-align: left;
+      padding: 0.48rem 0.5rem;
+      border-top: var(--border-width-thick) solid var(--table-border-color);
+      border-bottom: var(--border-width-thin) solid var(--table-border-color);
+      white-space: nowrap;
+    }
+
+    .responsive-table-wrap tbody th,
+    .responsive-table-wrap tbody td {
+      text-align: left;
+      vertical-align: top;
+      padding: 0.45rem 0.5rem;
+      border-bottom: 1px solid var(--surface-border);
+    }
+
+    .responsive-table-wrap tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background: var(--body-bg-color);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .responsive-table-wrap tbody tr.highlight-row th,
+    .responsive-table-wrap tbody tr.highlight-row td {
+      background: var(--row-highlight);
+    }
+
+    .responsive-table-wrap tbody tr:last-child th,
+    .responsive-table-wrap tbody tr:last-child td {
+      border-bottom: var(--border-width-thick) solid var(--table-border-color);
+    }
+
+    .table-footnote {
+      margin-top: 0.45rem;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      color: var(--muted-color);
+    }
+
+    @container (width < 560px) {
+      .responsive-table-wrap table,
+      .responsive-table-wrap thead,
+      .responsive-table-wrap tbody,
+      .responsive-table-wrap tr,
+      .responsive-table-wrap th,
+      .responsive-table-wrap td {
+        display: block;
+      }
+
+      .responsive-table-wrap thead {
+        display: none;
+      }
+
+      .responsive-table-wrap tbody tr {
+        margin-block-end: 0.9rem;
+        border: 1px solid var(--surface-border);
+        border-radius: 4px;
+        overflow: hidden;
+      }
+
+      .responsive-table-wrap tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 2;
+        background: var(--surface-subtle);
+        border-bottom: 1px solid var(--surface-border);
+      }
+
+      .responsive-table-wrap tbody td::before {
+        content: attr(data-label) ": ";
+        font-weight: 700;
+        color: var(--muted-color);
+      }
+    }
+
+    /* Native accessible disclosure */
+    details.strategy-disclosure {
+      margin: 1rem 0;
+      padding: 0.65rem 0.95rem;
+      background: var(--surface-subtle);
+      border: 1px solid var(--surface-border);
+      border-radius: 4px;
+      font-size: 0.92rem;
+    }
+
+    details.strategy-disclosure > summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--body-color);
+      line-height: 1.4;
+    }
+
+    details.strategy-disclosure[open] > summary {
+      margin-bottom: 0.65rem;
+    }
+
+    @media print {
+      .depth-switcher-shell {
+        display: none !important;
+      }
+
+      /* Always render all three full tiers in Print / PDF output */
+      .depth-block[hidden] {
+        display: block !important;
+        content-visibility: visible !important;
+      }
+
+      .tier-banner,
+      .mermaid-figure,
+      .paper-figure,
+      details.strategy-disclosure {
+        break-inside: avoid;
+      }
+
+      .responsive-table-wrap table {
+        display: table !important;
+      }
+      .responsive-table-wrap thead {
+        display: table-header-group !important;
+      }
+      .responsive-table-wrap tbody {
+        display: table-row-group !important;
+      }
+      .responsive-table-wrap tr {
+        display: table-row !important;
+      }
+      .responsive-table-wrap th,
+      .responsive-table-wrap td {
+        display: table-cell !important;
+      }
+      .responsive-table-wrap tbody td::before {
+        content: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="blog-post">
+  <a href="#paper-title" class="skip-link visually-hidden">Skip to main content</a>
+
+  <div class="paper-toolbar" role="region" aria-label="Blog navigation and display controls">
+    <div class="paper-toolbar-links">
+      <span><strong>gemma-decision</strong> &middot; 10-Round Report</span>
+      <a href="index.html">&larr; Main Essay</a>
+      <a href="apo-strategy.html">Strategy Spec</a>
+      <a href="aos-vs-soa.html">AoS vs. SoA</a>
+      <a href="https://github.com/davidpham87/gemma-decision" rel="noopener">GitHub</a>
+    </div>
+    <div class="paper-toolbar-actions">
+      <button type="button" id="print-paper-btn" class="toolbar-btn">Print / PDF</button>
+      <button type="button" id="theme-toggle" class="toolbar-btn theme-toggle">
+        <span class="label-to-dark">Dark Mode</span>
+        <span class="label-to-light">Light Mode</span>
+      </button>
+    </div>
+  </div>
+
+  <header class="blog-header">
+    <p class="blog-kicker">Full Experiment Report &middot; Positive-Choice APO v2 + Wave 4</p>
+    <h1 id="paper-title" tabindex="-1">Ten Rounds, Zero Negations: Full 7-Dataset Positive-Choice APO &amp; Wave 4 Report</h1>
+    <p class="blog-standfirst">
+      We froze Round&nbsp;10, opened the locked test splits once, and removed every direct shortcut in Wave&nbsp;4. Read the complete empirical results at your depth: Beginner, Practitioner, or Expert.
+    </p>
+    <div class="blog-byline">
+      <span>By <strong>David Pham</strong></span>
+      <span>&middot;</span>
+      <span>December 17, 2026</span>
+      <span>&middot;</span>
+      <span>Sequential 3-Tier Report: Full Beginner &rarr; Full Practitioner &rarr; Full Expert</span>
+    </div>
+    <div class="blog-header-actions">
+      <a href="apo-strategy.html" class="badge-cta">&larr; Read Strategy Spec</a>
+      <a href="#tier-beginner">Tier 1: Beginner</a>
+      <a href="#tier-practitioner">Tier 2: Practitioner</a>
+      <a href="#tier-expert">Tier 3: Expert</a>
+    </div>
+  </header>
+
+  <main id="content">
+    <article id="report-article">
+      <div class="blog-lede">
+        <p>
+          Before Round&nbsp;0 began, we locked our rules in the <a href="apo-strategy.html">Positive-Choice APO Strategy</a>. No negated prompt words, no test peeking, and no monolithic shortcuts in Wave&nbsp;4.
+        </p>
+        <p>
+          Every number below loads directly from the three frozen JSON artifacts across <strong>7 datasets</strong>, <strong>8 tasks</strong>, and <strong>457,691 unique rows</strong>. We report every win, every miss, and every <code>N/A</code> metric cleanly.
+        </p>
+      </div>
+
+      <div class="metric-strip" aria-label="Headline experimental results">
+        <div class="metric-item">
+          <strong>457,691 Rows</strong>
+          <span>7 datasets &middot; 8 locked tasks</span>
+        </div>
+        <div class="metric-item">
+          <strong>17 / 17 Heads</strong>
+          <span>Monotonic Track B cosine gain</span>
+        </div>
+        <div class="metric-item">
+          <strong>0 / 508 Negations</strong>
+          <span>Frozen R10 positive-choice lint</span>
+        </div>
+        <div class="metric-item">
+          <strong>113.93M docs/s</strong>
+          <span>Peak Wave 4C C99 0-diff speed</span>
+        </div>
+      </div>
+
+      <figure class="paper-figure" id="fig-hero-trajectory">
+        <button type="button" class="figure-frame" data-full-src="figures/apo_v2_7dataset_trajectory.gif" data-caption-title="Figure 1: 10-Round Positive-Choice APO F1 Trajectory Across All 8 Tasks (457,691 Rows)">
+          <img src="figures/apo_v2_7dataset_trajectory.gif" alt="Animated 10-round F1 progression from R0 to R10 across all 8 tasks (jigsaw, goemotions_anger, mmsd2, goemotions_neg7, sst2, ag_news_4way, scienceqa_mm_3way, banking77_binary) ending with the locked test score callout." width="900" height="480" fetchpriority="high" decoding="async">
+        </button>
+        <figcaption>
+          <strong>Figure 1 (Hero Scoreboard):</strong> Ten-round F1 climb across all 7 datasets (8 tasks, 457,691 rows), ending with the one-shot locked test reveal. All 8 linear APO models gain on locked test, led by <code>banking77_binary</code> (+0.3657) and <code>scienceqa_mm_3way</code> (+0.2158).
+          <span class="figure-hint">(Click animation to zoom)</span>
+        </figcaption>
+      </figure>
+
+      <!-- Accessible Interactive 3-Tier Switcher -->
+      <div class="depth-switcher-shell no-print" role="region" aria-label="Reading tier filter">
+        <div class="depth-switcher-header">
+          <span class="depth-switcher-label" id="depth-switcher-title">Choose Your Reading Tier</span>
+          <span class="depth-status" id="depth-status" aria-live="polite">Showing all 3 full tiers in order (Beginner &rarr; Practitioner &rarr; Expert).</span>
+        </div>
+        <div class="depth-tablist" role="tablist" focusgroup="tablist nomemory" aria-labelledby="depth-switcher-title">
+          <button type="button" role="tab" class="depth-tab" id="tab-all" data-filter="all" aria-selected="true" focusgroupstart>All Layers</button>
+          <button type="button" role="tab" class="depth-tab" id="tab-beginner" data-filter="beginner" aria-selected="false">Beginner</button>
+          <button type="button" role="tab" class="depth-tab" id="tab-practitioner" data-filter="practitioner" aria-selected="false">Practitioner</button>
+          <button type="button" role="tab" class="depth-tab" id="tab-expert" data-filter="expert" aria-selected="false">Expert</button>
+        </div>
+      </div>
+
+      <details class="blog-jump no-print">
+        <summary>Jump to a tier or section</summary>
+        <div class="toc-grid">
+          <div class="toc-group">
+            <h3>Tier 1 &amp; Tier 2</h3>
+            <ol>
+              <li><a href="#tier-beginner">Tier 1: Full Beginner (Plain-English Results)</a></li>
+              <li><a href="#tier-practitioner">Tier 2: Full Practitioner (Tables &amp; Model Playbook)</a></li>
+            </ol>
+          </div>
+          <div class="toc-group">
+            <h3>Tier 3 &amp; Summary</h3>
+            <ol start="3">
+              <li><a href="#tier-expert">Tier 3: Full Expert (Variance, Geometry &amp; C99 Parity)</a></li>
+              <li><a href="#sec-tldr">Four-Line Experiment Summary</a></li>
+            </ol>
+          </div>
+        </div>
+      </details>
+
+      <!-- ================================================================ -->
+      <!-- TIER 1: FULL BEGINNER                                            -->
+      <!-- ================================================================ -->
+      <section id="tier-beginner" class="depth-block" data-layer="beginner" aria-labelledby="heading-tier-beginner">
+        <div class="tier-inner">
+          <div class="tier-banner">
+            <span class="tier-badge badge-beginner">Tier 1 &middot; Full Beginner</span>
+            <h2 id="heading-tier-beginner">The Plain-English Results: What Worked, What Surprised Us, and Where a Tree Got Shy</h2>
+            <p>
+              Zero formulas and zero jargon. Start here for the full story across 457,691 comments, tweets, news articles, banking tickets, and science photos.
+            </p>
+          </div>
+
+          <section class="tier-sub" id="beg-scoreboard">
+            <h3>1.1 Eight Real-World Tests, Zero Peeking, Eight Linear Wins</h3>
+            <p>
+              We tested our two-coach optimizer on seven public datasets covering eight distinct tasks. Together they hold <strong>457,691 real rows</strong> of text and images.
+            </p>
+            <p>
+              Every single choice option stayed positive from start to finish. Across all <strong>508 frozen Round&nbsp;10 choices</strong>, our automated lint found exactly <strong>zero negation words</strong>.
+            </p>
+            <p>
+              When Round&nbsp;10 locked, we opened the sealed test splits once. All <strong>8 out of 8 linear models</strong> beat their Round&nbsp;0 starting scores on the locked exam.
+            </p>
+            <p>
+              Banking ticket routing jumped from <code>0.3768</code> to <code>0.7425</code> F1 on linear rules, and to <code>0.8377</code> on a single compiled tree. Multimodal science questions climbed from <code>0.6254</code> to <code>0.8412</code> macro-F1 on linear rules, and <code>0.8724</code> on trees.
+            </p>
+            <p>
+              Running ten practice rounds without peeking feels slow until the exam arrives. Then you remember why marathon runners train before race day instead of reading a pamphlet at mile twenty.
+            </p>
+
+            <figure class="mermaid-figure">
+              <pre class="mermaid">flowchart LR
+  D["457,691 Real Rows (7 Datasets, 8 Tasks)"] --> P["10 Positive-Choice Rounds (0 of 508 Negations)"]
+  P --> TA["Track A: 8 of 8 Linear Models Gain on Locked Test"]
+  P --> TB["Track B: 17 of 17 Heads Climb Monotonically"]
+  TA --> W4["Wave 4: Drop 4 Direct Shortcuts, Keep Flat Facts"]
+  W4 --> C99["Compile to C99: 17.8M to 113.9M docs/s (0 Diffs)"]</pre>
+              <figcaption>
+                <strong>Figure 2 (Beginner Roadmap):</strong> End-to-end outcome from 457,691 real rows through 10 zero-negation rounds into Wave&nbsp;4 pure atomic-fact C99 models.
+              </figcaption>
+            </figure>
+          </section>
+
+          <section class="tier-sub" id="beg-false-alarms">
+            <h3>1.2 Naming Benign Twins Cut False Alarms Across Six Binary Tasks</h3>
+            <p>
+              Remember the kitchen smoke alarm from the strategy guide. Giving our prompts positive names for harmless look-alikes cut false alarms across the board.
+            </p>
+            <p>
+              On multimodal sarcasm (<code>mmsd2</code>), linear Negative Recall (correctly clearing sincere posts) jumped from <code>0.3848</code> to <code>0.6020</code>. Tree Negative Recall jumped from <code>0.5641</code> to <code>0.6953</code>.
+            </p>
+            <p>
+              On banking routing (<code>banking77_binary</code>), linear precision leaped from <code>0.2626</code> to <code>0.6687</code>, while tree precision hit <code>0.9192</code> with <code>0.9899</code> Negative Recall. On Jigsaw toxicity, high-precision F1 jumped from <code>0.6588</code> to <code>0.7510</code>.
+            </p>
+            <p>
+              One task taught us an honest lesson. On <code>goemotions_anger</code> (where only 3.6% of comments are angry), the single tree pushed precision from <code>0.1497</code> to <code>0.4127</code> and Negative Recall to <code>0.9929</code>.
+            </p>
+            <p>
+              That tree became so polite it stopped flagging real anger, dropping its recall to <code>0.1313</code> and F1 from <code>0.2508</code> to <code>0.1992</code>. Meanwhile, linear anger rose from <code>0.2974</code> to <code>0.3857</code>. A rigid yes/no gate can over-correct when a class is rare.
+            </p>
+
+            <figure class="paper-figure" id="fig-neg-recall">
+              <button type="button" class="figure-frame" data-full-src="figures/apo_v2_neg_recall_precision.png" data-caption-title="Figure 3: Before (R0) vs. After (R10) Precision and Negative Recall (TNR) Across All 6 Binary Tasks">
+                <img src="figures/apo_v2_neg_recall_precision.png" alt="Grouped comparison chart showing R0 versus R10 Precision and Negative Recall (TNR) improvements across all 6 binary tasks: jigsaw, goemotions_anger, mmsd2, goemotions_neg7, sst2, and banking77_binary." width="900" height="480" loading="lazy" decoding="async">
+              </button>
+              <figcaption>
+                <strong>Figure 3 (Affirmative Negative-Pole Lift):</strong> Locked-test Precision and Negative Recall (<code>TNR</code>) from Round&nbsp;0 to Round&nbsp;10 across all six binary tasks. Naming benign neighbors positively drives double-digit precision gains on <code>banking77_binary</code>, <code>mmsd2</code>, and <code>goemotions_anger</code>.
+                <span class="figure-hint">(Click chart to zoom)</span>
+              </figcaption>
+            </figure>
+          </section>
+
+          <section class="tier-sub" id="beg-compass">
+            <h3>1.3 Seventeen Compasses, Seventeen Monotonic Climbs</h3>
+            <p>
+              While Coach&nbsp;A tuned full task rules, Coach&nbsp;B aligned <strong>17 individual topic heads</strong> across all seven datasets. Each round measured how closely a plain-English choice pair matched a trained vector.
+            </p>
+            <p>
+              Every single head moved closer without sliding backward once. Seventeen out of seventeen heads climbed monotonically from Round&nbsp;1 through Round&nbsp;10.
+            </p>
+            <p>
+              The steepest climbs appeared where starter wording felt fuzzy: <code>banking77:top10</code> gained <code>+0.2778</code>, <code>scienceqa_mm:social_science</code> gained <code>+0.2551</code>, and <code>ag_news:world</code> gained <code>+0.2188</code>. At the finish line, <code>jigsaw:threat</code> reached <code>0.8485</code> cosine alignment using plain English alone.
+            </p>
+
+            <figure class="paper-figure" id="fig-trackb-race">
+              <button type="button" class="figure-frame" data-full-src="figures/apo_v2_trackb_cosine_race.gif" data-caption-title="Figure 4: Animated Track B Cosine Alignment Race Across All 17 Heads (R1 to R10)">
+                <img src="figures/apo_v2_trackb_cosine_race.gif" alt="Animated horizontal bar race tracking cosine similarity cos(w_margin, w_fit) from Round 1 to Round 10 across all 17 Track B heads, showing monotonic improvement on every head up to 0.8485 on jigsaw:threat." width="900" height="480" loading="lazy" decoding="async">
+              </button>
+              <figcaption>
+                <strong>Figure 4 (Track B Alignment Race):</strong> Monotonic R1&ndash;R10 cosine climb across all 17 Track&nbsp;B heads. Every head advances cleanly on positive-choice rewrites, led by <code>jigsaw:threat</code> (<code>0.8485</code>) and <code>jigsaw:identity_hate</code> (<code>0.8069</code>).
+                <span class="figure-hint">(Click animation to zoom)</span>
+              </figcaption>
+            </figure>
+          </section>
+
+          <section class="tier-sub" id="beg-wave4">
+            <h3>1.4 Wave 4: Removing the Cheat Sheet Actually Helped</h3>
+            <p>
+              In Wave&nbsp;4, we played strict detective. We deleted every direct target shortcut &mdash; three toxic wrappers on Jigsaw and one anger wrapper on GoEmotions &mdash; leaving only flat, plain-English facts.
+            </p>
+            <p>
+              Next, we forced three simple deciders to use <strong>every clue on the table</strong>. We fit a straight-line scorer (Model&nbsp;4A), one XGBoost tree (Model&nbsp;4B), and one shallow tree with linear leaves (Model&nbsp;4C).
+            </p>
+            <p>
+              Here is the plot twist nobody expected. On <code>goemotions_anger</code>, removing the direct anger question actually lifted locked-test F1 to <strong><code>0.4000</code></strong> (Ridge) and <strong><code>0.4007</code></strong> (Logistic Regression). That beats the full Round&nbsp;10 linear model (<code>0.3857</code>) and doubles the shy Round&nbsp;10 tree (<code>0.1992</code>).
+            </p>
+            <p>
+              On <code>sst2</code> (<code>0.8611</code>) and <code>goemotions_neg7</code> (<code>0.5843</code>), Model&nbsp;4C beat both Round&nbsp;10 baselines. On <code>jigsaw</code>, Model&nbsp;4C hit <code>0.7607</code> without any direct toxicity question. It also ran at <strong>113.93&nbsp;million documents per second</strong> in compiled C99 with zero diffs.
+            </p>
+            <p>
+              Taking away the answer key and watching the student score higher is rare in school. In machine learning, it means the plain clues were doing the real work all along.
+            </p>
+
+            <figure class="paper-figure" id="fig-wave4-cmp">
+              <button type="button" class="figure-frame" data-full-src="figures/apo_v2_wave4_comparison.png" data-caption-title="Figure 5: Wave 4 Pure Atomic-Fact Models vs. R0 and R10 Trees Across All 8 Tasks">
+                <img src="figures/apo_v2_wave4_comparison.png" alt="Grouped bar chart comparing locked-test F1 for R0 Tree, R10 Tree, Wave 4A Linear, Wave 4B 1-Tree XGBoost, and Wave 4C Linear-Leaf Model Tree across all 8 tasks, annotated with Wave 4C C99 throughput in millions of documents per second." width="900" height="480" loading="lazy" decoding="async">
+              </button>
+              <figcaption>
+                <strong>Figure 5 (Wave 4 Showdown):</strong> Locked-test F1 across all 8 tasks comparing <code>R0 Tree</code>, <code>R10 Tree</code>, <code>4A Linear</code>, <code>4B 1-Tree XGB</code>, and <code>4C Linear-Leaf</code>, annotated with 0-diff C99 throughput (<code>17.80M</code> to <code>113.93M docs/s</code>).
+                <span class="figure-hint">(Click chart to zoom)</span>
+              </figcaption>
+            </figure>
+          </section>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- TIER 2: FULL PRACTITIONER                                        -->
+      <!-- ================================================================ -->
+      <section id="tier-practitioner" class="depth-block" data-layer="practitioner" aria-labelledby="heading-tier-practitioner">
+        <div class="tier-inner">
+          <div class="tier-banner">
+            <span class="tier-badge badge-practitioner">Tier 2 &middot; Full Practitioner</span>
+            <h2 id="heading-tier-practitioner">The Complete Empirical Tables &amp; Model Selection Playbook</h2>
+            <p>
+              Exact metrics for every dataset, every Track&nbsp;B head, every binary precision/TNR lift, and every Wave&nbsp;4 pure atomic-fact C99 model. All <code>null</code> metrics appear explicitly as <code>N/A</code>.
+            </p>
+          </div>
+
+          <section class="tier-sub" id="prac-tracka">
+            <h3>2.1 Track A Scoreboard: R0 &rarr; R10 Across All 7 Datasets (8 Tasks)</h3>
+            <p>
+              Table&nbsp;1 pairs validation and locked-test scores across all 8 tasks (457,691 unique rows). Multiclass tasks (<code>ag_news_4way</code>, <code>scienceqa_mm_3way</code>) report macro-F1 and one-vs-rest single-tree CEL (<code>OvR</code>).
+            </p>
+            <p>
+              Every single task improves on <strong>Linear APO</strong> locked-test F1 (<code>8 / 8</code> wins), and <strong>7 / 8</strong> improve on hard single-tree C99 CEL. Only <code>goemotions_anger</code> single-tree drops test F1 because its hard split chases <code>0.9929</code> TNR at the expense of recall.
+            </p>
+
+            <div class="responsive-table-wrap" role="region" tabindex="0" aria-labelledby="cap-tracka">
+              <table>
+                <caption id="cap-tracka"><strong>Table 1:</strong> Track&nbsp;A R0 vs. R10 performance on Validation and Locked Test across all 7 datasets (8 tasks, 457,691 unique rows).</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Task (Rows)</th>
+                    <th scope="col">Model</th>
+                    <th scope="col">Val F1</th>
+                    <th scope="col">Test F1</th>
+                    <th scope="col">&Delta; Test F1</th>
+                    <th scope="col">Test Acc</th>
+                    <th scope="col">Test HP-F1</th>
+                    <th scope="col">R10 C99 Mat</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row"><code>jigsaw</code> (159,571)</th>
+                    <td data-label="Model">Linear / Tree</td>
+                    <td data-label="Val F1">0.7166&rarr;0.7688<br>0.6971&rarr;0.7636</td>
+                    <td data-label="Test F1">0.7266&rarr;<strong>0.7636</strong><br>0.6911&rarr;<strong>0.7557</strong></td>
+                    <td data-label="Delta Test F1"><span class="delta-pos">+0.0370</span><br><span class="delta-pos">+0.0646</span></td>
+                    <td data-label="Test Acc">0.9524<br>0.9534</td>
+                    <td data-label="Test HP-F1">0.6588&rarr;<strong>0.7510</strong><br><span class="na-cell">N/A</span></td>
+                    <td data-label="R10 C99 Mat">155.61M/s</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>goemotions_anger</code> (54,263)</th>
+                    <td data-label="Model">Linear / Tree</td>
+                    <td data-label="Val F1">0.3914&rarr;0.4129<br>0.2545&rarr;0.3030</td>
+                    <td data-label="Test F1">0.2974&rarr;<strong>0.3857</strong><br>0.2508&rarr;0.1992</td>
+                    <td data-label="Delta Test F1"><span class="delta-pos">+0.0883</span><br><span class="delta-neg">-0.0516</span></td>
+                    <td data-label="Test Acc">0.9495<br>0.9615</td>
+                    <td data-label="Test HP-F1"><span class="na-cell">N/A</span><br><span class="na-cell">N/A</span></td>
+                    <td data-label="R10 C99 Mat">364.44M/s</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>mmsd2</code> (24,635)</th>
+                    <td data-label="Model">Linear / Tree</td>
+                    <td data-label="Val F1">0.6519&rarr;0.7377<br>0.6427&rarr;0.7327</td>
+                    <td data-label="Test F1">0.6487&rarr;<strong>0.7316</strong><br>0.6208&rarr;<strong>0.7158</strong></td>
+                    <td data-label="Delta Test F1"><span class="delta-pos">+0.0829</span><br><span class="delta-pos">+0.0950</span></td>
+                    <td data-label="Test Acc">0.7219<br>0.7327</td>
+                    <td data-label="Test HP-F1"><span class="na-cell">N/A</span>&rarr;<strong>0.4064</strong><br><span class="na-cell">N/A</span></td>
+                    <td data-label="R10 C99 Mat">76.73M/s</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>goemotions_neg7</code> (54,263*)</th>
+                    <td data-label="Model">Linear / Tree</td>
+                    <td data-label="Val F1">0.5541&rarr;0.5744<br>0.5481&rarr;0.5698</td>
+                    <td data-label="Test F1">0.5631&rarr;<strong>0.5778</strong><br>0.5611&rarr;<strong>0.5672</strong></td>
+                    <td data-label="Delta Test F1"><span class="delta-pos">+0.0147</span><br><span class="delta-pos">+0.0061</span></td>
+                    <td data-label="Test Acc">0.7684<br>0.7643</td>
+                    <td data-label="Test HP-F1"><span class="na-cell">N/A</span>&rarr;<strong>0.1041</strong><br><span class="na-cell">N/A</span></td>
+                    <td data-label="R10 C99 Mat">44.35M/s</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>sst2</code> (68,221)</th>
+                    <td data-label="Model">Linear / Tree</td>
+                    <td data-label="Val F1">0.8600&rarr;0.8765<br>0.8573&rarr;0.8752</td>
+                    <td data-label="Test F1">0.8333&rarr;<strong>0.8520</strong><br>0.8389&rarr;<strong>0.8532</strong></td>
+                    <td data-label="Delta Test F1"><span class="delta-pos">+0.0187</span><br><span class="delta-pos">+0.0143</span></td>
+                    <td data-label="Test Acc">0.8394<br>0.8429</td>
+                    <td data-label="Test HP-F1">0.8361&rarr;<strong>0.8520</strong><br><span class="na-cell">N/A</span></td>
+                    <td data-label="R10 C99 Mat">68.48M/s</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>ag_news_4way</code> (127,600)</th>
+                    <td data-label="Model">Linear / OvR</td>
+                    <td data-label="Val F1">0.8336&rarr;0.8821<br>0.8226&rarr;0.8647</td>
+                    <td data-label="Test F1">0.8284&rarr;<strong>0.8738</strong><br>0.8156&rarr;<strong>0.8536</strong></td>
+                    <td data-label="Delta Test F1"><span class="delta-pos">+0.0454</span><br><span class="delta-pos">+0.0380</span></td>
+                    <td data-label="Test Acc">0.8741<br>0.8541</td>
+                    <td data-label="Test HP-F1"><span class="na-cell">N/A</span><br><span class="na-cell">N/A</span></td>
+                    <td data-label="R10 C99 Mat">23.27M/s</td>
+                  </tr>
+                  <tr class="highlight-row">
+                    <th scope="row"><code>scienceqa_mm_3way</code> (10,332)</th>
+                    <td data-label="Model">Linear / OvR</td>
+                    <td data-label="Val F1">0.6619&rarr;0.8755<br>0.6743&rarr;0.9289</td>
+                    <td data-label="Test F1">0.6254&rarr;<strong>0.8412</strong><br>0.6921&rarr;<strong>0.8724</strong></td>
+                    <td data-label="Delta Test F1"><span class="delta-pos">+0.2158</span><br><span class="delta-pos">+0.1803</span></td>
+                    <td data-label="Test Acc">0.9841<br>0.9841</td>
+                    <td data-label="Test HP-F1"><span class="na-cell">N/A</span><br><span class="na-cell">N/A</span></td>
+                    <td data-label="R10 C99 Mat">54.02M/s</td>
+                  </tr>
+                  <tr class="highlight-row">
+                    <th scope="row"><code>banking77_binary</code> (13,069)</th>
+                    <td data-label="Model">Linear / Tree</td>
+                    <td data-label="Val F1">0.4582&rarr;0.8406<br>0.6256&rarr;0.8966</td>
+                    <td data-label="Test F1">0.3768&rarr;<strong>0.7425</strong><br>0.5685&rarr;<strong>0.8377</strong></td>
+                    <td data-label="Delta Test F1"><span class="delta-pos">+0.3657</span><br><span class="delta-pos">+0.2692</span></td>
+                    <td data-label="Test Acc">0.9249<br>0.9613</td>
+                    <td data-label="Test HP-F1">0.0970&rarr;<strong>0.7302</strong><br><span class="na-cell">N/A</span></td>
+                    <td data-label="R10 C99 Mat">189.75M/s</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="table-footnote">
+                *<code>goemotions_anger</code> and <code>goemotions_neg7</code> share the 54,263-row GoEmotions corpus; total unique rows across 7 datasets equal <strong>457,691</strong>. <code>Test HP-F1</code> evaluates F1 strictly at <code>Precision &ge; 0.85</code> and displays <code>N/A</code> (never <code>0.0000</code>) for hard trees, multiclass tasks, or unmet thresholds.
+              </p>
+            </div>
+          </section>
+
+          <section class="tier-sub" id="prac-rule2">
+            <h3>2.2 Rule 2 Audit: Affirmative Negative-Pole Precision &amp; TNR Lifts</h3>
+            <p>
+              Whenever validation precision dropped below <code>0.75</code> or false positives outnumbered false negatives, Rule&nbsp;2 added positive benign contrasts inside <code>neg_choices</code>. Table&nbsp;2 tracks the exact locked-test Precision and Negative Recall (<code>TNR</code>) deltas on all six binary tasks.
+            </p>
+            <p>
+              On hard single trees, <strong>6 out of 6 binary tasks</strong> gained locked-test Precision. Five of six gained <code>TNR</code>, while <code>jigsaw</code> held <code>0.9810</code> (vs. <code>0.9814</code>) and lifted recall by <code>+0.0943</code>. Every validation round obeyed exact flip conservation (<code>FP&rarr;TN + FN&rarr;TP - Reg == Net</code>).
+            </p>
+
+            <div class="responsive-table-wrap" role="region" tabindex="0" aria-labelledby="cap-rule2">
+              <table>
+                <caption id="cap-rule2"><strong>Table 2:</strong> Locked-test Precision, Recall, and Negative Recall (<code>TNR</code>) lifts from R0 to R10 on all 6 binary tasks, plus cumulative R1&ndash;R10 Track&nbsp;A validation flips.</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Binary Task</th>
+                    <th scope="col">Model</th>
+                    <th scope="col">Test Prec (R0&rarr;R10)</th>
+                    <th scope="col">Test Rec (R0&rarr;R10)</th>
+                    <th scope="col">Test TNR (R0&rarr;R10)</th>
+                    <th scope="col">R10 Specs (Acc)</th>
+                    <th scope="col">Val Flips (Net)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row"><code>jigsaw</code></th>
+                    <td data-label="Model">Linear<br>Tree</td>
+                    <td data-label="Test Prec">0.7553&rarr;0.7720 (<span class="delta-pos">+0.0167</span>)<br>0.7889&rarr;0.8089 (<span class="delta-pos">+0.0200</span>)</td>
+                    <td data-label="Test Rec">0.6999&rarr;0.7554<br>0.6149&rarr;0.7092</td>
+                    <td data-label="Test TNR">0.9743&rarr;0.9747 (<span class="delta-pos">+0.0004</span>)<br>0.9814&rarr;0.9810 (<span class="delta-neg">-0.0004</span>)</td>
+                    <td data-label="R10 Specs">18 (14 acc)</td>
+                    <td data-label="Val Flips">563 FP / 596 FN / 1002 Reg (<span class="delta-pos">+157</span>)</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>goemotions_anger</code></th>
+                    <td data-label="Model">Linear<br>Tree</td>
+                    <td data-label="Test Prec">0.2831&rarr;0.3468 (<span class="delta-pos">+0.0637</span>)<br>0.1497&rarr;0.4127 (<span class="delta-pos">+0.2630</span>)</td>
+                    <td data-label="Test Rec">0.3131&rarr;0.4343<br>0.7727&rarr;0.1313</td>
+                    <td data-label="Test TNR">0.9700&rarr;0.9690 (<span class="delta-neg">-0.0010</span>)<br>0.8338&rarr;0.9929 (<span class="delta-pos">+0.1591</span>)</td>
+                    <td data-label="R10 Specs">6 (1 acc)</td>
+                    <td data-label="Val Flips">846 FP / 0 FN / 116 Reg (<span class="delta-pos">+730</span>)</td>
+                  </tr>
+                  <tr class="highlight-row">
+                    <th scope="row"><code>mmsd2</code></th>
+                    <td data-label="Model">Linear<br>Tree</td>
+                    <td data-label="Test Prec">0.5169&rarr;0.6258 (<span class="delta-pos">+0.1089</span>)<br>0.5517&rarr;0.6599 (<span class="delta-pos">+0.1082</span>)</td>
+                    <td data-label="Test Rec">0.8708&rarr;0.8804<br>0.7097&rarr;0.7821</td>
+                    <td data-label="Test TNR">0.3848&rarr;0.6020 (<span class="delta-pos">+0.2172</span>)<br>0.5641&rarr;0.6953 (<span class="delta-pos">+0.1312</span>)</td>
+                    <td data-label="R10 Specs">14 (13 acc)</td>
+                    <td data-label="Val Flips">1108 FP / 763 FN / 1606 Reg (<span class="delta-pos">+265</span>)</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>goemotions_neg7</code></th>
+                    <td data-label="Model">Linear<br>Tree</td>
+                    <td data-label="Test Prec">0.4791&rarr;0.4733 (<span class="delta-neg">-0.0058</span>)<br>0.4550&rarr;0.4669 (<span class="delta-pos">+0.0119</span>)</td>
+                    <td data-label="Test Rec">0.6828&rarr;0.7414<br>0.7319&rarr;0.7224</td>
+                    <td data-label="Test TNR">0.7982&rarr;0.7757 (<span class="delta-neg">-0.0225</span>)<br>0.7617&rarr;0.7757 (<span class="delta-pos">+0.0140</span>)</td>
+                    <td data-label="R10 Specs">9 (5 acc)</td>
+                    <td data-label="Val Flips">445 FP / 143 FN / 487 Reg (<span class="delta-pos">+101</span>)</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>sst2</code></th>
+                    <td data-label="Model">Linear<br>Tree</td>
+                    <td data-label="Test Prec">0.7670&rarr;0.8028 (<span class="delta-pos">+0.0358</span>)<br>0.7832&rarr;0.8139 (<span class="delta-pos">+0.0307</span>)</td>
+                    <td data-label="Test Rec">0.9122&rarr;0.9077<br>0.9032&rarr;0.8964</td>
+                    <td data-label="Test TNR">0.7126&rarr;0.7687 (<span class="delta-pos">+0.0561</span>)<br>0.7407&rarr;0.7874 (<span class="delta-pos">+0.0467</span>)</td>
+                    <td data-label="R10 Specs">11 (8 acc)</td>
+                    <td data-label="Val Flips">570 FP / 470 FN / 881 Reg (<span class="delta-pos">+159</span>)</td>
+                  </tr>
+                  <tr class="highlight-row">
+                    <th scope="row"><code>banking77_binary</code></th>
+                    <td data-label="Model">Linear<br>Tree</td>
+                    <td data-label="Test Prec">0.2626&rarr;0.6687 (<span class="delta-pos">+0.4061</span>)<br>0.6893&rarr;0.9192 (<span class="delta-pos">+0.2299</span>)</td>
+                    <td data-label="Test Rec">0.6667&rarr;0.8346<br>0.4837&rarr;0.7694</td>
+                    <td data-label="Test TNR">0.7210&rarr;0.9384 (<span class="delta-pos">+0.2174</span>)<br>0.9675&rarr;0.9899 (<span class="delta-pos">+0.0224</span>)</td>
+                    <td data-label="R10 Specs">14 (11 acc)</td>
+                    <td data-label="Val Flips">95 FP / 156 FN / 138 Reg (<span class="delta-pos">+113</span>)</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="table-footnote">
+                Multiclass tasks also logged net validation gains: <code>ag_news_4way</code> accepted 14 specs (+502 net flips, 17 total) and <code>scienceqa_mm_3way</code> accepted 8 specs (+90 net flips, 9 total).
+              </p>
+            </div>
+          </section>
+
+          <section class="tier-sub" id="prac-trackb">
+            <h3>2.3 Track B: All 17 Heads Aligned Monotonically (R1 &rarr; R10)</h3>
+            <p>
+              Track&nbsp;B replaces supervised weight vectors with human-readable positive-choice pairs by climbing \(\cos(w_{\text{margin}}, w_{\text{fit}})\) over 10 rounds. Table&nbsp;3 lists all <strong>17 heads</strong> from both Batch&nbsp;1 (6 heads) and Batch&nbsp;2 (11 heads).
+            </p>
+            <p>
+              Every single head achieved monotonic alignment growth (<code>17 / 17</code>), with zero negation tokens. High cosine on rare labels like <code>jigsaw:threat</code> (<code>0.8485</code>, ROC-AUC <code>0.9647</code>) still yields low F1 (<code>0.1398</code>) because threats are only 0.3% of Jigsaw.
+            </p>
+
+            <div class="responsive-table-wrap" role="region" tabindex="0" aria-labelledby="cap-trackb">
+              <table>
+                <caption id="cap-trackb"><strong>Table 3:</strong> Complete Track&nbsp;B residual alignment results across all 17 heads (6 Batch&nbsp;1 + 11 Batch&nbsp;2).</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Track B Head</th>
+                    <th scope="col">R1 cos</th>
+                    <th scope="col">R5 cos</th>
+                    <th scope="col">R10 cos</th>
+                    <th scope="col">&Delta; (R1&rarr;R10)</th>
+                    <th scope="col">Acc</th>
+                    <th scope="col">Test F1</th>
+                    <th scope="col">Test TNR</th>
+                    <th scope="col">Test ROC</th>
+                    <th scope="col">Test HP-F1</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row"><code>jigsaw:toxic</code></th>
+                    <td data-label="R1 cos">0.6575</td>
+                    <td data-label="R5 cos">0.7126</td>
+                    <td data-label="R10 cos"><strong>0.7393</strong></td>
+                    <td data-label="Delta"><span class="delta-pos">+0.0818</span></td>
+                    <td data-label="Acc">7/10</td>
+                    <td data-label="Test F1">0.7524</td>
+                    <td data-label="Test TNR">0.9735</td>
+                    <td data-label="Test ROC">0.9668</td>
+                    <td data-label="Test HP-F1">0.7273</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>jigsaw:obscene</code></th>
+                    <td data-label="R1 cos">0.6301</td>
+                    <td data-label="R5 cos">0.7076</td>
+                    <td data-label="R10 cos"><strong>0.7256</strong></td>
+                    <td data-label="Delta"><span class="delta-pos">+0.0955</span></td>
+                    <td data-label="Acc">8/10</td>
+                    <td data-label="Test F1">0.6929</td>
+                    <td data-label="Test TNR">0.9854</td>
+                    <td data-label="Test ROC">0.9737</td>
+                    <td data-label="Test HP-F1">0.5214</td>
+                  </tr>
+                  <tr class="highlight-row">
+                    <th scope="row"><code>jigsaw:threat</code></th>
+                    <td data-label="R1 cos">0.7289</td>
+                    <td data-label="R5 cos">0.8121</td>
+                    <td data-label="R10 cos"><strong>0.8485</strong></td>
+                    <td data-label="Delta"><span class="delta-pos">+0.1196</span></td>
+                    <td data-label="Acc">9/10</td>
+                    <td data-label="Test F1">0.1398</td>
+                    <td data-label="Test TNR">0.9918</td>
+                    <td data-label="Test ROC">0.9647</td>
+                    <td data-label="Test HP-F1"><span class="na-cell">N/A</span></td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>jigsaw:insult</code></th>
+                    <td data-label="R1 cos">0.6901</td>
+                    <td data-label="R5 cos">0.7289</td>
+                    <td data-label="R10 cos"><strong>0.7697</strong></td>
+                    <td data-label="Delta"><span class="delta-pos">+0.0796</span></td>
+                    <td data-label="Acc">8/10</td>
+                    <td data-label="Test F1">0.6740</td>
+                    <td data-label="Test TNR">0.9793</td>
+                    <td data-label="Test ROC">0.9753</td>
+                    <td data-label="Test HP-F1">0.3486</td>
+                  </tr>
+                  <tr class="highlight-row">
+                    <th scope="row"><code>jigsaw:identity_hate</code></th>
+                    <td data-label="R1 cos">0.6891</td>
+                    <td data-label="R5 cos">0.7892</td>
+                    <td data-label="R10 cos"><strong>0.8069</strong></td>
+                    <td data-label="Delta"><span class="delta-pos">+0.1178</span></td>
+                    <td data-label="Acc">8/10</td>
+                    <td data-label="Test F1">0.3333</td>
+                    <td data-label="Test TNR">0.9903</td>
+                    <td data-label="Test ROC">0.9727</td>
+                    <td data-label="Test HP-F1"><span class="na-cell">N/A</span></td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>goemotions:anger</code></th>
+                    <td data-label="R1 cos">0.6968</td>
+                    <td data-label="R5 cos">0.7726</td>
+                    <td data-label="R10 cos"><strong>0.7955</strong></td>
+                    <td data-label="Delta"><span class="delta-pos">+0.0987</span></td>
+                    <td data-label="Acc">9/10</td>
+                    <td data-label="Test F1">0.3650</td>
+                    <td data-label="Test TNR">0.9753</td>
+                    <td data-label="Test ROC">0.9092</td>
+                    <td data-label="Test HP-F1"><span class="na-cell">N/A</span></td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>mmsd2:sarcasm</code></th>
+                    <td data-label="R1 cos">0.3665</td>
+                    <td data-label="R5 cos">0.5083</td>
+                    <td data-label="R10 cos"><strong>0.5752</strong></td>
+                    <td data-label="Delta"><span class="delta-pos">+0.2087</span></td>
+                    <td data-label="Acc">10/10</td>
+                    <td data-label="Test F1">0.7240</td>
+                    <td data-label="Test TNR">0.6254</td>
+                    <td data-label="Test ROC">0.8111</td>
+                    <td data-label="Test HP-F1">0.4544</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>goemotions:neg7</code></th>
+                    <td data-label="R1 cos">0.6692</td>
+                    <td data-label="R5 cos">0.7213</td>
+                    <td data-label="R10 cos"><strong>0.7754</strong></td>
+                    <td data-label="Delta"><span class="delta-pos">+0.1062</span></td>
+                    <td data-label="Acc">9/10</td>
+                    <td data-label="Test F1">0.5913</td>
+                    <td data-label="Test TNR">0.8442</td>
+                    <td data-label="Test ROC">0.8481</td>
+                    <td data-label="Test HP-F1"><span class="na-cell">N/A</span></td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>sst2:positive</code></th>
+                    <td data-label="R1 cos">0.6973</td>
+                    <td data-label="R5 cos">0.7574</td>
+                    <td data-label="R10 cos"><strong>0.7855</strong></td>
+                    <td data-label="Delta"><span class="delta-pos">+0.0882</span></td>
+                    <td data-label="Acc">7/10</td>
+                    <td data-label="Test F1">0.8571</td>
+                    <td data-label="Test TNR">0.7757</td>
+                    <td data-label="Test ROC">0.9213</td>
+                    <td data-label="Test HP-F1">0.8571</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>ag_news:world</code></th>
+                    <td data-label="R1 cos">0.5166</td>
+                    <td data-label="R5 cos">0.6086</td>
+                    <td data-label="R10 cos"><strong>0.7354</strong></td>
+                    <td data-label="Delta"><span class="delta-pos">+0.2188</span></td>
+                    <td data-label="Acc">10/10</td>
+                    <td data-label="Test F1">0.8465</td>
+                    <td data-label="Test TNR">0.9628</td>
+                    <td data-label="Test ROC">0.9574</td>
+                    <td data-label="Test HP-F1">0.8465</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>ag_news:sports</code></th>
+                    <td data-label="R1 cos">0.6481</td>
+                    <td data-label="R5 cos">0.7288</td>
+                    <td data-label="R10 cos"><strong>0.7970</strong></td>
+                    <td data-label="Delta"><span class="delta-pos">+0.1489</span></td>
+                    <td data-label="Acc">7/10</td>
+                    <td data-label="Test F1">0.9620</td>
+                    <td data-label="Test TNR">0.9812</td>
+                    <td data-label="Test ROC">0.9936</td>
+                    <td data-label="Test HP-F1">0.9620</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>ag_news:business</code></th>
+                    <td data-label="R1 cos">0.4576</td>
+                    <td data-label="R5 cos">0.5937</td>
+                    <td data-label="R10 cos"><strong>0.6752</strong></td>
+                    <td data-label="Delta"><span class="delta-pos">+0.2176</span></td>
+                    <td data-label="Acc">9/10</td>
+                    <td data-label="Test F1">0.7960</td>
+                    <td data-label="Test TNR">0.9265</td>
+                    <td data-label="Test ROC">0.9413</td>
+                    <td data-label="Test HP-F1">0.7482</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>ag_news:scitech</code></th>
+                    <td data-label="R1 cos">0.4996</td>
+                    <td data-label="R5 cos">0.6013</td>
+                    <td data-label="R10 cos"><strong>0.6738</strong></td>
+                    <td data-label="Delta"><span class="delta-pos">+0.1742</span></td>
+                    <td data-label="Acc">8/10</td>
+                    <td data-label="Test F1">0.8162</td>
+                    <td data-label="Test TNR">0.9170</td>
+                    <td data-label="Test ROC">0.9586</td>
+                    <td data-label="Test HP-F1">0.8062</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>scienceqa_mm:natural_science</code></th>
+                    <td data-label="R1 cos">0.4769</td>
+                    <td data-label="R5 cos">0.6416</td>
+                    <td data-label="R10 cos"><strong>0.6767</strong></td>
+                    <td data-label="Delta"><span class="delta-pos">+0.1998</span></td>
+                    <td data-label="Acc">7/10</td>
+                    <td data-label="Test F1">0.9533</td>
+                    <td data-label="Test TNR">0.8998</td>
+                    <td data-label="Test ROC">0.9826</td>
+                    <td data-label="Test HP-F1">0.9533</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>scienceqa_mm:social_science</code></th>
+                    <td data-label="R1 cos">0.4549</td>
+                    <td data-label="R5 cos">0.6387</td>
+                    <td data-label="R10 cos"><strong>0.7100</strong></td>
+                    <td data-label="Delta"><span class="delta-pos">+0.2551</span></td>
+                    <td data-label="Acc">9/10</td>
+                    <td data-label="Test F1">0.9756</td>
+                    <td data-label="Test TNR">0.9721</td>
+                    <td data-label="Test ROC">0.9983</td>
+                    <td data-label="Test HP-F1">0.9756</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>scienceqa_mm:language_arts</code></th>
+                    <td data-label="R1 cos">0.5977</td>
+                    <td data-label="R5 cos">0.6917</td>
+                    <td data-label="R10 cos"><strong>0.7116</strong></td>
+                    <td data-label="Delta"><span class="delta-pos">+0.1139</span></td>
+                    <td data-label="Acc">8/10</td>
+                    <td data-label="Test F1">0.4839</td>
+                    <td data-label="Test TNR">0.9985</td>
+                    <td data-label="Test ROC">0.8974</td>
+                    <td data-label="Test HP-F1">0.4839</td>
+                  </tr>
+                  <tr class="highlight-row">
+                    <th scope="row"><code>banking77:top10</code></th>
+                    <td data-label="R1 cos">0.3700</td>
+                    <td data-label="R5 cos">0.5531</td>
+                    <td data-label="R10 cos"><strong>0.6478</strong></td>
+                    <td data-label="Delta"><span class="delta-pos">+0.2778</span></td>
+                    <td data-label="Acc">9/10</td>
+                    <td data-label="Test F1">0.6456</td>
+                    <td data-label="Test TNR">0.9085</td>
+                    <td data-label="Test ROC">0.9278</td>
+                    <td data-label="Test HP-F1">0.5437</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="table-footnote">
+                <code>R1 cos</code>, <code>R5 cos</code>, and <code>R10 cos</code> report exact post-round \(\cos(w_{\text{margin}}, w_{\text{fit}})\) stored in <code>rounds[]</code>. <code>Acc</code> counts rounds where a candidate rewrite strictly increased cosine alignment.
+              </p>
+            </div>
+          </section>
+
+          <section class="tier-sub" id="prac-wave4">
+            <h3>2.4 Wave 4 Operational Table: Pure Atomic Facts &amp; 0-Diff C99 CEL</h3>
+            <p>
+              Wave&nbsp;4 stripped all monolithic target proxies via <code>filter_pure_atomic_facts</code>: three specs on <code>jigsaw</code> (<code>mc_toxic_abuse</code>, <code>mc_jigsaw_toxic_margin_t20</code>, <code>mc_jigsaw_unified_r9_margin_t25</code>) and one spec on <code>goemotions_anger</code> (<code>mc_anger_hostile</code>). The other six tasks contained zero direct target proxies.
+            </p>
+            <p>
+              Table&nbsp;4 compares all Wave&nbsp;4 models against the frozen R10 baselines on locked test. Model&nbsp;4A and Model&nbsp;4C hit <strong>100% atomic-fact coverage</strong> on every single task.
+            </p>
+
+            <div class="responsive-table-wrap" role="region" tabindex="0" aria-labelledby="cap-wave4">
+              <table>
+                <caption id="cap-wave4"><strong>Table 4:</strong> Wave&nbsp;4 pure atomic-fact locked-test F1, feature coverage, and 0-diff C99 matrix throughput across all 8 tasks.</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Task</th>
+                    <th scope="col">M</th>
+                    <th scope="col">4A Ridge</th>
+                    <th scope="col">4A LogReg</th>
+                    <th scope="col">4B XGB-1</th>
+                    <th scope="col">4C Lin-Leaf</th>
+                    <th scope="col">R10 Lin</th>
+                    <th scope="col">R10 Tree</th>
+                    <th scope="col">4C C99 Mat</th>
+                    <th scope="col">Cov</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row"><code>jigsaw</code></th>
+                    <td data-label="M">10</td>
+                    <td data-label="4A Ridge">0.7528</td>
+                    <td data-label="4A LogReg"><strong>0.7609</strong></td>
+                    <td data-label="4B XGB-1">0.7408</td>
+                    <td data-label="4C Lin-Leaf"><strong>0.7607</strong></td>
+                    <td data-label="R10 Lin">0.7636</td>
+                    <td data-label="R10 Tree">0.7557</td>
+                    <td data-label="4C C99 Mat"><strong>113.93M/s</strong></td>
+                    <td data-label="Cov">10/10</td>
+                  </tr>
+                  <tr class="highlight-row">
+                    <th scope="row"><code>goemotions_anger</code></th>
+                    <td data-label="M">5</td>
+                    <td data-label="4A Ridge"><strong>0.4000</strong></td>
+                    <td data-label="4A LogReg"><strong>0.4007</strong></td>
+                    <td data-label="4B XGB-1">0.1667</td>
+                    <td data-label="4C Lin-Leaf">0.3674</td>
+                    <td data-label="R10 Lin">0.3857</td>
+                    <td data-label="R10 Tree">0.1992</td>
+                    <td data-label="4C C99 Mat">94.15M/s</td>
+                    <td data-label="Cov">5/5</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>mmsd2</code></th>
+                    <td data-label="M">10</td>
+                    <td data-label="4A Ridge">0.7300</td>
+                    <td data-label="4A LogReg"><strong>0.7316</strong></td>
+                    <td data-label="4B XGB-1">0.7083</td>
+                    <td data-label="4C Lin-Leaf">0.7273</td>
+                    <td data-label="R10 Lin">0.7316</td>
+                    <td data-label="R10 Tree">0.7158</td>
+                    <td data-label="4C C99 Mat">53.91M/s</td>
+                    <td data-label="Cov">10/10</td>
+                  </tr>
+                  <tr class="highlight-row">
+                    <th scope="row"><code>goemotions_neg7</code></th>
+                    <td data-label="M">9</td>
+                    <td data-label="4A Ridge">0.5800</td>
+                    <td data-label="4A LogReg">0.5745</td>
+                    <td data-label="4B XGB-1">0.5062</td>
+                    <td data-label="4C Lin-Leaf"><strong>0.5843</strong></td>
+                    <td data-label="R10 Lin">0.5778</td>
+                    <td data-label="R10 Tree">0.5672</td>
+                    <td data-label="4C C99 Mat">93.83M/s</td>
+                    <td data-label="Cov">9/9</td>
+                  </tr>
+                  <tr class="highlight-row">
+                    <th scope="row"><code>sst2</code></th>
+                    <td data-label="M">10</td>
+                    <td data-label="4A Ridge">0.8565</td>
+                    <td data-label="4A LogReg">0.8480</td>
+                    <td data-label="4B XGB-1">0.8538</td>
+                    <td data-label="4C Lin-Leaf"><strong>0.8611</strong></td>
+                    <td data-label="R10 Lin">0.8520</td>
+                    <td data-label="R10 Tree">0.8532</td>
+                    <td data-label="4C C99 Mat">56.30M/s</td>
+                    <td data-label="Cov">10/10</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>ag_news_4way</code></th>
+                    <td data-label="M">10</td>
+                    <td data-label="4A Ridge">0.8620</td>
+                    <td data-label="4A LogReg"><span class="na-cell">N/A</span></td>
+                    <td data-label="4B XGB-1">0.8466</td>
+                    <td data-label="4C Lin-Leaf"><strong>0.8635</strong></td>
+                    <td data-label="R10 Lin">0.8738</td>
+                    <td data-label="R10 Tree">0.8536</td>
+                    <td data-label="4C C99 Mat">17.80M/s</td>
+                    <td data-label="Cov">10/10</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>scienceqa_mm_3way</code></th>
+                    <td data-label="M">7</td>
+                    <td data-label="4A Ridge">0.7826</td>
+                    <td data-label="4A LogReg"><span class="na-cell">N/A</span></td>
+                    <td data-label="4B XGB-1"><strong>0.8494</strong></td>
+                    <td data-label="4C Lin-Leaf">0.8358</td>
+                    <td data-label="R10 Lin">0.8412</td>
+                    <td data-label="R10 Tree">0.8724</td>
+                    <td data-label="4C C99 Mat">35.10M/s</td>
+                    <td data-label="Cov">7/7*</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>banking77_binary</code></th>
+                    <td data-label="M">10</td>
+                    <td data-label="4A Ridge">0.6782</td>
+                    <td data-label="4A LogReg">0.6991</td>
+                    <td data-label="4B XGB-1"><strong>0.8088</strong></td>
+                    <td data-label="4C Lin-Leaf">0.7692</td>
+                    <td data-label="R10 Lin">0.7425</td>
+                    <td data-label="R10 Tree">0.8377</td>
+                    <td data-label="4C C99 Mat">104.13M/s</td>
+                    <td data-label="Cov">10/10</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="table-footnote">
+                *On <code>scienceqa_mm_3way</code>, Models 4A and 4C use all <code>7/7</code> atomic facts in every class; Model&nbsp;4B OvR uses a minimum of <code>6/7</code> facts in its tightest one-vs-rest tree. <code>4A LogReg</code> is <code>N/A</code> on multiclass OvR tasks because multiclass Wave&nbsp;4 compiles Ridge OvR.
+              </p>
+            </div>
+
+            <figure class="mermaid-figure">
+              <pre class="mermaid">flowchart TD
+  Q["New Policy Task on Cached 256d Vectors"] --> C1{"Disjoint Multi-Intent Or Multimodal Routing?"}
+  C1 -->|"Yes (Banking77, ScienceQA)"| B["Use Wave 4B 1-Tree XGBoost or R10 Tree (0.8088 to 0.8724)"]
+  C1 -->|"No (Smooth Text or Emotion)"| C2{"Rare Positive Rate Under 5 Percent?"}
+  C2 -->|"Yes (GoEmotions Anger)"| A["Use Wave 4A Linear CEL (0.4000 to 0.4007, up to 302.94M docs/s)"]
+  C2 -->|"No (Jigsaw, SST-2, Neg7, AG News)"| C["Use Wave 4C Linear-Leaf C99 Tree (100 Percent Fact Coverage, 17.8M to 113.9M docs/s)"]</pre>
+              <figcaption>
+                <strong>Figure 6 (Practitioner Model Selector):</strong> Choosing between Wave&nbsp;4A Linear, Wave&nbsp;4B Single-Tree XGBoost, and Wave&nbsp;4C Linear-Leaf Model Trees from task geometry and class rarity.
+              </figcaption>
+            </figure>
+
+            <div class="decision-guide" role="region" aria-label="Production deployment guidance">
+              <p class="decision-guide-title">Production Deployment Cheat Sheet</p>
+              <div class="decision-row decision-row-highlight">
+                <div class="decision-when">Default Pure-Fact Decider</div>
+                <div>Ship <strong>Model&nbsp;4C Linear-Leaf C99</strong>. It beats or matches R10 trees on 6/8 tasks and runs at 17.8M&ndash;113.9M docs/s.</div>
+              </div>
+              <div class="decision-row">
+                <div class="decision-when">Rare-Class Moderation (&lt;5% Positive)</div>
+                <div>Ship <strong>Model&nbsp;4A Linear CEL</strong> (Ridge or LogReg). Continuous margins prevent rare-class recall collapse and reach 302.94M docs/s.</div>
+              </div>
+              <div class="decision-row">
+                <div class="decision-when">Disjoint Intent / Multimodal Routing</div>
+                <div>Ship <strong>Model&nbsp;4B 1-Tree XGBoost</strong> or <strong>R10 Tree</strong>. Axis-aligned branches cleanly separate disjoint intent clusters (<code>0.8088</code>&ndash;<code>0.8724</code>).</div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- TIER 3: FULL EXPERT                                              -->
+      <!-- ================================================================ -->
+      <section id="tier-expert" class="depth-block" data-layer="expert" aria-labelledby="heading-tier-expert">
+        <div class="tier-inner">
+          <div class="tier-banner">
+            <span class="tier-badge badge-expert">Tier 3 &middot; Full Expert</span>
+            <h2 id="heading-tier-expert">Generalization Variance, Piecewise-Linear Geometry, and 5-Backend Bit-Exact C99</h2>
+            <p>
+              Quantitative audit of validation-to-test transfer, finite-sample variance on rare classes, atomic-fact completeness, and exact 5-backend C99 execution timings.
+            </p>
+          </div>
+
+          <section class="tier-sub" id="exp-transfer">
+            <h3>3.1 Validation-to-Locked-Test Transfer &amp; Rare-Class Variance</h3>
+            <p>
+              Because locked test stayed sealed until after Round&nbsp;10, the gap \(\Delta_{\text{gen}} = F_1^{\text{test}} - F_1^{\text{val}}\) directly measures adaptive validation overfitting across 10 rounds.
+            </p>
+            <div class="equation-block">
+              \[
+                \Delta_{\text{gen}} = F_1^{\text{test}}(\theta_{\text{R10}}) - F_1^{\text{val}}(\theta_{\text{R10}}),
+                \qquad
+                \mathrm{SE}(F_1) \approx \sqrt{\frac{F_1(1 - F_1)}{2 n_{\text{pos}}}}.
+              \]
+            </div>
+            <p>
+              Large corpora showed tight transfer. On <code>jigsaw</code> (\(n_{\text{test}} = 15{,}958\)), \(\Delta_{\text{gen}} = -0.0052\) (Linear) and \(-0.0079\) (Tree). On <code>ag_news_4way</code> (\(n_{\text{test}} = 7{,}600\)), \(\Delta_{\text{gen}} = -0.0083\) (Linear) and \(-0.0111\) (OvR). On <code>mmsd2</code> (\(n_{\text{test}} = 2{,}409\)), \(\Delta_{\text{gen}} = -0.0061\) (Linear).
+            </p>
+            <p>
+              Two regimes showed wider gaps, both matching finite-sample theory. On <code>banking77_binary</code> (\(n_{\text{val}} = 1{,}499\)), split shift yielded \(\Delta_{\text{gen}} = -0.0981\) (Linear) and \(-0.0589\) (Tree). Even so, locked test surged <code>+0.3657</code> and <code>+0.2692</code> over Round&nbsp;0.
+            </p>
+            <p>
+              On <code>goemotions_anger</code> (\(n_{\text{pos,test}} = 198\), \(\pi \approx 0.036\)), \(\mathrm{SE}(F_1) \approx 0.025\). Linear APO generalized cleanly (\(\Delta_{\text{gen}} = -0.0272\), locked test <code>+0.0883</code>), whereas the discrete single tree overfit a narrow high-precision leaf (\(\Delta_{\text{gen}} = -0.1038\)).
+            </p>
+            <p>
+              That asymmetry is not a bug in positive-choice prompts. It is a classic bias-variance lesson: hard thresholds magnify rare-class step noise, whereas continuous affine margins average noise across all \(M\) atomic facts.
+            </p>
+          </section>
+
+          <section class="tier-sub" id="exp-geometry">
+            <h3>3.2 Monolithic Proxy Filtering &amp; Piecewise-Linear Leaf Geometry</h3>
+            <p>
+              Applying <code>filter_pure_atomic_facts</code> removed exactly four monolithic proxies across all 8 tasks:
+            </p>
+            <ul>
+              <li><code>jigsaw</code> (3 dropped): <code>mc_toxic_abuse</code>, <code>mc_jigsaw_toxic_margin_t20</code>, <code>mc_jigsaw_unified_r9_margin_t25</code>.</li>
+              <li><code>goemotions_anger</code> (1 dropped): <code>mc_anger_hostile</code>.</li>
+              <li>Other 6 tasks (0 dropped): all R10 specs already met pure atomic-fact criteria.</li>
+            </ul>
+            <p>
+              Model&nbsp;4C partitions \(f(x) \in [0, 1]^M\) with a shallow axis-aligned tree (\(L \in [4, 8]\) leaves) and fits an \(M\)-dimensional Ridge regression inside every leaf:
+            </p>
+            <div class="equation-block">
+              \[
+                \hat{y}_{\text{4C}}(x)
+                = \sum_{\ell=1}^{L} \mathbb{I}[x \in R_\ell] \cdot
+                  \mathbb{I}\!\left[w_{0,\ell} + \sum_{i=1}^{M} w_{i,\ell} f_i(x) \ge \texttt{op.t}\right].
+              \]
+            </div>
+            <p>
+              This architecture explains why Model&nbsp;4C dominates smooth semantic tasks while Model&nbsp;4B wins disjoint routing. On smooth hyperspherical cones (<code>jigsaw</code>, <code>sst2</code>, <code>goemotions_neg7</code>, <code>ag_news_4way</code>), oblique linear leaves outperform axis-aligned staircases by <code>+0.0073</code> to <code>+0.0781</code> F1 over Model&nbsp;4B.
+            </p>
+            <p>
+              Conversely, <code>banking77_binary</code> unions ten disjoint intents, and <code>scienceqa_mm_3way</code> mixes text with science diagrams. Deep splits in Model&nbsp;4B carve separate boxes per cluster, beating Model&nbsp;4A by <code>+0.1306</code> and <code>+0.0668</code>.
+            </p>
+            <p>
+              Hard trees (<code>R0 Tree</code>, <code>R10 Tree</code>, <code>4B XGB</code>) emit discrete outputs with no continuous threshold curve. Some rare tasks also miss <code>Precision &ge; 0.85</code> (<code>goemotions_anger</code>, <code>jigsaw:threat</code>, <code>jigsaw:identity_hate</code>, <code>goemotions:neg7</code> Track&nbsp;B). In both cases, JSON stores <code>null</code> and this report prints <code>N/A</code>, never <code>0.0000</code>.
+            </p>
+          </section>
+
+          <section class="tier-sub" id="exp-c99-parity">
+            <h3>3.3 Five-Backend Bit-Exact C99 Parity &amp; Full Throughput Audit</h3>
+            <p>
+              Every Wave&nbsp;4 and Track&nbsp;A CEL rule passed 5-backend verification (<code>max_diff == 0</code>). That covers reference scoring, <code>cel-python</code>, <code>SoA-NumPy</code>, <code>C99 eval_c</code>, and <code>C99 eval_c_matrix</code>. Setting <code>OMP_WAIT_POLICY=PASSIVE</code> prevented OpenBLAS and <code>libgomp</code> thread-pool contention on CPU.
+            </p>
+
+            <figure class="mermaid-figure">
+              <pre class="mermaid">flowchart LR
+  S1["Stage 1: EmbeddingGemma 2 (T4 GPU: 17.9 to 434.8 items/s)"] --> S2A["Stage 2A: 256d MRL Dot Product (0.45M to 1.24M docs/s)"]
+  S2A --> B1["Backend 1: Reference Model (Ridge / XGB / LinLeaf)"]
+  S2A --> B2["Backend 2: cel-python (64.6 to 838.3 docs/s)"]
+  S2A --> B3["Backend 3: SoA-NumPy (0.49M to 266.57M docs/s)"]
+  S2A --> B4["Backend 4: C99 eval_c SoA (12.81M to 445.45M docs/s)"]
+  S2A --> B5["Backend 5: C99 eval_c_matrix (12.15M to 302.94M docs/s)"]
+  B1 --> EQ{"Zero-Diff Gate: max_diff == 0"}
+  B2 --> EQ
+  B3 --> EQ
+  B4 --> EQ
+  B5 --> EQ</pre>
+              <figcaption>
+                <strong>Figure 7 (Expert Execution &amp; Parity Pipeline):</strong> Five-backend bit-exact verification from Stage&nbsp;1 embedding through Stage&nbsp;2B compiled C99 matrix execution.
+              </figcaption>
+            </figure>
+
+            <p>
+              Table&nbsp;5 reports exact Stage-1 GPU throughput, Stage-2A projection speed, and Stage-2B 5-backend Wave&nbsp;4 throughput across all 8 tasks. On Jigsaw, Wave&nbsp;4C compiled C99 evaluates all 159,571 rows in <strong>1.401&nbsp;milliseconds</strong> (<code>113.93M docs/s</code>), running <strong>422,746&times; faster</strong> than interpreted <code>cel-python</code> (<code>269.5 docs/s</code>).
+            </p>
+            <p>
+              Interpreted <code>cel-python</code> takes 742&nbsp;milliseconds just to score 200 Jigsaw rows. Compiled C99 scores the entire 159,571-row dataset in 1.4&nbsp;milliseconds &mdash; which is roughly the time it takes a human eyelid to think about blinking.
+            </p>
+
+            <div class="responsive-table-wrap" role="region" tabindex="0" aria-labelledby="cap-speed">
+              <table>
+                <caption id="cap-speed"><strong>Table 5:</strong> Exact Stage-1, Stage-2A, and Stage-2B 5-backend Wave&nbsp;4 throughput across all 8 tasks (0-diff verified).</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Task (Rows)</th>
+                    <th scope="col">Stage-1 T4</th>
+                    <th scope="col">Stage-2A APO</th>
+                    <th scope="col">4A C99 Mat</th>
+                    <th scope="col">4B C99 Mat</th>
+                    <th scope="col">4C CelPy</th>
+                    <th scope="col">4C SoA-NP</th>
+                    <th scope="col">4C C99 Mat</th>
+                    <th scope="col">4C Speedup</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="highlight-row">
+                    <th scope="row"><code>jigsaw</code> (159,571)</th>
+                    <td data-label="Stage-1 T4">76.0/s</td>
+                    <td data-label="Stage-2A APO">468.2k/s</td>
+                    <td data-label="4A C99 Mat">158.03M/s</td>
+                    <td data-label="4B C99 Mat">64.65M/s</td>
+                    <td data-label="4C CelPy">269.5/s</td>
+                    <td data-label="4C SoA-NP">26.49M/s</td>
+                    <td data-label="4C C99 Mat"><strong>113.93M/s</strong></td>
+                    <td data-label="4C Speedup">422,746&times;</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>goemotions_anger</code> (54,263)</th>
+                    <td data-label="Stage-1 T4">434.8/s</td>
+                    <td data-label="Stage-2A APO">1,238.0k/s</td>
+                    <td data-label="4A C99 Mat"><strong>302.94M/s</strong></td>
+                    <td data-label="4B C99 Mat">92.53M/s</td>
+                    <td data-label="4C CelPy">474.0/s</td>
+                    <td data-label="4C SoA-NP">17.93M/s</td>
+                    <td data-label="4C C99 Mat">94.15M/s</td>
+                    <td data-label="4C Speedup">198,629&times;</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>mmsd2</code> (24,635)</th>
+                    <td data-label="Stage-1 T4">18.5/s</td>
+                    <td data-label="Stage-2A APO">512.1k/s</td>
+                    <td data-label="4A C99 Mat">151.33M/s</td>
+                    <td data-label="4B C99 Mat">36.22M/s</td>
+                    <td data-label="4C CelPy">260.2/s</td>
+                    <td data-label="4C SoA-NP">11.30M/s</td>
+                    <td data-label="4C C99 Mat">53.91M/s</td>
+                    <td data-label="4C Speedup">207,187&times;</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>goemotions_neg7</code> (54,263)</th>
+                    <td data-label="Stage-1 T4">434.8/s</td>
+                    <td data-label="Stage-2A APO">613.8k/s</td>
+                    <td data-label="4A C99 Mat">179.76M/s</td>
+                    <td data-label="4B C99 Mat">38.92M/s</td>
+                    <td data-label="4C CelPy">291.5/s</td>
+                    <td data-label="4C SoA-NP">25.97M/s</td>
+                    <td data-label="4C C99 Mat">93.83M/s</td>
+                    <td data-label="4C Speedup">321,887&times;</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>sst2</code> (68,221)</th>
+                    <td data-label="Stage-1 T4">396.9/s</td>
+                    <td data-label="Stage-2A APO">575.2k/s</td>
+                    <td data-label="4A C99 Mat">165.85M/s</td>
+                    <td data-label="4B C99 Mat">38.39M/s</td>
+                    <td data-label="4C CelPy">264.9/s</td>
+                    <td data-label="4C SoA-NP">12.00M/s</td>
+                    <td data-label="4C C99 Mat">56.30M/s</td>
+                    <td data-label="4C Speedup">212,533&times;</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>ag_news_4way</code> (127,600)</th>
+                    <td data-label="Stage-1 T4">138.4/s</td>
+                    <td data-label="Stage-2A APO">450.6k/s</td>
+                    <td data-label="4A C99 Mat">33.57M/s</td>
+                    <td data-label="4B C99 Mat">12.15M/s</td>
+                    <td data-label="4C CelPy">64.6/s</td>
+                    <td data-label="4C SoA-NP">2.78M/s</td>
+                    <td data-label="4C C99 Mat">17.80M/s</td>
+                    <td data-label="4C Speedup">275,542&times;</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>scienceqa_mm_3way</code> (10,332)</th>
+                    <td data-label="Stage-1 T4">17.9/s</td>
+                    <td data-label="Stage-2A APO">753.4k/s</td>
+                    <td data-label="4A C99 Mat">57.25M/s</td>
+                    <td data-label="4B C99 Mat">38.92M/s</td>
+                    <td data-label="4C CelPy">114.1/s</td>
+                    <td data-label="4C SoA-NP">8.55M/s</td>
+                    <td data-label="4C C99 Mat">35.10M/s</td>
+                    <td data-label="4C Speedup">307,625&times;</td>
+                  </tr>
+                  <tr class="highlight-row">
+                    <th scope="row"><code>banking77_binary</code> (13,069)</th>
+                    <td data-label="Stage-1 T4">318.8/s</td>
+                    <td data-label="Stage-2A APO">561.5k/s</td>
+                    <td data-label="4A C99 Mat">139.26M/s</td>
+                    <td data-label="4B C99 Mat">96.44M/s</td>
+                    <td data-label="4C CelPy">272.2/s</td>
+                    <td data-label="4C SoA-NP">12.11M/s</td>
+                    <td data-label="4C C99 Mat"><strong>104.13M/s</strong></td>
+                    <td data-label="4C Speedup">382,550&times;</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="table-footnote">
+                Stage-2B speeds report full-corpus <code>eval_c_matrix</code> throughput (<code>stage2b_c_mat_all</code>). <code>4C Speedup</code> equals <code>4C C99 Mat / 4C CelPy</code>. On <code>eval_c</code> column SoA, Wave&nbsp;4A peaks at <code>445.45M docs/s</code> on <code>goemotions_anger</code> and <code>352.80M docs/s</code> on <code>jigsaw</code>.
+              </p>
+            </div>
+          </section>
+
+          <section class="tier-sub" id="exp-repro">
+            <h3>3.4 Reproducibility Artifacts &amp; Verification Gates</h3>
+            <p>
+              All numbers in this report trace directly to versioned repository artifacts and automated Hypothesis property-based test suites:
+            </p>
+            <ul>
+              <li><code>results/benchmark_apo_v2_10rounds.json</code>: Batch&nbsp;1 (<code>jigsaw</code>, <code>goemotions_anger</code>, 6 Track&nbsp;B heads).</li>
+              <li><code>results/benchmark_apo_v2_all5_10rounds.json</code>: Batch&nbsp;2 (remaining 6 tasks, 11 Track&nbsp;B heads).</li>
+              <li><code>results/benchmark_wave4_atomic_fact_tree.json</code>: Wave&nbsp;4 Models 4A, 4B, and 4C across all 8 tasks.</li>
+              <li><code>gemma_decision/tests/test_apo_v2_pbt.py</code>, <code>test_apo_v2_all5_pbt.py</code>, <code>test_wave4_atomic_cel_pbt.py</code>: Hypothesis PBT suites.</li>
+            </ul>
+            <details class="strategy-disclosure">
+              <summary>Exact Dataset Split Counts (457,691 Unique Rows Verified Disjoint)</summary>
+              <ul>
+                <li><code>jigsaw</code>: 127,655 train / 15,958 val / 15,958 test (159,571 total).</li>
+                <li><code>goemotions_anger</code> &amp; <code>neg7</code>: 43,410 train / 5,426 val / 5,427 test (54,263 shared rows).</li>
+                <li><code>mmsd2</code>: 19,816 train / 2,410 val / 2,409 test (24,635 multimodal rows).</li>
+                <li><code>sst2</code>: 60,614 train / 6,735 val / 872 test (68,221 total).</li>
+                <li><code>ag_news_4way</code>: 108,000 train / 12,000 val / 7,600 test (127,600 total).</li>
+                <li><code>scienceqa_mm_3way</code>: 6,218 train / 2,097 val / 2,017 test (10,332 multimodal rows).</li>
+                <li><code>banking77_binary</code>: 8,494 train / 1,499 val / 3,076 test (13,069 total).</li>
+              </ul>
+            </details>
+          </section>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- UNIVERSAL FOUR-LINE RESULTS SUMMARY                              -->
+      <!-- ================================================================ -->
+      <section id="sec-tldr" class="blog-section">
+        <div class="tldr-box">
+          <h2>Experiment Results in Four Lines</h2>
+          <p>
+            <strong>1. Zero Negations, 8/8 Linear Wins:</strong> All 508 frozen Round&nbsp;10 choices contain zero negation words, lifting locked-test F1 on every task up to <code>+0.3657</code>.
+          </p>
+          <p>
+            <strong>2. Affirmative Negative Poles Lift Precision &amp; TNR:</strong> Naming benign siblings positively raised tree Precision on all 6 binary tasks and lifted TNR up to <code>+0.2174</code>.
+          </p>
+          <p>
+            <strong>3. Track B Monotonic Alignment (17/17):</strong> Every single head climbed monotonically in \(\cos(w_{\text{margin}}, w_{\text{fit}})\) across R1&ndash;R10, peaking at <code>0.8485</code> on <code>jigsaw:threat</code>.
+          </p>
+          <p>
+            <strong>4. Wave 4 Pure Atomic Facts Match or Beat R10:</strong> Dropping 4 shortcuts yielded 100% atomic-fact 4A/4C models beating R10 on <code>goemotions_anger</code>, <code>sst2</code>, and <code>goemotions_neg7</code>. Compiled C99 runs at <code>17.80M&ndash;113.93M docs/s</code> with zero diffs.
+          </p>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <footer class="paper-footer">
+    Typeset with <a href="https://latex.vercel.app/" rel="noopener">LaTeX.css</a>, <a href="https://katex.org/" rel="noopener">KaTeX</a> &amp; <a href="https://mermaid.js.org/" rel="noopener">Mermaid</a> &middot; <a href="index.html">Main Essay</a> &middot; <a href="apo-strategy.html">Strategy Spec</a> &middot; <a href="aos-vs-soa.html">AoS vs. SoA</a> &middot; Published from <a href="https://github.com/davidpham87/gemma-decision" rel="noopener">davidpham87/gemma-decision</a>
+  </footer>
+
+  <!-- Native modal dialog lightbox for full-resolution figure inspection -->
+  <dialog id="figure-lightbox" class="figure-lightbox" closedby="any" aria-labelledby="lightbox-title">
+    <div class="lightbox-header">
+      <p id="lightbox-title" class="lightbox-title"></p>
+      <div class="lightbox-actions">
+        <a id="lightbox-full-link" href="#" target="_blank" rel="noopener" class="toolbar-btn">Open Image</a>
+        <form method="dialog" class="inline-form">
+          <button type="submit" class="toolbar-btn">Close</button>
+        </form>
+      </div>
+    </div>
+    <div class="lightbox-img-wrap">
+      <img id="lightbox-img" src="figures/apo_v2_7dataset_trajectory.gif" alt="" width="900" height="480" fetchpriority="low" loading="lazy" decoding="async">
+    </div>
+  </dialog>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const article = document.getElementById('report-article');
+      const tablist = document.querySelector('.depth-tablist');
+      const tabs = Array.from(document.querySelectorAll('.depth-tab'));
+      const blocks = Array.from(document.querySelectorAll('.depth-block'));
+      const statusEl = document.getElementById('depth-status');
+
+      const STATUS_LABELS = {
+        all: 'Showing all 3 full tiers in order (Beginner -> Practitioner -> Expert).',
+        beginner: 'Showing Tier 1: Full Beginner (plain-English results and visuals).',
+        practitioner: 'Showing Tier 2: Full Practitioner (exact tables and model playbook).',
+        expert: 'Showing Tier 3: Full Expert (variance, geometry, and 5-backend C99 parity).'
+      };
+
+      function applyLayer(filter, { focusTab = false } = {}) {
+        const active = STATUS_LABELS[filter] ? filter : 'all';
+
+        tabs.forEach((tab) => {
+          const isSelected = tab.dataset.filter === active;
+          tab.setAttribute('aria-selected', String(isSelected));
+          tab.tabIndex = isSelected ? 0 : -1;
+          tab.toggleAttribute('focusgroupstart', isSelected);
+          if (isSelected) {
+            tab.scrollIntoView({ block: 'nearest', inline: 'nearest', container: 'nearest' });
+            if (focusTab) tab.focus();
+          }
+        });
+
+        blocks.forEach((block) => {
+          const show = active === 'all' || block.dataset.layer === active;
+          if (show) {
+            block.removeAttribute('hidden');
+          } else {
+            block.setAttribute('hidden', 'until-found');
+          }
+        });
+
+        if (statusEl) {
+          statusEl.textContent = STATUS_LABELS[active];
+        }
+      }
+
+      if (tablist && tabs.length) {
+        tabs.forEach((tab) => {
+          tab.addEventListener('click', () => {
+            applyLayer(tab.dataset.filter);
+          });
+        });
+
+        tablist.addEventListener('keydown', (event) => {
+          const idx = tabs.indexOf(document.activeElement);
+          if (idx === -1) return;
+          let next = null;
+          if (event.key === 'ArrowRight') next = (idx + 1) % tabs.length;
+          else if (event.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+          else if (event.key === 'Home') next = 0;
+          else if (event.key === 'End') next = tabs.length - 1;
+          if (next !== null) {
+            event.preventDefault();
+            applyLayer(tabs[next].dataset.filter, { focusTab: true });
+          }
+        });
+
+        if (article) {
+          article.addEventListener('beforematch', () => {
+            applyLayer('all');
+          });
+        }
+
+        function revealHashTarget() {
+          const id = window.location.hash.slice(1);
+          if (!id) return;
+          const target = document.getElementById(id);
+          const owner = target ? target.closest('.depth-block') : null;
+          if (owner && owner.hasAttribute('hidden')) {
+            applyLayer('all');
+          }
+        }
+        window.addEventListener('hashchange', revealHashTarget);
+
+        applyLayer('all');
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        if (typeof renderMathInElement === 'function') {
+          renderMathInElement(document.body, {
+            delimiters: [
+              { left: '\\[', right: '\\]', display: true },
+              { left: '\\(', right: '\\)', display: false }
+            ],
+            throwOnError: false
+          });
+        }
+      });
+    })();
+  </script>
+
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+
+    const metaScheme = document.querySelector('meta[name="color-scheme"]');
+    const mediaDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const nodes = Array.from(document.querySelectorAll('pre.mermaid'));
+
+    nodes.forEach((el) => {
+      el.dataset.mermaidSrc = el.textContent.trim();
+    });
+
+    function isDarkActive() {
+      const content = metaScheme ? metaScheme.content : 'light dark';
+      if (content === 'dark') return true;
+      if (content === 'light') return false;
+      return mediaDark.matches;
+    }
+
+    async function renderMermaidDiagrams() {
+      const theme = isDarkActive() ? 'dark' : 'neutral';
+      mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: 'strict',
+        theme,
+        flowchart: { useMaxWidth: true, htmlLabels: false, curve: 'basis' }
+      });
+
+      const hiddenBlocks = Array.from(document.querySelectorAll('.depth-block[hidden]'));
+      hiddenBlocks.forEach((b) => b.removeAttribute('hidden'));
+
+      nodes.forEach((el) => {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc;
+      });
+
+      try {
+        await mermaid.run({ nodes });
+      } finally {
+        hiddenBlocks.forEach((b) => b.setAttribute('hidden', 'until-found'));
+      }
+    }
+
+    await renderMermaidDiagrams();
+
+    if (metaScheme) {
+      new MutationObserver(() => {
+        renderMermaidDiagrams();
+      }).observe(metaScheme, { attributes: true, attributeFilter: ['content'] });
+    }
+    mediaDark.addEventListener('change', () => {
+      renderMermaidDiagrams();
+    });
+  </script>
+</body>
+</html>

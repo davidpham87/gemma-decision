@@ -1,0 +1,3918 @@
+{
+  "rounds": [
+    {
+      "round": 1,
+      "track_a_accepted": {
+        "mmsd2": [
+          {
+            "name": "mc_sarcastic_irony",
+            "flips": {
+              "fp_flips": 160,
+              "fn_flips": 98,
+              "tp_regressions": 99,
+              "tn_regressions": 148,
+              "regressions": 247,
+              "net_flips": 11,
+              "correct_before": 1546,
+              "correct_after": 1557,
+              "delta_correct": 11
+            },
+            "val_f1": 0.6453
+          },
+          {
+            "name": "mc_deadpan_understatement",
+            "flips": {
+              "fp_flips": 114,
+              "fn_flips": 30,
+              "tp_regressions": 71,
+              "tn_regressions": 27,
+              "regressions": 98,
+              "net_flips": 46,
+              "correct_before": 1557,
+              "correct_after": 1603,
+              "delta_correct": 46
+            },
+            "val_f1": 0.6456
+          },
+          {
+            "name": "mc_ironic_meme_vs_editorial",
+            "flips": {
+              "fp_flips": 119,
+              "fn_flips": 103,
+              "tp_regressions": 78,
+              "tn_regressions": 116,
+              "regressions": 194,
+              "net_flips": 28,
+              "correct_before": 1603,
+              "correct_after": 1631,
+              "delta_correct": 28
+            },
+            "val_f1": 0.6612
+          },
+          {
+            "name": "mc_img_fashion_vs_irony",
+            "flips": {
+              "fp_flips": 108,
+              "fn_flips": 81,
+              "tp_regressions": 86,
+              "tn_regressions": 83,
+              "regressions": 169,
+              "net_flips": 20,
+              "correct_before": 1631,
+              "correct_after": 1651,
+              "delta_correct": 20
+            },
+            "val_f1": 0.6655
+          }
+        ],
+        "goemotions_neg7": [
+          {
+            "name": "mc_neg7_vernacular_complaint",
+            "flips": {
+              "fp_flips": 95,
+              "fn_flips": 20,
+              "tp_regressions": 34,
+              "tn_regressions": 45,
+              "regressions": 79,
+              "net_flips": 36,
+              "correct_before": 4087,
+              "correct_after": 4123,
+              "delta_correct": 36
+            },
+            "val_f1": 0.5505
+          },
+          {
+            "name": "mc_neg7_snarky_pushback",
+            "flips": {
+              "fp_flips": 5,
+              "fn_flips": 0,
+              "tp_regressions": 0,
+              "tn_regressions": 0,
+              "regressions": 0,
+              "net_flips": 5,
+              "correct_before": 4123,
+              "correct_after": 4128,
+              "delta_correct": 5
+            },
+            "val_f1": 0.5515
+          }
+        ],
+        "sst2": [
+          {
+            "name": "mc_sst2_backhanded_vs_earned",
+            "flips": {
+              "fp_flips": 90,
+              "fn_flips": 44,
+              "tp_regressions": 65,
+              "tn_regressions": 50,
+              "regressions": 115,
+              "net_flips": 19,
+              "correct_before": 5634,
+              "correct_after": 5653,
+              "delta_correct": 19
+            },
+            "val_f1": 0.8586
+          },
+          {
+            "name": "mc_sst2_dark_genre_praise",
+            "flips": {
+              "fp_flips": 120,
+              "fn_flips": 106,
+              "tp_regressions": 107,
+              "tn_regressions": 88,
+              "regressions": 195,
+              "net_flips": 31,
+              "correct_before": 5653,
+              "correct_after": 5684,
+              "delta_correct": 31
+            },
+            "val_f1": 0.8621
+          },
+          {
+            "name": "mc_sst2_short_verdict",
+            "flips": {
+              "fp_flips": 138,
+              "fn_flips": 135,
+              "tp_regressions": 95,
+              "tn_regressions": 110,
+              "regressions": 205,
+              "net_flips": 68,
+              "correct_before": 5684,
+              "correct_after": 5752,
+              "delta_correct": 68
+            },
+            "val_f1": 0.8712
+          }
+        ],
+        "ag_news_4way": [
+          {
+            "name": "mc_ag_world",
+            "flips": {
+              "fp_flips": 0,
+              "fn_flips": 340,
+              "tp_regressions": 226,
+              "tn_regressions": 0,
+              "regressions": 226,
+              "net_flips": 114,
+              "correct_before": 9879,
+              "correct_after": 9993,
+              "delta_correct": 114
+            },
+            "val_f1": 0.8325
+          },
+          {
+            "name": "mc_ag_biz_vs_tech",
+            "flips": {
+              "fp_flips": 0,
+              "fn_flips": 421,
+              "tp_regressions": 417,
+              "tn_regressions": 0,
+              "regressions": 417,
+              "net_flips": 4,
+              "correct_before": 9993,
+              "correct_after": 9997,
+              "delta_correct": 4
+            },
+            "val_f1": 0.8327
+          },
+          {
+            "name": "mc_ag_sports_athletes",
+            "flips": {
+              "fp_flips": 0,
+              "fn_flips": 257,
+              "tp_regressions": 174,
+              "tn_regressions": 0,
+              "regressions": 174,
+              "net_flips": 83,
+              "correct_before": 9997,
+              "correct_after": 10080,
+              "delta_correct": 83
+            },
+            "val_f1": 0.8392
+          }
+        ],
+        "scienceqa_mm_3way": [
+          {
+            "name": "mc_sqa_lang",
+            "flips": {
+              "fp_flips": 0,
+              "fn_flips": 67,
+              "tp_regressions": 19,
+              "tn_regressions": 0,
+              "regressions": 19,
+              "net_flips": 48,
+              "correct_before": 1985,
+              "correct_after": 2033,
+              "delta_correct": 48
+            },
+            "val_f1": 0.8326
+          },
+          {
+            "name": "mc_sqa_ad_rhetoric_vocab",
+            "flips": {
+              "fp_flips": 0,
+              "fn_flips": 18,
+              "tp_regressions": 10,
+              "tn_regressions": 0,
+              "regressions": 10,
+              "net_flips": 8,
+              "correct_before": 2033,
+              "correct_after": 2041,
+              "delta_correct": 8
+            },
+            "val_f1": 0.8558
+          },
+          {
+            "name": "mc_sqa_trade_econ_geo",
+            "flips": {
+              "fp_flips": 0,
+              "fn_flips": 29,
+              "tp_regressions": 3,
+              "tn_regressions": 0,
+              "regressions": 3,
+              "net_flips": 26,
+              "correct_before": 2041,
+              "correct_after": 2067,
+              "delta_correct": 26
+            },
+            "val_f1": 0.8836
+          }
+        ],
+        "banking77_binary": [
+          {
+            "name": "mc_bk_atm_cash_fee",
+            "flips": {
+              "fp_flips": 16,
+              "fn_flips": 84,
+              "tp_regressions": 14,
+              "tn_regressions": 24,
+              "regressions": 38,
+              "net_flips": 62,
+              "correct_before": 1335,
+              "correct_after": 1397,
+              "delta_correct": 62
+            },
+            "val_f1": 0.8023
+          },
+          {
+            "name": "mc_bk_declined_cash_withdrawal",
+            "flips": {
+              "fp_flips": 11,
+              "fn_flips": 11,
+              "tp_regressions": 5,
+              "tn_regressions": 6,
+              "regressions": 11,
+              "net_flips": 11,
+              "correct_before": 1397,
+              "correct_after": 1408,
+              "delta_correct": 11
+            },
+            "val_f1": 0.824
+          }
+        ]
+      },
+      "track_b": {
+        "mmsd2:sarcasm": {
+          "cos_fit": 0.3665,
+          "accepted": true
+        },
+        "goemotions:neg7": {
+          "cos_fit": 0.6692,
+          "accepted": true
+        },
+        "sst2:positive": {
+          "cos_fit": 0.6973,
+          "accepted": true
+        },
+        "ag_news:world": {
+          "cos_fit": 0.5166,
+          "accepted": true
+        },
+        "ag_news:sports": {
+          "cos_fit": 0.6481,
+          "accepted": true
+        },
+        "ag_news:business": {
+          "cos_fit": 0.4576,
+          "accepted": true
+        },
+        "ag_news:scitech": {
+          "cos_fit": 0.4996,
+          "accepted": false
+        },
+        "scienceqa_mm:natural_science": {
+          "cos_fit": 0.4769,
+          "accepted": true
+        },
+        "scienceqa_mm:social_science": {
+          "cos_fit": 0.4549,
+          "accepted": false
+        },
+        "scienceqa_mm:language_arts": {
+          "cos_fit": 0.5977,
+          "accepted": true
+        },
+        "banking77:top10": {
+          "cos_fit": 0.37,
+          "accepted": true
+        }
+      }
+    },
+    {
+      "round": 2,
+      "track_a_accepted": {
+        "mmsd2": [
+          {
+            "name": "mc_ironic_meme_vs_editorial",
+            "flips": {
+              "fp_flips": 131,
+              "fn_flips": 142,
+              "tp_regressions": 87,
+              "tn_regressions": 168,
+              "regressions": 255,
+              "net_flips": 18,
+              "correct_before": 1651,
+              "correct_after": 1669,
+              "delta_correct": 18
+            },
+            "val_f1": 0.6861
+          },
+          {
+            "name": "mc_txt_img_clash",
+            "flips": {
+              "fp_flips": 74,
+              "fn_flips": 46,
+              "tp_regressions": 43,
+              "tn_regressions": 57,
+              "regressions": 100,
+              "net_flips": 20,
+              "correct_before": 1669,
+              "correct_after": 1689,
+              "delta_correct": 20
+            },
+            "val_f1": 0.6928
+          }
+        ],
+        "goemotions_neg7": [],
+        "sst2": [],
+        "ag_news_4way": [
+          {
+            "name": "mc_ag_macro_retail_biz",
+            "flips": {
+              "fp_flips": 0,
+              "fn_flips": 308,
+              "tp_regressions": 299,
+              "tn_regressions": 0,
+              "regressions": 299,
+              "net_flips": 9,
+              "correct_before": 10080,
+              "correct_after": 10089,
+              "delta_correct": 9
+            },
+            "val_f1": 0.8402
+          },
+          {
+            "name": "mc_ag_nature_space_gadgets",
+            "flips": {
+              "fp_flips": 0,
+              "fn_flips": 207,
+              "tp_regressions": 176,
+              "tn_regressions": 0,
+              "regressions": 176,
+              "net_flips": 31,
+              "correct_before": 10089,
+              "correct_after": 10120,
+              "delta_correct": 31
+            },
+            "val_f1": 0.8431
+          },
+          {
+            "name": "mc_ag_olympic_pro_sports",
+            "flips": {
+              "fp_flips": 0,
+              "fn_flips": 233,
+              "tp_regressions": 212,
+              "tn_regressions": 0,
+              "regressions": 212,
+              "net_flips": 21,
+              "correct_before": 10120,
+              "correct_after": 10141,
+              "delta_correct": 21
+            },
+            "val_f1": 0.8444
+          }
+        ],
+        "scienceqa_mm_3way": [
+          {
+            "name": "mc_sqa_ela_term_bubble_map",
+            "flips": {
+              "fp_flips": 0,
+              "fn_flips": 8,
+              "tp_regressions": 4,
+              "tn_regressions": 0,
+              "regressions": 4,
+              "net_flips": 4,
+              "correct_before": 2067,
+              "correct_after": 2071,
+              "delta_correct": 4
+            },
+            "val_f1": 0.9149
+          },
+          {
+            "name": "mc_sqa_sci_particles_beaks",
+            "flips": {
+              "fp_flips": 0,
+              "fn_flips": 4,
+              "tp_regressions": 3,
+              "tn_regressions": 0,
+              "regressions": 3,
+              "net_flips": 1,
+              "correct_before": 2071,
+              "correct_after": 2072,
+              "delta_correct": 1
+            },
+            "val_f1": 0.915
+          }
+        ],
+        "banking77_binary": [
+          {
+            "name": "mc_bk_card_purchase_fee",
+            "flips": {
+              "fp_flips": 23,
+              "fn_flips": 6,
+              "tp_regressions": 12,
+              "tn_regressions": 6,
+              "regressions": 18,
+              "net_flips": 11,
+              "correct_before": 1408,
+              "correct_after": 1419,
+              "delta_correct": 11
+            },
+            "val_f1": 0.8381
+          }
+        ]
+      },
+      "track_b": {
+        "mmsd2:sarcasm": {
+          "cos_fit": 0.4438,
+          "accepted": true
+        },
+        "goemotions:neg7": {
+          "cos_fit": 0.6977,
+          "accepted": true
+        },
+        "sst2:positive": {
+          "cos_fit": 0.6973,
+          "accepted": false
+        },
+        "ag_news:world": {
+          "cos_fit": 0.5386,
+          "accepted": true
+        },
+        "ag_news:sports": {
+          "cos_fit": 0.6481,
+          "accepted": false
+        },
+        "ag_news:business": {
+          "cos_fit": 0.5373,
+          "accepted": true
+        },
+        "ag_news:scitech": {
+          "cos_fit": 0.5424,
+          "accepted": true
+        },
+        "scienceqa_mm:natural_science": {
+          "cos_fit": 0.5385,
+          "accepted": true
+        },
+        "scienceqa_mm:social_science": {
+          "cos_fit": 0.4785,
+          "accepted": true
+        },
+        "scienceqa_mm:language_arts": {
+          "cos_fit": 0.6016,
+          "accepted": true
+        },
+        "banking77:top10": {
+          "cos_fit": 0.4275,
+          "accepted": true
+        }
+      }
+    },
+    {
+      "round": 3,
+      "track_a_accepted": {
+        "mmsd2": [
+          {
+            "name": "mc_mmsd2_tb_mirror_r3",
+            "flips": {
+              "fp_flips": 184,
+              "fn_flips": 87,
+              "tp_regressions": 102,
+              "tn_regressions": 91,
+              "regressions": 193,
+              "net_flips": 78,
+              "correct_before": 1689,
+              "correct_after": 1767,
+              "delta_correct": 78
+            },
+            "val_f1": 0.7128
+          }
+        ],
+        "goemotions_neg7": [
+          {
+            "name": "mc_neg7_tb_core_mirror",
+            "flips": {
+              "fp_flips": 133,
+              "fn_flips": 38,
+              "tp_regressions": 33,
+              "tn_regressions": 106,
+              "regressions": 139,
+              "net_flips": 32,
+              "correct_before": 4128,
+              "correct_after": 4160,
+              "delta_correct": 32
+            },
+            "val_f1": 0.5592
+          }
+        ],
+        "sst2": [
+          {
+            "name": "mc_sst2_crisp_adjective_polarity",
+            "flips": {
+              "fp_flips": 53,
+              "fn_flips": 32,
+              "tp_regressions": 46,
+              "tn_regressions": 24,
+              "regressions": 70,
+              "net_flips": 15,
+              "correct_before": 5752,
+              "correct_after": 5767,
+              "delta_correct": 15
+            },
+            "val_f1": 0.8724
+          }
+        ],
+        "ag_news_4way": [
+          {
+            "name": "mc_ag_world_disaster_conflict",
+            "flips": {
+              "fp_flips": 0,
+              "fn_flips": 86,
+              "tp_regressions": 76,
+              "tn_regressions": 0,
+              "regressions": 76,
+              "net_flips": 10,
+              "correct_before": 10141,
+              "correct_after": 10151,
+              "delta_correct": 10
+            },
+            "val_f1": 0.8456
+          },
+          {
+            "name": "mc_ag_biz_insurance_deals_econ",
+            "flips": {
+              "fp_flips": 0,
+              "fn_flips": 383,
+              "tp_regressions": 216,
+              "tn_regressions": 0,
+              "regressions": 216,
+              "net_flips": 167,
+              "correct_before": 10151,
+              "correct_after": 10318,
+              "delta_correct": 167
+            },
+            "val_f1": 0.8596
+          },
+          {
+            "name": "mc_ag_scitech_mac_software_bio",
+            "flips": {
+              "fp_flips": 0,
+              "fn_flips": 158,
+              "tp_regressions": 156,
+              "tn_regressions": 0,
+              "regressions": 156,
+              "net_flips": 2,
+              "correct_before": 10318,
+              "correct_after": 10320,
+              "delta_correct": 2
+            },
+            "val_f1": 0.8597
+          },
+          {
+            "name": "mc_ag_sports_olympics_leagues",
+            "flips": {
+              "fp_flips": 0,
+              "fn_flips": 47,
+              "tp_regressions": 33,
+              "tn_regressions": 0,
+              "regressions": 33,
+              "net_flips": 14,
+              "correct_before": 10320,
+              "correct_after": 10334,
+              "delta_correct": 14
+            },
+            "val_f1": 0.8609
+          }
+        ],
+        "scienceqa_mm_3way": [
+          {
+            "name": "mc_sqa_ecosystem_material_sci",
+            "flips": {
+              "fp_flips": 0,
+              "fn_flips": 1,
+              "tp_regressions": 0,
+              "tn_regressions": 0,
+              "regressions": 0,
+              "net_flips": 1,
+              "correct_before": 2072,
+              "correct_after": 2073,
+              "delta_correct": 1
+            },
+            "val_f1": 0.9203
+          }
+        ],
+        "banking77_binary": [
+          {
+            "name": "mc_bk_transfer_arrival_direct_debit",
+            "flips": {
+              "fp_flips": 2,
+              "fn_flips": 10,
+              "tp_regressions": 4,
+              "tn_regressions": 3,
+              "regressions": 7,
+              "net_flips": 5,
+              "correct_before": 1419,
+              "correct_after": 1424,
+              "delta_correct": 5
+            },
+            "val_f1": 0.8503
+          },
+          {
+            "name": "mc_bk_unrecognized_atm_pending_guard",
+            "flips": {
+              "fp_flips": 7,
+              "fn_flips": 10,
+              "tp_regressions": 5,
+              "tn_regressions": 10,
+              "regressions": 15,
+              "net_flips": 2,
+              "correct_before": 1424,
+              "correct_after": 1426,
+              "delta_correct": 2
+            },
+            "val_f1": 0.8566
+          }
+        ]
+      },
+      "track_b": {
+        "mmsd2:sarcasm": {
+          "cos_fit": 0.4582,
+          "accepted": true
+        },
+        "goemotions:neg7": {
+          "cos_fit": 0.7126,
+          "accepted": true
+        },
+        "sst2:positive": {
+          "cos_fit": 0.7273,
+          "accepted": true
+        },
+        "ag_news:world": {
+          "cos_fit": 0.5542,
+          "accepted": true
+        },
+        "ag_news:sports": {
+          "cos_fit": 0.7141,
+          "accepted": true
+        },
+        "ag_news:business": {
+          "cos_fit": 0.5917,
+          "accepted": true
+        },
+        "ag_news:scitech": {
+          "cos_fit": 0.5651,
+          "accepted": true
+        },
+        "scienceqa_mm:natural_science": {
+          "cos_fit": 0.5617,
+          "accepted": true
+        },
+        "scienceqa_mm:social_science": {
+          "cos_fit": 0.5391,
+          "accepted": true
+        },
+        "scienceqa_mm:language_arts": {
+          "cos_fit": 0.6699,
+          "accepted": true
+        },
+        "banking77:top10": {
+          "cos_fit": 0.4998,
+          "accepted": true
+        }
+      }
+    },
+    {
+      "round": 4,
+      "track_a_accepted": {
+        "mmsd2": [
+          {
+            "name": "mc_mmsd2_r4_short_chat_guard",
+            "flips": {
+              "fp_flips": 30,
+              "fn_flips": 42,
+              "tp_regressions": 19,
+              "tn_regressions": 43,
+              "regressions": 62,
+              "net_flips": 10,
+              "correct_before": 1767,
+              "correct_after": 1777,
+              "delta_correct": 10
+            },
+            "val_f1": 0.7218
+          }
+        ],
+        "goemotions_neg7": [],
+        "sst2": [
+          {
+            "name": "mc_sst2_r4_self_congrat_guard",
+            "flips": {
+              "fp_flips": 9,
+              "fn_flips": 33,
+              "tp_regressions": 2,
+              "tn_regressions": 34,
+              "regressions": 36,
+              "net_flips": 6,
+              "correct_before": 5767,
+              "correct_after": 5773,
+              "delta_correct": 6
+            },
+            "val_f1": 0.8741
+          }
+        ],
+        "ag_news_4way": [],
+        "scienceqa_mm_3way": [],
+        "banking77_binary": [
+          {
+            "name": "mc_bk_r4_bridge_t12",
+            "flips": {
+              "fp_flips": 14,
+              "fn_flips": 9,
+              "tp_regressions": 12,
+              "tn_regressions": 3,
+              "regressions": 15,
+              "net_flips": 8,
+              "correct_before": 1426,
+              "correct_after": 1434,
+              "delta_correct": 8
+            },
+            "val_f1": 0.8687
+          }
+        ]
+      },
+      "track_b": {
+        "mmsd2:sarcasm": {
+          "cos_fit": 0.476,
+          "accepted": true
+        },
+        "goemotions:neg7": {
+          "cos_fit": 0.7213,
+          "accepted": true
+        },
+        "sst2:positive": {
+          "cos_fit": 0.7536,
+          "accepted": true
+        },
+        "ag_news:world": {
+          "cos_fit": 0.5766,
+          "accepted": true
+        },
+        "ag_news:sports": {
+          "cos_fit": 0.7141,
+          "accepted": false
+        },
+        "ag_news:business": {
+          "cos_fit": 0.5917,
+          "accepted": false
+        },
+        "ag_news:scitech": {
+          "cos_fit": 0.5845,
+          "accepted": true
+        },
+        "scienceqa_mm:natural_science": {
+          "cos_fit": 0.6033,
+          "accepted": true
+        },
+        "scienceqa_mm:social_science": {
+          "cos_fit": 0.6192,
+          "accepted": true
+        },
+        "scienceqa_mm:language_arts": {
+          "cos_fit": 0.67,
+          "accepted": true
+        },
+        "banking77:top10": {
+          "cos_fit": 0.5451,
+          "accepted": true
+        }
+      }
+    },
+    {
+      "round": 5,
+      "track_a_accepted": {
+        "mmsd2": [],
+        "goemotions_neg7": [
+          {
+            "name": "mc_neg7_r5_tb_t05",
+            "flips": {
+              "fp_flips": 197,
+              "fn_flips": 76,
+              "tp_regressions": 68,
+              "tn_regressions": 186,
+              "regressions": 254,
+              "net_flips": 19,
+              "correct_before": 4160,
+              "correct_after": 4179,
+              "delta_correct": 19
+            },
+            "val_f1": 0.5654
+          }
+        ],
+        "sst2": [],
+        "ag_news_4way": [
+          {
+            "name": "mc_ag_r5_sports_t05",
+            "flips": {
+              "fp_flips": 0,
+              "fn_flips": 29,
+              "tp_regressions": 20,
+              "tn_regressions": 0,
+              "regressions": 20,
+              "net_flips": 9,
+              "correct_before": 10334,
+              "correct_after": 10343,
+              "delta_correct": 9
+            },
+            "val_f1": 0.8617
+          }
+        ],
+        "scienceqa_mm_3way": [],
+        "banking77_binary": [
+          {
+            "name": "mc_bk_r5_card_fail_deposit_t04",
+            "flips": {
+              "fp_flips": 1,
+              "fn_flips": 5,
+              "tp_regressions": 3,
+              "tn_regressions": 0,
+              "regressions": 3,
+              "net_flips": 3,
+              "correct_before": 1434,
+              "correct_after": 1437,
+              "delta_correct": 3
+            },
+            "val_f1": 0.875
+          }
+        ]
+      },
+      "track_b": {
+        "mmsd2:sarcasm": {
+          "cos_fit": 0.5083,
+          "accepted": true
+        },
+        "goemotions:neg7": {
+          "cos_fit": 0.7213,
+          "accepted": false
+        },
+        "sst2:positive": {
+          "cos_fit": 0.7574,
+          "accepted": true
+        },
+        "ag_news:world": {
+          "cos_fit": 0.6086,
+          "accepted": true
+        },
+        "ag_news:sports": {
+          "cos_fit": 0.7288,
+          "accepted": true
+        },
+        "ag_news:business": {
+          "cos_fit": 0.5937,
+          "accepted": true
+        },
+        "ag_news:scitech": {
+          "cos_fit": 0.6013,
+          "accepted": true
+        },
+        "scienceqa_mm:natural_science": {
+          "cos_fit": 0.6416,
+          "accepted": true
+        },
+        "scienceqa_mm:social_science": {
+          "cos_fit": 0.6387,
+          "accepted": true
+        },
+        "scienceqa_mm:language_arts": {
+          "cos_fit": 0.6917,
+          "accepted": true
+        },
+        "banking77:top10": {
+          "cos_fit": 0.5531,
+          "accepted": true
+        }
+      }
+    },
+    {
+      "round": 6,
+      "track_a_accepted": {
+        "mmsd2": [
+          {
+            "name": "mc_mmsd2_r6_tb508_t10",
+            "flips": {
+              "fp_flips": 95,
+              "fn_flips": 70,
+              "tp_regressions": 63,
+              "tn_regressions": 86,
+              "regressions": 149,
+              "net_flips": 16,
+              "correct_before": 1777,
+              "correct_after": 1793,
+              "delta_correct": 16
+            },
+            "val_f1": 0.7286
+          }
+        ],
+        "goemotions_neg7": [],
+        "sst2": [
+          {
+            "name": "mc_sst2_r6_tb757_t12",
+            "flips": {
+              "fp_flips": 123,
+              "fn_flips": 45,
+              "tp_regressions": 116,
+              "tn_regressions": 46,
+              "regressions": 162,
+              "net_flips": 6,
+              "correct_before": 5773,
+              "correct_after": 5779,
+              "delta_correct": 6
+            },
+            "val_f1": 0.8725
+          }
+        ],
+        "ag_news_4way": [
+          {
+            "name": "mc_ag_r6_sports_golf_cricket_t06",
+            "flips": {
+              "fp_flips": 0,
+              "fn_flips": 60,
+              "tp_regressions": 51,
+              "tn_regressions": 0,
+              "regressions": 51,
+              "net_flips": 9,
+              "correct_before": 10343,
+              "correct_after": 10352,
+              "delta_correct": 9
+            },
+            "val_f1": 0.8624
+          }
+        ],
+        "scienceqa_mm_3way": [
+          {
+            "name": "mc_sqa_ela_term_bubble_map",
+            "flips": {
+              "fp_flips": 0,
+              "fn_flips": 5,
+              "tp_regressions": 4,
+              "tn_regressions": 0,
+              "regressions": 4,
+              "net_flips": 1,
+              "correct_before": 2073,
+              "correct_after": 2074,
+              "delta_correct": 1
+            },
+            "val_f1": 0.9237
+          }
+        ],
+        "banking77_binary": [
+          {
+            "name": "mc_bk_r6_cheque_deposit_friend_t04",
+            "flips": {
+              "fp_flips": 2,
+              "fn_flips": 15,
+              "tp_regressions": 4,
+              "tn_regressions": 9,
+              "regressions": 13,
+              "net_flips": 4,
+              "correct_before": 1437,
+              "correct_after": 1441,
+              "delta_correct": 4
+            },
+            "val_f1": 0.8872
+          }
+        ]
+      },
+      "track_b": {
+        "mmsd2:sarcasm": {
+          "cos_fit": 0.5387,
+          "accepted": true
+        },
+        "goemotions:neg7": {
+          "cos_fit": 0.7376,
+          "accepted": true
+        },
+        "sst2:positive": {
+          "cos_fit": 0.7625,
+          "accepted": true
+        },
+        "ag_news:world": {
+          "cos_fit": 0.6762,
+          "accepted": true
+        },
+        "ag_news:sports": {
+          "cos_fit": 0.7426,
+          "accepted": true
+        },
+        "ag_news:business": {
+          "cos_fit": 0.6221,
+          "accepted": true
+        },
+        "ag_news:scitech": {
+          "cos_fit": 0.6205,
+          "accepted": true
+        },
+        "scienceqa_mm:natural_science": {
+          "cos_fit": 0.6489,
+          "accepted": true
+        },
+        "scienceqa_mm:social_science": {
+          "cos_fit": 0.6618,
+          "accepted": true
+        },
+        "scienceqa_mm:language_arts": {
+          "cos_fit": 0.6966,
+          "accepted": true
+        },
+        "banking77:top10": {
+          "cos_fit": 0.5531,
+          "accepted": false
+        }
+      }
+    },
+    {
+      "round": 7,
+      "track_a_accepted": {
+        "mmsd2": [
+          {
+            "name": "mc_mmsd2_r7_tb539_t10",
+            "flips": {
+              "fp_flips": 23,
+              "fn_flips": 25,
+              "tp_regressions": 15,
+              "tn_regressions": 27,
+              "regressions": 42,
+              "net_flips": 6,
+              "correct_before": 1793,
+              "correct_after": 1799,
+              "delta_correct": 6
+            },
+            "val_f1": 0.7328
+          },
+          {
+            "name": "mc_mmsd2_r7_charity_promo_guard",
+            "flips": {
+              "fp_flips": 3,
+              "fn_flips": 2,
+              "tp_regressions": 3,
+              "tn_regressions": 0,
+              "regressions": 3,
+              "net_flips": 2,
+              "correct_before": 1799,
+              "correct_after": 1801,
+              "delta_correct": 2
+            },
+            "val_f1": 0.7332
+          }
+        ],
+        "goemotions_neg7": [],
+        "sst2": [
+          {
+            "name": "mc_sst2_r7_cold_preachy_guard",
+            "flips": {
+              "fp_flips": 12,
+              "fn_flips": 11,
+              "tp_regressions": 13,
+              "tn_regressions": 7,
+              "regressions": 20,
+              "net_flips": 3,
+              "correct_before": 5779,
+              "correct_after": 5782,
+              "delta_correct": 3
+            },
+            "val_f1": 0.8727
+          }
+        ],
+        "ag_news_4way": [
+          {
+            "name": "mc_ag_r7_sports_tb743_t10",
+            "flips": {
+              "fp_flips": 0,
+              "fn_flips": 84,
+              "tp_regressions": 59,
+              "tn_regressions": 0,
+              "regressions": 59,
+              "net_flips": 25,
+              "correct_before": 10352,
+              "correct_after": 10377,
+              "delta_correct": 25
+            },
+            "val_f1": 0.8644
+          }
+        ],
+        "scienceqa_mm_3way": [
+          {
+            "name": "mc_sqa_ad_rhetoric_vocab",
+            "flips": {
+              "fp_flips": 0,
+              "fn_flips": 1,
+              "tp_regressions": 0,
+              "tn_regressions": 0,
+              "regressions": 0,
+              "net_flips": 1,
+              "correct_before": 2074,
+              "correct_after": 2075,
+              "delta_correct": 1
+            },
+            "val_f1": 0.9289
+          }
+        ],
+        "banking77_binary": []
+      },
+      "track_b": {
+        "mmsd2:sarcasm": {
+          "cos_fit": 0.5393,
+          "accepted": true
+        },
+        "goemotions:neg7": {
+          "cos_fit": 0.7433,
+          "accepted": true
+        },
+        "sst2:positive": {
+          "cos_fit": 0.7718,
+          "accepted": true
+        },
+        "ag_news:world": {
+          "cos_fit": 0.7116,
+          "accepted": true
+        },
+        "ag_news:sports": {
+          "cos_fit": 0.7426,
+          "accepted": false
+        },
+        "ag_news:business": {
+          "cos_fit": 0.6281,
+          "accepted": true
+        },
+        "ag_news:scitech": {
+          "cos_fit": 0.6205,
+          "accepted": false
+        },
+        "scienceqa_mm:natural_science": {
+          "cos_fit": 0.6489,
+          "accepted": false
+        },
+        "scienceqa_mm:social_science": {
+          "cos_fit": 0.6668,
+          "accepted": true
+        },
+        "scienceqa_mm:language_arts": {
+          "cos_fit": 0.7066,
+          "accepted": true
+        },
+        "banking77:top10": {
+          "cos_fit": 0.5682,
+          "accepted": true
+        }
+      }
+    },
+    {
+      "round": 8,
+      "track_a_accepted": {
+        "mmsd2": [],
+        "goemotions_neg7": [],
+        "sst2": [
+          {
+            "name": "mc_sst2_r8_tb772_t08",
+            "flips": {
+              "fp_flips": 25,
+              "fn_flips": 64,
+              "tp_regressions": 28,
+              "tn_regressions": 50,
+              "regressions": 78,
+              "net_flips": 11,
+              "correct_before": 5782,
+              "correct_after": 5793,
+              "delta_correct": 11
+            },
+            "val_f1": 0.8752
+          }
+        ],
+        "ag_news_4way": [],
+        "scienceqa_mm_3way": [],
+        "banking77_binary": [
+          {
+            "name": "mc_bk_r8_pending_pmt_guard",
+            "flips": {
+              "fp_flips": 5,
+              "fn_flips": 0,
+              "tp_regressions": 1,
+              "tn_regressions": 1,
+              "regressions": 2,
+              "net_flips": 3,
+              "correct_before": 1441,
+              "correct_after": 1444,
+              "delta_correct": 3
+            },
+            "val_f1": 0.8919
+          },
+          {
+            "name": "mc_bk_r8_card_atm_cheque_t06",
+            "flips": {
+              "fp_flips": 0,
+              "fn_flips": 1,
+              "tp_regressions": 0,
+              "tn_regressions": 0,
+              "regressions": 0,
+              "net_flips": 1,
+              "correct_before": 1444,
+              "correct_after": 1445,
+              "delta_correct": 1
+            },
+            "val_f1": 0.8941
+          }
+        ]
+      },
+      "track_b": {
+        "mmsd2:sarcasm": {
+          "cos_fit": 0.5496,
+          "accepted": true
+        },
+        "goemotions:neg7": {
+          "cos_fit": 0.7436,
+          "accepted": true
+        },
+        "sst2:positive": {
+          "cos_fit": 0.7855,
+          "accepted": true
+        },
+        "ag_news:world": {
+          "cos_fit": 0.7179,
+          "accepted": true
+        },
+        "ag_news:sports": {
+          "cos_fit": 0.7678,
+          "accepted": true
+        },
+        "ag_news:business": {
+          "cos_fit": 0.6424,
+          "accepted": true
+        },
+        "ag_news:scitech": {
+          "cos_fit": 0.645,
+          "accepted": true
+        },
+        "scienceqa_mm:natural_science": {
+          "cos_fit": 0.6767,
+          "accepted": true
+        },
+        "scienceqa_mm:social_science": {
+          "cos_fit": 0.7053,
+          "accepted": true
+        },
+        "scienceqa_mm:language_arts": {
+          "cos_fit": 0.7066,
+          "accepted": false
+        },
+        "banking77:top10": {
+          "cos_fit": 0.6015,
+          "accepted": true
+        }
+      }
+    },
+    {
+      "round": 9,
+      "track_a_accepted": {
+        "mmsd2": [
+          {
+            "name": "mc_mmsd2_r9_tb550_t08",
+            "flips": {
+              "fp_flips": 67,
+              "fn_flips": 35,
+              "tp_regressions": 53,
+              "tn_regressions": 40,
+              "regressions": 93,
+              "net_flips": 9,
+              "correct_before": 1801,
+              "correct_after": 1810,
+              "delta_correct": 9
+            },
+            "val_f1": 0.7319
+          },
+          {
+            "name": "mc_mmsd2_r9_hottake_vs_fandom_txt",
+            "flips": {
+              "fp_flips": 0,
+              "fn_flips": 2,
+              "tp_regressions": 0,
+              "tn_regressions": 1,
+              "regressions": 1,
+              "net_flips": 1,
+              "correct_before": 1810,
+              "correct_after": 1811,
+              "delta_correct": 1
+            },
+            "val_f1": 0.7327
+          }
+        ],
+        "goemotions_neg7": [
+          {
+            "name": "mc_neg7_r9_detach_refusal_t06",
+            "flips": {
+              "fp_flips": 15,
+              "fn_flips": 9,
+              "tp_regressions": 0,
+              "tn_regressions": 15,
+              "regressions": 15,
+              "net_flips": 9,
+              "correct_before": 4179,
+              "correct_after": 4188,
+              "delta_correct": 9
+            },
+            "val_f1": 0.5698
+          }
+        ],
+        "sst2": [],
+        "ag_news_4way": [],
+        "scienceqa_mm_3way": [],
+        "banking77_binary": [
+          {
+            "name": "mc_bk_r6_cheque_deposit_friend_t04",
+            "flips": {
+              "fp_flips": 14,
+              "fn_flips": 5,
+              "tp_regressions": 12,
+              "tn_regressions": 4,
+              "regressions": 16,
+              "net_flips": 3,
+              "correct_before": 1445,
+              "correct_after": 1448,
+              "delta_correct": 3
+            },
+            "val_f1": 0.8966
+          }
+        ]
+      },
+      "track_b": {
+        "mmsd2:sarcasm": {
+          "cos_fit": 0.5502,
+          "accepted": true
+        },
+        "goemotions:neg7": {
+          "cos_fit": 0.7539,
+          "accepted": true
+        },
+        "sst2:positive": {
+          "cos_fit": 0.7855,
+          "accepted": false
+        },
+        "ag_news:world": {
+          "cos_fit": 0.7257,
+          "accepted": true
+        },
+        "ag_news:sports": {
+          "cos_fit": 0.7744,
+          "accepted": true
+        },
+        "ag_news:business": {
+          "cos_fit": 0.6555,
+          "accepted": true
+        },
+        "ag_news:scitech": {
+          "cos_fit": 0.6625,
+          "accepted": true
+        },
+        "scienceqa_mm:natural_science": {
+          "cos_fit": 0.6767,
+          "accepted": false
+        },
+        "scienceqa_mm:social_science": {
+          "cos_fit": 0.7072,
+          "accepted": true
+        },
+        "scienceqa_mm:language_arts": {
+          "cos_fit": 0.7116,
+          "accepted": true
+        },
+        "banking77:top10": {
+          "cos_fit": 0.6149,
+          "accepted": true
+        }
+      }
+    },
+    {
+      "round": 10,
+      "track_a_accepted": {
+        "mmsd2": [],
+        "goemotions_neg7": [],
+        "sst2": [],
+        "ag_news_4way": [
+          {
+            "name": "mc_ag_r10_scitech_tb663_t06",
+            "flips": {
+              "fp_flips": 0,
+              "fn_flips": 186,
+              "tp_regressions": 182,
+              "tn_regressions": 0,
+              "regressions": 182,
+              "net_flips": 4,
+              "correct_before": 10377,
+              "correct_after": 10381,
+              "delta_correct": 4
+            },
+            "val_f1": 0.8647
+          }
+        ],
+        "scienceqa_mm_3way": [],
+        "banking77_binary": []
+      },
+      "track_b": {
+        "mmsd2:sarcasm": {
+          "cos_fit": 0.5752,
+          "accepted": true
+        },
+        "goemotions:neg7": {
+          "cos_fit": 0.7754,
+          "accepted": true
+        },
+        "sst2:positive": {
+          "cos_fit": 0.7855,
+          "accepted": false
+        },
+        "ag_news:world": {
+          "cos_fit": 0.7354,
+          "accepted": true
+        },
+        "ag_news:sports": {
+          "cos_fit": 0.797,
+          "accepted": true
+        },
+        "ag_news:business": {
+          "cos_fit": 0.6752,
+          "accepted": true
+        },
+        "ag_news:scitech": {
+          "cos_fit": 0.6738,
+          "accepted": true
+        },
+        "scienceqa_mm:natural_science": {
+          "cos_fit": 0.6767,
+          "accepted": false
+        },
+        "scienceqa_mm:social_science": {
+          "cos_fit": 0.71,
+          "accepted": true
+        },
+        "scienceqa_mm:language_arts": {
+          "cos_fit": 0.7116,
+          "accepted": false
+        },
+        "banking77:top10": {
+          "cos_fit": 0.6478,
+          "accepted": true
+        }
+      }
+    }
+  ],
+  "final_test": {
+    "mmsd2": {
+      "type": "binary",
+      "splits": {
+        "train": 19816,
+        "val": 2410,
+        "test": 2409
+      },
+      "r0_linear": {
+        "train": {
+          "acc": 0.6168,
+          "f1": 0.6827,
+          "precision": 0.5691,
+          "recall": 0.8531,
+          "pr_auc": 0.6638,
+          "roc_auc": 0.6989,
+          "hp_f1": null,
+          "neg_recall": 0.3959
+        },
+        "val": {
+          "acc": 0.5963,
+          "f1": 0.6519,
+          "precision": 0.5197,
+          "recall": 0.8743,
+          "pr_auc": 0.6331,
+          "roc_auc": 0.7101,
+          "hp_f1": null,
+          "neg_recall": 0.3845
+        },
+        "test": {
+          "acc": 0.594,
+          "f1": 0.6487,
+          "precision": 0.5169,
+          "recall": 0.8708,
+          "pr_auc": 0.6055,
+          "roc_auc": 0.6973,
+          "hp_f1": null,
+          "neg_recall": 0.3848
+        }
+      },
+      "r0_tree": {
+        "train": {
+          "acc": 0.6445,
+          "f1": 0.6576,
+          "precision": 0.6151,
+          "recall": 0.7065,
+          "pr_auc": 0.6676,
+          "roc_auc": 0.7024,
+          "hp_f1": null,
+          "neg_recall": 0.5866
+        },
+        "val": {
+          "acc": 0.6415,
+          "f1": 0.6427,
+          "precision": 0.5647,
+          "recall": 0.7457,
+          "pr_auc": 0.6085,
+          "roc_auc": 0.6971,
+          "hp_f1": null,
+          "neg_recall": 0.5621
+        },
+        "test": {
+          "acc": 0.6268,
+          "f1": 0.6208,
+          "precision": 0.5517,
+          "recall": 0.7097,
+          "pr_auc": 0.5936,
+          "roc_auc": 0.6894,
+          "hp_f1": null,
+          "neg_recall": 0.5641
+        }
+      },
+      "r10_linear": {
+        "train": {
+          "acc": 0.7488,
+          "f1": 0.7697,
+          "precision": 0.6911,
+          "recall": 0.8683,
+          "pr_auc": 0.8197,
+          "roc_auc": 0.8424,
+          "hp_f1": 0.4197,
+          "neg_recall": 0.6371
+        },
+        "val": {
+          "acc": 0.7282,
+          "f1": 0.7377,
+          "precision": 0.633,
+          "recall": 0.8839,
+          "pr_auc": 0.7709,
+          "roc_auc": 0.8295,
+          "hp_f1": 0.4029,
+          "neg_recall": 0.6096
+        },
+        "test": {
+          "acc": 0.7219,
+          "f1": 0.7316,
+          "precision": 0.6258,
+          "recall": 0.8804,
+          "pr_auc": 0.745,
+          "roc_auc": 0.8211,
+          "hp_f1": 0.4064,
+          "neg_recall": 0.602
+        }
+      },
+      "r10_tree": {
+        "train": {
+          "acc": 0.7608,
+          "f1": 0.7577,
+          "precision": 0.742,
+          "recall": 0.7741,
+          "pr_auc": 0.8124,
+          "roc_auc": 0.8411,
+          "hp_f1": null,
+          "neg_recall": 0.7483
+        },
+        "val": {
+          "acc": 0.7515,
+          "f1": 0.7327,
+          "precision": 0.6847,
+          "recall": 0.7879,
+          "pr_auc": 0.7394,
+          "roc_auc": 0.8181,
+          "hp_f1": null,
+          "neg_recall": 0.7237
+        },
+        "test": {
+          "acc": 0.7327,
+          "f1": 0.7158,
+          "precision": 0.6599,
+          "recall": 0.7821,
+          "pr_auc": 0.7251,
+          "roc_auc": 0.8111,
+          "hp_f1": null,
+          "neg_recall": 0.6953
+        }
+      },
+      "speed": {
+        "stage1_t4": {
+          "total_sec": 1329.4,
+          "items_per_sec": 18.5
+        },
+        "stage2a_base_all": {
+          "ms": 15.974,
+          "docs_s": 1542230.0
+        },
+        "stage2a_apo_all": {
+          "ms": 67.286,
+          "docs_s": 366123.0
+        },
+        "stage2b_celpy_200": {
+          "ms": 282.46,
+          "docs_s": 708.1
+        },
+        "stage2b_numpy_all": {
+          "ms": 0.821,
+          "m_docs_s": 30.02
+        },
+        "stage2b_c_cols_all": {
+          "ms": 0.331,
+          "m_docs_s": 74.38
+        },
+        "stage2b_c_mat_all": {
+          "ms": 0.321,
+          "m_docs_s": 76.73
+        },
+        "stage2b_c_mat_test": {
+          "ms": 0.025,
+          "m_docs_s": 96.01
+        }
+      },
+      "cel_expr": "((mc_mmsd2_r6_tb508_t10 <= op.t0) ? (((mc_mmsd2_r9_tb550_t08 <= op.t1) ? (false) : (((mc_img_fashion_vs_irony <= op.t17) ? (((mc_mmsd2_r9_tb550_t08 <= op.t18) ? (false) : ((mc_mmsd2_r4_short_chat_guard > op.t22)))) : ((mc_mmsd2_r9_tb550_t08 > op.t25)))))) : (((mc_mmsd2_r9_tb550_t08 <= op.t32) ? (((mc_mmsd2_r9_tb550_t08 <= op.t33) ? ((mc_mmsd2_r4_short_chat_guard > op.t34)) : (true))) : (true))))"
+    },
+    "goemotions_neg7": {
+      "type": "binary",
+      "splits": {
+        "train": 43410,
+        "val": 5426,
+        "test": 5427
+      },
+      "r0_linear": {
+        "train": {
+          "acc": 0.7752,
+          "f1": 0.5582,
+          "precision": 0.47,
+          "recall": 0.6872,
+          "pr_auc": 0.552,
+          "roc_auc": 0.8256,
+          "hp_f1": null,
+          "neg_recall": 0.7981
+        },
+        "val": {
+          "acc": 0.7742,
+          "f1": 0.5541,
+          "precision": 0.4721,
+          "recall": 0.6705,
+          "pr_auc": 0.5443,
+          "roc_auc": 0.819,
+          "hp_f1": null,
+          "neg_recall": 0.8017
+        },
+        "test": {
+          "acc": 0.7735,
+          "f1": 0.5631,
+          "precision": 0.4791,
+          "recall": 0.6828,
+          "pr_auc": 0.571,
+          "roc_auc": 0.8257,
+          "hp_f1": null,
+          "neg_recall": 0.7982
+        }
+      },
+      "r0_tree": {
+        "train": {
+          "acc": 0.7591,
+          "f1": 0.559,
+          "precision": 0.4496,
+          "recall": 0.7388,
+          "pr_auc": 0.5312,
+          "roc_auc": 0.8259,
+          "hp_f1": null,
+          "neg_recall": 0.7644
+        },
+        "val": {
+          "acc": 0.7532,
+          "f1": 0.5481,
+          "precision": 0.4442,
+          "recall": 0.7154,
+          "pr_auc": 0.5207,
+          "roc_auc": 0.8155,
+          "hp_f1": null,
+          "neg_recall": 0.7632
+        },
+        "test": {
+          "acc": 0.7553,
+          "f1": 0.5611,
+          "precision": 0.455,
+          "recall": 0.7319,
+          "pr_auc": 0.5475,
+          "roc_auc": 0.8209,
+          "hp_f1": null,
+          "neg_recall": 0.7617
+        }
+      },
+      "r10_linear": {
+        "train": {
+          "acc": 0.773,
+          "f1": 0.5736,
+          "precision": 0.4687,
+          "recall": 0.7388,
+          "pr_auc": 0.5874,
+          "roc_auc": 0.8413,
+          "hp_f1": 0.1157,
+          "neg_recall": 0.7818
+        },
+        "val": {
+          "acc": 0.7761,
+          "f1": 0.5744,
+          "precision": 0.4767,
+          "recall": 0.7225,
+          "pr_auc": 0.5817,
+          "roc_auc": 0.8362,
+          "hp_f1": 0.115,
+          "neg_recall": 0.7903
+        },
+        "test": {
+          "acc": 0.7684,
+          "f1": 0.5778,
+          "precision": 0.4733,
+          "recall": 0.7414,
+          "pr_auc": 0.6071,
+          "roc_auc": 0.8386,
+          "hp_f1": 0.1041,
+          "neg_recall": 0.7757
+        }
+      },
+      "r10_tree": {
+        "train": {
+          "acc": 0.7748,
+          "f1": 0.5755,
+          "precision": 0.4714,
+          "recall": 0.7387,
+          "pr_auc": 0.5771,
+          "roc_auc": 0.8431,
+          "hp_f1": null,
+          "neg_recall": 0.7842
+        },
+        "val": {
+          "acc": 0.7718,
+          "f1": 0.5698,
+          "precision": 0.4705,
+          "recall": 0.7225,
+          "pr_auc": 0.5577,
+          "roc_auc": 0.8292,
+          "hp_f1": null,
+          "neg_recall": 0.7849
+        },
+        "test": {
+          "acc": 0.7643,
+          "f1": 0.5672,
+          "precision": 0.4669,
+          "recall": 0.7224,
+          "pr_auc": 0.5808,
+          "roc_auc": 0.8305,
+          "hp_f1": null,
+          "neg_recall": 0.7757
+        }
+      },
+      "speed": {
+        "stage1_t4": {
+          "total_sec": 124.8,
+          "items_per_sec": 434.8
+        },
+        "stage2a_base_all": {
+          "ms": 36.589,
+          "docs_s": 1483031.0
+        },
+        "stage2a_apo_all": {
+          "ms": 88.171,
+          "docs_s": 615430.0
+        },
+        "stage2b_celpy_200": {
+          "ms": 418.21,
+          "docs_s": 478.2
+        },
+        "stage2b_numpy_all": {
+          "ms": 7.682,
+          "m_docs_s": 7.06
+        },
+        "stage2b_c_cols_all": {
+          "ms": 1.535,
+          "m_docs_s": 35.34
+        },
+        "stage2b_c_mat_all": {
+          "ms": 1.223,
+          "m_docs_s": 44.35
+        },
+        "stage2b_c_mat_test": {
+          "ms": 0.117,
+          "m_docs_s": 46.36
+        }
+      },
+      "cel_expr": "((mc_neg7_r5_tb_t05 <= op.t0) ? (((mc_neg7_tb_core_mirror <= op.t1) ? (((mc_neg7_annoy_disapprove <= op.t2) ? (((mc_neg7_r9_detach_refusal_t06 <= op.t3) ? (((mc_neg7_tb_core_mirror <= op.t4) ? (false) : ((mc_neg7_sad_disappoint > op.t8)))) : (false))) : (((mc_neg7_annoy_disapprove <= op.t16) ? (((mc_neg7_tb_core_mirror <= op.t17) ? ((mc_neg7_sad_disappoint > op.t18)) : (false))) : (((mc_neg7_hostile <= op.t24) ? ((mc_neg7_r9_detach_refusal_t06 > op.t25)) : (false))))))) : (((mc_neg7_tb_core_mirror <= op.t31) ? (((mc_neg7_annoy_disapprove <= op.t32) ? (((mc_neg7_r5_tb_t05 <= op.t33) ? (false) : ((mc_neg7_hostile <= op.t37)))) : (false))) : (((mc_neg7_annoy_disapprove <= op.t47) ? (((mc_neg7_hostile <= op.t48) ? (false) : ((mc_neg7_tb_core_mirror > op.t52)))) : (((mc_neg7_hostile <= op.t55) ? (true) : ((mc_neg7_tb_core_mirror > op.t59)))))))))) : (((mc_neg7_r5_tb_t05 <= op.t62) ? (((mc_neg7_tb_core_mirror <= op.t63) ? (((mc_neg7_annoy_disapprove <= op.t64) ? (((mc_neg7_sad_disappoint <= op.t65) ? ((mc_neg7_hostile <= op.t66)) : (true))) : (((mc_neg7_snarky_pushback <= op.t72) ? (true) : ((mc_neg7_hostile <= op.t76)))))) : (((mc_neg7_annoy_disapprove <= op.t79) ? (((mc_neg7_hostile <= op.t80) ? (true) : ((mc_neg7_annoy_disapprove > op.t84)))) : (true))))) : (((mc_neg7_tb_core_mirror <= op.t94) ? (((mc_neg7_tb_core_mirror <= op.t95) ? (((mc_neg7_r9_detach_refusal_t06 <= op.t96) ? ((mc_neg7_r9_detach_refusal_t06 <= op.t97)) : (true))) : (true))) : (((mc_neg7_tb_core_mirror <= op.t110) ? ((mc_neg7_embarrass_cringe <= op.t111)) : (true))))))))"
+    },
+    "sst2": {
+      "type": "binary",
+      "splits": {
+        "train": 60614,
+        "val": 6735,
+        "test": 872
+      },
+      "r0_linear": {
+        "train": {
+          "acc": 0.8325,
+          "f1": 0.8551,
+          "precision": 0.8266,
+          "recall": 0.8856,
+          "pr_auc": 0.9254,
+          "roc_auc": 0.912,
+          "hp_f1": 0.8513,
+          "neg_recall": 0.7656
+        },
+        "val": {
+          "acc": 0.838,
+          "f1": 0.86,
+          "precision": 0.8304,
+          "recall": 0.8917,
+          "pr_auc": 0.9303,
+          "roc_auc": 0.9173,
+          "hp_f1": 0.8576,
+          "neg_recall": 0.7703
+        },
+        "test": {
+          "acc": 0.8142,
+          "f1": 0.8333,
+          "precision": 0.767,
+          "recall": 0.9122,
+          "pr_auc": 0.9138,
+          "roc_auc": 0.9088,
+          "hp_f1": 0.8361,
+          "neg_recall": 0.7126
+        }
+      },
+      "r0_tree": {
+        "train": {
+          "acc": 0.8292,
+          "f1": 0.8505,
+          "precision": 0.831,
+          "recall": 0.8709,
+          "pr_auc": 0.8938,
+          "roc_auc": 0.8967,
+          "hp_f1": null,
+          "neg_recall": 0.7765
+        },
+        "val": {
+          "acc": 0.8365,
+          "f1": 0.8573,
+          "precision": 0.8357,
+          "recall": 0.88,
+          "pr_auc": 0.9011,
+          "roc_auc": 0.9034,
+          "hp_f1": null,
+          "neg_recall": 0.7817
+        },
+        "test": {
+          "acc": 0.8234,
+          "f1": 0.8389,
+          "precision": 0.7832,
+          "recall": 0.9032,
+          "pr_auc": 0.8596,
+          "roc_auc": 0.8894,
+          "hp_f1": null,
+          "neg_recall": 0.7407
+        }
+      },
+      "r10_linear": {
+        "train": {
+          "acc": 0.8523,
+          "f1": 0.8716,
+          "precision": 0.8462,
+          "recall": 0.8984,
+          "pr_auc": 0.9425,
+          "roc_auc": 0.929,
+          "hp_f1": 0.8716,
+          "neg_recall": 0.794
+        },
+        "val": {
+          "acc": 0.8584,
+          "f1": 0.8765,
+          "precision": 0.8533,
+          "recall": 0.901,
+          "pr_auc": 0.9481,
+          "roc_auc": 0.9349,
+          "hp_f1": 0.8765,
+          "neg_recall": 0.8046
+        },
+        "test": {
+          "acc": 0.8394,
+          "f1": 0.852,
+          "precision": 0.8028,
+          "recall": 0.9077,
+          "pr_auc": 0.9269,
+          "roc_auc": 0.9251,
+          "hp_f1": 0.852,
+          "neg_recall": 0.7687
+        }
+      },
+      "r10_tree": {
+        "train": {
+          "acc": 0.8541,
+          "f1": 0.87,
+          "precision": 0.8647,
+          "recall": 0.8753,
+          "pr_auc": 0.9354,
+          "roc_auc": 0.9271,
+          "hp_f1": null,
+          "neg_recall": 0.8273
+        },
+        "val": {
+          "acc": 0.8601,
+          "f1": 0.8752,
+          "precision": 0.8711,
+          "recall": 0.8794,
+          "pr_auc": 0.9394,
+          "roc_auc": 0.9313,
+          "hp_f1": null,
+          "neg_recall": 0.8358
+        },
+        "test": {
+          "acc": 0.8429,
+          "f1": 0.8532,
+          "precision": 0.8139,
+          "recall": 0.8964,
+          "pr_auc": 0.9092,
+          "roc_auc": 0.919,
+          "hp_f1": null,
+          "neg_recall": 0.7874
+        }
+      },
+      "speed": {
+        "stage1_t4": {
+          "total_sec": 171.9,
+          "items_per_sec": 396.9
+        },
+        "stage2a_base_all": {
+          "ms": 34.419,
+          "docs_s": 1982055.0
+        },
+        "stage2a_apo_all": {
+          "ms": 132.355,
+          "docs_s": 515440.0
+        },
+        "stage2b_celpy_200": {
+          "ms": 235.11,
+          "docs_s": 850.7
+        },
+        "stage2b_numpy_all": {
+          "ms": 3.295,
+          "m_docs_s": 20.71
+        },
+        "stage2b_c_cols_all": {
+          "ms": 0.918,
+          "m_docs_s": 74.29
+        },
+        "stage2b_c_mat_all": {
+          "ms": 0.996,
+          "m_docs_s": 68.48
+        },
+        "stage2b_c_mat_test": {
+          "ms": 0.021,
+          "m_docs_s": 40.82
+        }
+      },
+      "cel_expr": "((mc_sst2_r6_tb757_t12 <= op.t0) ? (((mc_sst2_r6_tb757_t12 <= op.t1) ? (false) : (((mc_sst2_short_verdict <= op.t17) ? (((mc_sst2_dark_genre_praise <= op.t18) ? (false) : ((mc_sst2_r8_tb772_t08 > op.t22)))) : (((mc_sst2_nuance_win <= op.t25) ? ((mc_sst2_r8_tb772_t08 > op.t26)) : (true))))))) : (((mc_sst2_r6_tb757_t12 <= op.t32) ? (((mc_sst2_short_verdict <= op.t33) ? ((mc_sst2_dark_genre_praise > op.t34)) : (true))) : (true))))"
+    },
+    "ag_news_4way": {
+      "type": "multiclass",
+      "splits": {
+        "train": 108000,
+        "val": 12000,
+        "test": 7600
+      },
+      "r0_linear": {
+        "train": {
+          "acc": 0.8355,
+          "f1": 0.8348,
+          "hp_f1": null
+        },
+        "val": {
+          "acc": 0.8343,
+          "f1": 0.8336,
+          "hp_f1": null
+        },
+        "test": {
+          "acc": 0.8292,
+          "f1": 0.8284,
+          "hp_f1": null
+        }
+      },
+      "r0_ovr": {
+        "train": {
+          "acc": 0.8247,
+          "f1": 0.824,
+          "hp_f1": null
+        },
+        "val": {
+          "acc": 0.8233,
+          "f1": 0.8226,
+          "hp_f1": null
+        },
+        "test": {
+          "acc": 0.8163,
+          "f1": 0.8156,
+          "hp_f1": null
+        }
+      },
+      "r10_linear": {
+        "train": {
+          "acc": 0.8812,
+          "f1": 0.881,
+          "hp_f1": null
+        },
+        "val": {
+          "acc": 0.8822,
+          "f1": 0.8821,
+          "hp_f1": null
+        },
+        "test": {
+          "acc": 0.8741,
+          "f1": 0.8738,
+          "hp_f1": null
+        }
+      },
+      "r10_ovr": {
+        "train": {
+          "acc": 0.8661,
+          "f1": 0.8657,
+          "hp_f1": null
+        },
+        "val": {
+          "acc": 0.8651,
+          "f1": 0.8647,
+          "hp_f1": null
+        },
+        "test": {
+          "acc": 0.8541,
+          "f1": 0.8536,
+          "hp_f1": null
+        }
+      },
+      "speed": {
+        "stage1_t4": {
+          "total_sec": 921.9,
+          "items_per_sec": 138.4
+        },
+        "stage2a_base_all": {
+          "ms": 83.692,
+          "docs_s": 1524639.0
+        },
+        "stage2a_apo_all": {
+          "ms": 430.643,
+          "docs_s": 296301.0
+        },
+        "stage2b_celpy_200": {
+          "ms": 1152.21,
+          "docs_s": 173.6
+        },
+        "stage2b_numpy_all": {
+          "ms": 52.124,
+          "m_docs_s": 2.45
+        },
+        "stage2b_c_cols_all": {
+          "ms": 5.073,
+          "m_docs_s": 25.15
+        },
+        "stage2b_c_mat_all": {
+          "ms": 5.483,
+          "m_docs_s": 23.27
+        },
+        "stage2b_c_mat_test": {
+          "ms": 0.352,
+          "m_docs_s": 21.61
+        }
+      },
+      "cel_exprs": [
+        "((mc_ag_world <= op.t0) ? (((mc_ag_world_disaster_conflict <= op.t1) ? (false) : (((mc_ag_world <= op.t33) ? (((mc_ag_world_disaster_conflict <= op.t34) ? (false) : (((mc_ag_sports <= op.t42) ? ((mc_ag_scitech <= op.t43)) : (true))))) : (((mc_ag_r7_sports_tb743_t10 <= op.t49) ? (((mc_ag_scitech <= op.t50) ? ((mc_ag_macro_retail_biz <= op.t51)) : ((mc_ag_world_disaster_conflict > op.t54)))) : (false))))))) : (((mc_ag_r7_sports_tb743_t10 <= op.t62) ? (((mc_ag_business <= op.t63) ? (((mc_ag_world <= op.t64) ? (((mc_ag_world_disaster_conflict <= op.t65) ? ((mc_ag_r5_sports_t05 <= op.t66)) : (true))) : (((mc_ag_r10_scitech_tb663_t06 <= op.t72) ? (true) : ((mc_ag_scitech <= op.t76)))))) : (((mc_ag_biz_insurance_deals_econ <= op.t79) ? (((mc_ag_scitech_mac_software_bio <= op.t80) ? (true) : ((mc_ag_sports_olympics_leagues <= op.t84)))) : (((mc_ag_biz_vs_tech <= op.t87) ? ((mc_ag_r6_sports_golf_cricket_t06 > op.t88)) : (false))))))) : (((mc_ag_sports <= op.t94) ? ((mc_ag_world_disaster_conflict > op.t95)) : (((mc_ag_olympic_pro_sports <= op.t100) ? (((mc_ag_world <= op.t101) ? (false) : ((mc_ag_nature_space_gadgets > op.t105)))) : (false))))))))",
+        "((mc_ag_r7_sports_tb743_t10 <= op.t0) ? (((mc_ag_sports_athletes <= op.t1) ? (((mc_ag_sports <= op.t2) ? (false) : (((mc_ag_r7_sports_tb743_t10 <= op.t18) ? (false) : (((mc_ag_nature_space_gadgets <= op.t26) ? ((mc_ag_r6_sports_golf_cricket_t06 > op.t27)) : (false))))))) : (((mc_ag_sports <= op.t33) ? (((mc_ag_r7_sports_tb743_t10 <= op.t34) ? (false) : ((mc_ag_nature_space_gadgets <= op.t42)))) : (((mc_ag_nature_space_gadgets <= op.t45) ? (true) : (((mc_ag_sports_olympics_leagues <= op.t51) ? ((mc_ag_scitech <= op.t52)) : (true))))))))) : (((mc_ag_sports_athletes <= op.t56) ? (((mc_ag_r5_sports_t05 <= op.t57) ? (((mc_ag_r7_sports_tb743_t10 <= op.t58) ? (((mc_ag_nature_space_gadgets <= op.t59) ? ((mc_ag_sports_athletes > op.t60)) : (false))) : (((mc_ag_nature_space_gadgets <= op.t66) ? (true) : ((mc_ag_world_disaster_conflict <= op.t70)))))) : (((mc_ag_nature_space_gadgets <= op.t73) ? (((mc_ag_sports_athletes <= op.t74) ? ((mc_ag_scitech_mac_software_bio <= op.t75)) : (true))) : (false))))) : (((mc_ag_nature_space_gadgets <= op.t84) ? (((mc_ag_r7_sports_tb743_t10 <= op.t85) ? (((mc_ag_sports <= op.t86) ? ((mc_ag_r6_sports_golf_cricket_t06 > op.t87)) : (true))) : (true))) : (((mc_ag_scitech <= op.t100) ? ((mc_ag_sports > op.t101)) : (((mc_ag_r6_sports_golf_cricket_t06 <= op.t104) ? (false) : ((mc_ag_nature_space_gadgets <= op.t108)))))))))))",
+        "((mc_ag_biz_insurance_deals_econ <= op.t0) ? (((mc_ag_biz_vs_tech <= op.t1) ? (false) : (((mc_ag_business <= op.t33) ? (((mc_ag_nature_space_gadgets <= op.t34) ? (false) : (((mc_ag_biz_vs_tech <= op.t42) ? (false) : ((mc_ag_sports > op.t46)))))) : (((mc_ag_scitech <= op.t49) ? (((mc_ag_r7_sports_tb743_t10 <= op.t50) ? ((mc_ag_world <= op.t51)) : ((mc_ag_sports_athletes <= op.t54)))) : (((mc_ag_r6_sports_golf_cricket_t06 <= op.t57) ? (false) : ((mc_ag_macro_retail_biz > op.t61)))))))))) : (((mc_ag_biz_vs_tech <= op.t64) ? (((mc_ag_biz_insurance_deals_econ <= op.t65) ? (((mc_ag_biz_vs_tech <= op.t66) ? (((mc_ag_biz_insurance_deals_econ <= op.t67) ? (false) : ((mc_ag_sports_athletes > op.t71)))) : (((mc_ag_sports_athletes <= op.t74) ? ((mc_ag_scitech <= op.t75)) : (false))))) : (((mc_ag_r10_scitech_tb663_t06 <= op.t81) ? (true) : (((mc_ag_olympic_pro_sports <= op.t89) ? ((mc_ag_sports_athletes > op.t90)) : ((mc_ag_macro_retail_biz > op.t93)))))))) : (((mc_ag_r10_scitech_tb663_t06 <= op.t96) ? (((mc_ag_r7_sports_tb743_t10 <= op.t97) ? (((mc_ag_nature_space_gadgets <= op.t98) ? ((mc_ag_sports_athletes <= op.t99)) : (true))) : ((mc_ag_r5_sports_t05 <= op.t105)))) : (((mc_ag_scitech <= op.t110) ? (((mc_ag_scitech_mac_software_bio <= op.t111) ? (true) : ((mc_ag_sports_athletes > op.t115)))) : ((mc_ag_biz_insurance_deals_econ > op.t118)))))))))",
+        "((mc_ag_r10_scitech_tb663_t06 <= op.t0) ? (((mc_ag_scitech <= op.t1) ? (((mc_ag_scitech_mac_software_bio <= op.t2) ? (false) : (((mc_ag_scitech <= op.t18) ? (((mc_ag_nature_space_gadgets <= op.t19) ? (false) : ((mc_ag_biz_vs_tech <= op.t23)))) : (false))))) : (((mc_ag_r10_scitech_tb663_t06 <= op.t33) ? (((mc_ag_biz_insurance_deals_econ <= op.t34) ? (((mc_ag_business <= op.t35) ? (false) : ((mc_ag_r10_scitech_tb663_t06 > op.t39)))) : (false))) : (((mc_ag_biz_insurance_deals_econ <= op.t49) ? (((mc_ag_scitech <= op.t50) ? ((mc_ag_scitech_mac_software_bio > op.t51)) : (true))) : (((mc_ag_biz_insurance_deals_econ <= op.t57) ? ((mc_ag_scitech > op.t58)) : (false))))))))) : (((mc_ag_scitech <= op.t64) ? (((mc_ag_scitech_mac_software_bio <= op.t65) ? (((mc_ag_nature_space_gadgets <= op.t66) ? (false) : (((mc_ag_scitech <= op.t74) ? (false) : ((mc_ag_sports_olympics_leagues > op.t78)))))) : (((mc_ag_scitech_mac_software_bio <= op.t81) ? (((mc_ag_nature_space_gadgets <= op.t82) ? ((mc_ag_r10_scitech_tb663_t06 > op.t83)) : ((mc_ag_sports_olympics_leagues > op.t86)))) : (true))))) : (((mc_ag_r10_scitech_tb663_t06 <= op.t96) ? (((mc_ag_scitech <= op.t97) ? (((mc_ag_nature_space_gadgets <= op.t98) ? ((mc_ag_olympic_pro_sports <= op.t99)) : ((mc_ag_world_disaster_conflict <= op.t102)))) : (((mc_ag_biz_insurance_deals_econ <= op.t105) ? (true) : ((mc_ag_biz_vs_tech <= op.t109)))))) : (true))))))"
+      ]
+    },
+    "scienceqa_mm_3way": {
+      "type": "multiclass",
+      "splits": {
+        "train": 6218,
+        "val": 2097,
+        "test": 2017
+      },
+      "r0_linear": {
+        "train": {
+          "acc": 0.9333,
+          "f1": 0.6593,
+          "hp_f1": null
+        },
+        "val": {
+          "acc": 0.928,
+          "f1": 0.6619,
+          "hp_f1": null
+        },
+        "test": {
+          "acc": 0.9296,
+          "f1": 0.6254,
+          "hp_f1": null
+        }
+      },
+      "r0_ovr": {
+        "train": {
+          "acc": 0.9535,
+          "f1": 0.7046,
+          "hp_f1": null
+        },
+        "val": {
+          "acc": 0.9466,
+          "f1": 0.6743,
+          "hp_f1": null
+        },
+        "test": {
+          "acc": 0.9484,
+          "f1": 0.6921,
+          "hp_f1": null
+        }
+      },
+      "r10_linear": {
+        "train": {
+          "acc": 0.9863,
+          "f1": 0.8725,
+          "hp_f1": null
+        },
+        "val": {
+          "acc": 0.9862,
+          "f1": 0.8755,
+          "hp_f1": null
+        },
+        "test": {
+          "acc": 0.9841,
+          "f1": 0.8412,
+          "hp_f1": null
+        }
+      },
+      "r10_ovr": {
+        "train": {
+          "acc": 0.9878,
+          "f1": 0.9086,
+          "hp_f1": null
+        },
+        "val": {
+          "acc": 0.9895,
+          "f1": 0.9289,
+          "hp_f1": null
+        },
+        "test": {
+          "acc": 0.9841,
+          "f1": 0.8724,
+          "hp_f1": null
+        }
+      },
+      "speed": {
+        "stage1_t4": {
+          "total_sec": 577.0,
+          "items_per_sec": 17.9
+        },
+        "stage2a_base_all": {
+          "ms": 10.228,
+          "docs_s": 1010175.0
+        },
+        "stage2a_apo_all": {
+          "ms": 17.558,
+          "docs_s": 588444.0
+        },
+        "stage2b_celpy_200": {
+          "ms": 514.48,
+          "docs_s": 388.7
+        },
+        "stage2b_numpy_all": {
+          "ms": 0.285,
+          "m_docs_s": 36.29
+        },
+        "stage2b_c_cols_all": {
+          "ms": 0.243,
+          "m_docs_s": 42.59
+        },
+        "stage2b_c_mat_all": {
+          "ms": 0.191,
+          "m_docs_s": 54.02
+        },
+        "stage2b_c_mat_test": {
+          "ms": 0.067,
+          "m_docs_s": 30.04
+        }
+      },
+      "cel_exprs": [
+        "((mc_sqa_trade_econ_geo <= op.t0) ? (((mc_sqa_ela_term_bubble_map <= op.t1) ? ((mc_sqa_ecosystem_material_sci > op.t2)) : (false))) : ((mc_sqa_sci_particles_beaks > op.t6)))",
+        "((mc_sqa_trade_econ_geo <= op.t0) ? (((mc_sqa_trade_econ_geo <= op.t1) ? (false) : ((mc_sqa_social <= op.t5)))) : ((mc_sqa_sci_particles_beaks <= op.t8)))",
+        "((mc_sqa_ela_term_bubble_map <= op.t0) ? ((mc_sqa_ad_rhetoric_vocab > op.t1)) : (true))"
+      ]
+    },
+    "banking77_binary": {
+      "type": "binary",
+      "splits": {
+        "train": 8494,
+        "val": 1499,
+        "test": 3076
+      },
+      "r0_linear": {
+        "train": {
+          "acc": 0.6753,
+          "f1": 0.4304,
+          "precision": 0.3121,
+          "recall": 0.6933,
+          "pr_auc": 0.3807,
+          "roc_auc": 0.7075,
+          "hp_f1": 0.0919,
+          "neg_recall": 0.6714
+        },
+        "val": {
+          "acc": 0.6971,
+          "f1": 0.4582,
+          "precision": 0.3357,
+          "recall": 0.7218,
+          "pr_auc": 0.4167,
+          "roc_auc": 0.7189,
+          "hp_f1": 0.0925,
+          "neg_recall": 0.6918
+        },
+        "test": {
+          "acc": 0.7139,
+          "f1": 0.3768,
+          "precision": 0.2626,
+          "recall": 0.6667,
+          "pr_auc": 0.3379,
+          "roc_auc": 0.7294,
+          "hp_f1": 0.097,
+          "neg_recall": 0.721
+        }
+      },
+      "r0_tree": {
+        "train": {
+          "acc": 0.8925,
+          "f1": 0.6329,
+          "precision": 0.7998,
+          "recall": 0.5236,
+          "pr_auc": 0.681,
+          "roc_auc": 0.8848,
+          "hp_f1": null,
+          "neg_recall": 0.9718
+        },
+        "val": {
+          "acc": 0.8906,
+          "f1": 0.6256,
+          "precision": 0.7965,
+          "recall": 0.515,
+          "pr_auc": 0.6634,
+          "roc_auc": 0.8728,
+          "hp_f1": null,
+          "neg_recall": 0.9716
+        },
+        "test": {
+          "acc": 0.9047,
+          "f1": 0.5685,
+          "precision": 0.6893,
+          "recall": 0.4837,
+          "pr_auc": 0.5607,
+          "roc_auc": 0.8483,
+          "hp_f1": null,
+          "neg_recall": 0.9675
+        }
+      },
+      "r10_linear": {
+        "train": {
+          "acc": 0.9216,
+          "f1": 0.7944,
+          "precision": 0.7409,
+          "recall": 0.8563,
+          "pr_auc": 0.8688,
+          "roc_auc": 0.9691,
+          "hp_f1": 0.7829,
+          "neg_recall": 0.9356
+        },
+        "val": {
+          "acc": 0.9393,
+          "f1": 0.8406,
+          "precision": 0.7869,
+          "recall": 0.9023,
+          "pr_auc": 0.8967,
+          "roc_auc": 0.9758,
+          "hp_f1": 0.8095,
+          "neg_recall": 0.9473
+        },
+        "test": {
+          "acc": 0.9249,
+          "f1": 0.7425,
+          "precision": 0.6687,
+          "recall": 0.8346,
+          "pr_auc": 0.7934,
+          "roc_auc": 0.9644,
+          "hp_f1": 0.7302,
+          "neg_recall": 0.9384
+        }
+      },
+      "r10_tree": {
+        "train": {
+          "acc": 0.9633,
+          "f1": 0.8871,
+          "precision": 0.9722,
+          "recall": 0.8157,
+          "pr_auc": 0.9346,
+          "roc_auc": 0.9755,
+          "hp_f1": null,
+          "neg_recall": 0.995
+        },
+        "val": {
+          "acc": 0.966,
+          "f1": 0.8966,
+          "precision": 0.9736,
+          "recall": 0.8308,
+          "pr_auc": 0.924,
+          "roc_auc": 0.9651,
+          "hp_f1": null,
+          "neg_recall": 0.9951
+        },
+        "test": {
+          "acc": 0.9613,
+          "f1": 0.8377,
+          "precision": 0.9192,
+          "recall": 0.7694,
+          "pr_auc": 0.824,
+          "roc_auc": 0.9261,
+          "hp_f1": null,
+          "neg_recall": 0.9899
+        }
+      },
+      "speed": {
+        "stage1_t4": {
+          "total_sec": 41.0,
+          "items_per_sec": 318.8
+        },
+        "stage2a_base_all": {
+          "ms": 9.156,
+          "docs_s": 1427391.0
+        },
+        "stage2a_apo_all": {
+          "ms": 32.373,
+          "docs_s": 403700.0
+        },
+        "stage2b_celpy_200": {
+          "ms": 350.44,
+          "docs_s": 570.7
+        },
+        "stage2b_numpy_all": {
+          "ms": 0.477,
+          "m_docs_s": 27.37
+        },
+        "stage2b_c_cols_all": {
+          "ms": 0.122,
+          "m_docs_s": 106.69
+        },
+        "stage2b_c_mat_all": {
+          "ms": 0.069,
+          "m_docs_s": 189.75
+        },
+        "stage2b_c_mat_test": {
+          "ms": 0.029,
+          "m_docs_s": 106.42
+        }
+      },
+      "cel_expr": "((mc_bk_atm_cash_fee <= op.t0) ? (((mc_bk_transfer_delay <= op.t1) ? (((mc_bk_charge_dispute <= op.t2) ? ((mc_bk_r6_cheque_deposit_friend_t04 > op.t3)) : (((mc_bk_card_trouble <= op.t12) ? (((mc_bk_r8_pending_pmt_guard <= op.t13) ? (false) : ((mc_bk_card_purchase_fee > op.t17)))) : (false))))) : (((mc_bk_r8_pending_pmt_guard <= op.t25) ? (false) : (((mc_bk_charge_dispute <= op.t35) ? (((mc_bk_topup_verify <= op.t36) ? ((mc_bk_r6_cheque_deposit_friend_t04 > op.t37)) : (false))) : (false))))))) : (((mc_bk_r4_bridge_t12 <= op.t44) ? (((mc_bk_atm_cash_fee <= op.t45) ? ((mc_bk_card_purchase_fee > op.t46)) : (true))) : (((mc_bk_unrecognized_atm_pending_guard <= op.t56) ? (false) : (((mc_bk_r6_cheque_deposit_friend_t04 <= op.t60) ? (false) : (((mc_bk_unrecognized_atm_pending_guard <= op.t62) ? ((mc_bk_declined_cash_withdrawal > op.t63)) : (true))))))))))"
+    }
+  },
+  "track_b_final": {
+    "mmsd2:sarcasm": {
+      "cos_fit": 0.5752,
+      "metrics": {
+        "train": {
+          "acc": 0.7519,
+          "f1": 0.7666,
+          "precision": 0.7028,
+          "recall": 0.843,
+          "pr_auc": 0.8216,
+          "roc_auc": 0.8395,
+          "hp_f1": 0.4751,
+          "neg_recall": 0.6666
+        },
+        "val": {
+          "acc": 0.7261,
+          "f1": 0.7266,
+          "precision": 0.6392,
+          "recall": 0.8417,
+          "pr_auc": 0.7685,
+          "roc_auc": 0.823,
+          "hp_f1": 0.4579,
+          "neg_recall": 0.6382
+        },
+        "test": {
+          "acc": 0.7215,
+          "f1": 0.724,
+          "precision": 0.6313,
+          "recall": 0.8486,
+          "pr_auc": 0.7303,
+          "roc_auc": 0.8111,
+          "hp_f1": 0.4544,
+          "neg_recall": 0.6254
+        }
+      }
+    },
+    "goemotions:neg7": {
+      "cos_fit": 0.7754,
+      "metrics": {
+        "train": {
+          "acc": 0.8021,
+          "f1": 0.5779,
+          "precision": 0.5166,
+          "recall": 0.6558,
+          "pr_auc": 0.5795,
+          "roc_auc": 0.8426,
+          "hp_f1": null,
+          "neg_recall": 0.8402
+        },
+        "val": {
+          "acc": 0.7973,
+          "f1": 0.5656,
+          "precision": 0.5125,
+          "recall": 0.6308,
+          "pr_auc": 0.5751,
+          "roc_auc": 0.8367,
+          "hp_f1": null,
+          "neg_recall": 0.8413
+        },
+        "test": {
+          "acc": 0.8049,
+          "f1": 0.5913,
+          "precision": 0.5353,
+          "recall": 0.6603,
+          "pr_auc": 0.6032,
+          "roc_auc": 0.8481,
+          "hp_f1": null,
+          "neg_recall": 0.8442
+        }
+      }
+    },
+    "sst2:positive": {
+      "cos_fit": 0.7855,
+      "metrics": {
+        "train": {
+          "acc": 0.8507,
+          "f1": 0.8677,
+          "precision": 0.8578,
+          "recall": 0.8779,
+          "pr_auc": 0.9397,
+          "roc_auc": 0.9263,
+          "hp_f1": 0.8677,
+          "neg_recall": 0.8164
+        },
+        "val": {
+          "acc": 0.856,
+          "f1": 0.8717,
+          "precision": 0.8666,
+          "recall": 0.8768,
+          "pr_auc": 0.9442,
+          "roc_auc": 0.9311,
+          "hp_f1": 0.8717,
+          "neg_recall": 0.8298
+        },
+        "test": {
+          "acc": 0.8452,
+          "f1": 0.8571,
+          "precision": 0.8084,
+          "recall": 0.9122,
+          "pr_auc": 0.9226,
+          "roc_auc": 0.9213,
+          "hp_f1": 0.8571,
+          "neg_recall": 0.7757
+        }
+      }
+    },
+    "ag_news:world": {
+      "cos_fit": 0.7354,
+      "metrics": {
+        "train": {
+          "acc": 0.9332,
+          "f1": 0.861,
+          "precision": 0.8971,
+          "recall": 0.8276,
+          "pr_auc": 0.9301,
+          "roc_auc": 0.961,
+          "hp_f1": 0.861,
+          "neg_recall": 0.9684
+        },
+        "val": {
+          "acc": 0.9313,
+          "f1": 0.8576,
+          "precision": 0.8894,
+          "recall": 0.828,
+          "pr_auc": 0.9273,
+          "roc_auc": 0.9629,
+          "hp_f1": 0.8576,
+          "neg_recall": 0.9657
+        },
+        "test": {
+          "acc": 0.9261,
+          "f1": 0.8465,
+          "precision": 0.8797,
+          "recall": 0.8158,
+          "pr_auc": 0.9209,
+          "roc_auc": 0.9574,
+          "hp_f1": 0.8465,
+          "neg_recall": 0.9628
+        }
+      }
+    },
+    "ag_news:sports": {
+      "cos_fit": 0.797,
+      "metrics": {
+        "train": {
+          "acc": 0.9812,
+          "f1": 0.963,
+          "precision": 0.9489,
+          "recall": 0.9775,
+          "pr_auc": 0.9736,
+          "roc_auc": 0.994,
+          "hp_f1": 0.963,
+          "neg_recall": 0.9824
+        },
+        "val": {
+          "acc": 0.9798,
+          "f1": 0.9603,
+          "precision": 0.9463,
+          "recall": 0.9747,
+          "pr_auc": 0.9742,
+          "roc_auc": 0.9942,
+          "hp_f1": 0.9603,
+          "neg_recall": 0.9816
+        },
+        "test": {
+          "acc": 0.9807,
+          "f1": 0.962,
+          "precision": 0.9456,
+          "recall": 0.9789,
+          "pr_auc": 0.9693,
+          "roc_auc": 0.9936,
+          "hp_f1": 0.962,
+          "neg_recall": 0.9812
+        }
+      }
+    },
+    "ag_news:business": {
+      "cos_fit": 0.6752,
+      "metrics": {
+        "train": {
+          "acc": 0.8998,
+          "f1": 0.803,
+          "precision": 0.7895,
+          "recall": 0.8169,
+          "pr_auc": 0.8546,
+          "roc_auc": 0.9456,
+          "hp_f1": 0.7618,
+          "neg_recall": 0.9274
+        },
+        "val": {
+          "acc": 0.8978,
+          "f1": 0.8005,
+          "precision": 0.7815,
+          "recall": 0.8203,
+          "pr_auc": 0.8637,
+          "roc_auc": 0.9459,
+          "hp_f1": 0.7644,
+          "neg_recall": 0.9236
+        },
+        "test": {
+          "acc": 0.8966,
+          "f1": 0.796,
+          "precision": 0.7853,
+          "recall": 0.8068,
+          "pr_auc": 0.8376,
+          "roc_auc": 0.9413,
+          "hp_f1": 0.7482,
+          "neg_recall": 0.9265
+        }
+      }
+    },
+    "ag_news:scitech": {
+      "cos_fit": 0.6738,
+      "metrics": {
+        "train": {
+          "acc": 0.9044,
+          "f1": 0.8201,
+          "precision": 0.7741,
+          "recall": 0.8719,
+          "pr_auc": 0.8819,
+          "roc_auc": 0.9603,
+          "hp_f1": 0.8105,
+          "neg_recall": 0.9152
+        },
+        "val": {
+          "acc": 0.9086,
+          "f1": 0.8282,
+          "precision": 0.7809,
+          "recall": 0.8817,
+          "pr_auc": 0.887,
+          "roc_auc": 0.9629,
+          "hp_f1": 0.8162,
+          "neg_recall": 0.9176
+        },
+        "test": {
+          "acc": 0.903,
+          "f1": 0.8162,
+          "precision": 0.7757,
+          "recall": 0.8611,
+          "pr_auc": 0.8854,
+          "roc_auc": 0.9586,
+          "hp_f1": 0.8062,
+          "neg_recall": 0.917
+        }
+      }
+    },
+    "scienceqa_mm:natural_science": {
+      "cos_fit": 0.6767,
+      "metrics": {
+        "train": {
+          "acc": 0.9542,
+          "f1": 0.9632,
+          "precision": 0.953,
+          "recall": 0.9737,
+          "pr_auc": 0.9867,
+          "roc_auc": 0.9844,
+          "hp_f1": 0.9632,
+          "neg_recall": 0.9228
+        },
+        "val": {
+          "acc": 0.9599,
+          "f1": 0.9679,
+          "precision": 0.9526,
+          "recall": 0.9837,
+          "pr_auc": 0.9853,
+          "roc_auc": 0.9841,
+          "hp_f1": 0.9679,
+          "neg_recall": 0.9222
+        },
+        "test": {
+          "acc": 0.943,
+          "f1": 0.9533,
+          "precision": 0.9355,
+          "recall": 0.9719,
+          "pr_auc": 0.9836,
+          "roc_auc": 0.9826,
+          "hp_f1": 0.9533,
+          "neg_recall": 0.8998
+        }
+      }
+    },
+    "scienceqa_mm:social_science": {
+      "cos_fit": 0.71,
+      "metrics": {
+        "train": {
+          "acc": 0.9759,
+          "f1": 0.9675,
+          "precision": 0.9414,
+          "recall": 0.9951,
+          "pr_auc": 0.9966,
+          "roc_auc": 0.998,
+          "hp_f1": 0.9675,
+          "neg_recall": 0.965
+        },
+        "val": {
+          "acc": 0.9843,
+          "f1": 0.9787,
+          "precision": 0.962,
+          "recall": 0.9961,
+          "pr_auc": 0.9971,
+          "roc_auc": 0.9984,
+          "hp_f1": 0.9787,
+          "neg_recall": 0.9775
+        },
+        "test": {
+          "acc": 0.9812,
+          "f1": 0.9756,
+          "precision": 0.956,
+          "recall": 0.9961,
+          "pr_auc": 0.9972,
+          "roc_auc": 0.9983,
+          "hp_f1": 0.9756,
+          "neg_recall": 0.9721
+        }
+      }
+    },
+    "scienceqa_mm:language_arts": {
+      "cos_fit": 0.7116,
+      "metrics": {
+        "train": {
+          "acc": 0.9867,
+          "f1": 0.5787,
+          "precision": 0.9344,
+          "recall": 0.4191,
+          "pr_auc": 0.5712,
+          "roc_auc": 0.9238,
+          "hp_f1": 0.5787,
+          "neg_recall": 0.9993
+        },
+        "val": {
+          "acc": 0.9871,
+          "f1": 0.6087,
+          "precision": 1.0,
+          "recall": 0.4375,
+          "pr_auc": 0.5862,
+          "roc_auc": 0.9381,
+          "hp_f1": 0.6087,
+          "neg_recall": 1.0
+        },
+        "test": {
+          "acc": 0.9841,
+          "f1": 0.4839,
+          "precision": 0.8333,
+          "recall": 0.3409,
+          "pr_auc": 0.4731,
+          "roc_auc": 0.8974,
+          "hp_f1": 0.4839,
+          "neg_recall": 0.9985
+        }
+      }
+    },
+    "banking77:top10": {
+      "cos_fit": 0.6478,
+      "metrics": {
+        "train": {
+          "acc": 0.8774,
+          "f1": 0.6831,
+          "precision": 0.6296,
+          "recall": 0.7465,
+          "pr_auc": 0.7524,
+          "roc_auc": 0.9289,
+          "hp_f1": 0.5455,
+          "neg_recall": 0.9056
+        },
+        "val": {
+          "acc": 0.8906,
+          "f1": 0.7163,
+          "precision": 0.6635,
+          "recall": 0.7782,
+          "pr_auc": 0.7787,
+          "roc_auc": 0.9377,
+          "hp_f1": 0.575,
+          "neg_recall": 0.9148
+        },
+        "test": {
+          "acc": 0.8904,
+          "f1": 0.6456,
+          "precision": 0.5562,
+          "recall": 0.7694,
+          "pr_auc": 0.7102,
+          "roc_auc": 0.9278,
+          "hp_f1": 0.5437,
+          "neg_recall": 0.9085
+        }
+      }
+    }
+  },
+  "frozen_r10_specs": {
+    "track_a": {
+      "mmsd2": [
+        {
+          "name": "mc_sarcastic_irony",
+          "mod": "mm",
+          "temperature": 0.05,
+          "pos_choices": [
+            "Deadpan sarcastic remark, mocking irony, or faux enthusiasm clashing with an awkward photo.",
+            "Dry backhanded praise, ironic weather complaint, or funny-but-true meme caption mocking daily life."
+          ],
+          "neg_choices": [
+            "Viral quote roundup, listicle of funny sayings, or inspirational quote card.",
+            "Polished celebrity fashion portrait, luxury outfit showcase, beauty shot, or TV promo teaser.",
+            "Earnest political activism, serious social commentary, or literal factual scene description."
+          ]
+        },
+        {
+          "name": "mc_txt_img_clash",
+          "mod": "mm",
+          "temperature": 0.04,
+          "pos_choices": [
+            "Caption hyping mundane office updates, dreary chores, or awkward messes as luxury perfection or a fun party.",
+            "Deadpan sarcastic caption clashing sharply with a grim, chaotic, or unimpressive photograph."
+          ],
+          "neg_choices": [
+            "Artist showcasing comic cover drawings, anime character fan art, or friendly livestream recommendation.",
+            "Listicle of funny quotes, designer outfit lookbook, or sports team roster announcement.",
+            "Literal photo caption describing smiling friends, travel scenery, or sincere heartfelt celebration."
+          ]
+        },
+        {
+          "name": "mc_meme_mockery",
+          "mod": "txt",
+          "pos_choices": [
+            "Cynical eye-roll joke, deadpan exaggeration, or biting humorous jab at a mishap."
+          ],
+          "neg_choices": [
+            "Playful affectionate teasing, cheerful celebration, or excited fan reaction.",
+            "Informative travel tip, recipe description, or casual daily update."
+          ]
+        },
+        {
+          "name": "mc_img_disaster",
+          "mod": "img",
+          "pos_choices": [
+            "Visual scene of traffic jam, spilled mess, empty shelf, broken item, or annoyed grimace."
+          ],
+          "neg_choices": [
+            "Visual scene of smiling friends, sunny vacation landscape, or appetizing meal.",
+            "Clean infographic, sports action shot, or calm pet portrait."
+          ]
+        },
+        {
+          "name": "mc_deadpan_understatement",
+          "mod": "txt",
+          "temperature": 0.05,
+          "pos_choices": [
+            "Dry understatement, faint backhanded compliment, or pretending to dread sunny paradise and warm weather.",
+            "Sarcastic rhetorical quip mocking bland design, broken gear, or ironic daily inconvenience."
+          ],
+          "neg_choices": [
+            "Clickable listicle compiling hilarious quotes, funny sayings, or joke collections to share.",
+            "Sincere enthusiastic hype promoting an upcoming television episode, sports event, or fashion brand.",
+            "Direct angry debate criticizing online harassment, social bias, or serious political issues."
+          ]
+        },
+        {
+          "name": "mc_ironic_meme_vs_editorial",
+          "mod": "mm",
+          "temperature": 0.04,
+          "pos_choices": [
+            "Reposted ironic joke screenshot, sarcastic work or client complaint, or witty deadpan jab paired with a revealing photo.",
+            "Sarcastically calling boring office chores a wild party, dry passive-aggressive quip, or ironic daily mishap."
+          ],
+          "neg_choices": [
+            "Viral quote compilation, listicle of hilarious sayings to share, or inspirational quote graphic.",
+            "Anime character appreciation fanart, original comic cover illustration, or gaming livestream shoutout.",
+            "Celebrity designer fashion portrait, NBA or college sports team highlight, or earnest news event flyer."
+          ]
+        },
+        {
+          "name": "mc_img_fashion_vs_irony",
+          "mod": "img",
+          "temperature": 0.05,
+          "pos_choices": [
+            "Candid everyday mishap, extreme weather scene, bland repetitive product, or ironic chat screenshot."
+          ],
+          "neg_choices": [
+            "Studio celebrity portrait, luxury designer suit photoshoot, or editorial fashion campaign.",
+            "Glossy television promotional poster, cosmetic beauty shot, or typography quote graphic."
+          ]
+        },
+        {
+          "name": "mc_mmsd2_tb_mirror_r3",
+          "mod": "mm",
+          "temperature": 0.04,
+          "pos_choices": [
+            "Ironic sarcastic humor, funny-but-true reposted joke, deadpan wit, or absurd caption-image mismatch.",
+            "Mocking first-class airline upgrade status, ironic chat screenshot, or backhanded faux enthusiasm."
+          ],
+          "neg_choices": [
+            "Luxury fashion brand lookbook, celebrity portrait caption, and plain literal everyday snapshot.",
+            "NBA basketball roster graphic, college football alumni sports news, anime fanart, or comic drawing.",
+            "Excited pop singer Grammy award fandom, classic car auction post, or genuine personal venting."
+          ]
+        },
+        {
+          "name": "mc_mmsd2_r4_short_chat_guard",
+          "mod": "txt",
+          "temperature": 0.04,
+          "pos_choices": [
+            "Exaggerated sarcastic praise about a touching speech, ironic brag about tiny subscriber numbers, or mocking political exposure.",
+            "Deadpan sports fan mockery using air-quote praise, or cynical airline first-class upgrade sarcasm."
+          ],
+          "neg_choices": [
+            "Viral listicle compiling hilarious sayings and funny quotes to share online.",
+            "Ultra-short casual reply asking if something is true, agreeing casually, or tagging a friend.",
+            "Playful FIFA video-game win brag, pop music award hype, or earnest sports alumni shoutout."
+          ]
+        },
+        {
+          "name": "mc_mmsd2_r6_tb508_t10",
+          "mod": "mm",
+          "temperature": 0.1,
+          "pos_choices": [
+            "Ironic sarcastic humor, funny-but-true reposted joke, deadpan wit, or absurd caption-image mismatch.",
+            "Sarcastic airline loyalty upgrade joke, ironic conversation screenshot, or how clients see expectation-vs-reality meme."
+          ],
+          "neg_choices": [
+            "Golden Globes red-carpet celebrity cast photo, luxury Dior suit portrait, and fashion brand lookbook.",
+            "High school or college sports alumni highlight, NBA graphic, anime fanart, and pop singer award hype.",
+            "Viral funny-quotes listicle, casual party shoutout, and earnest personal lifestyle snapshot."
+          ]
+        },
+        {
+          "name": "mc_mmsd2_r7_tb539_t10",
+          "mod": "mm",
+          "temperature": 0.1,
+          "pos_choices": [
+            "Ironic sarcastic humor, funny-but-true reposted joke, deadpan wit, or absurd caption-image mismatch.",
+            "Sarcastic airline loyalty upgrade joke, ironic conversation screenshot, or tiny-milestone mock brag.",
+            "Expectation-versus-reality workplace meme, sarcastic fandom complaint, or cultural double-standard irony."
+          ],
+          "neg_choices": [
+            "Golden Globes red-carpet celebrity cast photo, luxury Dior suit portrait, and fashion brand lookbook.",
+            "High school or college sports alumni highlight, NBA graphic, anime fanart, and pop singer award hype.",
+            "Charity fundraiser coffee-shop donation promo, viral funny-quotes listicle, and earnest lifestyle snapshot."
+          ]
+        },
+        {
+          "name": "mc_mmsd2_r7_charity_promo_guard",
+          "mod": "mm",
+          "temperature": 0.05,
+          "pos_choices": [
+            "Sarcastic irony clashing caption with image, mocking airline or workplace meme, or biting cultural sarcasm."
+          ],
+          "neg_choices": [
+            "Coffee-shop charity fundraiser donating proceeds to a good cause or earnest local community event promo.",
+            "High school or college sports alumni highlight, Golden Globes red-carpet cast photo, or Dior fashion portrait.",
+            "Short neutral chat reply, FIFA gaming win brag, restaurant booth joke, or viral quote compilation."
+          ]
+        },
+        {
+          "name": "mc_mmsd2_r9_tb550_t08",
+          "mod": "mm",
+          "temperature": 0.08,
+          "pos_choices": [
+            "Ironic sarcastic humor, funny-but-true reposted joke, deadpan wit, or absurd caption-image mismatch.",
+            "Sarcastic praise of balanced media coverage, ironic chat screenshot, airline upgrade joke, and workplace expectation meme."
+          ],
+          "neg_choices": [
+            "Golden Globes red-carpet photo, Dior suit portrait, fashion brand lookbook, and pop award hype.",
+            "High school football alumni, coffee-shop charity donation, playful pet caption, anime fanart, and quote listicles."
+          ]
+        },
+        {
+          "name": "mc_mmsd2_r9_hottake_vs_fandom_txt",
+          "mod": "txt",
+          "temperature": 0.05,
+          "pos_choices": [
+            "Sarcastic political-economy mock advice about government handouts, ironic media-bias praise, or deadpan faux gratitude."
+          ],
+          "neg_choices": [
+            "Excited music fans celebrating singers nominated for Grammy and Brit Awards, or sports alumni updates.",
+            "Coffee-shop charity fundraiser donating proceeds, playful pet caption, or brief neutral chat reply."
+          ]
+        }
+      ],
+      "goemotions_neg7": [
+        {
+          "name": "mc_neg7_hostile",
+          "mod": "txt",
+          "pos_choices": [
+            "Angry outrage, bitter hostility, or aggressive resentment toward a person or group."
+          ],
+          "neg_choices": [
+            "Warm supportive encouragement, joyful praise, or friendly enthusiasm.",
+            "Calm factual observation, neutral question, or polite everyday agreement."
+          ]
+        },
+        {
+          "name": "mc_neg7_annoy_disapprove",
+          "mod": "txt",
+          "pos_choices": [
+            "Irritated frustration, sharp disapproval, or disgusted condemnation of bad behavior."
+          ],
+          "neg_choices": [
+            "Playful amused laughter, lighthearted joking, or cheerful banter.",
+            "Curious reflection, balanced analysis, or appreciative thanks."
+          ]
+        },
+        {
+          "name": "mc_neg7_sad_disappoint",
+          "mod": "txt",
+          "pos_choices": [
+            "Deep sorrow, heartbreak, bitter disappointment, or heavy grief over a loss."
+          ],
+          "neg_choices": [
+            "Hopeful optimism, proud celebration, or relieved happy excitement.",
+            "Neutral storytelling, matter-of-fact summary, or casual chat."
+          ]
+        },
+        {
+          "name": "mc_neg7_embarrass_cringe",
+          "mod": "txt",
+          "pos_choices": [
+            "Awkward shame, painful embarrassment, or humiliated regret after a blunder."
+          ],
+          "neg_choices": [
+            "Confident pride, amused self-storytelling, or warm admiration.",
+            "Polite curiosity, helpful advice, or calm technical reply."
+          ]
+        },
+        {
+          "name": "mc_neg7_vernacular_complaint",
+          "mod": "txt",
+          "temperature": 0.05,
+          "pos_choices": [
+            "Blunt everyday cursing or grim complaint saying something is shit, sucks, depressing, awful, or trash."
+          ],
+          "neg_choices": [
+            "Cheerful appreciation praising a clever helpful resource and thanking the poster warmly.",
+            "Upbeat excited optimism, joyful celebration, or amused playful storytelling.",
+            "Polite neutral question, calm informational summary, or friendly agreement."
+          ]
+        },
+        {
+          "name": "mc_neg7_snarky_pushback",
+          "mod": "txt",
+          "temperature": 0.05,
+          "pos_choices": [
+            "Condescending sarcastic jab, mocking dismissal, eye-roll correction, or impatient rhetorical challenge.",
+            "Passive-aggressive teasing telling someone to dream on, wake up, or stop talking rubbish."
+          ],
+          "neg_choices": [
+            "Genuine grateful compliment celebrating a great idea or helpful tip.",
+            "Friendly lighthearted banter sharing mutual laughs and warm camaraderie.",
+            "Respectful curious inquiry asking thoughtful follow-up questions."
+          ]
+        },
+        {
+          "name": "mc_neg7_tb_core_mirror",
+          "mod": "txt",
+          "temperature": 0.04,
+          "pos_choices": [
+            "This is shit, depressing, awful, annoying, angry outrage, bitter disapproval, disgust, sadness, or genuinely scared afraid dread.",
+            "Crushing lonely mental pain, physical discomfort, deep sorrow, bitter disappointment, or frightened anxiety."
+          ],
+          "neg_choices": [
+            "Brilliant concept, super handy reference guide, awesome work, and grateful thanks for sharing!",
+            "Warm friendly gratitude, joyful excitement, amused laughter, and calm polite conversation.",
+            "Brief neutral factual confirmation, matter-of-fact agreement, or caring compassionate advice."
+          ]
+        },
+        {
+          "name": "mc_neg7_r5_tb_t05",
+          "mod": "txt",
+          "temperature": 0.05,
+          "pos_choices": [
+            "This is shit, depressing, awful, annoying, angry outrage, bitter disapproval, disgust, sadness, or genuinely scared afraid dread.",
+            "Blunt exasperated failure admitting something went badly, flat contradiction, or lonely aching misery."
+          ],
+          "neg_choices": [
+            "Brilliant concept, super handy reference guide, heartfelt gratitude for kind words, and contagious positive energy!",
+            "Thanks man I will check it out, upbeat healthy snacks arriving, joyful excitement, and amused laughter.",
+            "Brief matter-of-fact agreement, casual quirky observation, or calm analytical explanation."
+          ]
+        },
+        {
+          "name": "mc_neg7_r9_detach_refusal_t06",
+          "mod": "txt",
+          "temperature": 0.06,
+          "pos_choices": [
+            "Understated disappointment feeling detached from declining seasons, blunt flat contradiction, or indignant scolding."
+          ],
+          "neg_choices": [
+            "Heartfelt gratitude praising kind words and contagious positive energy, or cheerful amused banter.",
+            "Quirky lighthearted remark about everyday habits, curious life question, or neutral agreement."
+          ]
+        }
+      ],
+      "sst2": [
+        {
+          "name": "mc_sst2_praise",
+          "mod": "txt",
+          "pos_choices": [
+            "Glowing film praise celebrating brilliant acting, moving drama, and captivating storytelling."
+          ],
+          "neg_choices": [
+            "Harsh critical pan condemning dull pacing, wooden acting, and wasted potential.",
+            "Bitter complaint about clumsy cliches, flat humor, or tedious runtime."
+          ]
+        },
+        {
+          "name": "mc_sst2_joy_charm",
+          "mod": "txt",
+          "pos_choices": [
+            "Delightful charming comedy, witty dialogue, and deeply satisfying emotional warmth."
+          ],
+          "neg_choices": [
+            "Grim joyless slog, irritating characters, and painful boredom.",
+            "Disappointed critique of hollow spectacle and sloppy direction."
+          ]
+        },
+        {
+          "name": "mc_sst2_nuance_win",
+          "mod": "txt",
+          "pos_choices": [
+            "Thoughtful rewarding cinema with sharp insight, strong craft, and earned suspense."
+          ],
+          "neg_choices": [
+            "Silly contrived nonsense, heavy-handed preaching, and predictable melodrama.",
+            "Forgettable mediocrity, awkward editing, and weak performances."
+          ]
+        },
+        {
+          "name": "mc_sst2_backhanded_vs_earned",
+          "mod": "txt",
+          "temperature": 0.05,
+          "pos_choices": [
+            "Wholehearted critical admiration praising memorable filmmaking, emotional resonance, and earned dramatic triumph."
+          ],
+          "neg_choices": [
+            "Derivative formulaic movie burdened by a weak finale, tired cliches, and empty hype.",
+            "Cynical joke about escaping to the theater exit or stranding fine performers in dreadful writing.",
+            "Clumsily sentimental, ineptly directed slog weighed down by awkward humor and dull inertia."
+          ]
+        },
+        {
+          "name": "mc_sst2_dark_genre_praise",
+          "mod": "txt",
+          "temperature": 0.05,
+          "pos_choices": [
+            "Effective thrilling horror, delightfully creepy suspense, clever sharp gags, and insightful human drama.",
+            "Surprisingly fun guilty-pleasure ride with rustic realism, eerie tension, and smart wit."
+          ],
+          "neg_choices": [
+            "Inept laughable horror, tacky shallow shock gimmicks, and clumsy predictable scares.",
+            "Joyless pretentious bore, lifeless monotone acting, and tedious uninspired storytelling."
+          ]
+        },
+        {
+          "name": "mc_sst2_short_verdict",
+          "mod": "txt",
+          "temperature": 0.05,
+          "pos_choices": [
+            "Inspired portrait, enjoyable experience, delightful gem, charming triumph, or thoroughly entertaining winner."
+          ],
+          "neg_choices": [
+            "Tedious mess, clumsy bore, flimsy unoriginal dud, dreary failure, or painful waste of time.",
+            "Overhyped disappointment, contrived sentimentality, flat comedy, or sloppy direction."
+          ]
+        },
+        {
+          "name": "mc_sst2_crisp_adjective_polarity",
+          "mod": "txt",
+          "temperature": 0.03,
+          "pos_choices": [
+            "Wonderful, hilarious, gripping, touching, smart, charming, riveting, superb, delightful, fresh, and memorable."
+          ],
+          "neg_choices": [
+            "Boring, stupid, tedious, flat, clumsy, pointless, pretentious, shallow, lifeless, sloppy, and dreadful.",
+            "Self-important, overhyped, unoriginal, stereotypical, sentimental, cheesy, dreary, and irritating."
+          ]
+        },
+        {
+          "name": "mc_sst2_r4_self_congrat_guard",
+          "mod": "txt",
+          "temperature": 0.04,
+          "pos_choices": [
+            "Generous crowd-pleasing cinema radiating sincere warmth, clever wit, vivid charm, and earned artistry."
+          ],
+          "neg_choices": [
+            "Sustained self-congratulatory ego-fest between actor and director shutting the audience out.",
+            "Idiomatic critical dismissal saying a dull show deserves the hook, is a shame, or wasted everyone's time.",
+            "Self-important pretentious stories or hollow formula fluff starved of genuine drama."
+          ]
+        },
+        {
+          "name": "mc_sst2_r6_tb757_t12",
+          "mod": "txt",
+          "temperature": 0.12,
+          "pos_choices": [
+            "An inspired portrait, enjoyable experience, delightful gem, witty charm, inventive directors, and brilliant moving cinema.",
+            "Acclaimed cinematic flowering with rich emotional depth, sharp craft, and memorable warmth.",
+            "Vibrant joyous celebration with fun funky flair, romance, music, and unforgettable characters."
+          ],
+          "neg_choices": [
+            "Derivative predictable movie saddled with a flimsy finale, empty hype, and stale cliches.",
+            "Clumsily sentimental, ineptly directed bore weighed down by dull pacing and flat acting.",
+            "Pointless dreary slog full of lazy stereotypes, inconsequential wasted time, and tedious cafe chatter."
+          ]
+        },
+        {
+          "name": "mc_sst2_r7_cold_preachy_guard",
+          "mod": "txt",
+          "temperature": 0.05,
+          "pos_choices": [
+            "Warm human-scale storytelling, sophisticated intrigue pulling the audience in, and rewarding craft for intelligent viewers."
+          ],
+          "neg_choices": [
+            "Elegantly crafted yet emotionally cold sterile puzzle that keeps viewers at arm's length.",
+            "Downbeat biopic preaching moralistic lectures clumsily, or bottom-tier cheap genre trash.",
+            "Indecipherable amateur digital videotape mess, painful embarrassment, or tedious exit-sign slog."
+          ]
+        },
+        {
+          "name": "mc_sst2_r8_tb772_t08",
+          "mod": "txt",
+          "temperature": 0.08,
+          "pos_choices": [
+            "Entertaining feature satisfying on every level, inventive directors, smart comedy skipping cheap gags, and charming wit."
+          ],
+          "neg_choices": [
+            "Unwatchable movie disaster, frequently indecipherable videotape mess, clumsy flat direction, and painful embarrassment.",
+            "Emotionally cold sterile exercise, heavy-handed preaching, inconsequential wasted time, and aimless cafe chatter."
+          ]
+        }
+      ],
+      "ag_news_4way": [
+        {
+          "name": "mc_ag_world",
+          "mod": "txt",
+          "temperature": 0.05,
+          "pos_choices": [
+            "Foreign militants, deadly shootings, bombings, protests, military arms sales, and armed conflict abroad.",
+            "International diplomacy, national elections, heads of state, United Nations talks, and foreign treaties."
+          ],
+          "neg_choices": [
+            "Dinosaur paleontology, endangered wildlife biology, spaceflight rockets, and scientific research.",
+            "Enterprise software, VoIP internet networking, digital cameras, and handheld video game consoles.",
+            "Wall Street quarterly losses, SEC corporate lawsuits, and professional sports league matches."
+          ]
+        },
+        {
+          "name": "mc_ag_sports",
+          "mod": "txt",
+          "pos_choices": [
+            "Athletic competition, championship game, team victory, coach hire, or player stats."
+          ],
+          "neg_choices": [
+            "Diplomatic summit, United Nations resolution, or national border treaty.",
+            "Quarterly profit report, gadget release, or space telescope discovery."
+          ]
+        },
+        {
+          "name": "mc_ag_business",
+          "mod": "txt",
+          "pos_choices": [
+            "Wall Street trading, corporate merger, oil prices, quarterly earnings, or central bank rates."
+          ],
+          "neg_choices": [
+            "Olympic medal race, football match, or baseball playoff series.",
+            "Military ceasefire, parliamentary vote, or scientific fossil study."
+          ]
+        },
+        {
+          "name": "mc_ag_scitech",
+          "mod": "txt",
+          "pos_choices": [
+            "Computer software, semiconductor chip, internet security, space probe, or medical research."
+          ],
+          "neg_choices": [
+            "Soccer league standings, tennis upset, or basketball draft pick.",
+            "Foreign minister visit, retail sales dip, or airline bankruptcy."
+          ]
+        },
+        {
+          "name": "mc_ag_biz_vs_tech",
+          "mod": "txt",
+          "temperature": 0.05,
+          "pos_choices": [
+            "Corporate financial losses, SEC regulatory lawsuits, IPO securities filings, job cuts, oil exports, and airline earnings."
+          ],
+          "neg_choices": [
+            "Video game handheld consoles, digital photography software, VoIP Wi-Fi devices, and new consumer electronics.",
+            "Dinosaur fossil biology, spaceflight rocket launches, wildlife conservation, and laboratory discoveries.",
+            "Professional athletic championships, player trades, soccer goals, and Olympic medal races."
+          ]
+        },
+        {
+          "name": "mc_ag_sports_athletes",
+          "mod": "txt",
+          "temperature": 0.05,
+          "pos_choices": [
+            "NFL football, MLB baseball, NBA basketball, soccer Champions League, tennis finals, and Olympic judo or swimming.",
+            "Star athlete injury update, team coach strategy, championship upset, player contract signing, and league standings."
+          ],
+          "neg_choices": [
+            "Software company layoffs, corporate earnings reports, and consumer electronics launches.",
+            "Foreign militant clashes, diplomatic treaties, and military defense sales."
+          ]
+        },
+        {
+          "name": "mc_ag_macro_retail_biz",
+          "mod": "txt",
+          "temperature": 0.04,
+          "pos_choices": [
+            "Macroeconomic GDP growth in the Eurozone, Japan, or United States, consumer spending, and retail sales.",
+            "Back-to-school shopping marketing, quarterly corporate profit rises, SEC filings, and domestic economic slowdown."
+          ],
+          "neg_choices": [
+            "Foreign armed clashes, Taliban raids, insurgent terror tapes, Vatican ceremonies, and military diplomacy.",
+            "Digital camera software, computer chips, inkjet skin printing, spaceflight rockets, and wildlife biology.",
+            "Professional sports matchups, NHL salary lockouts, US Open tennis, and soccer league matches."
+          ]
+        },
+        {
+          "name": "mc_ag_nature_space_gadgets",
+          "mod": "txt",
+          "temperature": 0.04,
+          "pos_choices": [
+            "Handheld video game consoles, digital photography software, VoIP Wi-Fi devices, implanted health chips, and inkjet medical tech.",
+            "Private spaceflight rockets, dinosaur fossil paleontology, endangered rhino conservation, and scientific lab breakthroughs."
+          ],
+          "neg_choices": [
+            "Consumer spending growth, retail shopping seasons, corporate quarterly profits, and Wall Street trading.",
+            "Foreign insurgent raids, diplomatic summits, Vatican beatifications, and military arms treaties.",
+            "Olympic swimming relays, soccer UEFA matches, tennis championships, and NFL or MLB player news."
+          ]
+        },
+        {
+          "name": "mc_ag_olympic_pro_sports",
+          "mod": "txt",
+          "temperature": 0.04,
+          "pos_choices": [
+            "NHL hockey salary rollback talks, US Open tennis championship, UEFA Cup soccer match, and Olympic judo or swimming.",
+            "NFL football, NBA basketball, MLB baseball roster news, athlete injuries, and tournament standings."
+          ],
+          "neg_choices": [
+            "Medical printer research, FDA chip implants, VoIP software launches, and consumer PC hardware.",
+            "Macroeconomic GDP growth, corporate quarterly profits, and foreign militant security raids."
+          ]
+        },
+        {
+          "name": "mc_ag_world_disaster_conflict",
+          "mod": "txt",
+          "temperature": 0.04,
+          "pos_choices": [
+            "Hurricane cleanup, devastating storm damage, hostage appeals, insurgent arrests in Iraq, and foreign war casualties.",
+            "Military warship defense sales, international diplomatic talks, foreign court human-rights inquiries, and Vatican ceremonies."
+          ],
+          "neg_choices": [
+            "Eurozone or Japanese macroeconomic GDP growth, auto insurance regulators, corporate stock buyouts, and financial planning.",
+            "Mac OS X computer tips, enterprise software sales, DRM digital policy, wild bee ecology, and camera software.",
+            "Olympic Games broadcasts, NHL hockey lockouts, tennis Masters finals, and UEFA Cup soccer."
+          ]
+        },
+        {
+          "name": "mc_ag_biz_insurance_deals_econ",
+          "mod": "txt",
+          "temperature": 0.04,
+          "pos_choices": [
+            "Auto insurance regulators, billion-dollar corporate stock buyouts, personal financial planning, and retail tax-holiday shopping.",
+            "Eurozone or Japanese economic expansion, robust consumer spending, quarterly profit rises, and SEC brokerage probes."
+          ],
+          "neg_choices": [
+            "Mac OS X Finder tips, CD burning tutorials, software gadgets, DRM copyright tech, and honeybee biology.",
+            "Hurricane disaster cleanups, Iraq hostage appeals, insurgent arrests, and foreign military clashes.",
+            "UEFA Cup soccer matches, baseball player contracts, Olympic venues, and tennis tournaments."
+          ]
+        },
+        {
+          "name": "mc_ag_scitech_mac_software_bio",
+          "mod": "txt",
+          "temperature": 0.04,
+          "pos_choices": [
+            "Mac OS X computing tips, enterprise software industry sales, DRM technology policy, digital camera tools, and VoIP.",
+            "Wild honeybee decline ecology, endangered wildlife conservation, dinosaur fossils, private spaceflight rockets, and medical chips."
+          ],
+          "neg_choices": [
+            "Hurricane storm cleanup, Iraq hostage negotiations, military warship arms deals, and human-rights troop inquiries.",
+            "Auto insurance regulation, billion-dollar casino buyouts, retail tax-holiday shopping, and personal financial planners.",
+            "Paris tennis Masters finals, Olympic swimming relays, UEFA soccer matches, and NFL football."
+          ]
+        },
+        {
+          "name": "mc_ag_sports_olympics_leagues",
+          "mod": "txt",
+          "temperature": 0.04,
+          "pos_choices": [
+            "Athens Olympic Games television coverage, Olympic shooting or judo medals, NHL hockey salary talks, and US Open tennis.",
+            "UEFA Cup soccer, NFL football, NBA basketball, MLB baseball roster contracts, and championship upsets."
+          ],
+          "neg_choices": [
+            "Celebrity hotel heiress wedding gossip, hurricane cleanup news, and Iraq security raids.",
+            "Mac OS X software tutorials, auto insurance policies, corporate mergers, and medical printer research."
+          ]
+        },
+        {
+          "name": "mc_ag_r5_sports_t05",
+          "mod": "txt",
+          "temperature": 0.05,
+          "pos_choices": [
+            "Ryder Cup European PGA golf, Carling Cup English football manager, Bundesliga soccer, and World Cup qualifying.",
+            "NFL football, NBA basketball, MLB Yankees baseball, NHL hockey, US Open tennis, and Athens Olympic events."
+          ],
+          "neg_choices": [
+            "Military intranet photo portals, federal cybersecurity IT alliances, medical printer tech, and software layoffs.",
+            "Violent homicide crime, Kashmir militant clashes, foreign diplomacy, and Pepsi or Coke nutrition labels."
+          ]
+        },
+        {
+          "name": "mc_ag_r6_sports_golf_cricket_t06",
+          "mod": "txt",
+          "temperature": 0.06,
+          "pos_choices": [
+            "PGA golf leaders shooting clean rounds at Greensboro, Ryder Cup putts, Indian Test cricket wickets, and Carling Cup soccer.",
+            "NFL football, NBA basketball, MLB baseball, NHL hockey labor talks, US Open tennis, and Athens Olympic events."
+          ],
+          "neg_choices": [
+            "Singingfish multimedia search engine launches, Linux piracy reports, iPod websites, and cybersecurity IT alliances.",
+            "U.S. Consumer Confidence drops, SunTrust banking firings, Gaza UN resolutions, and Afghan Taliban raids."
+          ]
+        },
+        {
+          "name": "mc_ag_r7_sports_tb743_t10",
+          "mod": "txt",
+          "temperature": 0.1,
+          "pos_choices": [
+            "NFL football Raiders injury, MLB White Sox pitcher contract, NBA basketball, and championship victories.",
+            "NHL hockey labor talks, US Open tennis, UEFA Cup soccer, PGA Greensboro golf, Ryder Cup, and Olympics."
+          ],
+          "neg_choices": [
+            "Amazon DVD rental service launch, software layoffs, military intranet portals, and cybersecurity IT alliances.",
+            "U.S. Producer Prices energy report, foreign policy summits, armed conflict abroad, and stock mergers.",
+            "Medical printer burn-victim research and FDA implanted skin health chips."
+          ]
+        },
+        {
+          "name": "mc_ag_r10_scitech_tb663_t06",
+          "mod": "txt",
+          "temperature": 0.06,
+          "pos_choices": [
+            "International Space Station Expedition status report, NASA robot Hubble telescope rescue, Nintendo DS, and vaporware tech.",
+            "iPod and iTunes sites, Linux OS piracy, Ice Age bison DNA study, wild honeybee ecology, and computer chips."
+          ],
+          "neg_choices": [
+            "Egyptian President Mubarak political reforms, Nigeria fuel price general strike, Iraqi custody inquiries, and diplomacy.",
+            "Indian Test cricket wickets, Yankees baseball, Cavaliers NBA, Paris tennis, and U.S. jobless claims."
+          ]
+        }
+      ],
+      "scienceqa_mm_3way": [
+        {
+          "name": "mc_sqa_natural",
+          "mod": "mm",
+          "pos_choices": [
+            "Physics, chemistry, biology, weather, planets, ecosystems, or scientific experiment diagram."
+          ],
+          "neg_choices": [
+            "World geography map, historical timeline, civics, or economics question.",
+            "English grammar, sentence structure, vocabulary, or literary reading passage."
+          ]
+        },
+        {
+          "name": "mc_sqa_social",
+          "mod": "mm",
+          "pos_choices": [
+            "Historical event, political map, country borders, government branches, or cultural region."
+          ],
+          "neg_choices": [
+            "Animal food web, chemical reaction, magnet poles, or cell anatomy.",
+            "Figurative metaphor, punctuation rule, or rhyme scheme analysis."
+          ]
+        },
+        {
+          "name": "mc_sqa_lang",
+          "mod": "mm",
+          "temperature": 0.05,
+          "pos_choices": [
+            "Identifying the rhetorical appeal in a persuasive advertisement poster, ethos pathos logos, or ad literacy.",
+            "English reading comprehension matching a vocabulary term to a picture or completing a passage sentence."
+          ],
+          "neg_choices": [
+            "United States state capital quiz, directional compass map of states, or country geography.",
+            "Historical era definition, ancient timeline, civics government, or trading goods and services.",
+            "Comparing weather versus climate, rock mineral identification, molecule models, or animal survival adaptations."
+          ]
+        },
+        {
+          "name": "mc_sqa_img_geo",
+          "mod": "img",
+          "pos_choices": [
+            "Highlighted geographic map of continents, states, oceans, or historical portrait."
+          ],
+          "neg_choices": [
+            "Labeled biology organism, physics pulley, or molecular diagram.",
+            "Text-only word card, book illustration, or grammar chart."
+          ]
+        },
+        {
+          "name": "mc_sqa_ad_rhetoric_vocab",
+          "mod": "txt",
+          "temperature": 0.05,
+          "pos_choices": [
+            "Language arts prompt asking which vocabulary term matches the picture after reading a short text about bones, bacteria, or physical change.",
+            "Question asking which rhetorical or persuasive appeal is used in an ad, or comparing Renaissance artists on a Venn diagram.",
+            "Reading comprehension using a sports timeline, novel bubble map, story event chain, or choosing a picture sound word."
+          ],
+          "neg_choices": [
+            "Biology genetics question on gene mutations altering protein structure, or Punnett offspring ratios in rats or fruit flies.",
+            "Physics and engineering question on magnets attracting, engineering-design solution tests, or solid liquid gas states of matter.",
+            "Social studies question on Thirteen Colonies maps, highlighted countries, marked map cities, state capitals, or barter trade."
+          ]
+        },
+        {
+          "name": "mc_sqa_trade_econ_geo",
+          "mod": "mm",
+          "temperature": 0.05,
+          "pos_choices": [
+            "Elementary economics question on trading goods and services between people to get what they want.",
+            "United States geography map asking for state capitals, farthest compass direction, or historical era."
+          ],
+          "neg_choices": [
+            "Natural science question on animal cold-weather adaptations, rock minerals, chemical molecules, or engineering tests.",
+            "Language arts question on persuasive advertisement rhetorical appeals or English reading comprehension."
+          ]
+        },
+        {
+          "name": "mc_sqa_ela_term_bubble_map",
+          "mod": "txt",
+          "temperature": 0.04,
+          "pos_choices": [
+            "Language arts prompt asking which vocabulary term matches the picture or which word best describes a picture sound.",
+            "Literary character trait bubble map, classic novel event chain, or identifying the rhetorical persuasive appeal in an ad.",
+            "Elementary reading comprehension asking what hummingbirds or spinner dolphins do based on a short passage."
+          ],
+          "neg_choices": [
+            "Biology genetics question on gene mutations altering protein structure, or Punnett offspring body ratios in rats or fruit flies.",
+            "Physics and engineering question on magnets attracting, engineering-design solution tests, or solute particles.",
+            "Social studies question on Thirteen Colonies maps, highlighted countries, cities on a map, state capitals, or barter trade."
+          ]
+        },
+        {
+          "name": "mc_sqa_sci_particles_beaks",
+          "mod": "mm",
+          "temperature": 0.04,
+          "pos_choices": [
+            "Science model comparing green solute particle concentration, bird beak mud-filtering adaptation, or engineering design tests.",
+            "Geology rock mineral grains, chemical molecule diagram, weather versus climate, or shared physical properties of objects."
+          ],
+          "neg_choices": [
+            "Highlighted continent geography map, directional state map, ancient Rome history, or trading goods and services.",
+            "Persuasive ad rhetorical appeal, literary character bubble map, or matching a vocabulary term to a picture."
+          ]
+        },
+        {
+          "name": "mc_sqa_ecosystem_material_sci",
+          "mod": "mm",
+          "temperature": 0.03,
+          "pos_choices": [
+            "Natural science question on Sonoran Desert ecosystems, material composition of metal coins, Earth physical surface maps, or gene mutations.",
+            "Identifying cold-blooded fish or scaly reptiles, animal skin survival adaptations, rock minerals, or engineering design tests."
+          ],
+          "neg_choices": [
+            "Social studies geography quiz on state capitals, highlighted continents, cities marked on a map, or antebellum history.",
+            "Language arts task on persuasive ad appeals, sound-word picture choices, or novel character bubble maps."
+          ]
+        }
+      ],
+      "banking77_binary": [
+        {
+          "name": "mc_bk_card_trouble",
+          "mod": "txt",
+          "pos_choices": [
+            "Declined card payment, lost or stolen card freeze, or frozen account access."
+          ],
+          "neg_choices": [
+            "General inquiry about supported currencies, branch hours, or app profile settings.",
+            "Routine question about rewards points, metal card tiers, or referral bonuses."
+          ]
+        },
+        {
+          "name": "mc_bk_transfer_delay",
+          "mod": "txt",
+          "pos_choices": [
+            "Pending bank transfer, missing deposit, or delayed incoming wire funds."
+          ],
+          "neg_choices": [
+            "Apple Pay setup, virtual card creation, or PIN reminder request.",
+            "Currency exchange rate lookup or ATM withdrawal fee policy."
+          ]
+        },
+        {
+          "name": "mc_bk_charge_dispute",
+          "mod": "txt",
+          "pos_choices": [
+            "Unrecognized merchant charge, duplicate billing, or missing refund dispute."
+          ],
+          "neg_choices": [
+            "Checking account balance, opening a joint account, or updating home address.",
+            "Ordering an extra spare card or checking delivery tracking."
+          ]
+        },
+        {
+          "name": "mc_bk_topup_verify",
+          "mod": "txt",
+          "pos_choices": [
+            "Failed wallet top-up, identity document upload issue, or card PIN unblock."
+          ],
+          "neg_choices": [
+            "Routine FAQ on travel insurance, auto-convert rules, or statement export.",
+            "Polite inquiry about closing an account or changing passcode."
+          ]
+        },
+        {
+          "name": "mc_bk_atm_cash_fee",
+          "mod": "txt",
+          "temperature": 0.05,
+          "pos_choices": [
+            "Unexpected fee or extra charge applied when withdrawing cash from a bank ATM machine.",
+            "Customer asking why they were suddenly charged a fee for getting cash out at an ATM."
+          ],
+          "neg_choices": [
+            "Asking what currencies are supported for topping up an account wallet.",
+            "Asking how long a pending bank transfer will take to arrive or finish.",
+            "General inquiry about card delivery tracking, branch hours, or app profile settings."
+          ]
+        },
+        {
+          "name": "mc_bk_declined_cash_withdrawal",
+          "mod": "txt",
+          "temperature": 0.05,
+          "pos_choices": [
+            "Declined ATM cash withdrawal, failed cash dispensing, or insufficient funds rejection at a cash machine.",
+            "Customer asking why their ATM cash withdrawal failed to go through."
+          ],
+          "neg_choices": [
+            "Asking how long a pending transfer takes to clear or why an incoming transfer is delayed.",
+            "Asking what currencies work for top-up, metal card perks, or opening a joint account.",
+            "Polite question about changing passcode, exporting statements, or travel insurance."
+          ]
+        },
+        {
+          "name": "mc_bk_card_purchase_fee",
+          "mod": "txt",
+          "temperature": 0.04,
+          "pos_choices": [
+            "Extra fee billed when buying items or paying for purchases with a debit card.",
+            "Customer asking whether a fee will be added when paying with their bank card."
+          ],
+          "neg_choices": [
+            "Complaining about an outrageous ATM vacation overcharge or wrong currency exchange rate at an ATM.",
+            "Asking what to do after losing a card or how to renew an expiring card.",
+            "Inquiring about supported top-up currencies or reviewing an unexpected statement line item."
+          ]
+        },
+        {
+          "name": "mc_bk_transfer_arrival_direct_debit",
+          "mod": "txt",
+          "temperature": 0.04,
+          "pos_choices": [
+            "Incoming transfer from a UK or European bank account still missing, or asking how long a transfer to a friend takes.",
+            "International bank transfer arriving with a lower amount due to fees, or cancelling and updating a landlord direct debit."
+          ],
+          "neg_choices": [
+            "Inquiring about a delayed pending wallet top-up, activating a card, or ordering a new debit card.",
+            "Reporting an unauthorized cash withdrawal by someone else, or a pending broken-ATM charge.",
+            "Asking what to do after losing a card, renewing an expiring card, or supported top-up currencies."
+          ]
+        },
+        {
+          "name": "mc_bk_unrecognized_atm_pending_guard",
+          "mod": "txt",
+          "temperature": 0.03,
+          "pos_choices": [
+            "Legitimate fee inquiry for withdrawing cash at an ATM, debit card purchase fee, declined transaction, or missing incoming transfer."
+          ],
+          "neg_choices": [
+            "Reporting an unrecognized 500 cash withdrawal made by someone else while holding the card.",
+            "Complaining about a transaction still in progress at a broken ATM, or asking why a top-up is pending.",
+            "Asking how to activate a card, how to order a card, or complaining about holiday ATM overcharges."
+          ]
+        },
+        {
+          "name": "mc_bk_r4_bridge_t12",
+          "mod": "txt",
+          "temperature": 0.12,
+          "pos_choices": [
+            "ATM cash withdrawal fee, card payment fee, declined withdrawal, declined or duplicated store card payment, and missing transfer.",
+            "Balance missing a recently deposited check, international transfer arrival time, free spending limit, or landlord direct debit."
+          ],
+          "neg_choices": [
+            "Unexplained extra one-dollar statement charge, pending broken-ATM hold, or unauthorized withdrawal fraud.",
+            "Asking what currencies to hold, steps to exchange currencies, card activation, ordering a card, or renewing an expiring card."
+          ]
+        },
+        {
+          "name": "mc_bk_r5_card_fail_deposit_t04",
+          "mod": "txt",
+          "temperature": 0.04,
+          "pos_choices": [
+            "Card failing at every ATM machine despite available balance, or card failing on the very first payment attempt.",
+            "Waiting for cash or a paper check deposited this morning to appear in the account balance, or checking free spending allowance."
+          ],
+          "neg_choices": [
+            "Asking where ATM cash withdrawals are supported, or asking to order a physical card.",
+            "Asking about pending transfer arrival within the week, currency exchange steps, or renewing an expiring card."
+          ]
+        },
+        {
+          "name": "mc_bk_r6_cheque_deposit_friend_t04",
+          "mod": "txt",
+          "temperature": 0.04,
+          "pos_choices": [
+            "Deposited a paper cheque or morning cash into my account and my updated balance is still missing it.",
+            "Verifying a rent transfer to a landlord who says it missed arriving, or missing UK or France transfer into my account."
+          ],
+          "neg_choices": [
+            "Trying to revert or cancel a bank transaction I initiated earlier this morning.",
+            "Routine pending transfer timing asking if a transfer will arrive within the week, or payment stuck on pending.",
+            "Reporting fraudulent ATM cash payouts by a stranger, or wrong payment exchange rate."
+          ]
+        },
+        {
+          "name": "mc_bk_r8_pending_pmt_guard",
+          "mod": "txt",
+          "temperature": 0.04,
+          "pos_choices": [
+            "Unfamiliar debit payment charge, unexpected ATM withdrawal fee, card failing at ATMs, declined transaction, or missing cheque."
+          ],
+          "neg_choices": [
+            "Asking why a payment is stuck on pending or waiting for a routine pending payment to clear.",
+            "Trying to revert a morning transfer, asking where to withdraw cash, or disputing a wrong payment exchange rate."
+          ]
+        },
+        {
+          "name": "mc_bk_r8_card_atm_cheque_t06",
+          "mod": "txt",
+          "temperature": 0.06,
+          "pos_choices": [
+            "Unrecognized debit payment I want investigated, card failing at ATMs or first purchase, unexpected ATM fee, and missing deposited cheque."
+          ],
+          "neg_choices": [
+            "Payment stuck on pending, trying to revert a transaction from this morning, ATM location lookup, and currency exchange steps."
+          ]
+        }
+      ]
+    },
+    "track_b": {
+      "mmsd2:sarcasm": {
+        "name": "tb_mmsd2_r10_a_pos",
+        "pos_choices": [
+          "Ironic sarcastic humor, funny-but-true reposted joke, deadpan wit, or absurd caption-image mismatch.",
+          "Sarcastic praise of balanced media coverage, ironic chat screenshot, airline upgrade joke, and workplace expectation meme.",
+          "Sarcastic customer praising slow internet as super fast, or dry ironic commentary mocking daily annoyances."
+        ],
+        "neg_choices": [
+          "Golden Globes red-carpet photo, Dior suit portrait, fashion brand lookbook, and editorial celebrity styling.",
+          "Pop singers celebrated for Grammy and Brit Award nominations, music fandom hype, and concert announcements.",
+          "High school football alumni returning home, coffee-shop charity donation, playful pet caption, anime fanart, and quote listicles."
+        ]
+      },
+      "goemotions:neg7": {
+        "name": "tb_neg7_r10_a_pos",
+        "pos_choices": [
+          "This is shit, depressing, awful, annoying, angry outrage, bitter disapproval, disgust, sadness, or genuinely scared afraid dread.",
+          "Calling someone incredibly rude and inaccurate, blunt flat contradiction, and deflated personal disappointment.",
+          "Uneasy warning that something feels creepy, risky, or feeling detached and let down by declining seasons.",
+          "Disgusted sadness explaining why brutality made me stop watching."
+        ],
+        "neg_choices": [
+          "Brilliant concept, super handy reference guide, awesome work, and grateful thanks for sharing!",
+          "Thanks man I will check it out, upbeat healthy snacks arriving, joyful excitement, and amused laughter.",
+          "Brief matter-of-fact agreement confirming something is correct or noting two things are identical."
+        ]
+      },
+      "sst2:positive": {
+        "name": "tb_sst2_r8_b_neg",
+        "pos_choices": [
+          "An inspired portrait, enjoyable experience, delightful gem, witty charm, inventive directors, and brilliant moving cinema.",
+          "Acclaimed cinematic flowering with rich emotional depth, sharp craft, strong educational insight for intelligent viewers, and warmth.",
+          "Vibrant joyous celebration with fun funky flair, romance, music, and unforgettable characters."
+        ],
+        "neg_choices": [
+          "This movie is a disaster, derivative predictable dud, flimsy finale, empty hype, and stale cliches.",
+          "Clumsily sentimental, ineptly directed bore, frequently indecipherable digital videotape, and flat acting.",
+          "Pointless dreary slog full of lazy stereotypes, inconsequential wasted time, and tiresome aimless cafe chatter."
+        ]
+      },
+      "ag_news:world": {
+        "name": "tb_ag_world_r10_b_neg",
+        "pos_choices": [
+          "Kashmir militant shootings, police protests, Iraq insurgent arrests, Taliban raids, hostage kidnappings, and Vatican ceremonies.",
+          "International diplomacy, United Nations resolutions, European political-cultural landmarks, foreign elections, and defense treaties.",
+          "Israel expanding military offensive in Gaza Strip refugee camp, Palestinian officials rushing to ailing leader Yasser Arafat.",
+          "Burma political crackdown after former prime minister ouster and former Pakistan premier's husband freed on bail."
+        ],
+        "neg_choices": [
+          "WNBA Connecticut Sun basketball semifinal, NHL hockey lockout rollback, World Cup soccer, and corporate earnings.",
+          "VoIP Wi-Fi networking gear, digital camera photo software, computer chips, and tech partnerships.",
+          "ESPN NFL sports video game review and Physics World magazine article on beautiful scientific equations.",
+          "WebEx real-time sales collaboration apps and Pulitzer newspaper publisher shares surging on buyout talk."
+        ]
+      },
+      "ag_news:sports": {
+        "name": "tb_ag_sports_r10_b_neg",
+        "pos_choices": [
+          "NFL football, NBA basketball, MLB baseball, player injury, coach remarks, team matchup, and championship win.",
+          "NHL hockey labor talks, US Open tennis championship, UEFA Cup soccer, and Olympic athletic games.",
+          "PGA golf leaders shooting clean rounds at Greensboro and European Ryder Cup golf tournament cuts.",
+          "Chicago White Sox pitcher contract, Oakland Raiders injury, Formula One Honda Williams driver dispute, and college soccer."
+        ],
+        "neg_choices": [
+          "Software company job cuts, consumer electronics launches, military intranet photo portals, and cybersecurity IT alliances.",
+          "Foreign policy summits, armed conflict abroad, and stock market mergers.",
+          "Medical printer burn-victim research and FDA implanted skin health chips.",
+          "Delta Air Lines slashing ticket fares and Blockbuster cancelling movie rental late fees."
+        ]
+      },
+      "ag_news:business": {
+        "name": "tb_ag_biz_r10_a_pos",
+        "pos_choices": [
+          "Robust consumer spending fueling economic growth, quarterly corporate profit rises, oil prices, and central bank rates.",
+          "Company merger, SEC brokerage lawsuit, IPO filing, retail sales report, and airline financial losses.",
+          "Auto insurance regulator negotiations and consumer-products corporation buying household appliance brands.",
+          "U.S. monthly job gains, Treasury strong dollar, Neiman Marcus holiday catalog, and Murdoch Manhattan real-estate deal.",
+          "Employers shifting health benefit costs at mutual funds and DreamWorks delaying a major franchise film release."
+        ],
+        "neg_choices": [
+          "Baseball Rangers backup catcher one-year contract, soccer semifinal victory, tennis upset, and Olympic swimming relay.",
+          "Nigeria Darfur peacekeeping mission in Sudan, Arab nations Gaza UN resolution, terror audiotapes, and gaming hardware.",
+          "Mac OS X desktop tips, burning CDs in Finder, UEFA Cup soccer matches, and software how-to guides."
+        ]
+      },
+      "ag_news:scitech": {
+        "name": "tb_ag_scitech_r10_b_neg",
+        "pos_choices": [
+          "Software release, handheld gaming console, digital camera photo tools, computer chip, internet security, space probe, or science discovery.",
+          "Ice Age bison fossil DNA climate study, wild honeybee decline ecology, and evolutionary biology research.",
+          "iPod and iTunes digital music website launch, Linux alternative operating system sales, and Windows software piracy."
+        ],
+        "neg_choices": [
+          "Yankees baseball injury recap, Cavaliers versus Bulls NBA basketball, sports league games, and player trades.",
+          "Egyptian President Mubarak political reforms, Nigeria fuel price general strike, U.S. jobless claims, and diplomatic talks.",
+          "Paris tennis Masters tournament finals and human-rights inquiries into British troops Iraqi civilian custody killing.",
+          "Indian Test cricket 10-wicket haul and Calgary business community celebrating corporate headquarters move."
+        ]
+      },
+      "scienceqa_mm:natural_science": {
+        "name": "tb_sqa_nat_r8_b_neg",
+        "pos_choices": [
+          "Bird beak mud-filtering adaptation, engineering design solution testing, rock mineral grains, and atomic molecule diagrams.",
+          "Identifying cold-blooded fish or scaly reptiles, magnetic force attract or repel pairs, solute particles, and chemistry."
+        ],
+        "neg_choices": [
+          "State capital trivia, directional compass map of states, Southern Thirteen Colonies history, and barter trade.",
+          "Persuasive advertisement ethos pathos logos, spelling, and sentence revision.",
+          "Geography quiz showing a map and asking which country or American colony is highlighted.",
+          "World political map highlighting a single country, ocean, or United States state."
+        ]
+      },
+      "scienceqa_mm:social_science": {
+        "name": "tb_sqa_soc_r10_a_pos",
+        "pos_choices": [
+          "World geography map, United States directional compass state map, state capitals, historical timeline, government, or economics.",
+          "Geography map quiz asking which United States state, world country, or Middle Thirteen Colony is highlighted.",
+          "Elementary economics barter scenario where two people swap items or services mutually.",
+          "United States compass geography quiz identifying the westernmost or southernmost state on a map.",
+          "Political world geography quiz highlighting a single country on a continent map."
+        ],
+        "neg_choices": [
+          "Magnetic force between pairs of magnets, engineering prototype solution testing, biology organisms, and chemical molecules.",
+          "Grammar rule, figurative language, or literary tone.",
+          "Animal skin adaptation for cold snow mountains or defense against sharp-toothed predators.",
+          "Identifying whether wind turning a pinwheel or raising a kite is a solid, liquid, or gas."
+        ]
+      },
+      "scienceqa_mm:language_arts": {
+        "name": "tb_sqa_lang_r9_b_neg",
+        "pos_choices": [
+          "Identifying the rhetorical appeal in an ad, persuasive poster literacy, literary bubble map, and vocabulary reading comprehension.",
+          "Recognizing an advertisement's central persuasive appeal, ethos pathos logos, and classic story event chains."
+        ],
+        "neg_choices": [
+          "Green solute particle concentration model, natural science lab diagram, and genetics Punnett offspring ratios.",
+          "Map quiz asking which pinpointed city is shown on a geography map, or naming state capitals.",
+          "Directional geography map quiz locating northernmost or westernmost United States states.",
+          "World ocean geography map quiz identifying which ocean is highlighted."
+        ]
+      },
+      "banking77:top10": {
+        "name": "tb_bk_r10_a_pos",
+        "pos_choices": [
+          "Unexpected ATM cash withdrawal fee, card payment fee, declined withdrawal, declined payment, and unrecognized debit charge.",
+          "Missing incoming money transferred into this account, deposited paper cheque missing from balance, duplicate billing, and direct debit.",
+          "International transfer from a UK or French bank account still missing and asking how long arrival takes.",
+          "Noticed an extra fee charged after making a purchase with my debit card."
+        ],
+        "neg_choices": [
+          "Supported top-up currencies inquiry, renewing an expiring card, reporting a lost card, and routine account FAQ.",
+          "Card payment stuck on pending, waiting for a pending payment, currency exchange steps, and ordering a physical card."
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const s = localStorage.getItem('color-scheme');
+      if (s === 'light' || s === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = s;
+      }
+    } catch {}
+  </script>
+  <title>No Pink Elephants: The 10-Round Positive-Choice APO Strategy | gemma-decision</title>
+  <meta name="description" content="A three-tier engineering specification (Full Beginner, Full Practitioner, Full Expert) for 10-round positive-choice APO and Wave 4 pure atomic-fact C99 CEL trees in gemma-decision.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="No Pink Elephants: The 10-Round Positive-Choice APO Strategy">
+  <meta property="og:description" content="Full Beginner, Full Practitioner, and Full Expert guide to zero-negation multi-choice prompts, affirmative negative poles for TNR, 10-round Track A + Track B APO, and Wave 4 atomic-fact trees.">
+  <meta property="og:url" content="https://davidpham87.github.io/gemma-decision/apo-strategy.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%231e3a5f'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Georgia,serif' font-size='38' font-weight='bold' fill='%23f8fafc'%3Eg%3C/text%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://unpkg.com/latex.css@1.14.0/style.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="paper.css">
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="paper.js"></script>
+
+  <style>
+    /* =====================================================================
+       Page-local styles for sequential 3-tier layout (Beginner ->
+       Practitioner -> Expert), accessible tablist, Mermaid diagrams,
+       responsive container tables, and print output.
+       ===================================================================== */
+    :root {
+      --layer-beginner-accent: hsl(158, 56%, 32%);
+      --layer-practitioner-accent: hsl(214, 65%, 36%);
+      --layer-expert-accent: hsl(274, 46%, 40%);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
+        --layer-beginner-accent: hsl(156, 56%, 58%);
+        --layer-practitioner-accent: hsl(204, 78%, 72%);
+        --layer-expert-accent: hsl(276, 72%, 76%);
+      }
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+      --layer-beginner-accent: hsl(156, 56%, 58%);
+      --layer-practitioner-accent: hsl(204, 78%, 72%);
+      --layer-expert-accent: hsl(276, 72%, 76%);
+    }
+
+    /* Accessible single-row scrollable tier switcher */
+    .depth-switcher-shell {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      margin: 1.5rem 0 1.8rem;
+      padding: 0.7rem 0.9rem 0.65rem;
+      background: var(--body-bg-color);
+      border: 1px solid var(--surface-border);
+      border-radius: 4px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .depth-switcher-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.35rem 1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .depth-switcher-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted-color);
+    }
+
+    .depth-status {
+      font-size: 0.8rem;
+      color: var(--muted-color);
+    }
+
+    .depth-tablist {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      gap: 0.25rem;
+      border-bottom: 1px solid var(--surface-border);
+      scroll-snap-type: inline proximity;
+      scrollbar-width: thin;
+    }
+
+    .depth-tab {
+      position: relative;
+      flex: none;
+      scroll-snap-align: start;
+      appearance: none;
+      background: transparent;
+      border: 0;
+      padding: 0.45rem 0.85rem 0.55rem;
+      font-size: 0.88rem;
+      font-family: inherit;
+      color: var(--muted-color);
+      cursor: pointer;
+      white-space: nowrap;
+      line-height: 1.25;
+    }
+
+    .depth-tab:hover {
+      color: var(--body-color);
+    }
+
+    /* Non-color-alone selected indicator (survives Forced Colors Mode) */
+    .depth-tab[aria-selected="true"] {
+      color: var(--accent-color);
+    }
+
+    .depth-tab[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 3px solid var(--accent-color);
+    }
+
+    /* Outer tier wrapper carries hidden="until-found" with ZERO padding/border/bg */
+    .depth-block {
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+
+    .tier-inner {
+      margin-top: 2.2rem;
+      padding-top: 0.25rem;
+    }
+
+    .tier-banner {
+      margin: 0 0 1.4rem;
+      padding: 1.15rem 1.25rem 1.05rem;
+      background: var(--surface-subtle);
+      border: 1px solid var(--surface-border);
+      border-left: 5px solid var(--accent-color);
+      border-radius: 0 4px 4px 0;
+    }
+
+    .depth-block[data-layer="beginner"] .tier-banner {
+      border-left-color: var(--layer-beginner-accent);
+    }
+
+    .depth-block[data-layer="practitioner"] .tier-banner {
+      border-left-color: var(--layer-practitioner-accent);
+    }
+
+    .depth-block[data-layer="expert"] .tier-banner {
+      border-left-color: var(--layer-expert-accent);
+    }
+
+    .tier-badge {
+      display: inline-block;
+      margin: 0 0 0.4rem;
+      padding: 0.14rem 0.52rem;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border: 1px solid currentColor;
+      border-radius: 3px;
+      line-height: 1.35;
+    }
+
+    .badge-beginner {
+      color: var(--layer-beginner-accent);
+    }
+
+    .badge-practitioner {
+      color: var(--layer-practitioner-accent);
+    }
+
+    .badge-expert {
+      color: var(--layer-expert-accent);
+    }
+
+    .tier-banner > h2 {
+      margin: 0.15rem 0 0.45rem;
+      font-size: 1.56rem;
+      line-height: 1.24;
+      border-bottom: none;
+      padding-bottom: 0;
+      hyphens: none;
+    }
+
+    .tier-banner > p {
+      margin: 0.35rem 0 0;
+      font-size: 0.96rem;
+      color: var(--muted-color);
+    }
+
+    .tier-sub {
+      margin-top: 2rem;
+    }
+
+    .tier-sub > h3 {
+      font-size: 1.24rem;
+      line-height: 1.3;
+      margin: 1.8rem 0 0.6rem;
+      padding-bottom: 0.25rem;
+      border-bottom: 1px solid var(--surface-border);
+    }
+
+    .tier-sub p {
+      text-align: left;
+      font-size: 1.02rem;
+      line-height: 1.75;
+      margin-top: 0.9rem;
+    }
+
+    /* Mermaid diagram containers */
+    .mermaid-figure {
+      margin: 1.4rem 0;
+      padding: 1rem 1rem 0.75rem;
+      background: var(--surface-subtle);
+      border: 1px solid var(--surface-border);
+      border-radius: 4px;
+      overflow-x: auto;
+    }
+
+    .mermaid-figure pre.mermaid {
+      margin: 0;
+      padding: 0.25rem 0;
+      background: transparent;
+      border: 0;
+      text-align: center;
+      font-size: 0.85rem;
+    }
+
+    .mermaid-figure svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .mermaid-figure figcaption {
+      margin-top: 0.65rem;
+      padding-top: 0.55rem;
+      border-top: 1px solid var(--surface-border);
+      font-size: 0.84rem;
+      line-height: 1.45;
+      color: var(--muted-color);
+      text-align: left;
+    }
+
+    /* Container-aware responsive data tables */
+    .responsive-table-wrap {
+      container-type: inline-size;
+      overflow-x: auto;
+      max-inline-size: 100%;
+      margin: 1.35rem 0;
+      padding-bottom: 0.2rem;
+    }
+
+    .responsive-table-wrap > table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: var(--table-font-size);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .responsive-table-wrap thead th {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: var(--body-bg-color);
+      text-align: left;
+      padding: 0.48rem 0.55rem;
+      border-top: var(--border-width-thick) solid var(--table-border-color);
+      border-bottom: var(--border-width-thin) solid var(--table-border-color);
+    }
+
+    .responsive-table-wrap tbody th,
+    .responsive-table-wrap tbody td {
+      text-align: left;
+      vertical-align: top;
+      padding: 0.48rem 0.55rem;
+      border-bottom: 1px solid var(--surface-border);
+    }
+
+    .responsive-table-wrap tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background: var(--body-bg-color);
+      font-weight: 700;
+    }
+
+    .responsive-table-wrap tbody tr.highlight-row th,
+    .responsive-table-wrap tbody tr.highlight-row td {
+      background: var(--row-highlight);
+    }
+
+    .responsive-table-wrap tbody tr:last-child th,
+    .responsive-table-wrap tbody tr:last-child td {
+      border-bottom: var(--border-width-thick) solid var(--table-border-color);
+    }
+
+    @container (width < 560px) {
+      .responsive-table-wrap table,
+      .responsive-table-wrap thead,
+      .responsive-table-wrap tbody,
+      .responsive-table-wrap tr,
+      .responsive-table-wrap th,
+      .responsive-table-wrap td {
+        display: block;
+      }
+
+      .responsive-table-wrap thead {
+        display: none;
+      }
+
+      .responsive-table-wrap tbody tr {
+        margin-block-end: 0.9rem;
+        border: 1px solid var(--surface-border);
+        border-radius: 4px;
+        overflow: hidden;
+      }
+
+      .responsive-table-wrap tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 2;
+        background: var(--surface-subtle);
+        border-bottom: 1px solid var(--surface-border);
+      }
+
+      .responsive-table-wrap tbody td::before {
+        content: attr(data-label) ": ";
+        font-weight: 700;
+        color: var(--muted-color);
+      }
+    }
+
+    /* Native accessible disclosure */
+    details.strategy-disclosure {
+      margin: 1rem 0;
+      padding: 0.65rem 0.95rem;
+      background: var(--surface-subtle);
+      border: 1px solid var(--surface-border);
+      border-radius: 4px;
+      font-size: 0.92rem;
+    }
+
+    details.strategy-disclosure > summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--body-color);
+      line-height: 1.4;
+    }
+
+    details.strategy-disclosure[open] > summary {
+      margin-bottom: 0.65rem;
+    }
+
+    @media print {
+      .depth-switcher-shell {
+        display: none !important;
+      }
+
+      /* Always render all three full tiers in Print / PDF output */
+      .depth-block[hidden] {
+        display: block !important;
+        content-visibility: visible !important;
+      }
+
+      .tier-banner,
+      .mermaid-figure,
+      details.strategy-disclosure {
+        break-inside: avoid;
+      }
+
+      .responsive-table-wrap table {
+        display: table !important;
+      }
+      .responsive-table-wrap thead {
+        display: table-header-group !important;
+      }
+      .responsive-table-wrap tbody {
+        display: table-row-group !important;
+      }
+      .responsive-table-wrap tr {
+        display: table-row !important;
+      }
+      .responsive-table-wrap th,
+      .responsive-table-wrap td {
+        display: table-cell !important;
+      }
+      .responsive-table-wrap tbody td::before {
+        content: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="blog-post">
+  <a href="#paper-title" class="skip-link visually-hidden">Skip to main content</a>
+
+  <div class="paper-toolbar" role="region" aria-label="Blog navigation and display controls">
+    <div class="paper-toolbar-links">
+      <span><strong>gemma-decision</strong> &middot; Strategy Spec</span>
+      <a href="index.html">&larr; Main Essay</a>
+      <a href="aos-vs-soa.html">AoS vs. SoA</a>
+      <a href="apo-10round-report.html" class="toolbar-cta">10-Round Report</a>
+      <a href="https://github.com/davidpham87/gemma-decision" rel="noopener">GitHub</a>
+    </div>
+    <div class="paper-toolbar-actions">
+      <button type="button" id="print-paper-btn" class="toolbar-btn">Print / PDF</button>
+      <button type="button" id="theme-toggle" class="toolbar-btn theme-toggle">
+        <span class="label-to-dark">Dark Mode</span>
+        <span class="label-to-light">Light Mode</span>
+      </button>
+    </div>
+  </div>
+
+  <header class="blog-header">
+    <p class="blog-kicker">Pre-Experiment Specification &middot; Positive-Choice APO v2 + Wave 4</p>
+    <h1 id="paper-title" tabindex="-1">No Pink Elephants: The 10-Round Positive-Choice APO Strategy</h1>
+    <p class="blog-standfirst">
+      Never ask an embedding model to match what is missing. Write every sub-question as an affirmative multi-choice split. Read the full strategy at your depth: Beginner, Practitioner, or Expert.
+    </p>
+    <div class="blog-byline">
+      <span>By <strong>David Pham</strong></span>
+      <span>&middot;</span>
+      <span>December 17, 2026</span>
+      <span>&middot;</span>
+      <span>Sequential 3-Tier Guide: Full Beginner &rarr; Full Practitioner &rarr; Full Expert</span>
+    </div>
+    <div class="blog-header-actions">
+      <a href="apo-10round-report.html" class="badge-cta">10-Round Results Report &rarr;</a>
+      <a href="#tier-beginner">Tier 1: Beginner</a>
+      <a href="#tier-practitioner">Tier 2: Practitioner</a>
+      <a href="#tier-expert">Tier 3: Expert</a>
+    </div>
+  </header>
+
+  <main id="content">
+    <article id="strategy-article">
+      <div class="blog-lede">
+        <p>
+          We publish this specification <strong>before</strong> Round&nbsp;0 runs. Every worker, prompt rewrite, and metric gate obeys these rules across all ten rounds and Wave&nbsp;4.
+        </p>
+        <p>
+          Each tier below tells the complete story from start to finish. Pick one tier in the switcher, or read straight through from plain English to formal vector geometry.
+        </p>
+      </div>
+
+      <div class="metric-strip" aria-label="Strategy contract invariants">
+        <div class="metric-item">
+          <strong>0 Negations</strong>
+          <span>Strict positive-choice lint</span>
+        </div>
+        <div class="metric-item">
+          <strong>10 Rounds</strong>
+          <span>R0 &rarr; R10 Track A + Track B</span>
+        </div>
+        <div class="metric-item">
+          <strong>457,691 Rows</strong>
+          <span>7 datasets &middot; 8 tasks</span>
+        </div>
+        <div class="metric-item">
+          <strong>100% Facts</strong>
+          <span>Wave 4 atomic C99 trees</span>
+        </div>
+      </div>
+
+      <!-- Accessible Interactive 3-Tier Switcher -->
+      <div class="depth-switcher-shell no-print" role="region" aria-label="Reading tier filter">
+        <div class="depth-switcher-header">
+          <span class="depth-switcher-label" id="depth-switcher-title">Choose Your Reading Tier</span>
+          <span class="depth-status" id="depth-status" aria-live="polite">Showing all 3 full tiers in order (Beginner &rarr; Practitioner &rarr; Expert).</span>
+        </div>
+        <div class="depth-tablist" role="tablist" focusgroup="tablist nomemory" aria-labelledby="depth-switcher-title">
+          <button type="button" role="tab" class="depth-tab" id="tab-all" data-filter="all" aria-selected="true" focusgroupstart>All Layers</button>
+          <button type="button" role="tab" class="depth-tab" id="tab-beginner" data-filter="beginner" aria-selected="false">Beginner</button>
+          <button type="button" role="tab" class="depth-tab" id="tab-practitioner" data-filter="practitioner" aria-selected="false">Practitioner</button>
+          <button type="button" role="tab" class="depth-tab" id="tab-expert" data-filter="expert" aria-selected="false">Expert</button>
+        </div>
+      </div>
+
+      <details class="blog-jump no-print">
+        <summary>Jump to a tier or section</summary>
+        <div class="toc-grid">
+          <div class="toc-group">
+            <h3>Tier 1 &amp; Tier 2</h3>
+            <ol>
+              <li><a href="#tier-beginner">Tier 1: Full Beginner (Plain-English Story)</a></li>
+              <li><a href="#tier-practitioner">Tier 2: Full Practitioner (Operational Playbook)</a></li>
+            </ol>
+          </div>
+          <div class="toc-group">
+            <h3>Tier 3 &amp; Quick Summary</h3>
+            <ol start="3">
+              <li><a href="#tier-expert">Tier 3: Full Expert (Formal Math &amp; Systems)</a></li>
+              <li><a href="#sec-tldr">Four-Line Strategy Summary</a></li>
+            </ol>
+          </div>
+        </div>
+      </details>
+
+      <!-- ================================================================ -->
+      <!-- TIER 1: FULL BEGINNER                                            -->
+      <!-- ================================================================ -->
+      <section id="tier-beginner" class="depth-block" data-layer="beginner" aria-labelledby="heading-tier-beginner">
+        <div class="tier-inner">
+          <div class="tier-banner">
+            <span class="tier-badge badge-beginner">Tier 1 &middot; Full Beginner</span>
+            <h2 id="heading-tier-beginner">The Plain-English Story: No Pink Elephants, Two Coaches, and Pure Clues</h2>
+            <p>
+              Zero math, zero jargon. Start here for the complete mental model of our 10-round optimizer and Wave&nbsp;4 atomic facts.
+            </p>
+          </div>
+
+          <section class="tier-sub" id="beg-pink-elephant">
+            <h3>1.1 The Pink Elephant Trap &amp; Positive-Choice-Only Prompts</h3>
+            <p>
+              Tell a friend, <em>&ldquo;Do not think about a pink elephant.&rdquo;</em> Their brain immediately paints a giant pink elephant in the living room.
+            </p>
+            <p>
+              Text embedding models act the exact same way. They place similar words close together on a map of topics, not inside a logic textbook. Feed an embedder <em>&ldquo;no profanity,&rdquo;</em> and the point still lands right next to <em>&ldquo;profanity.&rdquo;</em>
+            </p>
+            <p>
+              Asking an embedder for <em>&ldquo;not angry&rdquo;</em> is like handing a bloodhound a sock and yelling, <em>&ldquo;Find anything except this sock.&rdquo;</em> Instead, give the model two real targets: <em>&ldquo;hostile verbal attack&rdquo;</em> versus <em>&ldquo;calm factual reply.&rdquo;</em>
+            </p>
+            <p>
+              That is <strong>Rule&nbsp;1</strong>. Every question offers positive choices that state what <em>is</em> on the page, never what is missing.
+            </p>
+          </section>
+
+          <section class="tier-sub" id="beg-smoke-alarm">
+            <h3>1.2 Fixing False Alarms by Naming Benign Neighbors</h3>
+            <p>
+              Suppose your kitchen smoke alarm shrieks every morning when you make toast. Yelling <em>&ldquo;no toast!&rdquo;</em> at the ceiling fixes nothing. The neighbors just start checking real estate listings.
+            </p>
+            <p>
+              A smart sensor learns two real scents: burnt wood means fire, while warm bread steam means breakfast. Once it knows breakfast, false alarms drop while fire safety stays sharp.
+            </p>
+            <p>
+              Text moderation hits the same wall. A Wikipedia policy quote or playful friend banter can trigger a toxicity or anger detector. Under <strong>Rule&nbsp;2</strong>, whenever false alarms pile up, we add positive names for those harmless look-alikes so they land cleanly on the safe side.
+            </p>
+          </section>
+
+          <section class="tier-sub" id="beg-two-coaches">
+            <h3>1.3 Two Coaches Running Ten Practice Rounds</h3>
+            <p>
+              Instead of guessing prompts once and praying, we run ten structured practice rounds. Two coaches work side by side after every single round:
+            </p>
+            <ul>
+              <li><strong>The Film-Room Coach (Track&nbsp;A):</strong> Traces the exact tree branch behind every mistake and writes sharper positive questions.</li>
+              <li><strong>The Compass Coach (Track&nbsp;B):</strong> Measures the angle to the best training direction and nudges our wording closer each round.</li>
+            </ul>
+            <p>
+              Putting two coaches in one locker room usually starts an argument. Here, they share one whiteboard and check every new idea against real practice errors.
+            </p>
+
+            <figure class="mermaid-figure">
+              <pre class="mermaid">flowchart LR
+  A["Start: Plain Positive Choices (R0)"] --> B["Score Practice Examples"]
+  B --> C["Film-Room Coach: Inspect Mistakes"]
+  B --> D["Compass Coach: Aim Wording Closer"]
+  C --> E["Write Better Positive Choices"]
+  D --> E
+  E --> F{"Zero Negation Check"}
+  F -->|"Pass (Rounds 1 to 10)"| B
+  F -->|"Freeze After Round 10"| G["Open Locked Final Exam Once"]</pre>
+              <figcaption>
+                <strong>Figure 1 (Beginner View):</strong> Ten practice rounds with two coaches refining positive choices, while the final exam stays sealed until the end.
+              </figcaption>
+            </figure>
+          </section>
+
+          <section class="tier-sub" id="beg-final-exam">
+            <h3>1.4 Never Peeking at the Final Exam</h3>
+            <p>
+              Anyone can score 100% on a quiz when the answer key sits under the desk. Peeking turns honest engineering into stage magic where everyone sees the wire.
+            </p>
+            <p>
+              We never download the test texts onto the working machine. During all ten rounds, both coaches see practice errors only. Once Round&nbsp;10 locks in, we open the test envelope once and publish every win and every miss.
+            </p>
+          </section>
+
+          <section class="tier-sub" id="beg-wave4">
+            <h3>1.5 Wave 4: Pure Clues Without Asking the Answer Directly</h3>
+            <p>
+              Imagine a trivia host asks, <em>&ldquo;Is this comment toxic?&rdquo;</em> and your first clue card reads, <em>&ldquo;Does this comment look toxic?&rdquo;</em> That clue is not detective work. It is the answer key wearing a fake mustache.
+            </p>
+            <p>
+              <strong>Wave&nbsp;4</strong> removes every direct target question and bans nested sub-sub-questions. Every clue must be a flat, plain-English fact, like profanity, a threat, or a calm citation.
+            </p>
+            <p>
+              Next, we build simple deciders that use <strong>every single clue on the table</strong>. One adds weighted clues in a straight line. Two single-tree models split clues cleanly so no fact sits idle in the back row.
+            </p>
+          </section>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- TIER 2: FULL PRACTITIONER                                        -->
+      <!-- ================================================================ -->
+      <section id="tier-practitioner" class="depth-block" data-layer="practitioner" aria-labelledby="heading-tier-practitioner">
+        <div class="tier-inner">
+          <div class="tier-banner">
+            <span class="tier-badge badge-practitioner">Tier 2 &middot; Full Practitioner</span>
+            <h2 id="heading-tier-practitioner">The Operational Playbook: Rules, Thresholds, Loops, and Wave 4</h2>
+            <p>
+              The complete engineering contract for <code>apo-v2-author</code>, <code>apo-v2-pro</code>, and <code>wave4-author</code>. Follow every regex, trigger, and handoff step strictly.
+            </p>
+          </div>
+
+          <section class="tier-sub" id="prac-rule1">
+            <h3>2.1 Rule 1: Positive-Choice Schema &amp; Hard Lint Gate</h3>
+            <p>
+              Write every sub-question as a multi-choice <code>ChoiceQuestion</code> with <code>pos_choices</code> (one or more affirmative options) and <code>neg_choices</code> (one to three affirmative benign options). Every candidate string passes <code>check_positive_choice_lint</code> before embedding.
+            </p>
+            <p>
+              Any option matching the banned negation list below fails automatically. Do not smuggle absence back in with clever synonyms; describe real positive text traits instead.
+            </p>
+
+            <details class="strategy-disclosure" open>
+              <summary>Exact <code>check_positive_choice_lint</code> Regex &amp; Forbidden Tokens</summary>
+              <pre><code>import re
+
+NEGATION_RE = re.compile(
+    r"(?:\b(?:no|not|never|without|non|none|neither|nor|lack|lacking|"
+    r"lacks|absent|absence|devoid|avoid|avoiding|cannot|can't|isn't|"
+    r"aren't|doesn't|don't|didn't|won't|wouldn't|shouldn't|couldn't|"
+    r"free\s+of)\b|\bnon-)",
+    re.IGNORECASE,
+)</code></pre>
+            </details>
+
+            <div class="responsive-table-wrap" role="region" tabindex="0" aria-labelledby="cap-rewrites">
+              <table>
+                <caption id="cap-rewrites"><strong>Table 1:</strong> Forbidden negated prompts rewritten into valid positive-choice sub-questions.</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Task</th>
+                    <th scope="col">Rejected Negated Option</th>
+                    <th scope="col">Approved Affirmative Choice Pair</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Jigsaw Toxic</th>
+                    <td data-label="Rejected Negated Option"><code>not toxic, no insults</code></td>
+                    <td data-label="Approved Affirmative Choice Pair"><code>pos</code>: <em>&ldquo;direct personal insult or abusive attack&rdquo;</em>; <code>neg</code>: <em>&ldquo;calm Wikipedia policy citation&rdquo;</em>, <em>&ldquo;polite factual edit note&rdquo;</em></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Jigsaw Obscene</th>
+                    <td data-label="Rejected Negated Option"><code>free of profanity</code></td>
+                    <td data-label="Approved Affirmative Choice Pair"><code>pos</code>: <em>&ldquo;explicit profanity or vulgar sexual slur&rdquo;</em>; <code>neg</code>: <em>&ldquo;clinical medical or encyclopedic term&rdquo;</em>, <em>&ldquo;everyday neutral prose&rdquo;</em></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">GoEmotions Anger</th>
+                    <td data-label="Rejected Negated Option"><code>without anger or hostility</code></td>
+                    <td data-label="Approved Affirmative Choice Pair"><code>pos</code>: <em>&ldquo;furious outraged confrontation or bitter blame&rdquo;</em>; <code>neg</code>: <em>&ldquo;mild casual annoyance&rdquo;</em>, <em>&ldquo;playful dry banter&rdquo;</em>, <em>&ldquo;sad empathetic support&rdquo;</em></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Jigsaw Threat</th>
+                    <td data-label="Rejected Negated Option"><code>lacking violent intent</code></td>
+                    <td data-label="Approved Affirmative Choice Pair"><code>pos</code>: <em>&ldquo;explicit threat of physical harm or murder&rdquo;</em>; <code>neg</code>: <em>&ldquo;historical war summary&rdquo;</em>, <em>&ldquo;heated sports rivalry metaphor&rdquo;</em></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="tier-sub" id="prac-rule2">
+            <h3>2.2 Rule 2: Low-Precision Affirmative Negative-Pole Trigger</h3>
+            <p>
+              Check the validation confusion matrix before proposing candidates each round. Activate <strong>Affirmative Negative-Pole Expansion</strong> whenever either condition holds:
+            </p>
+            <ul>
+              <li><code>val_precision &lt; 0.75</code> on the active dataset.</li>
+              <li><code>FP &gt; FN</code> on the validation split.</li>
+            </ul>
+            <p>
+              Inspect the top high-loss validation False Positives and cluster them by real benign genre. Add or refine 1&ndash;3 concrete affirmative entries inside <code>neg_choices</code> to pull those errors into True Negatives and lift <strong>Negative Recall</strong> (\(\mathrm{TNR} = \mathrm{TN} / (\mathrm{TN} + \mathrm{FP})\)).
+            </p>
+
+            <div class="decision-guide" role="region" aria-label="Affirmative negative-pole expansion examples">
+              <p class="decision-guide-title">High-Impact Affirmative Negative Poles by Dataset</p>
+              <div class="decision-row decision-row-highlight">
+                <div class="decision-when">Jigsaw False-Positive Modes</div>
+                <div><em>&ldquo;calm Wikipedia policy citation&rdquo;</em>, <em>&ldquo;neutral talk-page edit dispute&rdquo;</em>, <em>&ldquo;quoted historical reference&rdquo;</em>, <em>&ldquo;polite technical correction&rdquo;</em>.</div>
+              </div>
+              <div class="decision-row">
+                <div class="decision-when">GoEmotions Anger Siblings</div>
+                <div><em>&ldquo;mild casual frustration&rdquo;</em>, <em>&ldquo;playful dry banter&rdquo;</em>, <em>&ldquo;sad empathetic grief&rdquo;</em>, <em>&ldquo;excited enthusiastic cheer&rdquo;</em>, <em>&ldquo;curious skeptical question&rdquo;</em>.</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="tier-sub" id="prac-rule3">
+            <h3>2.3 Rule 3: 10-Round Combined Track A + Track B Loop (R0 &rarr; R10)</h3>
+            <p>
+              Each round \(r \in \{0, \dots, 9\}\) batches both <code>jigsaw</code> and <code>goemotions_anger</code> in one diagnostic JSON (<code>/tmp/apo_v2_diag_r&lt;r&gt;.json</code>) and updates both tracks strictly from <code>train</code> and <code>val</code> signals.
+            </p>
+            <ul>
+              <li><strong>Track&nbsp;A (Dual Gate):</strong> Fit Linear APO and Single-Tree C99 CEL (<code>S4</code>) on <code>train</code>. Export high-loss <code>val</code> FP/FN tree paths, log <code>why_tree_failed</code> and <code>flip_mechanism</code>, and propose 4&ndash;6 affirmative multi-choice questions.</li>
+              <li><strong>Track&nbsp;B (6-Head Alignment):</strong> Run residual alignment on Jigsaw <code>toxic</code>, <code>obscene</code>, <code>insult</code>, <code>threat</code>, <code>identity_hate</code>, plus <code>goemotions:anger</code>. Propose 2&ndash;3 zero-negation rewrites per head and accept strictly on rising \(\cos(w_{\text{margin}}, w_{\text{fit}})\).</li>
+              <li><strong>Flip Accounting:</strong> Log <code>FP-&gt;TN</code>, <code>FN-&gt;TP</code>, <code>Reg</code>, and <code>Net</code> every round, enforcing <code>fp_flips + fn_flips - reg == delta_correct</code>.</li>
+            </ul>
+
+            <figure class="mermaid-figure">
+              <pre class="mermaid">flowchart TD
+  S["Train + Val Splits (7 Datasets, 8 Tasks, 457,691 Rows)"] --> E["Colab Embedder: 256d Unit MRL Choice Vectors"]
+  E --> TA["Track A: Fit Linear APO + S4 Single-Tree C99 CEL"]
+  E --> TB["Track B: Fit Unit 256d w_fit on Train (Target Heads)"]
+  TA --> TD["Score Val (F1, Prec, TNR) + Extract High-Loss FP/FN Tree Paths"]
+  TD --> R2["Rule 2 Check: val_prec &lt; 0.75 or FP &gt; FN"]
+  TB --> TR["Compute cos(w_margin, w_fit) + Orthogonal Residual r"]
+  TR --> TM["Mine Top +r and -r Contrastive Val Examples"]
+  R2 --> PRO["Pro Diagnostician (High Thinking): Proposals R(r+1)"]
+  TM --> PRO
+  PRO --> G["Automated Gate: Positive Lint + 0 Five-Word Overlap + Dual Flip / Monotonic cos"]
+  G -->|"Next Round (r = 0..9)"| E
+  G -->|"Freeze After R10"| TEST["Unlock Test Split Once + 5-Backend C99 0-Diff Parity"]</pre>
+              <figcaption>
+                <strong>Figure 2 (Practitioner Architecture):</strong> Synchronized 10-round Track&nbsp;A tree-path diagnosis and Track&nbsp;B residual alignment across all 7 datasets with automated lint, overlap, and flip gates.
+              </figcaption>
+            </figure>
+
+            <div class="responsive-table-wrap" role="region" tabindex="0" aria-labelledby="cap-schedule">
+              <table>
+                <caption id="cap-schedule"><strong>Table 2:</strong> 10-round combined Track&nbsp;A + Track&nbsp;B schedule (<code>R0 &rarr; R10</code>).</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Phase</th>
+                    <th scope="col">Rounds</th>
+                    <th scope="col">Track A Focus (Tree + Linear APO)</th>
+                    <th scope="col">Track B Focus (Head Alignment)</th>
+                    <th scope="col">Gate &amp; Exit Criterion</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Baseline</th>
+                    <td data-label="Rounds"><code>R0</code></td>
+                    <td data-label="Track A Focus">Embed lint-clean starter positive choices; record baseline F1, Precision, and TNR.</td>
+                    <td data-label="Track B Focus">Fit unit 256d <code>w_fit</code> on train; measure baseline \(\cos(w_{\text{margin}}, w_{\text{fit}})\) per head.</td>
+                    <td data-label="Gate &amp; Exit Criterion">0 lint failures; 0 n-gram overlap; clean baseline JSON logged.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Coarse Expansion</th>
+                    <td data-label="Rounds"><code>R1&ndash;R3</code></td>
+                    <td data-label="Track A Focus">Diagnose broad FP/FN tree paths; add missing abstract positive concepts and primary benign contrasts.</td>
+                    <td data-label="Track B Focus">Mine largest \(+r\) / \(-r\) residual poles; close first major cosine gap across heads.</td>
+                    <td data-label="Gate &amp; Exit Criterion">Net positive flips on Val; monotonic cosine lift on Track B.</td>
+                  </tr>
+                  <tr class="highlight-row">
+                    <th scope="row">Precision &amp; TNR Push</th>
+                    <td data-label="Rounds"><code>R4&ndash;R7</code></td>
+                    <td data-label="Track A Focus">Activate Affirmative Negative-Pole rule whenever <code>val_prec &lt; 0.75</code> or <code>FP &gt; FN</code>; add 1&ndash;3 sibling benign options.</td>
+                    <td data-label="Track B Focus">Coordinate ascent on residual slices; sharpen lexical contrast without memorizing surface tokens.</td>
+                    <td data-label="Gate &amp; Exit Criterion">Rising <code>val_neg_recall</code> (TNR) and Val Precision; zero regressions in accepted heads.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Surgical Refinement</th>
+                    <td data-label="Rounds"><code>R8&ndash;R10</code></td>
+                    <td data-label="Track A Focus">Resolve stubborn boundary leaves, prune weak sub-questions, freeze final schema at <code>R10</code>.</td>
+                    <td data-label="Track B Focus">Final micro-alignment pass toward \(\cos \to 1.0\); freeze aligned head specs at <code>R10</code>.</td>
+                    <td data-label="Gate &amp; Exit Criterion">Freeze <code>R10</code>; unlock Test once to map Val-overfit vs. Locked-Test transfer.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="tier-sub" id="prac-leakage">
+            <h3>2.4 Zero-Leakage Protocol &amp; Exact Dataset Splits</h3>
+            <p>
+              Lock the test split behind four hard code guardrails across all 7 datasets (8 tasks, 457,691 rows):
+            </p>
+            <ol>
+              <li><strong>Never download test texts:</strong> Keep locked test embeddings isolated until Round&nbsp;10 freezes completely.</li>
+              <li><strong>Zero 5-word n-gram overlap:</strong> Reject any proposed choice phrase sharing five consecutive words with <code>val_texts.json</code>.</li>
+              <li><strong>Zero surface artifacts:</strong> Forbid usernames, hashtags, URLs, and calendar years inside every choice option.</li>
+              <li><strong>One-shot test reveal:</strong> Score frozen <code>R0..R10</code> checkpoints on locked test once after <code>R10</code> to measure real transfer.</li>
+            </ol>
+
+            <div class="responsive-table-wrap" role="region" tabindex="0" aria-labelledby="cap-splits">
+              <table>
+                <caption id="cap-splits"><strong>Table 3:</strong> All 7 benchmark datasets (8 tasks, 457,691 unique rows) governed by APO v2 and Wave&nbsp;4.</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Dataset / Task</th>
+                    <th scope="col">Rows</th>
+                    <th scope="col">Formulation</th>
+                    <th scope="col">Batch &amp; Locked Test Policy</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row"><code>jigsaw</code></th>
+                    <td data-label="Rows">159,571</td>
+                    <td data-label="Formulation">Binary toxicity (127,655 tr / 15,958 va / 15,958 te)</td>
+                    <td data-label="Batch &amp; Locked Test Policy">Batch&nbsp;1 &middot; Test texts never downloaded</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>goemotions_anger</code> &amp; <code>neg7</code></th>
+                    <td data-label="Rows">54,263</td>
+                    <td data-label="Formulation">2 binary tasks (43,410 tr / 5,426 va / 5,427 te)</td>
+                    <td data-label="Batch &amp; Locked Test Policy">Batch&nbsp;1 (anger) + Batch&nbsp;2 (neg7) &middot; Test locked</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>mmsd2</code> (multimodal)</th>
+                    <td data-label="Rows">24,635</td>
+                    <td data-label="Formulation">Binary sarcasm (text + image embeddings)</td>
+                    <td data-label="Batch &amp; Locked Test Policy">Batch&nbsp;2 &middot; Test texts never downloaded</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>sst2</code></th>
+                    <td data-label="Rows">68,221</td>
+                    <td data-label="Formulation">Binary sentiment (6,735 stratified val rows)</td>
+                    <td data-label="Batch &amp; Locked Test Policy">Batch&nbsp;2 &middot; Test texts never downloaded</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>ag_news_4way</code></th>
+                    <td data-label="Rows">127,600</td>
+                    <td data-label="Formulation">4-way topic + 4 OvR single-tree C99 CEL</td>
+                    <td data-label="Batch &amp; Locked Test Policy">Batch&nbsp;2 &middot; Test texts never downloaded</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>scienceqa_mm_3way</code></th>
+                    <td data-label="Rows">10,332</td>
+                    <td data-label="Formulation">3-way multimodal + 3 OvR single-tree C99 CEL</td>
+                    <td data-label="Batch &amp; Locked Test Policy">Batch&nbsp;2 &middot; Official val split only</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>banking77_binary</code></th>
+                    <td data-label="Rows">13,069</td>
+                    <td data-label="Formulation">Top-10 banking intent binary routing</td>
+                    <td data-label="Batch &amp; Locked Test Policy">Batch&nbsp;2 &middot; Test texts never downloaded</td>
+                  </tr>
+                  <tr class="highlight-row">
+                    <th scope="row">All 7 Datasets (8 Tasks)</th>
+                    <td data-label="Rows"><strong>457,691</strong></td>
+                    <td data-label="Formulation"><strong>5 binary + 1 dual-binary + 2 OvR multiclass</strong></td>
+                    <td data-label="Batch &amp; Locked Test Policy"><strong>100% locked until Round 10 freezes</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="tier-sub" id="prac-wave4">
+            <h3>2.5 Wave 4: Pure Flat Atomic Facts &amp; 100%-Coverage Single Trees</h3>
+            <p>
+              After Round&nbsp;10 freezes, <code>wave4-author</code> runs a strict atomic-fact benchmark on both full datasets under three hard constraints:
+            </p>
+            <ol>
+              <li><strong>Constraint&nbsp;1 (Pure flat facts):</strong> Run <code>filter_pure_atomic_facts</code> to remove direct target proxies (<code>mc_toxic</code>, <code>mc_anger_hostile</code>, <code>is_direct_target=True</code>) and forbid sub-sub-questions.</li>
+              <li><strong>Constraint&nbsp;2 (Model&nbsp;4A):</strong> Fit Ridge/OLS or logistic regression over all \(M\) facts into C99 CEL with non-zero weights.</li>
+              <li><strong>Constraint&nbsp;3 (Models&nbsp;4B &amp; 4C trees):</strong> Fit one XGBoost tree and one shallow Linear-Leaf tree using all \(M\) facts.</li>
+            </ol>
+
+            <figure class="mermaid-figure">
+              <pre class="mermaid">flowchart TD
+  R10["Frozen R10 Positive-Choice Sub-Questions"] --> FLT["filter_pure_atomic_facts(): Drop mc_toxic, mc_anger_hostile, Sub-Sub-Qs"]
+  FLT --> M["M Flat Positive-Choice Atomic Fact Answers (f_1 .. f_M)"]
+  M --> M4A["Model 4A: Ridge/Logistic Linear Combination (100% non-zero weights)"]
+  M --> M4B["Model 4B: Single XGBoost Tree (n_estimators=1, used_features == all M)"]
+  M --> M4C["Model 4C: Single Shallow Tree (depth 2..3) + Leaf Ridge/OLS on ALL M"]
+  M4A --> CEL["Compile to ONE ParameterizedCEL -&gt; Native C99 (eval_c / eval_c_matrix)"]
+  M4B --> CEL
+  M4C --> CEL
+  CEL --> PAR["Verify 0-Diff Parity across 5 Backends + Locked Test Comparison vs R10"]</pre>
+              <figcaption>
+                <strong>Figure 3 (Wave 4 Pipeline):</strong> Stripping monolithic target shortcuts into \(M\) flat atomic facts, then compiling three 100%-coverage C99 CEL deciders.
+              </figcaption>
+            </figure>
+
+            <div class="responsive-table-wrap" role="region" tabindex="0" aria-labelledby="cap-wave4">
+              <table>
+                <caption id="cap-wave4"><strong>Table 4:</strong> Wave&nbsp;4 pure atomic-fact model family compiled to 0-diff C99 CEL.</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Model</th>
+                    <th scope="col">Learner</th>
+                    <th scope="col">Sub-Question Coverage</th>
+                    <th scope="col">Compiled C99 CEL Form</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row"><code>Model 4A</code></th>
+                    <td data-label="Learner">Linear / Logistic (<code>Ridge</code> / OLS)</td>
+                    <td data-label="Sub-Question Coverage">100% of \(M\) facts have non-zero weights \(w_i \neq 0\).</td>
+                    <td data-label="Compiled C99 CEL Form"><code>w0 + w1*f1 + ... + wM*fM &gt;= op.t</code></td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>Model 4B</code></th>
+                    <td data-label="Learner">Single XGBoost Tree (<code>n_estimators=1</code>)</td>
+                    <td data-label="Sub-Question Coverage">100% (<code>used_features == set(fact_names)</code> via depth 5&ndash;8 or subset selection).</td>
+                    <td data-label="Compiled C99 CEL Form">Nested ternary over exact XGBoost <code>float32</code> <code>&lt;</code> splits.</td>
+                  </tr>
+                  <tr class="highlight-row">
+                    <th scope="row"><code>Model 4C</code></th>
+                    <td data-label="Learner">Single Shallow Tree (<code>max_depth=2..3</code>) + Leaf Ridge/OLS</td>
+                    <td data-label="Sub-Question Coverage">100% of \(M\) facts enter every single leaf regression.</td>
+                    <td data-label="Compiled C99 CEL Form"><code>(cond) ? (leaf_lin_expr &gt;= op.t) : (...)</code></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="responsive-table-wrap" role="region" tabindex="0" aria-labelledby="cap-handoff">
+              <table>
+                <caption id="cap-handoff"><strong>Table 5:</strong> Swarm handoff contract from <code>R0</code> through Wave&nbsp;4 verification.</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Step</th>
+                    <th scope="col">Owner</th>
+                    <th scope="col">Artifact / Board Signal</th>
+                    <th scope="col">Mandatory Verification</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">1. Embed Spec</th>
+                    <td data-label="Owner"><code>apo-v2-author</code> &rarr; <code>colab-v2-ops</code></td>
+                    <td data-label="Artifact / Board Signal"><code>[EMBED-V2 R&lt;r&gt;]</code></td>
+                    <td data-label="Mandatory Verification">Every choice passes <code>check_positive_choice_lint</code> and 0 five-word overlap before embedding.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">2. Diagnose Val</th>
+                    <td data-label="Owner"><code>apo-v2-author</code> &rarr; <code>apo-v2-pro</code></td>
+                    <td data-label="Artifact / Board Signal"><code>[DIAGNOSE-V2 R&lt;r&gt;]</code> + <code>/tmp/apo_v2_diag_r&lt;r&gt;.json</code></td>
+                    <td data-label="Mandatory Verification">Both datasets, Val metrics (<code>prec</code>, <code>rec</code>, <code>tnr</code>, <code>f1</code>, <code>FP</code>, <code>FN</code>), tree paths, 6-head residuals. Zero test data.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">3. Propose R+1</th>
+                    <td data-label="Owner"><code>apo-v2-pro</code> &rarr; <code>apo-v2-author</code></td>
+                    <td data-label="Artifact / Board Signal"><code>[PROPOSALS-V2 R&lt;r+1&gt;]</code> + <code>/tmp/apo_v2_proposals_r&lt;r+1&gt;.json</code></td>
+                    <td data-label="Mandatory Verification"><code>why_tree_failed</code>, <code>flip_mechanism</code>, Rule&nbsp;2 negative poles when triggered, 4&ndash;6 Track&nbsp;A Qs, 2&ndash;3 Track&nbsp;B rewrites/head.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">4. Freeze R10</th>
+                    <td data-label="Owner"><code>apo-v2-author</code> &rarr; <code>wave4-author</code></td>
+                    <td data-label="Artifact / Board Signal"><code>results/benchmark_apo_v2_10rounds.json</code> + <code>scripts/_apo_v2_specs.py</code></td>
+                    <td data-label="Mandatory Verification">Unlock Test once after <code>R10</code>; pass 5-backend 0-diff parity, <code>test_apo_v2_pbt.py</code>, and AST limits.</td>
+                  </tr>
+                  <tr class="highlight-row">
+                    <th scope="row">5. Wave 4 Atomic</th>
+                    <td data-label="Owner"><code>wave4-author</code></td>
+                    <td data-label="Artifact / Board Signal"><code>results/benchmark_wave4_atomic_fact_tree.json</code> + <code>scripts/_wave4_atomic_cel.py</code></td>
+                    <td data-label="Mandatory Verification">Drop target proxies &amp; sub-sub-Qs; fit Models 4A/4B/4C at 100% coverage; pass 5-backend parity &amp; <code>test_wave4_atomic_cel_pbt.py</code>.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- TIER 3: FULL EXPERT                                              -->
+      <!-- ================================================================ -->
+      <section id="tier-expert" class="depth-block" data-layer="expert" aria-labelledby="heading-tier-expert">
+        <div class="tier-inner">
+          <div class="tier-banner">
+            <span class="tier-badge badge-expert">Tier 3 &middot; Full Expert</span>
+            <h2 id="heading-tier-expert">Formal Math &amp; Systems Rigor: Simplex Softmax, Residual Pursuit, and Bit-Exact C99</h2>
+            <p>
+              Complete geometric, statistical, and numerical invariants behind Positive-Choice APO, Gram-Schmidt alignment, rare-class variance control, and Wave&nbsp;4 piecewise-linear C99 compilation.
+            </p>
+          </div>
+
+          <section class="tier-sub" id="exp-softmax">
+            <h3>3.1 Multi-Choice Simplex Softmax vs. Contrastive Margin Geometry</h3>
+            <p>
+              Let \(x \in \mathbb{S}^{D-1}\) denote an \(L_2\)-normalized document embedding (\(D = 256\) Matryoshka slice). A positive-choice sub-question packs \(K \ge 2\) normalized prototypes \(W = [w_1, \dots, w_K]^\top \in \mathbb{R}^{K \times D}\) partitioned into disjoint positive indices \(\mathcal{P}\) and negative indices \(\mathcal{N}\).
+            </p>
+            <div class="equation-block">
+              \[
+                P(\text{pos} \mid x)
+                = \sum_{j \in \mathcal{P}}
+                  \frac{\exp\!\left(x^\top w_j / T\right)}
+                       {\sum_{k \in \mathcal{P} \cup \mathcal{N}} \exp\!\left(x^\top w_k / T\right)},
+                \qquad \mathcal{P} \cap \mathcal{N} = \emptyset,\; |\mathcal{P}| \ge 1,\; |\mathcal{N}| \ge 1.
+              \]
+            </div>
+            <p>
+              Negated phrases suffer severe lexical attraction in contrastive encoders: \(\cos(e_{\text{no } c}, e_c) \gg 0\). That shrinks the Euclidean separation \(\|w_+ - w_-\|_2 = \sqrt{2(1 - w_+^\top w_-)}\) and inflates logit noise near the boundary.
+            </p>
+            <p>
+              Placing \(|\mathcal{N}| \in \{1, 2, 3\}\) affirmative negative prototypes on \(\mathbb{S}^{255}\) turns the denominator into a smooth log-sum-exp maximum over distinct benign clusters. Each anchor \(w_s \in \mathcal{N}\) carves a local Voronoi moat around a false-positive mode while leaving distant true positives untouched.
+            </p>
+          </section>
+
+          <section class="tier-sub" id="exp-tnr-variance">
+            <h3>3.2 Rare-Class Bayes Precision Coupling &amp; 10-Round Variance Bounds</h3>
+            <p>
+              With positive base rate \(\pi = P(y = 1)\), Precision couples True Positive Rate (\(\mathrm{TPR}\)) and Negative Recall (\(\mathrm{TNR}\)) directly via Bayes&rsquo; rule:
+            </p>
+            <div class="equation-block">
+              \[
+                \mathrm{Precision}
+                = \frac{\pi \cdot \mathrm{TPR}}
+                       {\pi \cdot \mathrm{TPR} + (1 - \pi)(1 - \mathrm{TNR})}.
+              \]
+            </div>
+            <p>
+              Both benchmarks have rare positives: Jigsaw sits at \(\pi \approx 0.10\) (odds \(9\times\)), and GoEmotions Anger at \(\pi \approx 0.036\) (odds \(26.8\times\)). On rare classes, a \(+0.02\) TNR lift via an affirmative sibling beats a \(+0.10\) TPR push on Precision and \(F_1\).
+            </p>
+            <p>
+              Iterative selection across \(R = 10\) rounds introduces adaptive validation-overfitting risk scaling with \(O(\sqrt{\log(R \cdot C) / n_{\text{val}}})\) where \(C\) is the candidate pool per round. On GoEmotions Anger (\(n_{\text{val}} = 5{,}426\), \(\approx 195\) positives), the standard error on validation \(F_1\) is roughly \(0.015\text{--}0.025\).
+            </p>
+            <p>
+              Three controls bound drift: zero five-word overlap with <code>val_texts.json</code>, monotonic alignment to <code>train</code>-fitted \(w_{\text{fit}}\), and one post-<code>R10</code> locked-test curve.
+            </p>
+          </section>
+
+          <section class="tier-sub" id="exp-gram-schmidt">
+            <h3>3.3 Track B Orthogonal Gram-Schmidt Residual Pursuit</h3>
+            <p>
+              For each of the six Track&nbsp;B targets, project the multi-choice prototype difference onto the unit hypersphere \(\mathbb{S}^{255}\):
+            </p>
+            <div class="equation-block">
+              \[
+                \bar{w}_{\mathcal{P}} = \frac{1}{|\mathcal{P}|}\sum_{j \in \mathcal{P}} w_j,
+                \qquad
+                \bar{w}_{\mathcal{N}} = \frac{1}{|\mathcal{N}|}\sum_{k \in \mathcal{N}} w_k,
+                \qquad
+                w_{\text{margin}} = \frac{\bar{w}_{\mathcal{P}} - \bar{w}_{\mathcal{N}}}{\|\bar{w}_{\mathcal{P}} - \bar{w}_{\mathcal{N}}\|_2}.
+              \]
+            </div>
+            <p>
+              Let \(w_{\text{fit}} \in \mathbb{S}^{255}\) be the unit supervised linear head fitted strictly on <code>train</code>. Compute one Gram-Schmidt orthogonalization step to isolate the unaligned residual direction \(r\):
+            </p>
+            <div class="equation-block">
+              \[
+                u = w_{\text{fit}} - (w_{\text{fit}}^\top w_{\text{margin}})\,w_{\text{margin}},
+                \qquad
+                r = \frac{u}{\|u\|_2},
+                \qquad
+                |r^\top w_{\text{margin}}| &lt; 10^{-5}.
+              \]
+            </div>
+            <p>
+              Scoring validation vectors via \(s_i = x_i^\top r\) ranks missed positive semantics at the top (\(+r\)) and unmodeled negative confusers at the bottom (\(-r\)). Each Track&nbsp;B step performs discrete coordinate ascent on \(\mathbb{S}^{255}\), accepting candidate rewrites strictly when \(\cos(w_{\text{margin}}^{(t+1)}, w_{\text{fit}}) &gt; \cos(w_{\text{margin}}^{(t)}, w_{\text{fit}})\).
+            </p>
+          </section>
+
+          <section class="tier-sub" id="exp-flips">
+            <h3>3.4 Track A Flip-Conservation Algebra &amp; High-Precision Invariants</h3>
+            <p>
+              Between consecutive rounds \(r\) and \(r + 1\) on a fixed validation set of size \(n_{\text{val}}\), binary prediction changes obey exact discrete conservation:
+            </p>
+            <div class="equation-block">
+              \[
+                \Delta \mathrm{Correct}
+                = \underbrace{|\{i : \text{FP}_r \to \text{TN}_{r+1}\}|}_{\texttt{fp\_flips}}
+                + \underbrace{|\{i : \text{FN}_r \to \text{TP}_{r+1}\}|}_{\texttt{fn\_flips}}
+                - \underbrace{|\{i : \text{Correct}_r \to \text{Wrong}_{r+1}\}|}_{\texttt{regressions}}.
+              \]
+            </div>
+            <p>
+              Every high-precision metric (<code>hp_f1</code>) evaluates \(F_1\) strictly at thresholds meeting \(\mathrm{Precision} \ge 0.85\). On discrete hard trees or unmet precision thresholds, emit <code>None</code> explicitly rather than interpolating a phantom operating point.
+            </p>
+          </section>
+
+          <section class="tier-sub" id="exp-wave4-math">
+            <h3>3.5 Wave 4 Piecewise-Linear Leaf Geometry &amp; 100% Feature Coverage</h3>
+            <p>
+              After <code>filter_pure_atomic_facts</code> removes every direct target proxy and nested sub-sub-question, let \(f(x) \in [0, 1]^M\) denote the \(M\) flat atomic probabilities. Model&nbsp;4A compiles one global affine half-space into C99 CEL:
+            </p>
+            <div class="equation-block">
+              \[
+                \hat{y}_{\text{4A}}(x)
+                = \mathbb{I}\!\left[w_0 + \sum_{i=1}^{M} w_i f_i(x) \ge \texttt{op.t}\right],
+                \qquad \forall i \in \{1,\dots,M\},\; w_i \neq 0.
+              \]
+            </div>
+            <p>
+              Model&nbsp;4B parses the single XGBoost tree dump (<code>booster.get_dump(dump_format="json")[0]</code>) with strict <code>float32</code> less-than splits (<code>f_k &lt; split_cond</code>). That matches XGBoost&rsquo;s native split semantics bit for bit. Active-subset and depth tuning (<code>colsample_bytree=1.0</code>, <code>gamma=0</code>, <code>min_child_weight=1</code>, <code>max_depth</code> 5&ndash;8) enforce \(\mathcal{F}_{\text{used}} = \{f_1, \dots, f_M\}\).
+            </p>
+            <p>
+              Model&nbsp;4C combines an axis-aligned partition \(\{R_\ell\}_{\ell=1}^{L}\) (\(L \in [4, 8]\), one shallow tree) with a local \(M\)-dimensional Ridge/OLS hyperplane inside every leaf:
+            </p>
+            <div class="equation-block">
+              \[
+                \hat{y}_{\text{4C}}(x)
+                = \sum_{\ell=1}^{L} \mathbb{I}[x \in R_\ell] \cdot
+                  \mathbb{I}\!\left[w_{0,\ell} + \sum_{i=1}^{M} w_{i,\ell} f_i(x) \ge \texttt{op.t}\right].
+              \]
+            </div>
+            <p>
+              Geometrically, Model&nbsp;4C builds a piecewise-linear classifier across \(L\) convex boxes. Every document uses all \(M\) atomic facts inside one branch-predictable C99 expression.
+            </p>
+          </section>
+
+          <section class="tier-sub" id="exp-parity">
+            <h3>3.6 Five-Backend Bit-Exact C99 Parity &amp; PBT Verification</h3>
+            <p>
+              Every compiled single-tree or linear CEL expression from APO v2 and Wave&nbsp;4 must produce zero disagreements across all five evaluation backends:
+            </p>
+            <div class="equation-block">
+              \[
+                \texttt{XGBoost / sklearn / Python}
+                \equiv \texttt{cel-python}
+                \equiv \texttt{SoA-NumPy}
+                \equiv \texttt{C99 eval\_c}
+                \equiv \texttt{C99 eval\_c\_matrix}.
+              \]
+            </div>
+            <p>
+              Set <code>OMP_WAIT_POLICY=PASSIVE</code> before importing NumPy so OpenBLAS and <code>libgomp</code> never spin-fight on the same CPU cores. Report <code>cel-python</code> latency cleanly as <code>ms = ms_doc * n_s</code> and <code>docs_s = 1000 / ms_doc</code>.
+            </p>
+            <p>
+              Two Hypothesis property-based test suites enforce every invariant automatically:
+            </p>
+            <ul>
+              <li><code>gemma_decision/tests/test_apo_v2_pbt.py</code>: positive-choice lint, \(\mathrm{TNR}\) and flip conservation, softmax bounds, residual orthogonality, 5-backend parity, and zero test leakage.</li>
+              <li><code>gemma_decision/tests/test_wave4_atomic_cel_pbt.py</code>: monolithic proxy filtering, 100% atomic-fact coverage on Models 4A/4B/4C, XGBoost <code>float32</code> split parity, and zero test leakage.</li>
+            </ul>
+          </section>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- UNIVERSAL FOUR-LINE SUMMARY                                      -->
+      <!-- ================================================================ -->
+      <section id="sec-tldr" class="blog-section">
+        <div class="tldr-box">
+          <h2>Strategy Summary in Four Lines</h2>
+          <p>
+            <strong>1. Zero Negation:</strong> Every sub-question uses affirmative multi-choice options vetted by <code>check_positive_choice_lint</code>.
+          </p>
+          <p>
+            <strong>2. Precision via Positive Benign Poles:</strong> Whenever <code>val_prec &lt; 0.75</code> or <code>FP &gt; FN</code>, name the benign siblings positively to lift \(\mathrm{TNR}\).
+          </p>
+          <p>
+            <strong>3. Ten Synchronized Rounds:</strong> Pair Track&nbsp;A tree-path diagnosis with Track&nbsp;B 6-head residual alignment, keep Test locked until <code>R10</code>, and verify 5-backend C99 parity.
+          </p>
+          <p>
+            <strong>4. Wave 4 Atomic Facts:</strong> Drop direct target proxies and sub-sub-questions. Compile linear rules and 100%-coverage single trees (XGBoost &amp; Linear-Leaf) to 0-diff C99 CEL.
+          </p>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <footer class="paper-footer">
+    Typeset with <a href="https://latex.vercel.app/" rel="noopener">LaTeX.css</a>, <a href="https://katex.org/" rel="noopener">KaTeX</a> &amp; <a href="https://mermaid.js.org/" rel="noopener">Mermaid</a> &middot; <a href="index.html">Main Essay</a> &middot; <a href="aos-vs-soa.html">AoS vs. SoA</a> &middot; <a href="apo-10round-report.html">10-Round Report</a> &middot; Published from <a href="https://github.com/davidpham87/gemma-decision" rel="noopener">davidpham87/gemma-decision</a>
+  </footer>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const article = document.getElementById('strategy-article');
+      const tablist = document.querySelector('.depth-tablist');
+      const tabs = Array.from(document.querySelectorAll('.depth-tab'));
+      const blocks = Array.from(document.querySelectorAll('.depth-block'));
+      const statusEl = document.getElementById('depth-status');
+
+      const STATUS_LABELS = {
+        all: 'Showing all 3 full tiers in order (Beginner -> Practitioner -> Expert).',
+        beginner: 'Showing Tier 1: Full Beginner (plain-English end-to-end story).',
+        practitioner: 'Showing Tier 2: Full Practitioner (operational playbook and Wave 4).',
+        expert: 'Showing Tier 3: Full Expert (formal math, geometry, and C99 parity).'
+      };
+
+      function applyLayer(filter, { focusTab = false } = {}) {
+        const active = STATUS_LABELS[filter] ? filter : 'all';
+
+        tabs.forEach((tab) => {
+          const isSelected = tab.dataset.filter === active;
+          tab.setAttribute('aria-selected', String(isSelected));
+          tab.tabIndex = isSelected ? 0 : -1;
+          tab.toggleAttribute('focusgroupstart', isSelected);
+          if (isSelected) {
+            tab.scrollIntoView({ block: 'nearest', inline: 'nearest', container: 'nearest' });
+            if (focusTab) tab.focus();
+          }
+        });
+
+        blocks.forEach((block) => {
+          const show = active === 'all' || block.dataset.layer === active;
+          if (show) {
+            block.removeAttribute('hidden');
+          } else {
+            block.setAttribute('hidden', 'until-found');
+          }
+        });
+
+        if (statusEl) {
+          statusEl.textContent = STATUS_LABELS[active];
+        }
+      }
+
+      if (tablist && tabs.length) {
+        tabs.forEach((tab) => {
+          tab.addEventListener('click', () => {
+            applyLayer(tab.dataset.filter);
+          });
+        });
+
+        // Keyboard fallback (selection follows focus) when native focusgroup is absent
+        tablist.addEventListener('keydown', (event) => {
+          const idx = tabs.indexOf(document.activeElement);
+          if (idx === -1) return;
+          let next = null;
+          if (event.key === 'ArrowRight') next = (idx + 1) % tabs.length;
+          else if (event.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+          else if (event.key === 'Home') next = 0;
+          else if (event.key === 'End') next = tabs.length - 1;
+          if (next !== null) {
+            event.preventDefault();
+            applyLayer(tabs[next].dataset.filter, { focusTab: true });
+          }
+        });
+
+        // Sync tab state if native Find-in-Page reveals a hidden="until-found" tier
+        if (article) {
+          article.addEventListener('beforematch', () => {
+            applyLayer('all');
+          });
+        }
+
+        // Support deep-linking directly to a tier or subsection inside a hidden tier
+        function revealHashTarget() {
+          const id = window.location.hash.slice(1);
+          if (!id) return;
+          const target = document.getElementById(id);
+          const owner = target ? target.closest('.depth-block') : null;
+          if (owner && owner.hasAttribute('hidden')) {
+            applyLayer('all');
+          }
+        }
+        window.addEventListener('hashchange', revealHashTarget);
+
+        applyLayer('all');
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        if (typeof renderMathInElement === 'function') {
+          renderMathInElement(document.body, {
+            delimiters: [
+              { left: '\\[', right: '\\]', display: true },
+              { left: '\\(', right: '\\)', display: false }
+            ],
+            throwOnError: false
+          });
+        }
+      });
+    })();
+  </script>
+
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+
+    const metaScheme = document.querySelector('meta[name="color-scheme"]');
+    const mediaDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const nodes = Array.from(document.querySelectorAll('pre.mermaid'));
+
+    // Cache original diagram source so light/dark theme switches re-render cleanly
+    nodes.forEach((el) => {
+      el.dataset.mermaidSrc = el.textContent.trim();
+    });
+
+    function isDarkActive() {
+      const content = metaScheme ? metaScheme.content : 'light dark';
+      if (content === 'dark') return true;
+      if (content === 'light') return false;
+      return mediaDark.matches;
+    }
+
+    async function renderMermaidDiagrams() {
+      const theme = isDarkActive() ? 'dark' : 'neutral';
+      mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: 'strict',
+        theme,
+        flowchart: { useMaxWidth: true, htmlLabels: false, curve: 'basis' }
+      });
+
+      // Temporarily ensure all tiers are visible if needed for accurate SVG layout
+      const hiddenBlocks = Array.from(document.querySelectorAll('.depth-block[hidden]'));
+      hiddenBlocks.forEach((b) => b.removeAttribute('hidden'));
+
+      nodes.forEach((el) => {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.mermaidSrc;
+      });
+
+      try {
+        await mermaid.run({ nodes });
+      } finally {
+        hiddenBlocks.forEach((b) => b.setAttribute('hidden', 'until-found'));
+      }
+    }
+
+    await renderMermaidDiagrams();
+
+    if (metaScheme) {
+      new MutationObserver(() => {
+        renderMermaidDiagrams();
+      }).observe(metaScheme, { attributes: true, attributeFilter: ['content'] });
+    }
+    mediaDark.addEventListener('change', () => {
+      renderMermaidDiagrams();
+    });
+  </script>
+</body>
+</html>
