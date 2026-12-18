@@ -59,11 +59,15 @@ def positive_term_spec(
 
 def load_full_and_prompts(
     full_dir: Path = FULL_DIR, vt_dir: Path = VT_DIR,
+    full_npz: Path | None = None,
 ) -> dict[str, Any]:
     """Load 24,635 full MMSD2.0 embeddings and positive-term vectors."""
-    with np.load(full_dir / "embeddings_256d_int8.npz", allow_pickle=False) as z:
-        txt, img = dequant_l2_256d(z["txt_i8"], z["txt_scale"]), dequant_l2_256d(z["img_i8"], z["img_scale"])
-        mm, labels, splits = dequant_l2_256d(z["mm_i8"], z["mm_scale"]), z["labels"].astype(np.int64), z["splits"].astype(int)
+    npz_path = full_npz or (full_dir / "embeddings_256d_int8.npz")
+    with np.load(npz_path, allow_pickle=False) as z:
+        txt = dequant_l2_256d(z["txt_i8"], z["txt_scale"])
+        img = dequant_l2_256d(z["img_i8"], z["img_scale"])
+        mm = dequant_l2_256d(z["mm_i8"], z["mm_scale"])
+        labels, splits = z["labels"].astype(np.int64), z["splits"].astype(int)
     with np.load(vt_dir / "positive_terms_embs_256d_int8.npz", allow_pickle=False) as p:
         prompts = build_prompt_lookup(p["keys"], p["embs_f32"])
     return {"txt": txt, "img": img, "mm": mm, "labels": labels, "splits": splits, "prompts": prompts}
@@ -413,7 +417,7 @@ def _write_report(
     y: np.ndarray, names_all: Sequence[str], sel_names: Sequence[str],
     traj: Sequence[dict[str, Any]], combiners: dict[str, Any],
     speed: dict[str, Any], vt_res: dict[str, Any],
-    matched: dict[str, Any], leg_f1: float,
+    matched: dict[str, Any], leg_f1: float, out_json: Path = OUT_JSON,
 ) -> None:
     report = {
         "dataset": "MMSD2.0", "n_rows": int(len(y)),
@@ -423,13 +427,23 @@ def _write_report(
         "multitoken_vt": vt_res, "multitoken_vt_matched_finite": matched,
         "legacy_contrast_test_f1": leg_f1,
     }
-    OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
-    OUT_JSON.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    out_json.parent.mkdir(parents=True, exist_ok=True)
+    out_json.write_text(json.dumps(report, indent=2), encoding="utf-8")
+
+
+def _parse_args() -> Any:
+    import argparse
+    p = argparse.ArgumentParser(description="MMSD2.0 Positive-Terms APO.")
+    p.add_argument("--full-npz", type=Path, default=None)
+    p.add_argument("--out-json", type=Path, default=OUT_JSON)
+    p.add_argument("--out-fig", type=Path, default=OUT_FIG)
+    return p.parse_args()
 
 
 def main() -> None:
     from scripts.plot_mmsd2_vt_distances import plot_positive_apo_figure
-    b = load_full_and_prompts()
+    args = _parse_args()
+    b = load_full_and_prompts(full_npz=args.full_npz)
     tr, y, splits = b["splits"] == 0, b["labels"], b["splits"]
     meds = fit_train_image_medoids(b["img"][tr], y[tr], k_per_class=8)
     specs, meta = build_positive_feature_specs(b["prompts"], b["img"][tr], b["txt"][tr], b["mm"][tr], meds)
@@ -441,11 +455,10 @@ def main() -> None:
     dt_out = fit_and_verify_dt_cel(X_sel, sel_names, y, splits)
     speed = benchmark_c99_throughput(xgb_out["cel"], xgb_out["op"], X_sel, sel_names)
     vt_res, matched = evaluate_multitoken_vt(VT_DIR, specs, meta, sel_idx, sel_names, lr_clf, lr_th, xgb_out["cel"], xgb_out["op"])
-    leg_f1 = _legacy_test_f1()
-    plot_positive_apo_figure(list(traj), vt_res, matched, leg_f1, OUT_FIG, VT_BUDGETS)
+    plot_positive_apo_figure(list(traj), vt_res, matched, _legacy_test_f1(), args.out_fig, VT_BUDGETS)
     combiners = {"zs_pos_minus_lit": _eval_zero_shot_pos_minus_lit(X_sel, sel_names, meta, y, splits),
                  "logreg_val_c": lr_res, "xgb_c99_cel": xgb_out["metrics"], "dt_c99_cel": dt_out["metrics"]}
-    _write_report(y, names_all, sel_names, traj, combiners, speed, vt_res, matched, leg_f1)
+    _write_report(y, names_all, sel_names, traj, combiners, speed, vt_res, matched, _legacy_test_f1(), args.out_json)
     print(f"Done: Q={len(sel_names)} LR={lr_res['test']['f1']:.4f} XGB={xgb_out['metrics']['test']['f1']:.4f} Speed={speed['c99_mat_m_docs_s']:.2f}M/s")
 
 
