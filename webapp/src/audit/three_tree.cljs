@@ -124,13 +124,13 @@
   (let [w (max 300 (.-clientWidth el))
         h (max 240 (.-clientHeight el))
         ^js r (THREE/WebGLRenderer. #js {:antialias true :alpha true})
-        ^js cam (THREE/PerspectiveCamera. 46 (/ w h) 0.1 200)
+        ^js cam (THREE/PerspectiveCamera. 46 (/ w h) 0.1 240)
         ^js scene (THREE/Scene.)
         ^js ctrl (OrbitControls. cam (.-domElement r))
         ^js grp (THREE/Group.)]
     (.setPixelRatio r (min 2 (or js/window.devicePixelRatio 1)))
     (.setSize r w h)
-    (.set (.-position cam) 0 -4.5 24)
+    (.set (.-position cam) 0 -6.0 36)
     (j/assoc! ctrl :enableDamping true :dampingFactor 0.08)
     (.add scene (THREE/AmbientLight. "#cbd5e1" 0.9))
     (let [dl (THREE/DirectionalLight. "#ffffff" 1.1)]
@@ -148,7 +148,8 @@
         ny (- 1.0 (* 2.0 (/ (- (.-clientY ev) (.-top rect)) (.-height rect))))
         rc (THREE/Raycaster.)]
     (.setFromCamera rc (THREE/Vector2. nx ny) (:camera ctx))
-    (let [hits (.intersectObjects rc (or @pickables-ref #js []) false)]
+    (let [hits (.intersectObjects rc (or (j/get pickables-ref :current) #js [])
+                                  false)]
       (when (pos? (alength hits))
         (let [^js node-obj (.-object (aget hits 0))
               nid (j/get (.-userData node-obj) :nodeId)
@@ -172,33 +173,39 @@
     ro))
 
 (defn- start-render-loop!
-  [el ctx layout-ref set-labels! raf]
+  [el ctx layout-ref last-labels-ref set-labels! raf]
   (letfn [(tick []
             (.update (:controls ctx))
             (.render (:renderer ctx) (:scene ctx) (:camera ctx))
-            (set-labels!
-             (project-labels (:nodes @layout-ref) (:camera ctx)
-                             (.-clientWidth el) (.-clientHeight el)))
+            (let [next-lbls (project-labels (:nodes (j/get layout-ref :current))
+                                            (:camera ctx)
+                                            (.-clientWidth el)
+                                            (.-clientHeight el))]
+              (when (not= next-lbls (j/get last-labels-ref :current))
+                (j/assoc! last-labels-ref :current next-lbls)
+                (set-labels! next-lbls)))
             (reset! raf (js/requestAnimationFrame tick)))]
     (tick)))
 
 (defn- use-three-lifecycle!
-  [mount-ref ctx-ref layout-ref set-labels!]
+  [mount-ref ctx-ref layout-ref last-labels-ref set-labels!]
   (react/useEffect
    (fn []
-     (when-let [el (.-current mount-ref)]
+     (if-let [el (.-current mount-ref)]
        (let [ctx (setup-renderer! el)
              raf (atom nil)
              ro (attach-resize-observer el ctx)]
-         (reset! ctx-ref ctx)
-         (start-render-loop! el ctx layout-ref set-labels! raf)
+         (j/assoc! ctx-ref :current ctx)
+         (start-render-loop! el ctx layout-ref last-labels-ref set-labels! raf)
          (fn []
            (when @raf (js/cancelAnimationFrame @raf))
            (.disconnect ro)
            (.dispose (:controls ctx))
            (dispose-group! (:group ctx))
            (.dispose (:renderer ctx))
-           (.remove (.-domElement (:renderer ctx)))))))
+           (.remove (.-domElement (:renderer ctx)))
+           (j/assoc! ctx-ref :current nil)))
+       js/undefined))
    #js []))
 
 (defn- tree-overlay-labels
@@ -215,7 +222,7 @@
 (defn- three-tree-stage
   [mount-ref ctx-ref pickables-ref labels on-toggle-collapse on-select-node]
   [:div.stage-viewport
-   {:on-click #(when-let [c @ctx-ref]
+   {:on-click #(when-let [c (j/get ctx-ref :current)]
                  (handle-canvas-click! % c pickables-ref
                                        on-toggle-collapse on-select-node))}
    [:div.canvas-mount {:ref mount-ref}]
@@ -227,19 +234,18 @@
 (defn- three-tree-inner
   [{:keys [tree-data active-path-ids collapsed-ids
            on-toggle-collapse on-select-node]}]
-  (let [mount-ref (react/useRef nil)
-        ctx-ref (atom nil) pickables-ref (atom #js [])
-        layout-ref (atom {:nodes [] :edges []})
-        [labels set-labels!] (react/useState [])
+  (let [mount-ref (react/useRef nil) ctx-ref (react/useRef nil)
+        pickables-ref (react/useRef #js []) layout-ref (react/useRef {})
+        last-labels-ref (react/useRef nil) [labels set-labels!] (react/useState [])
         tl (react/useMemo #(layout/layout-radial-tree
                             tree-data {:collapsed-ids collapsed-ids
                                        :active-path-ids active-path-ids})
                           #js [tree-data collapsed-ids active-path-ids])]
-    (reset! layout-ref tl)
-    (use-three-lifecycle! mount-ref ctx-ref layout-ref set-labels!)
+    (j/assoc! layout-ref :current tl)
+    (use-three-lifecycle! mount-ref ctx-ref layout-ref last-labels-ref set-labels!)
     (react/useEffect
-     #(do (when-let [c @ctx-ref]
-            (reset! pickables-ref (populate-tree-group! (:group c) tl)))
+     #(do (when-let [c (j/get ctx-ref :current)]
+            (j/assoc! pickables-ref :current (populate-tree-group! (:group c) tl)))
           js/undefined)
      #js [tl])
     [three-tree-stage mount-ref ctx-ref pickables-ref labels

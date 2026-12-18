@@ -122,16 +122,18 @@
         r (st/clamp-iter data iter-idx)
         cur-iter (st/current-iteration data r)
         audit (st/point-audit-summary data r selected-id)]
-    [:main.app-shell
+    [:div.app-shell
      [header-bar st-val]
-     [panels/iteration-scrubber-panel
-      {:data data :iter-idx r
-       :on-change-iter #(swap! app-state assoc :iter-idx
-                               (st/clamp-iter data %))}]
-     [stage-section st-val audit cur-iter]
-     [:div.panels-grid
-      [panels/per-input-auditor-panel {:audit audit}]
-      [right-panels-column data cur-iter selected-id closs-kind closs-query]]]))
+     [:main
+      [panels/iteration-scrubber-panel
+       {:data data :iter-idx r
+        :on-change-iter #(swap! app-state assoc
+                                :iter-idx (st/clamp-iter data %)
+                                :selected-tree-node nil)}]
+      [stage-section st-val audit cur-iter]
+      [:div.panels-grid
+       [panels/per-input-auditor-panel {:audit audit}]
+       [right-panels-column data cur-iter selected-id closs-kind closs-query]]]]))
 
 (defn ^:dev/after-load mount-root
   "Mounts or hot-reloads the Reagent application root."

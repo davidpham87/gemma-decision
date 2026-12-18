@@ -60,16 +60,19 @@
 (defn- upload-cosmos-buffers!
   [^js g spec selected-idx]
   (when (and g (pos? (:n-nodes spec 0)))
-    (let [dim (:dimensions spec 3)]
+    (let [dim (:dimensions spec 3)
+          cfg (clj->js (:config spec))]
+      (j/assoc! cfg "focusedPointIndex"
+                (if (some? selected-idx) selected-idx js/undefined))
+      (.setConfigPartial g cfg)
       (.setPointPositions g (fill-positions (:coords spec) dim)
                           #js {"dimensions" dim "dontRescale" true})
       (.setPointColors g (fill-colors (:colors spec)))
       (.setPointSizes g (fill-sizes (:sizes spec)))
       (.setLinks g (fill-links (:links spec)))
-      (.setConfigPartial g #js {"focusedPointIndex"
-                                (if (some? selected-idx) selected-idx js/undefined)})
       (.render g 0.0 0)
-      (.pause g))))
+      (.pause g)
+      (.fitView g 150 0.14))))
 
 (defn- cosmos-legend
   []
@@ -82,16 +85,17 @@
    [:span.legend-item [:span.legend-dot {:style {:background "#e11d48"}}] "Unflippable"]])
 
 (defn- use-cosmos-effects!
-  [mount-ref graph-ref pts spec sel-idx on-select-point]
+  [mount-ref graph-ref pts-ref spec sel-idx on-select-point]
   (react/useEffect
    (fn []
-     (when-let [el (.-current mount-ref)]
-       (let [on-click #(when-let [pt (nth pts % nil)]
+     (if-let [el (.-current mount-ref)]
+       (let [on-click #(when-let [pt (nth (j/get pts-ref :current) % nil)]
                          (on-select-point (:id pt)))
              ^js g (Graph. el (make-init-config spec on-click))]
          (j/assoc! graph-ref :current g)
          (some-> (j/get g :ready) (.catch (fn [_] nil)))
-         #(do (.destroy g) (j/assoc! graph-ref :current nil)))))
+         #(do (.destroy g) (j/assoc! graph-ref :current nil)))
+       js/undefined))
    #js [])
   (react/useEffect
    #(do (when-let [^js g (j/get graph-ref :current)]
@@ -101,16 +105,16 @@
 
 (defn- cosmos-stage-inner
   [{:keys [data iter-idx color-mode selected-id space-mode on-select-point]}]
-  (let [mount-ref (react/useRef nil)
-        graph-ref (react/useRef nil)
-        pts (:audit_points data)
+  (let [mount-ref (react/useRef nil) graph-ref (react/useRef nil)
+        pts (:audit_points data) pts-ref (react/useRef pts)
         sel-idx (first (keep-indexed #(when (= (:id %2) selected-id) %1) pts))
         spec (react/useMemo
               #(cosmos/build-cosmos-spec
                 data {:iter-idx iter-idx :color-mode color-mode
                       :selected-id selected-id :space-mode space-mode})
               #js [data iter-idx color-mode selected-id space-mode])]
-    (use-cosmos-effects! mount-ref graph-ref pts spec sel-idx on-select-point)
+    (j/assoc! pts-ref :current pts)
+    (use-cosmos-effects! mount-ref graph-ref pts-ref spec sel-idx on-select-point)
     [:div.stage-viewport
      [:div.canvas-mount {:ref mount-ref}]
      [:div.stage-hud
