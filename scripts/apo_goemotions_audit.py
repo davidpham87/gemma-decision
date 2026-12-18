@@ -29,7 +29,7 @@ from scripts._apo_goemotions_helpers import (
     eval_tree_metrics,
     extract_continuous_loss,
     fit_logreg_combiner,
-    load_prompt_lookup,
+    normalize_l2,
     row_log_losses,
     select_audit_indices,
     serialize_tree,
@@ -49,16 +49,26 @@ OUT_JSON = ROOT / "results/apo_goemotions_audit.json"
 WEBAPP_JSON = ROOT / "webapp/public/data/goemotions_audit.json"
 
 
+def load_prompt_lookup(paths: Sequence[Path]) -> dict[str, np.ndarray]:
+    """Load and L2-normalize cached prompt embeddings from npz files."""
+    lookup: dict[str, np.ndarray] = {}
+    for path in paths:
+        with np.load(path, allow_pickle=True) as z:
+            vecs = normalize_l2(z["embs_f32"])
+            for k, v in zip(z["keys"], vecs):
+                lookup[str(k)] = v
+    return lookup
+
+
 def load_aligned_goemotions() -> dict[str, Any]:
     """Load cached embeddings and HuggingFace texts, verifying exact alignment."""
     with np.load(EMB_NPZ, allow_pickle=False) as z:
-        X = dequant_l2(z["txt_i8"], z["txt_scale"])
-        splits = z["splits"].astype(np.int64)
-        labels_28 = z["labels_28"].astype(np.int64)
+        X, splits, labels_28 = dequant_l2(z["txt_i8"], z["txt_scale"]), z["splits"].astype(np.int64), z["labels_28"].astype(np.int64)
     ds = load_dataset("google-research-datasets/go_emotions", "simplified")
     assert (int(np.sum(splits == 0)), int(np.sum(splits == 1)), int(np.sum(splits == 2))) == (43410, 5426, 5427)
-    te_ds = ds["test"]
+    te_ds, l28_te = ds["test"], labels_28[splits == 2]
     assert len(te_ds) == 5427
+    assert all(np.array_equal(np.flatnonzero(l28_te[i]), sorted(labs)) for i, labs in enumerate(te_ds["labels"]))
     return {
         "X": X, "splits": splits, "labels_28": labels_28,
         "y": (labels_28[:, ANGER_IDX] == 1).astype(np.int64),
@@ -122,7 +132,7 @@ def _pack_iteration(
     fl_te = compute_flips(y[te], None if prev_preds is None else prev_preds[te], preds[te])
     fl_va = compute_flips(y[va], None if prev_preds is None else prev_preds[va], preds[va])
     nodes = serialize_tree(tree, X_mat[tr], y[tr], active)
-    tree_obj = {"max_depth": int(tree.get_depth()), "n_nodes": len(nodes), "nodes": nodes, **eval_tree_metrics(tree, X_mat[te], y[te])}
+    tree_obj = {"max_depth": int(tree.get_depth()), "n_nodes": len(nodes), "nodes": nodes, **eval_tree_metrics(tree, X_mat[va], y[va], X_mat[te], y[te], nodes)}
     schema = [_schema_entry(f, clf.coef_[0][i]) for i, f in enumerate(active)]
     return {
         "iteration": iteration, "label": f"R{iteration}", "best_c": best_c, "threshold": tau,

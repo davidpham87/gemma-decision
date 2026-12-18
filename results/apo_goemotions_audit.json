@@ -634,8 +634,8 @@
           }
         ],
         "tree_test_roc_auc": 0.90841,
-        "tree_test_log_loss": 0.345754,
-        "tree_test_f1": 0.25923
+        "tree_test_log_loss": 0.107879,
+        "tree_test_f1": 0.40562
       }
     },
     {
@@ -1236,8 +1236,8 @@
           }
         ],
         "tree_test_roc_auc": 0.90864,
-        "tree_test_log_loss": 0.337015,
-        "tree_test_f1": 0.25096
+        "tree_test_log_loss": 0.106868,
+        "tree_test_f1": 0.4
       }
     },
     {
@@ -1852,8 +1852,8 @@
           }
         ],
         "tree_test_roc_auc": 0.90736,
-        "tree_test_log_loss": 0.335075,
-        "tree_test_f1": 0.24792
+        "tree_test_log_loss": 0.105764,
+        "tree_test_f1": 0.4
       }
     },
     {
@@ -2478,8 +2478,8 @@
           }
         ],
         "tree_test_roc_auc": 0.906,
-        "tree_test_log_loss": 0.338127,
-        "tree_test_f1": 0.2362
+        "tree_test_log_loss": 0.106065,
+        "tree_test_f1": 0.4
       }
     },
     {
@@ -3119,8 +3119,8 @@
           }
         ],
         "tree_test_roc_auc": 0.906,
-        "tree_test_log_loss": 0.338127,
-        "tree_test_f1": 0.2362
+        "tree_test_log_loss": 0.106065,
+        "tree_test_f1": 0.4
       }
     },
     {
@@ -3770,8 +3770,8 @@
           }
         ],
         "tree_test_roc_auc": 0.906,
-        "tree_test_log_loss": 0.338127,
-        "tree_test_f1": 0.2362
+        "tree_test_log_loss": 0.106065,
+        "tree_test_f1": 0.4
       }
     },
     {
@@ -4435,8 +4435,8 @@
           }
         ],
         "tree_test_roc_auc": 0.90431,
-        "tree_test_log_loss": 0.338445,
-        "tree_test_f1": 0.23562
+        "tree_test_log_loss": 0.106443,
+        "tree_test_f1": 0.4
       }
     },
     {
@@ -5115,8 +5115,8 @@
           }
         ],
         "tree_test_roc_auc": 0.9043,
-        "tree_test_log_loss": 0.338481,
-        "tree_test_f1": 0.23579
+        "tree_test_log_loss": 0.106582,
+        "tree_test_f1": 0.4
       }
     },
     {
@@ -5810,8 +5810,8 @@
           }
         ],
         "tree_test_roc_auc": 0.9043,
-        "tree_test_log_loss": 0.338481,
-        "tree_test_f1": 0.23579
+        "tree_test_log_loss": 0.106582,
+        "tree_test_f1": 0.4
       }
     }
   ],

@@ -3,10 +3,9 @@
 from __future__ import annotations
 
 import re
-from pathlib import Path
 from typing import Any, Sequence
 
-from cytoolz import pipe
+from cytoolz import valmap
 import numpy as np
 from sklearn.decomposition import PCA
 from sklearn.linear_model import LogisticRegression
@@ -55,17 +54,6 @@ def check_positive_choice_lint(text: str) -> dict[str, Any]:
     tags = [m.group(0).strip() for m in _TAG_RE.finditer(text)]
     viols = sorted(set(negs + pfxs + tags))
     return {"ok": len(viols) == 0, "violations": viols}
-
-
-def load_prompt_lookup(paths: Sequence[Path]) -> dict[str, np.ndarray]:
-    """Load and L2-normalize cached prompt embeddings from npz files."""
-    lookup: dict[str, np.ndarray] = {}
-    for path in paths:
-        with np.load(path, allow_pickle=True) as z:
-            vecs = normalize_l2(z["embs_f32"])
-            for k, v in zip(z["keys"], vecs):
-                lookup[str(k)] = v
-    return lookup
 
 
 POSITIVE_DESC_SPECS: tuple[dict[str, Any], ...] = (
@@ -136,64 +124,44 @@ POSITIVE_DESC_SPECS: tuple[dict[str, Any], ...] = (
         ],
         "neg_choices": ["Profanity aimed in genuine anger, hatred, or personal attack."],
     },
-    {
-        "name": "sympathy_sadness_signal", "dimension": "sympathy_sadness_signal",
-        "policy_question": "Does this express deep sadness, grief, or disappointment?",
-        "temperature": 0.05,
-        "pos_choices": ["Deep sadness, grief, or disappointment."],
-        "neg_choices": ["Genuine anger, hatred, or hostile insult."],
-    },
-    {
-        "name": "calm_analytical_tone", "dimension": "calm_analytical_tone",
-        "policy_question": "Is this a calm, objective observation or polite question?",
-        "temperature": 0.05,
-        "pos_choices": [
-            "Objective observation or polite question.",
-            "Simple neutral fact check or calm objective statement.",
-        ],
-        "neg_choices": ["Angry condemnation or sharp confrontational tone."],
-    },
-    {
-        "name": "profane_angry_confrontation", "dimension": "profane_angry_confrontation",
-        "policy_question": "Is this an aggressive profane confrontation demanding outrage?",
-        "temperature": 0.05,
-        "pos_choices": ["Aggressive profane confrontation demanding why someone said something outrageous."],
-        "neg_choices": [
-            "Polite curiosity, calm disagreement, or lighthearted banter.",
-            "Casual swear word expressing mild annoyance, surprise, or humor at a situation.",
-        ],
-    },
-    {
-        "name": "hatred_resentment_declaration", "dimension": "hatred_resentment_declaration",
-        "policy_question": "Does this declare bitter hatred, loathing, or deep resentment?",
-        "temperature": 0.05,
-        "pos_choices": ["Bitter declaration of hatred, loathing, or deep resentment toward someone or everything."],
-        "neg_choices": [
-            "Mild preference, playful complaint, or warm appreciation.",
-            "Neutral news summary, calm analysis, or friendly joking.",
-        ],
-    },
-    {
-        "name": "mild_irritation_vs_rage", "dimension": "mild_irritation_vs_rage",
-        "policy_question": "Is this genuine furious outrage rather than mild irritation?",
-        "temperature": 0.05,
-        "pos_choices": ["Furious outrage, rage, or aggressive hostility."],
-        "neg_choices": [
-            "Mild irritation, minor hassle, or eye-roll.",
-            "Mildly critical or neutral disagreement.",
-        ],
-    },
+    {"name": "sympathy_sadness_signal", "dimension": "sympathy_sadness_signal",
+     "policy_question": "Does this express deep sadness, grief, or disappointment?", "temperature": 0.05,
+     "pos_choices": ["Deep sadness, grief, or disappointment."],
+     "neg_choices": ["Genuine anger, hatred, or hostile insult."]},
+    {"name": "calm_analytical_tone", "dimension": "calm_analytical_tone",
+     "policy_question": "Is this a calm, objective observation or polite question?", "temperature": 0.05,
+     "pos_choices": ["Objective observation or polite question.", "Simple neutral fact check or calm objective statement."],
+     "neg_choices": ["Angry condemnation or sharp confrontational tone."]},
+    {"name": "profane_angry_confrontation", "dimension": "profane_angry_confrontation",
+     "policy_question": "Is this an aggressive profane confrontation demanding outrage?", "temperature": 0.05,
+     "pos_choices": ["Aggressive profane confrontation demanding why someone said something outrageous."],
+     "neg_choices": ["Polite curiosity, calm disagreement, or lighthearted banter.", "Casual swear word expressing mild annoyance, surprise, or humor at a situation."]},
+    {"name": "hatred_resentment_declaration", "dimension": "hatred_resentment_declaration",
+     "policy_question": "Does this declare bitter hatred, loathing, or deep resentment?", "temperature": 0.05,
+     "pos_choices": ["Bitter declaration of hatred, loathing, or deep resentment toward someone or everything."],
+     "neg_choices": ["Mild preference, playful complaint, or warm appreciation.", "Neutral news summary, calm analysis, or friendly joking."]},
+    {"name": "mild_irritation_vs_rage", "dimension": "mild_irritation_vs_rage",
+     "policy_question": "Is this genuine furious outrage rather than mild irritation?", "temperature": 0.05,
+     "pos_choices": ["Furious outrage, rage, or aggressive hostility."],
+     "neg_choices": ["Mild irritation, minor hassle, or eye-roll.", "Mildly critical or neutral disagreement."]},
 )
 
 
 CONTRASTIVE_HEAD_SPECS: tuple[dict[str, Any], ...] = (
-    {"name": "ch_anger_vs_clean", "dimension": "anger_vs_clean_non_sibling", "pos_label": "anger", "neg_label": "clean_non_sibling", "neg_idx": None, "mode": "clean", "policy_question": "Anger vs clean non-sibling emotions (train fit)?"},
-    {"name": "ch_anger_vs_annoyance", "dimension": "anger_vs_annoyance", "pos_label": "anger", "neg_label": "annoyance", "neg_idx": 3, "mode": "pair", "policy_question": "Anger vs annoyance boundary (train fit)?"},
-    {"name": "ch_anger_vs_disgust", "dimension": "anger_vs_disgust", "pos_label": "anger", "neg_label": "disgust", "neg_idx": 11, "mode": "pair", "policy_question": "Anger vs disgust boundary (train fit)?"},
-    {"name": "ch_anger_vs_disapproval", "dimension": "anger_vs_disapproval", "pos_label": "anger", "neg_label": "disapproval", "neg_idx": 10, "mode": "pair", "policy_question": "Anger vs disapproval boundary (train fit)?"},
-    {"name": "ch_anger_vs_sadness", "dimension": "anger_vs_sadness", "pos_label": "anger", "neg_label": "sadness", "neg_idx": 25, "mode": "pair", "policy_question": "Anger vs sadness boundary (train fit)?"},
-    {"name": "ch_anger_vs_neutral", "dimension": "anger_vs_neutral", "pos_label": "anger", "neg_label": "neutral", "neg_idx": 27, "mode": "pair", "policy_question": "Anger vs neutral boundary (train fit)?"},
-    {"name": "ch_anger_full_fit", "dimension": "anger_vs_all_other", "pos_label": "anger", "neg_label": "non_anger", "neg_idx": None, "mode": "full", "policy_question": "Full anger vs all non-anger boundary (w_fit)?"},
+    {"name": "ch_anger_vs_clean", "dimension": "anger_vs_clean_non_sibling", "pos_label": "anger",
+     "neg_label": "clean_non_sibling", "neg_idx": None, "mode": "clean", "policy_question": "Anger vs clean non-sibling emotions (train fit)?"},
+    {"name": "ch_anger_vs_annoyance", "dimension": "anger_vs_annoyance", "pos_label": "anger",
+     "neg_label": "annoyance", "neg_idx": 3, "mode": "pair", "policy_question": "Anger vs annoyance boundary (train fit)?"},
+    {"name": "ch_anger_vs_disgust", "dimension": "anger_vs_disgust", "pos_label": "anger",
+     "neg_label": "disgust", "neg_idx": 11, "mode": "pair", "policy_question": "Anger vs disgust boundary (train fit)?"},
+    {"name": "ch_anger_vs_disapproval", "dimension": "anger_vs_disapproval", "pos_label": "anger",
+     "neg_label": "disapproval", "neg_idx": 10, "mode": "pair", "policy_question": "Anger vs disapproval boundary (train fit)?"},
+    {"name": "ch_anger_vs_sadness", "dimension": "anger_vs_sadness", "pos_label": "anger",
+     "neg_label": "sadness", "neg_idx": 25, "mode": "pair", "policy_question": "Anger vs sadness boundary (train fit)?"},
+    {"name": "ch_anger_vs_neutral", "dimension": "anger_vs_neutral", "pos_label": "anger",
+     "neg_label": "neutral", "neg_idx": 27, "mode": "pair", "policy_question": "Anger vs neutral boundary (train fit)?"},
+    {"name": "ch_anger_full_fit", "dimension": "anger_vs_all_other", "pos_label": "anger",
+     "neg_label": "non_anger", "neg_idx": None, "mode": "full", "policy_question": "Full anger vs all non-anger boundary (w_fit)?"},
 )
 
 
@@ -411,16 +379,27 @@ def tree_paths_for_rows(clf: DecisionTreeClassifier, X_rows: np.ndarray) -> list
     return paths
 
 
+def calibrated_tree_probs(
+    clf: DecisionTreeClassifier, X_rows: np.ndarray, nodes: Sequence[dict[str, Any]],
+) -> np.ndarray:
+    """Score rows using calibrated empirical leaf p_anger from serialized nodes."""
+    leaf_p = {int(nd["id"]): float(nd["p_anger"]) for nd in nodes if nd["is_leaf"]}
+    return np.array([leaf_p[int(nid)] for nid in clf.apply(X_rows)], dtype=np.float64)
+
+
 def eval_tree_metrics(
-    clf: DecisionTreeClassifier, X_te: np.ndarray, y_te: np.ndarray,
+    clf: DecisionTreeClassifier, X_va: np.ndarray, y_va: np.ndarray,
+    X_te: np.ndarray, y_te: np.ndarray, nodes: Sequence[dict[str, Any]],
 ) -> dict[str, float]:
-    """Compute tree test ROC-AUC, log-loss, and F1."""
-    pr = clf.predict_proba(X_te)[:, 1]
-    yp = clf.predict(X_te)
+    """Compute calibrated tree test ROC-AUC, log-loss, and val-tuned F1."""
+    pr_va = calibrated_tree_probs(clf, X_va, nodes)
+    pr_te = calibrated_tree_probs(clf, X_te, nodes)
+    tau = tune_val_threshold(y_va, pr_va)
+    yp_te = (pr_te >= tau).astype(np.int64)
     return {
-        "tree_test_roc_auc": round(float(roc_auc_score(y_te, pr)), 5),
-        "tree_test_log_loss": round(binary_log_loss(y_te, pr), 6),
-        "tree_test_f1": round(float(f1_score(y_te, yp, zero_division=0)), 5),
+        "tree_test_roc_auc": round(float(roc_auc_score(y_te, pr_te)), 5),
+        "tree_test_log_loss": round(binary_log_loss(y_te, pr_te), 6),
+        "tree_test_f1": round(float(f1_score(y_te, yp_te, zero_division=0)), 5),
     }
 
 
@@ -446,7 +425,7 @@ def _build_cl_row(
     feat_names: Sequence[str], texts_te: Sequence[str], labels_28_te: np.ndarray,
 ) -> dict[str, Any]:
     emos = [GOEMOTIONS_LABELS[j] for j in np.flatnonzero(labels_28_te[idx])]
-    fscores = {n: round(float(feat_mat_te[idx, j]), 5) for j, n in enumerate(feat_names)}
+    fscores = valmap(lambda v: round(float(v), 5), {n: feat_mat_te[idx, j] for j, n in enumerate(feat_names)})
     yt = int(y_test[idx])
     return {
         "idx": idx, "test_idx": idx, "kind": "fn" if yt == 1 else "fp",

@@ -16,8 +16,10 @@ if str(ROOT) not in sys.path:
 
 from scripts._apo_goemotions_helpers import (
     binary_log_loss,
+    calibrated_tree_probs,
     check_positive_choice_lint,
     compute_flips,
+    eval_tree_metrics,
     extract_continuous_loss,
     row_log_losses,
     serialize_tree,
@@ -97,6 +99,9 @@ def test_serialized_tree_and_paths_valid(n: int, seed: int) -> None:
         assert 0.0 <= nd["p_anger"] <= 1.0
     for p in tree_paths_for_rows(clf, X):
         assert p[0] == 0 and by_id[p[-1]]["is_leaf"] and len(p) <= 5
+    cal_p = calibrated_tree_probs(clf, X, nodes)
+    tm = eval_tree_metrics(clf, X, y, X, y, nodes)
+    assert np.isclose(tm["tree_test_log_loss"], binary_log_loss(y, cal_p), atol=1e-5)
 
 
 @given(
@@ -123,10 +128,12 @@ def test_continuous_loss_invariants(n: int, n_it: int, seed: int) -> None:
 
 
 def test_exported_audit_json_contract() -> None:
-    """Verify exported results/apo_goemotions_audit.json & webapp copy contract."""
+    """Verify exported results/apo_goemotions_audit.json & webapp copy parity."""
     assert AUDIT_JSON.exists(), "Run scripts/apo_goemotions_audit.py first"
     assert WEBAPP_JSON.exists(), "Webapp copy missing"
-    data = json.loads(AUDIT_JSON.read_text("utf-8"))
+    raw = AUDIT_JSON.read_text("utf-8")
+    assert WEBAPP_JSON.read_text("utf-8") == raw
+    data = json.loads(raw)
     assert (data["n_train"], data["n_val"], data["n_test"], data["n_test_pos"]) == (43410, 5426, 5427, 198)
     assert len(data["iterations"]) >= 7
     for it in data["iterations"]:
@@ -134,5 +141,6 @@ def test_exported_audit_json_contract() -> None:
             assert {"roc_auc", "pr_auc", "f1", "precision", "recall", "tnr", "log_loss"} <= set(it["metrics"][sp])
         assert {"test", "val"} <= set(it["flips_from_prev"])
         assert len(it["schema"]) >= 2 and len(it["tree"]["nodes"]) >= 1
+        assert it["tree"]["tree_test_log_loss"] < 0.25
     assert len(data["audit_points"]) >= 1400
     assert len(data["graph_links"]) == 4 * len(data["audit_points"])
