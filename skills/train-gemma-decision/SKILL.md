@@ -369,10 +369,44 @@ decisions = cel.eval_c(res.scores_for_cel, op_params, out=out_buf)
 
 ---
 
+## Step 4.5: APO Questionnaire Audit Checklist & Upgrading APO with Fitted Heads
+
+When Automatic Prompt Optimization (APO) plateaus or underperforms a monolithic prompt (as observed on legacy `goemotions_neg7` `0.5514 → 0.5330` and `goemotions_anger` `0.3631` F1 / `0.2345` `tree_cel`), audit the questionnaire against these **8 verified failure modes** before tuning combiners:
+
+### APO Questionnaire Audit Checklist (Things to Check Every Run)
+
+1. **Complete target-taxonomy coverage**: Verify every atomic sub-label in a composite target has dedicated sub-questions in the base bank (omitting `disapproval`, `disgust`, and `disappointment` from `goemotions_neg7` caused `S1_zs_subq` to drop below monolithic zero-shot).
+2. **Strictly positive-terms-only (zero negation words)**: Lint every prompt against negation tokens (`no`, `not`, `without`, `zero`, `never`, `non-`, `unironic`, `lack`, `absent`, `free of`, `nothing`, `neither`, `nor`, `n't`, `none`, `nobody`, `cannot`). Bi-encoders embed `"without anger"` near `"anger"`; centering affirmative single-pole prompts on the `train` mean `μ_tr` beats negation-laden contrast pairs (`MMSD2.0`: `+1.97 pp` F1; `GoEmotions neg7`: `+3.29 pp` F1 / `+5.49 pp` PR-AUC).
+3. **Explicit confusable-sibling anchors for rare targets (`<5%` prevalence)**: When `ROC-AUC` is high (`~0.90`) but `F1`/`PR-AUC` is low, the top score tail is flooded by lexically similar siblings (`annoyance`, `disapproval`, `disgust`, `snark/amusement`, `profanity-as-hype`, `third-person reported anger`, `self-remorse`). Add dedicated affirmative sub-questions for each confuser so the Stage-2 combiner subtracts them cleanly.
+4. **Domain register over dictionary glosses**: Match the corpus register (e.g., short informal Reddit speech acts, `[NAME]` mentions, slang) rather than formal textbook definitions, and pair prompts with **train-only text/image medoids** (`K=4–8` per class) to capture slang/visual clusters with zero leakage.
+5. **Sufficient questionnaire breadth (`45–75` terms) & avoid premature early stopping**: Complex multi-label or multimodal spaces (`28`-class GoEmotions, `MMSD2.0` sarcasm) continue improving well past `Q=10–20`. Sweep `Q = 1 → 64+` without aggressive `patience=2` early stopping (on `MMSD2.0` `vt=280`, `patience=2` stopped early at `Q=20` / `0.7348` F1 vs `0.7659` at `Q=75`).
+6. **Orthogonal pragmatic axes (never conflate valence + arousal)**: Split mixed rubrics into separate affirmative axes: **valence** (positive/neutral/negative), **arousal** (calm vs heated/caps), and **target direction** (1st-person vs 2nd-person attack vs 3rd-person report).
+7. **Mine OOF false-positive clusters into affirmative medoids (not 2:1 hard-neg head training)**: Cluster `train` out-of-fold false positives into `4–6` affirmative medoid features for the Stage-2 combiner, rather than distorting individual linear head negative pools with `2:1` hard negatives.
+8. **Never use `class_weight="balanced"` on rare-prevalence `tree_cel` leaves**: On `3.6%`-prevalence `goemotions_anger`, `class_weight="balanced"` over-weighted positives ~27× (`0.137` precision, `0.2345` F1). Fit **un-reweighted** shallow XGBoost (`tree_method="exact"`) and tune `op.t_score` on `val` (`0.2345 → 0.3257` F1 on prompts, **`0.3871`** with fitted heads, `0`-diff C99 parity).
+
+### Upgrading Final APO Prompts with OOF Fitted Heads (Verified Full-Corpus Impact)
+
+Once positive-terms APO converges, adding **5-fold out-of-fold (OOF) `train`-fit linear heads** (`fit_direct`, per-sublabel / sibling-contrast heads, or modality heads `fit_txt`/`fit_img`/`fit_mm`) yields substantial gains in F1, PR-AUC, and C99 tree speed (`benchmark_apo_plus_fitted_heads.json`, locked `test`):
+
+| Full-Corpus Task (`256d int8`) | `S1`: APO Prompts Only (LR / C99 XGB) | `S3`: OOF Atomic/Modality Fitted Heads (LR / C99 XGB) | `S4`: Hybrid `APO + Fitted` (LR / C99 XGB) | Best Gain vs APO Prompts |
+| :--- | :---: | :---: | :---: | :--- |
+| **`goemotions_neg7`** (`54,263` rows) | `0.6025` / `0.5852` (`5.8M/s`) | `0.5997` / **`0.6013`** (`17.5M/s`) | **`0.6121`** (`PR 0.6539`) / `0.6006` (`15.7M/s`) | **`+0.96 pp` F1**, **`+3.09 pp` PR-AUC**, **2.7× faster C99** |
+| **`goemotions_anger`** (`54,263` rows, `3.6%`) | **`0.4050`** / `0.3220` (`6.7M/s`) | `0.3807` / **`0.3871`** (`12.6M/s`) | `0.3722` (`PR 0.3658`) / `0.3590` (`12.8M/s`) | **`+6.51 pp` C99 XGB F1** (`S3`), **`+1.79 pp` PR-AUC** (`S4`), **1.9× faster C99** |
+| **`mmsd2_vt280`** (`24,635` rows, `vt=280`) | `0.7690` / `0.7409` (`4.8M/s`) | `0.7846` / **`0.7851`** (`21.0M/s`) | **`0.7918`** (`PR 0.8194`) / `0.7845` (`13.9M/s`) | **`+2.28 pp` LR F1**, **`+4.42 pp` C99 XGB F1**, **2.9–4.3× faster C99** |
+
+**Decision Rule for Fitted Heads on Top of APO:**
+- **Always use 5-fold OOF predictions on `train`** when feeding fitted heads into a Stage-2 combiner (LogReg or XGBoost CEL) so the combiner never overfits in-sample head scores.
+- **Multimodal & balanced/moderate-prevalence tasks (`MMSD2.0`, `goemotions_neg7`)**: Use **`S4` Hybrid (`APO prompts + OOF fitted heads`)** — prompts add interpretable, complementary signal that beats fitted heads alone (`+0.72 pp` on `MMSD2.0`, `+1.24 pp` on `goemotions_neg7`).
+- **Ultra-rare (`<5%`) noisy tasks (`goemotions_anger`)**: For ultra-fast C99 tree deployment, **`S3` compact atomic + sibling-contrast fitted heads** (`12–15` features) maximizes C99 XGB F1 (`0.3871` at `12.6M/s`, precision `0.435`) while avoiding high-dimensional threshold variance on small `val` positive counts.
+
+---
+
 ## Pre-Deployment Checklist & Common Pitfalls
 
-- [ ] **No split leakage**: Heads fit on `train` only; prompts & `op.*` tuned on `eval` only; `test` evaluated once.
-- [ ] **No direct monolithic label question**: Composite policy decomposed into atomic facets + counter-evidence vetoes.
+- [ ] **No split leakage**: Heads fit on `train` only (5-fold OOF on `train` when stacked into Stage-2 combiners); prompts & `op.*` tuned on `eval` only; `test` evaluated once.
+- [ ] **No direct monolithic label question**: Composite policy decomposed into complete atomic facets covering every target sub-label + confusable-sibling anchors.
+- [ ] **Strictly positive-terms prompts (`0` negations)**: Every prompt passes negation linting and matches corpus register (no `"without X"` / `"no X"` poles).
+- [ ] **No premature APO early-stop & no `class_weight="balanced"` on rare `tree_cel`**: Sweep `Q = 1 → 64+` and tune `op.t_score` on un-reweighted `tree_method="exact"` margins.
 - [ ] **No `2:1` hard-negative mining on sibling labels**: Used `20–40` pos + `3×` random diverse negatives or full `fit_binary_head_cv(..., balanced=True)` + `fit_sibling_contrast_heads` for confusers.
 - [ ] **Same-dimension & same-runtime fit**: If serving at `256d int8`, fitted heads were trained on `256d int8→fp32` vectors from the same embedding runtime.
 - [ ] **Prompt mode match**: Check `schema.needs_cls` and `schema.needs_qa`; using `ContrastQuestion` + `FittedLinearHead` keeps everything in `cls` mode (1× Stage-1 embed instead of 2×).
