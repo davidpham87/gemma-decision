@@ -36,6 +36,20 @@ from .heads import (
     parse_mediapipe_head,
 )
 from .native_pipe import NativeCachedDecisionPipe
+from .policy import (
+    VALID_AGG_OPS,
+    VALID_KINDS,
+    aggregate_matrix,
+    apply_decision_mode,
+    apply_policy_diff,
+    canonical_judgment_key,
+    compile_policy_to_schema_specs,
+    diff_policies,
+    evaluate_policy_soa,
+    policy_summary_map,
+    update_hard_sample_weights,
+    validate_policy,
+)
 from .schema import BatchDecisionResult, CompiledSchema, ContrastQuestion
 from .schema_compile import BinaryExamplesQuestion, ChoiceExamplesQuestion
 from .sqlite_cache import (
@@ -77,6 +91,18 @@ __all__ = [
     "fit_multiclass_head",
     "fit_sibling_contrast_heads",
     "NativeCachedDecisionPipe",
+    "VALID_AGG_OPS",
+    "VALID_KINDS",
+    "aggregate_matrix",
+    "apply_decision_mode",
+    "apply_policy_diff",
+    "canonical_judgment_key",
+    "compile_policy_to_schema_specs",
+    "diff_policies",
+    "evaluate_policy_soa",
+    "policy_summary_map",
+    "update_hard_sample_weights",
+    "validate_policy",
     "ParameterizedCEL",
     "ParamBound",
     "optimize_thresholds",

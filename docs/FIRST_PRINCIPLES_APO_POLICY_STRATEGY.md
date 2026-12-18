@@ -1,0 +1,296 @@
+# First-Principles APO Policy Strategy
+
+> **Core Thesis:** *Models are judgmental; the decision tree makes the calls.*
+> Separate **observation**, **judgment**, **aggregation**, **decision**, and
+> **confidence gating** into pure, composable data values. Evolve policies in
+> small, auditable, diffable steps using Struct-of-Arrays (SoA) batch
+> evaluation and pure-function memoization.
+
+This document is the architectural companion to our prompt-formulation
+strategy ([`docs/apo-strategy.html`](./apo-strategy.html)) and 10-round
+empirical benchmark ([`docs/apo-10round-report.html`](./apo-10round-report.html)).
+Those documents govern **how to formulate individual prompts** (zero-negation
+positive choices, 5-gram leak hygiene, affirmative sibling contrasts, residual
+alignment). This document governs **how to structure, compose, aggregate,
+evolve, and replay an entire decision policy** from first principles.
+
+---
+
+## 1. Decomplected Architecture (Rich Hickey First Principles)
+
+A decision system fails to scale or remain auditable when it braids five
+distinct concerns into one opaque classifier. Following Rich Hickey's
+*Simple Made Easy* and *Spec-ulation* principles, we unbraid them into five
+pure layers:
+
+```text
++----------------------------------------------------------------------------+
+| 1. OBSERVATIONS  (immutable chunks: X_chunks [N, C, D] or X [N, D])        |
++----------------------------------------------------------------------------+
+                                      |
+                                      v  (1 subquestion x N chunks in SoA)
++----------------------------------------------------------------------------+
+| 2. JUDGMENTS     (pure functions: leaf subquestions -> nested rubrics)     |
+|    - Content-hashed memo cache: same (X, spec) => O(1) column reuse        |
+|    - Partitioned semantic dimensions (MECE); contextual repetition allowed |
++----------------------------------------------------------------------------+
+                                      |
+                                      v  (chunk_agg -> child_agg)
++----------------------------------------------------------------------------+
+| 3. AGGREGATION   (explicit chunk policy -> document/aggregate rubric)      |
+|    - Per-chunk rubric score [N, C] -> aggregated document judgment [N]     |
++----------------------------------------------------------------------------+
+                                      |
+                                      v  (calibrated judgment matrix [N, F])
++----------------------------------------------------------------------------+
+| 4. DECISIONS     (explicit decision paths / shallow calibrated tree)       |
+|    - Transparent root-to-leaf path over named judgments                    |
++----------------------------------------------------------------------------+
+                                      |
+                                      v  (mode threshold + confidence gate)
++----------------------------------------------------------------------------+
+| 5. DECISION MODES (threshold tau + confidence_threshold c_min)             |
+|    - confidence >= c_min => ACCEPT_POS (p >= tau) or ACCEPT_NEG (p < tau)  |
+|    - confidence <  c_min => ABSTAIN / ESCALATE (human or LLM fallback)     |
++----------------------------------------------------------------------------+
+```
+
+### Why This Partition Matters
+1. **Values over places:** Every policy version `v0, v1, ..., v50` is an
+   immutable JSON/EDN value. Evolution is a pure sequence of diffs
+   `v_{t-1} -> v_t`, never in-place mutation of live weights.
+2. **Partition of judgment (MECE design):** Sub-questions should form a
+   clean semantic partition of the policy domain (e.g., *hostile outburst*,
+   *profanity intensity*, *sibling disambiguation*, *positive counter-evidence*)
+   so the decision tree splits on independent, human-auditable concepts rather
+   than redundant proxies.
+3. **Contextualized repetition is permitted:** A sub-question concept (e.g.,
+   *"profane language"*) may appear under two rubrics **when contextualized**
+   (e.g., `profanity_in_hostile_attack` vs `profanity_in_playful_banter`) —
+   each gets its own `dimension` and `context` field so there is no ambiguity.
+4. **Open accretion:** Every judgment and decision mode is an open map. New
+   fields (`context`, `chunk_agg`, `cost`, `owner`, `evidence_span`) can be
+   added without breaking existing compilers or replays.
+
+---
+
+## 2. Hierarchical Rubrics & Nested Sub-Questions
+
+A policy's `judgments` section is a flat map `{id -> node}` whose nodes may
+reference `children: [child_id, ...]`, forming a **DAG** (typically a tree)
+of arbitrary depth:
+
+```text
+                       [ rubric_anger_policy ]
+                       /          |          \
+                      v           v           v
+       [ rubric_hostility ] [ rubric_siblings ] [ rubric_counter ]
+          /           \         /         \             |
+         v             v       v           v            v
+  q_fury_outburst  q_blame  ch_vs_annoy ch_vs_disg  q_warm_praise
+```
+
+- **Leaf judgments** (`positive_description` or `contrastive_head`):
+  directly touch the embedding vectors via SoA matrix multiplication.
+  - `positive_description`: zero-negation multi-choice softmax over `pos` vs
+    `neg` descriptions at temperature `T` (see `docs/apo-strategy.html`).
+  - `contrastive_head`: L2-normalized train-only boundary direction separating
+    the target from a named confusable sibling (e.g. `anger` vs `annoyance`).
+- **Composite rubrics** (`kind: "rubric"`): have `children` (which can be
+  leaf sub-questions or other rubrics!) and combine them via `child_agg`.
+- **Two-level chunk-to-document policy:**
+  1. **Chunk Policy (Level 1):** Each leaf judgment evaluates every chunk
+     independently (`[N, C]`) and reduces across chunks using its `chunk_agg`.
+  2. **Aggregate Policy (Level 2):** Composite rubrics combine child judgments
+     using `child_agg`, and the `decisions` section consumes the named rubric
+     and sub-question judgments to produce the final decision path.
+
+---
+
+## 3. Chunk & Child Aggregation Taxonomy (`[help me here]`)
+
+Choosing an aggregator is a **policy decision**, not a hyperparameter guess.
+Different policy clauses have different logical semantics across chunks
+$s_{i,1}, \dots, s_{i,C} \in [0, 1]$:
+
+| Aggregator (`op`) | Formula | Policy Semantics | Best Used For | Failure Mode to Watch |
+| :--- | :--- | :--- | :--- | :--- |
+| **`max`** | $\max_c s_c$ | **Existential ("any chunk")**: one severe chunk triggers the rubric. | Toxicity, threats, explicit slurs, sudden furious outburst in a long thread. | Single noisy/quoted chunk can cause FPs unless paired with a counter-rubric. |
+| **`noisy_or`** | $1 - \prod_{c=1}^C (1 - \alpha s_c)$ | **Soft existential accumulation**: multiple moderate chunks compound into high certainty. | Escalating frustration, repeated passive-aggression, multi-paragraph harassment. | Saturates toward `1.0` on very long documents (`C > 20`) unless scaled by $\alpha$ or length-normalized. |
+| **`min`** | $\min_c s_c$ | **Universal ("every chunk")**: all chunks must satisfy the predicate. | Compliance checklists, *"entire document remains civil"*, safety-gate clearance. | One off-topic or neutral chunk drops the entire score to `0`. |
+| **`mean`** | $\frac{1}{C}\sum_c s_c$ | **Density / overall tone**: sustained property across the full text. | Overall sentiment, calm analytical register, editorial neutrality. | Dilutes brief intense bursts inside long neutral documents. |
+| **`top_k_mean`** | $\frac{1}{k}\sum_{j=1}^k s_{(j)}$ | **Sustained peak intensity**: average of the top-$k$ strongest chunks. | Long-form emotion/policy auditing where 2–3 chunks matter without 1-chunk noise. | Requires choosing $k$ (defaults to `min(k, C)`). |
+| **`logsumexp`** | $\tau \log\!\left(\frac{1}{C}\sum_c e^{s_c/\tau}\right)$ | **Smooth interpolation** between `mean` ($\tau \to \infty$) and `max` ($\tau \to 0^+$). | Differentiable/calibrated pooling when neither pure `max` nor pure `mean` fits. | Output range shifts slightly with $\tau$; clip or center to `[0, 1]`. |
+| **`linear`** | $\sigma\!\left(b + \sum_j w_j s_j\right)$ or $\text{clip}(\sum_j w_j s_j)$ | **Calibrated evidence weighting**: combines positive signals and counter-evidence (negative weights). | Parent rubrics combining heterogeneous child sub-questions (e.g. `+fury - banter - sympathy`). | Requires fitting `weights` strictly on `train` (or explicit domain weights). |
+
+### Rule of Thumb for Policy Authors
+1. Start **chunk aggregation** (`chunk_agg`) with `max` for violation/burst
+   signals, `top_k_mean` ($k=2$) for long threads, and `mean` for baseline
+   tone/counter-evidence.
+2. Start **child aggregation** (`child_agg`) inside a composite rubric with
+   `mean` or `logsumexp` ($\tau = 0.25$) for homogeneous sub-questions, and
+   `linear` when mixing positive evidence with counter-evidence.
+3. Let APO test switching `child_agg` / `chunk_agg` as an explicit atomic
+   mutation (`change_aggregator`) whenever validation log-loss stalls.
+
+---
+
+## 4. Decision Section & Confidence-Gated Modes
+
+Judgments alone do not take action. The `decisions` section holds:
+1. **Transparent Decision Path (`tree`)**: A shallow, calibrated decision tree
+   (`max_depth <= 4`, leaf probabilities calibrated by unweighted empirical
+   `n_pos / n_samples` on `train`, never distorted by class-weight priors)
+   making explicit root-to-leaf calls over the named judgments.
+2. **Decision Modes (`modes`)**: Policy-level operating points that separate
+   **decision threshold** ($\tau$) from **confidence gate** ($c_{\min}$):
+
+```text
+  calibrated p = P(target | judgments)
+  margin confidence c(p, tau) = |p - tau| / max(tau, 1 - tau)   in [0, 1]
+    (or symmetric certainty c_sym(p) = 2 * |p - 0.5|)
+
+  if c >= confidence_threshold:
+      return ACCEPT_POS  if p >= tau  else  ACCEPT_NEG
+  else:
+      return ABSTAIN / ESCALATE  (route to human reviewer or LLM)
+```
+
+Every mode reports both **overall** and **accepted-slice** metrics:
+`coverage` (fraction accepted), `abstain_rate`, `accepted_precision`,
+`accepted_recall`, `accepted_f1`, and `accepted_error_rate`.
+
+---
+
+## 5. Computational Efficiency: SoA Evaluation & Pure Memoization
+
+During a 50-iteration APO search, naive AoS evaluation recomputes every
+question for every observation on every candidate mutation. Instead:
+
+```text
+  AoS (slow):  for doc in 1..N: for q in 1..Q: eval(doc, q)
+  SoA (fast):  for q in topological_order(policy.judgments):
+                   key = sha256(canonical_json(q), child_keys, dataset_id)
+                   if key in memo:
+                       col[q] = memo[key]          # O(1) zero-compute hit!
+                   else:
+                       col[q] = batch_eval(X, q)   # 1 BLAS matmul [N, D] @ [D, K]
+                       memo[key] = col[q]
+```
+
+Because `batch_eval(X, q)` is a **referentially transparent pure function**:
+- Modifying 1 sub-question in a 15-judgment policy produces **14 cache hits
+  and 1 cache miss** (~10×–15× faster Stage-1 evaluation per iteration).
+- Child rubric columns hash their children's canonical keys recursively, so
+  changing a leaf invalidates **only its ancestor rubrics**, never sibling
+  branches.
+- Every cached column is a contiguous `float32[N]` array — immediately ready
+  for `np.column_stack`, decision tree training, and compiled C99 CEL.
+
+---
+
+## 6. Minimal, Extensible Policy Schema (Field Definition)
+
+The smallest self-contained schema capable of compiling directly into a
+`gemma_decision` `CompiledSchema` + decision tree + confidence-gated runner:
+
+```json
+{
+  "policy_id": "goemotions_anger",
+  "version": 0,
+  "parent_version": null,
+  "description": "Single-dimension anger judgments + calibrated decision tree.",
+  "judgments": {
+    "q_hostile_outburst": {
+      "kind": "positive_description",
+      "dimension": "hostile_outburst",
+      "question": "Does this express furious personal rage or hostile attack?",
+      "pos": ["Furious angry outburst expressing rage, hatred, or hostile resentment."],
+      "neg": ["Warm supportive encouragement, friendly praise, or joyful excitement."],
+      "temperature": 0.05,
+      "chunk_agg": {"op": "max", "params": {}}
+    },
+    "ch_anger_vs_annoyance": {
+      "kind": "contrastive_head",
+      "dimension": "anger_vs_annoyance",
+      "question": "Anger vs annoyance boundary (train-only linear head)?",
+      "pos_label": "anger",
+      "neg_label": "annoyance",
+      "chunk_agg": {"op": "max", "params": {}}
+    },
+    "rubric_anger_intensity": {
+      "kind": "rubric",
+      "dimension": "anger_intensity",
+      "question": "Overall intensity of hostile or profane anger?",
+      "children": ["q_hostile_outburst", "ch_anger_vs_annoyance"],
+      "child_agg": {"op": "logsumexp", "params": {"tau": 0.25}}
+    }
+  },
+  "decisions": {
+    "features": ["q_hostile_outburst", "ch_anger_vs_annoyance", "rubric_anger_intensity"],
+    "tree": {
+      "max_depth": 4,
+      "min_samples_leaf": 25,
+      "nodes": []
+    },
+    "modes": {
+      "balanced": {"threshold": 0.25, "confidence_threshold": 0.20, "on_low_confidence": "abstain"},
+      "high_precision": {"threshold": 0.50, "confidence_threshold": 0.55, "on_low_confidence": "escalate"}
+    }
+  }
+}
+```
+
+### Extensibility Review (Why This Schema Grows Without Breaking)
+1. **Flat map + ID references (`children`):** Supports arbitrary nesting depth
+   (sub-questions inside sub-questions inside rubrics) without rigid JSON
+   nesting or recursive classes.
+2. **Closed core, open edges:** Required core keys are minimal (`policy_id`,
+   `version`, `judgments`, `decisions`). New judgment kinds (e.g., `regex`,
+   `multimodal_image`, `llm_escalate`) or new fields (`context`, `cost_ms`,
+   `owner`) dispatch cleanly by `kind` / `op` without touching existing fields.
+3. **1-to-1 compiler bridge:** `compile_policy_to_schema_specs(policy, ...)`
+   translates every leaf judgment directly into `gemma_decision` `CompiledSchema`
+   specs, keeping one single source of truth between policy authoring, APO
+   evolution, and production inference.
+
+---
+
+## 7. APO Evolution Loop, Diffs, Flips, Hard-to-Flip Overweighting & Replay
+
+Each iteration $t \in \{1, \dots, 50\}$ executes a deterministic, leakage-free
+cycle:
+
+1. **Overweight hard-to-flip training samples (train split ONLY):**
+   Track each training sample's consecutive misclassification streak
+   $\text{streak}_i^{(t)}$ and previous log-loss $\ell_i^{(t-1)}$:
+   $$w_i^{(t)} = \text{clip}\!\left(1 + \alpha \cdot \min(\text{streak}_i^{(t)}, S_{\max}) \cdot \min(\ell_i^{(t-1)}, L_{\max}),\; 1.0,\; w_{\max}\right)$$
+   Normalized to $\frac{1}{N_{\text{tr}}} \sum_i w_i^{(t)} = 1$. Bounded $w_{\max}$
+   (e.g. `4.0`) focuses capacity on hard boundary examples without letting
+   mislabeled annotator noise hijack calibration.
+2. **Propose atomic policy mutations:**
+   - `add_subquestion` (new single-dimension zero-negation prompt or train-only
+     contrastive head)
+   - `modify_subquestion` (swap/add positive or negative description choices, or
+     adjust temperature $T$)
+   - `add_rubric` (compose a new higher-order rubric over existing judgments)
+   - `change_aggregator` (switch `child_agg` between `mean`, `max`, `noisy_or`,
+     `logsumexp`, `top_k_mean`)
+3. **Evaluate via SoA pure-function cache:**
+   Reuse all unchanged columns in $O(1)$; compute only the mutated node and its
+   ancestor rubrics. Fit the decision tree + linear head on `train` (using
+   `sample_weight` for split discovery, followed by unweighted empirical leaf
+   calibration so probabilities remain well-calibrated!), evaluate on `val`
+   (log-likelihood loss + ROC-AUC).
+4. **Accept or record rejected attempt:**
+   - If the best candidate improves validation log-likelihood loss (or ties loss
+     within tolerance while improving val ROC-AUC), accept `v_t` and record
+     `diff_policies(v_{t-1}, v_t)`.
+   - Track exact **flips** (`FP->TN`, `FN->TP`, `TP->FN`, `TN->FP`) AND
+     **unflipped / continuous-loss examples** (samples targeted by the mutation
+     that still failed to flip, ranked by mean log-loss).
+5. **Deterministic Replay:**
+   Persist `v0` + every iteration's `diff`, `operation`, `metrics`, `flips`,
+   `unflipped_examples`, and `timing_ms` (cold vs cached SoA) into a replay
+   JSON. Any user can replay iteration `k` with `scripts/replay_policy_apo.py`
+   and verify bit-for-bit identical judgments, tree paths, and metrics.
