@@ -36,13 +36,15 @@
 
 (defonce ^:private react-root (atom nil))
 (defonce ^:private esc-bound? (atom false))
+(defonce ^:private native-fs-at (atom 0))
 
 (defn- sync-native-fullscreen!
   [panel-key]
   (try
     (if panel-key
       (when-let [el (.getElementById js/document (str "panel-" (name panel-key)))]
-        (when (.-requestFullscreen el)
+        (when (and (.-fullscreenEnabled js/document) (.-requestFullscreen el))
+          (reset! native-fs-at (.now js/Date))
           (-> (.requestFullscreen el) (.catch (fn [_] nil)))))
       (when (.-fullscreenElement js/document)
         (-> (.exitFullscreen js/document) (.catch (fn [_] nil)))))
@@ -54,6 +56,14 @@
     (swap! app-state assoc :fullscreen-panel next-panel)
     (sync-native-fullscreen! next-panel)))
 
+(defn- on-native-fs-change!
+  []
+  (let [elapsed (- (.now js/Date) @native-fs-at)]
+    (when (and (nil? (.-fullscreenElement js/document))
+               (:fullscreen-panel @app-state)
+               (> elapsed 400))
+      (swap! app-state assoc :fullscreen-panel nil))))
+
 (defn- bind-escape-key!
   []
   (when (and (exists? js/window) (not @esc-bound?))
@@ -63,11 +73,7 @@
                          (when (and (= (.-key e) "Escape")
                                     (:fullscreen-panel @app-state))
                            (swap! app-state assoc :fullscreen-panel nil))))
-    (.addEventListener js/document "fullscreenchange"
-                       (fn []
-                         (when (and (nil? (.-fullscreenElement js/document))
-                                    (:fullscreen-panel @app-state))
-                           (swap! app-state assoc :fullscreen-panel nil))))))
+    (.addEventListener js/document "fullscreenchange" on-native-fs-change!)))
 
 (defn- fetch-audit-json!
   []
