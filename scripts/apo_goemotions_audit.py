@@ -119,18 +119,17 @@ def _pack_iteration(
 ) -> dict[str, Any]:
     te, va, tr = sp == 2, sp == 1, sp == 0
     metrics = {k: compute_split_metrics(y[sp == sid], probs[sp == sid], tau) for k, sid in (("train", 0), ("val", 1), ("test", 2))}
-    flips = {
-        "test": compute_flips(y[te], None if prev_preds is None else prev_preds[te], preds[te]),
-        "val": compute_flips(y[va], None if prev_preds is None else prev_preds[va], preds[va]),
-    }
-    tree_obj = {"nodes": serialize_tree(tree, X_mat[tr], y[tr], active), **eval_tree_metrics(tree, X_mat[te], y[te])}
+    fl_te = compute_flips(y[te], None if prev_preds is None else prev_preds[te], preds[te])
+    fl_va = compute_flips(y[va], None if prev_preds is None else prev_preds[va], preds[va])
+    nodes = serialize_tree(tree, X_mat[tr], y[tr], active)
+    tree_obj = {"max_depth": int(tree.get_depth()), "n_nodes": len(nodes), "nodes": nodes, **eval_tree_metrics(tree, X_mat[te], y[te])}
     schema = [_schema_entry(f, clf.coef_[0][i]) for i, f in enumerate(active)]
     return {
-        "iteration": iteration, "best_c": best_c, "threshold": tau,
+        "iteration": iteration, "label": f"R{iteration}", "best_c": best_c, "threshold": tau,
         "added_feature": active[-1]["name"] if iteration > 0 else "seed",
-        "metrics": metrics, "flips_from_prev": flips, "schema": schema, "tree": tree_obj,
-        "_probs_te": probs[te], "_preds": preds, "_preds_te": preds[te],
-        "_paths_te": tree_paths_for_rows(tree, X_mat[te]),
+        "metrics": metrics, "flips_from_prev": {**fl_te, "test": fl_te, "val": fl_va},
+        "schema": schema, "tree": tree_obj, "_probs_te": probs[te], "_preds": preds,
+        "_preds_te": preds[te], "_paths_te": tree_paths_for_rows(tree, X_mat[te]),
     }
 
 
@@ -176,6 +175,7 @@ def _build_audit_point(pid: int, tidx: int, ctx: dict[str, Any]) -> dict[str, An
         "tree_path_by_iter": [paths[tidx] for paths in ctx["paths_it"]],
         "feature_scores": {n: round(float(feat_te[tidx, j]), 5) for j, n in enumerate(fnames)},
         "status_final": _status_label(int(ctx["y_te"][tidx]), int(preds_it[-1, tidx])),
+        "mean_log_loss": round(float(np.mean(losses_it[:, tidx])), 6),
         "ever_flipped": flips > 0, "flip_count": flips, "continuous_loss": int(tidx) in ctx["cl_set"],
     }
 
@@ -209,9 +209,14 @@ def build_audit_payload(
     ctx = _audit_context(data, iters, active)
     audit_pts = [_build_audit_point(i, int(tidx), ctx) for i, tidx in enumerate(ctx["audit_idx"])]
     clean_iters = [{k: v for k, v in it.items() if not k.startswith("_")} for it in iters]
+    meta = {
+        "dataset": "goemotions_anger", "model_id": "embeddinggemma-2-256d-int8", "mrl_dim": 256,
+        "n_train": 43410, "n_val": 5426, "n_test": 5427, "n_iterations": len(clean_iters),
+        "n_audit_points": len(audit_pts), "split_audited": "test", "label_names": list(GOEMOTIONS_LABELS),
+    }
     return {
-        "dataset": "goemotions_anger", "n_train": 43410, "n_val": 5426, "n_test": 5427,
-        "n_test_pos": int(np.sum(ctx["y_te"])), "iterations": clean_iters,
+        "meta": meta, "dataset": "goemotions_anger", "n_train": 43410, "n_val": 5426,
+        "n_test": 5427, "n_test_pos": int(np.sum(ctx["y_te"])), "iterations": clean_iters,
         "continuous_loss_examples": ctx["cl_rows"], "audit_points": audit_pts,
         "graph_links": compute_knn_links(ctx["X_aud"], k=4),
     }

@@ -447,13 +447,13 @@ def _build_cl_row(
 ) -> dict[str, Any]:
     emos = [GOEMOTIONS_LABELS[j] for j in np.flatnonzero(labels_28_te[idx])]
     fscores = {n: round(float(feat_mat_te[idx, j]), 5) for j, n in enumerate(feat_names)}
+    yt = int(y_test[idx])
     return {
-        "test_idx": idx, "text": texts_te[idx], "y_true": int(y_test[idx]),
-        "emotions": emos,
+        "idx": idx, "test_idx": idx, "kind": "fn" if yt == 1 else "fp",
+        "text": texts_te[idx], "y_true": yt, "emotions": emos,
         "mean_log_loss": round(float(np.mean(losses[:, idx])), 6),
         "min_log_loss": round(float(np.min(losses[:, idx])), 6),
-        "final_prob": round(float(probs_iters[-1, idx]), 6),
-        "flip_count": 0,
+        "final_prob": round(float(probs_iters[-1, idx]), 6), "flip_count": 0,
         "prob_trajectory": [round(float(v), 5) for v in probs_iters[:, idx]],
         "loss_trajectory": [round(float(v), 5) for v in losses[:, idx]],
         "leaf_node_ids": [p[-1] for p in [paths[idx] for paths in paths_iters]],
