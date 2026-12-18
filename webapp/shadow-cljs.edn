@@ -1,0 +1,16 @@
+{:source-paths ["src" "test"]
+ :dependencies [[reagent "1.2.0"]
+                [applied-science/js-interop "0.4.2"]]
+ :builds {:app {:target :browser
+                :output-dir "public/js"
+                :asset-path "js"
+                :js-options {:entry-keys ["module" "browser" "main"]}
+                :compiler-options {:infer-externs :auto
+                                   :output-feature-set :es2020}
+                :modules {:app {:entries [audit.core]
+                                :init-fn audit.core/init!}}
+                :devtools {:after-load audit.core/mount-root}}
+          :test {:target :node-test
+                 :output-to "target/test.js"
+                 :ns-regexp "^audit\\..*-test$"}}
+ :dev-http {8080 {:root "public"}}}
