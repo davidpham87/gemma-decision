@@ -1,0 +1,1263 @@
+{
+  "meta": {
+    "dataset": "data/full_256d_int8/goemotions/embeddings_256d_int8.npz",
+    "target": "goemotions_anger (col 2)",
+    "splits": {
+      "train_n": 43410,
+      "train_pos": 1567,
+      "val_n": 5426,
+      "val_pos": 195,
+      "test_n": 5427,
+      "test_pos": 198
+    },
+    "xgb_params": {
+      "max_depth": 3,
+      "eta": 0.12,
+      "objective": "binary:logistic",
+      "tree_method": "exact",
+      "seed": 42,
+      "num_boost_round": 24
+    },
+    "operating_point_targets": {
+      "balanced": "max val F1 over [0.05..0.95]",
+      "high_precision": "max val recall s.t. prec >= 0.55",
+      "high_recall": "max val prec s.t. rec >= 0.7"
+    }
+  },
+  "leakage_audit": {
+    "strict_train_fit_only": true,
+    "strict_val_threshold_tuning_only": true,
+    "locked_test_n": 5427,
+    "oof_folds_on_train": 5,
+    "v50_baseline_exact_match": true,
+    "ga_v62_replay_exact_match": true
+  },
+  "summary_table_locked_test": [
+    {
+      "model_id": "ga_v62_residual_stack",
+      "family": "policy_v62",
+      "n_features": 26,
+      "tau_balanced": 0.31,
+      "roc_auc": 0.90538,
+      "pr_auc": 0.36708,
+      "f1": 0.38012,
+      "precision": 0.45139,
+      "recall": 0.32828,
+      "tnr": 0.98489,
+      "log_loss": 0.103946,
+      "brier_score": 0.027654,
+      "ece": 0.005586
+    },
+    {
+      "model_id": "ga_v62_logreg",
+      "family": "policy_v62",
+      "n_features": 26,
+      "tau_balanced": 0.22,
+      "roc_auc": 0.90472,
+      "pr_auc": 0.33258,
+      "f1": 0.37436,
+      "precision": 0.38021,
+      "recall": 0.36869,
+      "tnr": 0.97724,
+      "log_loss": 0.106928,
+      "brier_score": 0.028667,
+      "ece": 0.007128
+    },
+    {
+      "model_id": "ga_v62_xgb_exact",
+      "family": "policy_v62",
+      "n_features": 26,
+      "tau_balanced": 0.29,
+      "roc_auc": 0.91734,
+      "pr_auc": 0.37264,
+      "f1": 0.3804,
+      "precision": 0.44295,
+      "recall": 0.33333,
+      "tnr": 0.98413,
+      "log_loss": 0.10248,
+      "brier_score": 0.027674,
+      "ece": 0.004238
+    },
+    {
+      "model_id": "prosocial_v50_logreg",
+      "family": "policy_v50",
+      "n_features": 22,
+      "tau_balanced": 0.16,
+      "roc_auc": 0.90132,
+      "pr_auc": 0.32459,
+      "f1": 0.40263,
+      "precision": 0.35521,
+      "recall": 0.46465,
+      "tnr": 0.96806,
+      "log_loss": 0.108044,
+      "brier_score": 0.02887,
+      "ece": 0.007554
+    },
+    {
+      "model_id": "fitted_256d_logreg_alpha1",
+      "family": "fitted_head",
+      "n_features": 256,
+      "tau_balanced": 0.23,
+      "roc_auc": 0.91603,
+      "pr_auc": 0.36755,
+      "f1": 0.3726,
+      "precision": 0.40719,
+      "recall": 0.34343,
+      "tnr": 0.98107,
+      "log_loss": 0.104367,
+      "brier_score": 0.028121,
+      "ece": 0.008138
+    },
+    {
+      "model_id": "fitted_256d_logreg_balanced",
+      "family": "fitted_head",
+      "n_features": 256,
+      "tau_balanced": 0.87,
+      "roc_auc": 0.91672,
+      "pr_auc": 0.3505,
+      "f1": 0.42438,
+      "precision": 0.38367,
+      "recall": 0.47475,
+      "tnr": 0.97112,
+      "log_loss": 0.337708,
+      "brier_score": 0.101504,
+      "ece": 0.187127
+    },
+    {
+      "model_id": "fitted_sibling_8heads_oof_logreg",
+      "family": "fitted_sibling_stack",
+      "n_features": 8,
+      "tau_balanced": 0.17,
+      "roc_auc": 0.91383,
+      "pr_auc": 0.35286,
+      "f1": 0.38693,
+      "precision": 0.385,
+      "recall": 0.38889,
+      "tnr": 0.97648,
+      "log_loss": 0.1089,
+      "brier_score": 0.028722,
+      "ece": 0.016436
+    },
+    {
+      "model_id": "fitted_sibling_8heads_oof_xgb",
+      "family": "fitted_sibling_stack",
+      "n_features": 8,
+      "tau_balanced": 0.26,
+      "roc_auc": 0.91528,
+      "pr_auc": 0.37529,
+      "f1": 0.39599,
+      "precision": 0.39303,
+      "recall": 0.39899,
+      "tnr": 0.97667,
+      "log_loss": 0.10211,
+      "brier_score": 0.027505,
+      "ece": 0.006611
+    },
+    {
+      "model_id": "hybrid_v62_plus_256d_oof_logreg",
+      "family": "hybrid_policy_plus_fitted",
+      "n_features": 27,
+      "tau_balanced": 0.22,
+      "roc_auc": 0.90405,
+      "pr_auc": 0.34958,
+      "f1": 0.37867,
+      "precision": 0.40113,
+      "recall": 0.35859,
+      "tnr": 0.97973,
+      "log_loss": 0.106856,
+      "brier_score": 0.028503,
+      "ece": 0.00775
+    },
+    {
+      "model_id": "hybrid_v62_plus_256d_oof_xgb",
+      "family": "hybrid_policy_plus_fitted",
+      "n_features": 27,
+      "tau_balanced": 0.3,
+      "roc_auc": 0.91646,
+      "pr_auc": 0.37539,
+      "f1": 0.37349,
+      "precision": 0.46269,
+      "recall": 0.31313,
+      "tnr": 0.98623,
+      "log_loss": 0.102576,
+      "brier_score": 0.027698,
+      "ece": 0.004291
+    }
+  ],
+  "models": {
+    "ga_v62_residual_stack": {
+      "model_id": "ga_v62_residual_stack",
+      "family": "policy_v62",
+      "n_features": 26,
+      "notes": "GA v62 11-step.",
+      "val_tuned_thresholds": {
+        "balanced": 0.31,
+        "high_precision": 0.42,
+        "high_recall": 0.085
+      },
+      "train": {
+        "roc_auc": 0.93094,
+        "pr_auc": 0.47044,
+        "f1": 0.46544,
+        "precision": 0.52009,
+        "recall": 0.42119,
+        "tnr": 0.98545,
+        "log_loss": 0.093031,
+        "brier_score": 0.025026,
+        "ece": 0.002498
+      },
+      "val": {
+        "roc_auc": 0.91652,
+        "pr_auc": 0.41894,
+        "f1": 0.4581,
+        "precision": 0.50307,
+        "recall": 0.42051,
+        "tnr": 0.98452,
+        "log_loss": 0.098846,
+        "brier_score": 0.026211,
+        "ece": 0.006311
+      },
+      "test": {
+        "roc_auc": 0.90538,
+        "pr_auc": 0.36708,
+        "f1": 0.38012,
+        "precision": 0.45139,
+        "recall": 0.32828,
+        "tnr": 0.98489,
+        "log_loss": 0.103946,
+        "brier_score": 0.027654,
+        "ece": 0.005586
+      },
+      "operating_points_test": {
+        "balanced": {
+          "threshold": 0.31,
+          "f1": 0.38012,
+          "precision": 0.45139,
+          "recall": 0.32828,
+          "tnr": 0.98489,
+          "tp": 65,
+          "fp": 79,
+          "tn": 5150,
+          "fn": 133,
+          "pred_pos_rate": 0.02653
+        },
+        "high_precision": {
+          "threshold": 0.42,
+          "f1": 0.29304,
+          "precision": 0.53333,
+          "recall": 0.20202,
+          "tnr": 0.99331,
+          "tp": 40,
+          "fp": 35,
+          "tn": 5194,
+          "fn": 158,
+          "pred_pos_rate": 0.01382
+        },
+        "high_recall": {
+          "threshold": 0.085,
+          "f1": 0.36129,
+          "precision": 0.24263,
+          "recall": 0.70707,
+          "tnr": 0.91643,
+          "tp": 140,
+          "fp": 437,
+          "tn": 4792,
+          "fn": 58,
+          "pred_pos_rate": 0.10632
+        }
+      }
+    },
+    "ga_v62_logreg": {
+      "model_id": "ga_v62_logreg",
+      "family": "policy_v62",
+      "n_features": 26,
+      "notes": "v62 26 SoA -> LogReg.",
+      "val_tuned_thresholds": {
+        "balanced": 0.22,
+        "high_precision": 0.395,
+        "high_recall": 0.065
+      },
+      "train": {
+        "roc_auc": 0.9213,
+        "pr_auc": 0.35378,
+        "f1": 0.39275,
+        "precision": 0.37878,
+        "recall": 0.40779,
+        "tnr": 0.97495,
+        "log_loss": 0.101749,
+        "brier_score": 0.027749,
+        "ece": 0.006781
+      },
+      "val": {
+        "roc_auc": 0.91001,
+        "pr_auc": 0.36781,
+        "f1": 0.42822,
+        "precision": 0.40741,
+        "recall": 0.45128,
+        "tnr": 0.97553,
+        "log_loss": 0.10313,
+        "brier_score": 0.027337,
+        "ece": 0.003876
+      },
+      "test": {
+        "roc_auc": 0.90472,
+        "pr_auc": 0.33258,
+        "f1": 0.37436,
+        "precision": 0.38021,
+        "recall": 0.36869,
+        "tnr": 0.97724,
+        "log_loss": 0.106928,
+        "brier_score": 0.028667,
+        "ece": 0.007128
+      },
+      "operating_points_test": {
+        "balanced": {
+          "threshold": 0.22,
+          "f1": 0.37436,
+          "precision": 0.38021,
+          "recall": 0.36869,
+          "tnr": 0.97724,
+          "tp": 73,
+          "fp": 119,
+          "tn": 5110,
+          "fn": 125,
+          "pred_pos_rate": 0.03538
+        },
+        "high_precision": {
+          "threshold": 0.395,
+          "f1": 0.25926,
+          "precision": 0.48611,
+          "recall": 0.17677,
+          "tnr": 0.99292,
+          "tp": 35,
+          "fp": 37,
+          "tn": 5192,
+          "fn": 163,
+          "pred_pos_rate": 0.01327
+        },
+        "high_recall": {
+          "threshold": 0.065,
+          "f1": 0.34483,
+          "precision": 0.22551,
+          "recall": 0.73232,
+          "tnr": 0.90476,
+          "tp": 145,
+          "fp": 498,
+          "tn": 4731,
+          "fn": 53,
+          "pred_pos_rate": 0.11848
+        }
+      }
+    },
+    "ga_v62_xgb_exact": {
+      "model_id": "ga_v62_xgb_exact",
+      "family": "policy_v62",
+      "n_features": 26,
+      "notes": "v62 -> XGB(exact).",
+      "val_tuned_thresholds": {
+        "balanced": 0.29,
+        "high_precision": 0.335,
+        "high_recall": 0.09
+      },
+      "train": {
+        "roc_auc": 0.94023,
+        "pr_auc": 0.44686,
+        "f1": 0.44939,
+        "precision": 0.49388,
+        "recall": 0.41225,
+        "tnr": 0.98418,
+        "log_loss": 0.092218,
+        "brier_score": 0.02554,
+        "ece": 0.004793
+      },
+      "val": {
+        "roc_auc": 0.91651,
+        "pr_auc": 0.40668,
+        "f1": 0.44142,
+        "precision": 0.47093,
+        "recall": 0.41538,
+        "tnr": 0.9826,
+        "log_loss": 0.099518,
+        "brier_score": 0.026512,
+        "ece": 0.005239
+      },
+      "test": {
+        "roc_auc": 0.91734,
+        "pr_auc": 0.37264,
+        "f1": 0.3804,
+        "precision": 0.44295,
+        "recall": 0.33333,
+        "tnr": 0.98413,
+        "log_loss": 0.10248,
+        "brier_score": 0.027674,
+        "ece": 0.004238
+      },
+      "operating_points_test": {
+        "balanced": {
+          "threshold": 0.29,
+          "f1": 0.3804,
+          "precision": 0.44295,
+          "recall": 0.33333,
+          "tnr": 0.98413,
+          "tp": 66,
+          "fp": 83,
+          "tn": 5146,
+          "fn": 132,
+          "pred_pos_rate": 0.02746
+        },
+        "high_precision": {
+          "threshold": 0.335,
+          "f1": 0.32414,
+          "precision": 0.51087,
+          "recall": 0.23737,
+          "tnr": 0.99139,
+          "tp": 47,
+          "fp": 45,
+          "tn": 5184,
+          "fn": 151,
+          "pred_pos_rate": 0.01695
+        },
+        "high_recall": {
+          "threshold": 0.09,
+          "f1": 0.3599,
+          "precision": 0.24138,
+          "recall": 0.70707,
+          "tnr": 0.91585,
+          "tp": 140,
+          "fp": 440,
+          "tn": 4789,
+          "fn": 58,
+          "pred_pos_rate": 0.10687
+        }
+      }
+    },
+    "prosocial_v50_logreg": {
+      "model_id": "prosocial_v50_logreg",
+      "family": "policy_v50",
+      "n_features": 22,
+      "notes": "v50 LR.",
+      "val_tuned_thresholds": {
+        "balanced": 0.16,
+        "high_precision": 0.425,
+        "high_recall": 0.065
+      },
+      "train": {
+        "roc_auc": 0.91893,
+        "pr_auc": 0.34447,
+        "f1": 0.39578,
+        "precision": 0.33161,
+        "recall": 0.49075,
+        "tnr": 0.96296,
+        "log_loss": 0.103035,
+        "brier_score": 0.028006,
+        "ece": 0.006878
+      },
+      "val": {
+        "roc_auc": 0.90781,
+        "pr_auc": 0.36552,
+        "f1": 0.42387,
+        "precision": 0.35395,
+        "recall": 0.52821,
+        "tnr": 0.96406,
+        "log_loss": 0.103886,
+        "brier_score": 0.027484,
+        "ece": 0.002887
+      },
+      "test": {
+        "roc_auc": 0.90132,
+        "pr_auc": 0.32459,
+        "f1": 0.40263,
+        "precision": 0.35521,
+        "recall": 0.46465,
+        "tnr": 0.96806,
+        "log_loss": 0.108044,
+        "brier_score": 0.02887,
+        "ece": 0.007554
+      },
+      "operating_points_test": {
+        "balanced": {
+          "threshold": 0.16,
+          "f1": 0.40263,
+          "precision": 0.35521,
+          "recall": 0.46465,
+          "tnr": 0.96806,
+          "tp": 92,
+          "fp": 167,
+          "tn": 5062,
+          "fn": 106,
+          "pred_pos_rate": 0.04772
+        },
+        "high_precision": {
+          "threshold": 0.425,
+          "f1": 0.23485,
+          "precision": 0.4697,
+          "recall": 0.15657,
+          "tnr": 0.99331,
+          "tp": 31,
+          "fp": 35,
+          "tn": 5194,
+          "fn": 167,
+          "pred_pos_rate": 0.01216
+        },
+        "high_recall": {
+          "threshold": 0.065,
+          "f1": 0.3561,
+          "precision": 0.23473,
+          "recall": 0.73737,
+          "tnr": 0.90897,
+          "tp": 146,
+          "fp": 476,
+          "tn": 4753,
+          "fn": 52,
+          "pred_pos_rate": 0.11461
+        }
+      }
+    },
+    "fitted_256d_logreg_alpha1": {
+      "model_id": "fitted_256d_logreg_alpha1",
+      "family": "fitted_head",
+      "n_features": 256,
+      "notes": "Full-256d LogReg(alpha=1.0) on train embeddings.",
+      "val_tuned_thresholds": {
+        "balanced": 0.23,
+        "high_precision": 0.385,
+        "high_recall": 0.07
+      },
+      "train": {
+        "roc_auc": 0.93104,
+        "pr_auc": 0.41094,
+        "f1": 0.43032,
+        "precision": 0.44704,
+        "recall": 0.41481,
+        "tnr": 0.98079,
+        "log_loss": 0.097567,
+        "brier_score": 0.026454,
+        "ece": 0.007703
+      },
+      "val": {
+        "roc_auc": 0.91732,
+        "pr_auc": 0.40588,
+        "f1": 0.44909,
+        "precision": 0.45745,
+        "recall": 0.44103,
+        "tnr": 0.9805,
+        "log_loss": 0.100029,
+        "brier_score": 0.026469,
+        "ece": 0.005413
+      },
+      "test": {
+        "roc_auc": 0.91603,
+        "pr_auc": 0.36755,
+        "f1": 0.3726,
+        "precision": 0.40719,
+        "recall": 0.34343,
+        "tnr": 0.98107,
+        "log_loss": 0.104367,
+        "brier_score": 0.028121,
+        "ece": 0.008138
+      },
+      "operating_points_test": {
+        "balanced": {
+          "threshold": 0.23,
+          "f1": 0.3726,
+          "precision": 0.40719,
+          "recall": 0.34343,
+          "tnr": 0.98107,
+          "tp": 68,
+          "fp": 99,
+          "tn": 5130,
+          "fn": 130,
+          "pred_pos_rate": 0.03077
+        },
+        "high_precision": {
+          "threshold": 0.385,
+          "f1": 0.27407,
+          "precision": 0.51389,
+          "recall": 0.18687,
+          "tnr": 0.99331,
+          "tp": 37,
+          "fp": 35,
+          "tn": 5194,
+          "fn": 161,
+          "pred_pos_rate": 0.01327
+        },
+        "high_recall": {
+          "threshold": 0.07,
+          "f1": 0.35871,
+          "precision": 0.2409,
+          "recall": 0.70202,
+          "tnr": 0.91624,
+          "tp": 139,
+          "fp": 438,
+          "tn": 4791,
+          "fn": 59,
+          "pred_pos_rate": 0.10632
+        }
+      }
+    },
+    "fitted_256d_logreg_balanced": {
+      "model_id": "fitted_256d_logreg_balanced",
+      "family": "fitted_head",
+      "n_features": 256,
+      "notes": "Full-256d LogReg(alpha=1.0, class_weight=balanced).",
+      "val_tuned_thresholds": {
+        "balanced": 0.87,
+        "high_precision": 0.97,
+        "high_recall": 0.66
+      },
+      "train": {
+        "roc_auc": 0.93526,
+        "pr_auc": 0.38601,
+        "f1": 0.43025,
+        "precision": 0.36469,
+        "recall": 0.52457,
+        "tnr": 0.96578,
+        "log_loss": 0.347128,
+        "brier_score": 0.104699,
+        "ece": 0.193584
+      },
+      "val": {
+        "roc_auc": 0.91411,
+        "pr_auc": 0.392,
+        "f1": 0.423,
+        "precision": 0.35274,
+        "recall": 0.52821,
+        "tnr": 0.96387,
+        "log_loss": 0.351798,
+        "brier_score": 0.106465,
+        "ece": 0.19188
+      },
+      "test": {
+        "roc_auc": 0.91672,
+        "pr_auc": 0.3505,
+        "f1": 0.42438,
+        "precision": 0.38367,
+        "recall": 0.47475,
+        "tnr": 0.97112,
+        "log_loss": 0.337708,
+        "brier_score": 0.101504,
+        "ece": 0.187127
+      },
+      "operating_points_test": {
+        "balanced": {
+          "threshold": 0.87,
+          "f1": 0.42438,
+          "precision": 0.38367,
+          "recall": 0.47475,
+          "tnr": 0.97112,
+          "tp": 94,
+          "fp": 151,
+          "tn": 5078,
+          "fn": 104,
+          "pred_pos_rate": 0.04514
+        },
+        "high_precision": {
+          "threshold": 0.97,
+          "f1": 0.27273,
+          "precision": 0.54545,
+          "recall": 0.18182,
+          "tnr": 0.99426,
+          "tp": 36,
+          "fp": 30,
+          "tn": 5199,
+          "fn": 162,
+          "pred_pos_rate": 0.01216
+        },
+        "high_recall": {
+          "threshold": 0.66,
+          "f1": 0.37354,
+          "precision": 0.25131,
+          "recall": 0.72727,
+          "tnr": 0.91796,
+          "tp": 144,
+          "fp": 429,
+          "tn": 4800,
+          "fn": 54,
+          "pred_pos_rate": 0.10558
+        }
+      }
+    },
+    "fitted_sibling_8heads_oof_logreg": {
+      "model_id": "fitted_sibling_8heads_oof_logreg",
+      "family": "fitted_sibling_stack",
+      "n_features": 8,
+      "notes": "8 sibling heads OOF -> LogReg.",
+      "val_tuned_thresholds": {
+        "balanced": 0.17,
+        "high_precision": 0.295,
+        "high_recall": 0.07
+      },
+      "train": {
+        "roc_auc": 0.92048,
+        "pr_auc": 0.37448,
+        "f1": 0.41286,
+        "precision": 0.40024,
+        "recall": 0.42629,
+        "tnr": 0.97608,
+        "log_loss": 0.104834,
+        "brier_score": 0.027711,
+        "ece": 0.013738
+      },
+      "val": {
+        "roc_auc": 0.91472,
+        "pr_auc": 0.39922,
+        "f1": 0.4455,
+        "precision": 0.4141,
+        "recall": 0.48205,
+        "tnr": 0.97457,
+        "log_loss": 0.104567,
+        "brier_score": 0.027171,
+        "ece": 0.012459
+      },
+      "test": {
+        "roc_auc": 0.91383,
+        "pr_auc": 0.35286,
+        "f1": 0.38693,
+        "precision": 0.385,
+        "recall": 0.38889,
+        "tnr": 0.97648,
+        "log_loss": 0.1089,
+        "brier_score": 0.028722,
+        "ece": 0.016436
+      },
+      "operating_points_test": {
+        "balanced": {
+          "threshold": 0.17,
+          "f1": 0.38693,
+          "precision": 0.385,
+          "recall": 0.38889,
+          "tnr": 0.97648,
+          "tp": 77,
+          "fp": 123,
+          "tn": 5106,
+          "fn": 121,
+          "pred_pos_rate": 0.03685
+        },
+        "high_precision": {
+          "threshold": 0.295,
+          "f1": 0.28986,
+          "precision": 0.51282,
+          "recall": 0.20202,
+          "tnr": 0.99273,
+          "tp": 40,
+          "fp": 38,
+          "tn": 5191,
+          "fn": 158,
+          "pred_pos_rate": 0.01437
+        },
+        "high_recall": {
+          "threshold": 0.07,
+          "f1": 0.36457,
+          "precision": 0.24441,
+          "recall": 0.71717,
+          "tnr": 0.91605,
+          "tp": 142,
+          "fp": 439,
+          "tn": 4790,
+          "fn": 56,
+          "pred_pos_rate": 0.10706
+        }
+      }
+    },
+    "fitted_sibling_8heads_oof_xgb": {
+      "model_id": "fitted_sibling_8heads_oof_xgb",
+      "family": "fitted_sibling_stack",
+      "n_features": 8,
+      "notes": "8 sibling heads OOF -> XGB(exact).",
+      "val_tuned_thresholds": {
+        "balanced": 0.26,
+        "high_precision": 0.38,
+        "high_recall": 0.095
+      },
+      "train": {
+        "roc_auc": 0.93256,
+        "pr_auc": 0.40445,
+        "f1": 0.43515,
+        "precision": 0.41431,
+        "recall": 0.4582,
+        "tnr": 0.97574,
+        "log_loss": 0.095945,
+        "brier_score": 0.02634,
+        "ece": 0.004107
+      },
+      "val": {
+        "roc_auc": 0.91828,
+        "pr_auc": 0.4232,
+        "f1": 0.45084,
+        "precision": 0.42342,
+        "recall": 0.48205,
+        "tnr": 0.97553,
+        "log_loss": 0.098306,
+        "brier_score": 0.026086,
+        "ece": 0.00696
+      },
+      "test": {
+        "roc_auc": 0.91528,
+        "pr_auc": 0.37529,
+        "f1": 0.39599,
+        "precision": 0.39303,
+        "recall": 0.39899,
+        "tnr": 0.97667,
+        "log_loss": 0.10211,
+        "brier_score": 0.027505,
+        "ece": 0.006611
+      },
+      "operating_points_test": {
+        "balanced": {
+          "threshold": 0.26,
+          "f1": 0.39599,
+          "precision": 0.39303,
+          "recall": 0.39899,
+          "tnr": 0.97667,
+          "tp": 79,
+          "fp": 122,
+          "tn": 5107,
+          "fn": 119,
+          "pred_pos_rate": 0.03704
+        },
+        "high_precision": {
+          "threshold": 0.38,
+          "f1": 0.22857,
+          "precision": 0.59574,
+          "recall": 0.14141,
+          "tnr": 0.99637,
+          "tp": 28,
+          "fp": 19,
+          "tn": 5210,
+          "fn": 170,
+          "pred_pos_rate": 0.00866
+        },
+        "high_recall": {
+          "threshold": 0.095,
+          "f1": 0.35595,
+          "precision": 0.23842,
+          "recall": 0.70202,
+          "tnr": 0.91509,
+          "tp": 139,
+          "fp": 444,
+          "tn": 4785,
+          "fn": 59,
+          "pred_pos_rate": 0.10743
+        }
+      }
+    },
+    "hybrid_v62_plus_256d_oof_logreg": {
+      "model_id": "hybrid_v62_plus_256d_oof_logreg",
+      "family": "hybrid_policy_plus_fitted",
+      "n_features": 27,
+      "notes": "v62 + 256d OOF -> LogReg.",
+      "val_tuned_thresholds": {
+        "balanced": 0.22,
+        "high_precision": 0.39,
+        "high_recall": 0.055
+      },
+      "train": {
+        "roc_auc": 0.92178,
+        "pr_auc": 0.37232,
+        "f1": 0.40533,
+        "precision": 0.4029,
+        "recall": 0.40779,
+        "tnr": 0.97737,
+        "log_loss": 0.10124,
+        "brier_score": 0.027481,
+        "ece": 0.007364
+      },
+      "val": {
+        "roc_auc": 0.91163,
+        "pr_auc": 0.39056,
+        "f1": 0.435,
+        "precision": 0.42439,
+        "recall": 0.44615,
+        "tnr": 0.97744,
+        "log_loss": 0.102047,
+        "brier_score": 0.026901,
+        "ece": 0.005094
+      },
+      "test": {
+        "roc_auc": 0.90405,
+        "pr_auc": 0.34958,
+        "f1": 0.37867,
+        "precision": 0.40113,
+        "recall": 0.35859,
+        "tnr": 0.97973,
+        "log_loss": 0.106856,
+        "brier_score": 0.028503,
+        "ece": 0.00775
+      },
+      "operating_points_test": {
+        "balanced": {
+          "threshold": 0.22,
+          "f1": 0.37867,
+          "precision": 0.40113,
+          "recall": 0.35859,
+          "tnr": 0.97973,
+          "tp": 71,
+          "fp": 106,
+          "tn": 5123,
+          "fn": 127,
+          "pred_pos_rate": 0.03261
+        },
+        "high_precision": {
+          "threshold": 0.39,
+          "f1": 0.29893,
+          "precision": 0.50602,
+          "recall": 0.21212,
+          "tnr": 0.99216,
+          "tp": 42,
+          "fp": 41,
+          "tn": 5188,
+          "fn": 156,
+          "pred_pos_rate": 0.01529
+        },
+        "high_recall": {
+          "threshold": 0.055,
+          "f1": 0.33668,
+          "precision": 0.21602,
+          "recall": 0.76263,
+          "tnr": 0.8952,
+          "tp": 151,
+          "fp": 548,
+          "tn": 4681,
+          "fn": 47,
+          "pred_pos_rate": 0.1288
+        }
+      }
+    },
+    "hybrid_v62_plus_256d_oof_xgb": {
+      "model_id": "hybrid_v62_plus_256d_oof_xgb",
+      "family": "hybrid_policy_plus_fitted",
+      "n_features": 27,
+      "notes": "v62 + 256d OOF -> XGB(exact).",
+      "val_tuned_thresholds": {
+        "balanced": 0.3,
+        "high_precision": 0.33,
+        "high_recall": 0.09
+      },
+      "train": {
+        "roc_auc": 0.94222,
+        "pr_auc": 0.45734,
+        "f1": 0.44777,
+        "precision": 0.50727,
+        "recall": 0.40077,
+        "tnr": 0.98542,
+        "log_loss": 0.091267,
+        "brier_score": 0.025345,
+        "ece": 0.005888
+      },
+      "val": {
+        "roc_auc": 0.91753,
+        "pr_auc": 0.40769,
+        "f1": 0.44,
+        "precision": 0.49677,
+        "recall": 0.39487,
+        "tnr": 0.98509,
+        "log_loss": 0.099336,
+        "brier_score": 0.026487,
+        "ece": 0.005858
+      },
+      "test": {
+        "roc_auc": 0.91646,
+        "pr_auc": 0.37539,
+        "f1": 0.37349,
+        "precision": 0.46269,
+        "recall": 0.31313,
+        "tnr": 0.98623,
+        "log_loss": 0.102576,
+        "brier_score": 0.027698,
+        "ece": 0.004291
+      },
+      "operating_points_test": {
+        "balanced": {
+          "threshold": 0.3,
+          "f1": 0.37349,
+          "precision": 0.46269,
+          "recall": 0.31313,
+          "tnr": 0.98623,
+          "tp": 62,
+          "fp": 72,
+          "tn": 5157,
+          "fn": 136,
+          "pred_pos_rate": 0.02469
+        },
+        "high_precision": {
+          "threshold": 0.33,
+          "f1": 0.31944,
+          "precision": 0.51111,
+          "recall": 0.23232,
+          "tnr": 0.99159,
+          "tp": 46,
+          "fp": 44,
+          "tn": 5185,
+          "fn": 152,
+          "pred_pos_rate": 0.01658
+        },
+        "high_recall": {
+          "threshold": 0.09,
+          "f1": 0.36314,
+          "precision": 0.24815,
+          "recall": 0.67677,
+          "tnr": 0.92236,
+          "tp": 134,
+          "fp": 406,
+          "tn": 4823,
+          "fn": 64,
+          "pred_pos_rate": 0.0995
+        }
+      }
+    }
+  },
+  "reference_benchmarks": {
+    "prosocial_v50_50iter_reported": {
+      "source": "results/goemotions_prosocial_topic_50iter.json",
+      "n_accepted": 17,
+      "n_iterations": 50,
+      "metrics": {
+        "train": {
+          "roc_auc": 0.93493,
+          "pr_auc": 0.4746,
+          "f1": 0.47698,
+          "precision": 0.4779,
+          "recall": 0.47607,
+          "tnr": 0.98052,
+          "log_loss": 0.090834
+        },
+        "val": {
+          "roc_auc": 0.90795,
+          "pr_auc": 0.43135,
+          "f1": 0.4631,
+          "precision": 0.4596,
+          "recall": 0.46667,
+          "tnr": 0.97955,
+          "log_loss": 0.098496
+        },
+        "test": {
+          "roc_auc": 0.91263,
+          "pr_auc": 0.3764,
+          "f1": 0.38933,
+          "precision": 0.41243,
+          "recall": 0.36869,
+          "tnr": 0.98011,
+          "log_loss": 0.103098
+        }
+      }
+    },
+    "benchmark_apo_plus_fitted_heads": {
+      "source": "results/benchmark_apo_plus_fitted_heads.json",
+      "goemotions_anger": {
+        "S1_apo_prompts_only": {
+          "n_features": 78,
+          "logreg": {
+            "best_c": 1.0,
+            "val": {
+              "acc": 0.9471,
+              "f1": 0.4294,
+              "precision": 0.3506,
+              "recall": 0.5538,
+              "pr_auc": 0.3632,
+              "roc_auc": 0.9157,
+              "hp_f1": 0.0
+            },
+            "test": {
+              "acc": 0.9475,
+              "f1": 0.405,
+              "precision": 0.3452,
+              "recall": 0.4899,
+              "pr_auc": 0.3479,
+              "roc_auc": 0.9089,
+              "hp_f1": 0.0
+            }
+          },
+          "xgb_c99_cel": {
+            "val": {
+              "acc": 0.9569,
+              "f1": 0.4,
+              "precision": 0.4,
+              "recall": 0.4,
+              "pr_auc": 0.3451,
+              "roc_auc": 0.9089,
+              "hp_f1": 0.0
+            },
+            "test": {
+              "acc": 0.9558,
+              "f1": 0.322,
+              "precision": 0.3654,
+              "recall": 0.2879,
+              "pr_auc": 0.2967,
+              "roc_auc": 0.8953,
+              "hp_f1": 0.0
+            },
+            "c99_mat_m_docs_s": 6.69,
+            "parity_diffs_54k": 0
+          }
+        },
+        "S2_fitted_direct_head": {
+          "val": {
+            "acc": 0.9583,
+            "f1": 0.4541,
+            "precision": 0.4292,
+            "recall": 0.4821,
+            "pr_auc": 0.4128,
+            "roc_auc": 0.9163,
+            "hp_f1": 0.0
+          },
+          "test": {
+            "acc": 0.9565,
+            "f1": 0.3822,
+            "precision": 0.3967,
+            "recall": 0.3687,
+            "pr_auc": 0.3668,
+            "roc_auc": 0.9151,
+            "hp_f1": 0.0
+          }
+        },
+        "S3_fitted_atomic_heads": {
+          "n_features": 15,
+          "logreg": {
+            "best_c": 2.0,
+            "val": {
+              "acc": 0.9639,
+              "f1": 0.4615,
+              "precision": 0.497,
+              "recall": 0.4308,
+              "pr_auc": 0.403,
+              "roc_auc": 0.9039,
+              "hp_f1": 0.0
+            },
+            "test": {
+              "acc": 0.9598,
+              "f1": 0.3807,
+              "precision": 0.4351,
+              "recall": 0.3384,
+              "pr_auc": 0.3452,
+              "roc_auc": 0.9037,
+              "hp_f1": 0.0
+            }
+          },
+          "xgb_c99_cel": {
+            "val": {
+              "acc": 0.9598,
+              "f1": 0.4604,
+              "precision": 0.445,
+              "recall": 0.4769,
+              "pr_auc": 0.401,
+              "roc_auc": 0.9189,
+              "hp_f1": 0.0
+            },
+            "test": {
+              "acc": 0.958,
+              "f1": 0.3871,
+              "precision": 0.4138,
+              "recall": 0.3636,
+              "pr_auc": 0.3694,
+              "roc_auc": 0.9169,
+              "hp_f1": 0.0
+            },
+            "c99_mat_m_docs_s": 12.64,
+            "parity_diffs_54k": 0
+          }
+        },
+        "S4_hybrid_apo_plus_fitted": {
+          "n_features": 93,
+          "logreg": {
+            "best_c": 0.1,
+            "val": {
+              "acc": 0.963,
+              "f1": 0.4724,
+              "precision": 0.4839,
+              "recall": 0.4615,
+              "pr_auc": 0.4105,
+              "roc_auc": 0.9164,
+              "hp_f1": 0.0
+            },
+            "test": {
+              "acc": 0.9584,
+              "f1": 0.3722,
+              "precision": 0.4136,
+              "recall": 0.3384,
+              "pr_auc": 0.3658,
+              "roc_auc": 0.9128,
+              "hp_f1": 0.0
+            }
+          },
+          "xgb_c99_cel": {
+            "val": {
+              "acc": 0.9668,
+              "f1": 0.4737,
+              "precision": 0.551,
+              "recall": 0.4154,
+              "pr_auc": 0.4271,
+              "roc_auc": 0.9188,
+              "hp_f1": 0.0
+            },
+            "test": {
+              "acc": 0.9631,
+              "f1": 0.359,
+              "precision": 0.4912,
+              "recall": 0.2828,
+              "pr_auc": 0.3833,
+              "roc_auc": 0.9149,
+              "hp_f1": 0.0
+            },
+            "c99_mat_m_docs_s": 12.82,
+            "parity_diffs_54k": 0
+          }
+        }
+      }
+    },
+    "benchmark_goemotions_positive_apo": {
+      "source": "results/benchmark_goemotions_positive_apo.json",
+      "logreg_val_c": {
+        "best_c": 4.0,
+        "val": {
+          "acc": 0.9519,
+          "f1": 0.4435,
+          "precision": 0.3796,
+          "recall": 0.5333,
+          "pr_auc": 0.3671,
+          "roc_auc": 0.9149,
+          "hp_f1": 0.0
+        },
+        "test": {
+          "acc": 0.9512,
+          "f1": 0.3991,
+          "precision": 0.3621,
+          "recall": 0.4444,
+          "pr_auc": 0.3554,
+          "roc_auc": 0.9078,
+          "hp_f1": 0.0
+        }
+      },
+      "xgb_c99_cel": {
+        "val": {
+          "acc": 0.9567,
+          "f1": 0.3959,
+          "precision": 0.3969,
+          "recall": 0.3949,
+          "pr_auc": 0.3485,
+          "roc_auc": 0.9061,
+          "hp_f1": 0.0
+        },
+        "test": {
+          "acc": 0.9565,
+          "f1": 0.3257,
+          "precision": 0.375,
+          "recall": 0.2879,
+          "pr_auc": 0.3046,
+          "roc_auc": 0.8974,
+          "hp_f1": 0.0
+        },
+        "c99_mat_m_docs_s": 5.81,
+        "parity_diffs_54k": 0
+      },
+      "legacy_baselines": {
+        "s0_mono_f1": 0.2079,
+        "s1_subq_f1": 0.2471,
+        "s3_apo_f1": 0.3409,
+        "s3_apo_pr_auc": 0.3004,
+        "loss_apo_linear_f1": 0.3631,
+        "loss_apo_tree_cel_f1": 0.2345,
+        "loss_apo_pr_auc": 0.3103
+      }
+    }
+  }
+}
