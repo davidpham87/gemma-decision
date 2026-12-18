@@ -2,6 +2,7 @@
   "App shell & data loader for GoEmotions Anger APO & Radial Tree Auditor."
   (:require [audit.cosmos-view :as cosmos-view]
             [audit.fixture :as fixture]
+            [audit.ga-diagnostics-panel :as ga-panel]
             [audit.panels :as panels]
             [audit.policy-panel :as policy-panel]
             [audit.state :as st]
@@ -26,6 +27,9 @@
            :active-tab :audit
            :replay-bundle nil
            :prosocial-bundle nil
+           :ga-data nil
+           :ga-selected-node nil
+           :ga-audit-view :at25
            :replay-source :prosocial
            :replay-iter 0
            :replay-playing? false
@@ -112,6 +116,8 @@
   (fetch-json! "./data/goemotions_prosocial_topic_50iter.json"
                (fn [p] (swap! app-state assoc :prosocial-bundle p
                               :replay-iter (max 0 (dec (count (:iterations p)))))))
+  (fetch-json! "./data/goemotions_ga_continuation.json"
+               (fn [g] (swap! app-state assoc :ga-data g)))
   (fetch-json! "./data/goemotions_orth_overfit_50iter.json"
                (fn [o] (swap! app-state assoc :orth-data o))))
 
@@ -162,12 +168,13 @@
   [:div.header-meta
    [:button.btn {:class (when (= active-tab :audit) "btn-active")
                  :aria-pressed (= active-tab :audit)
-                 :on-click #(swap! app-state assoc :active-tab :audit)}
-    "WebGL Audit"]
+                 :on-click #(swap! app-state assoc :active-tab :audit)} "WebGL Audit"]
    [:button.btn {:class (when (= active-tab :policy) "btn-active")
                  :aria-pressed (= active-tab :policy)
-                 :on-click #(swap! app-state assoc :active-tab :policy)}
-    "Policy & 50-Iter Replay"]
+                 :on-click #(swap! app-state assoc :active-tab :policy)} "Policy & 50-Iter Replay"]
+   [:button.btn {:class (when (= active-tab :ga) "btn-active")
+                 :aria-pressed (= active-tab :ga)
+                 :on-click #(swap! app-state assoc :active-tab :ga)} "GA & Node Diagnostics"]
    (when (= active-tab :audit)
      [audit-mode-buttons color-mode space-mode])])
 
@@ -289,6 +296,14 @@
      :on-set-snap-iter #(swap! app-state assoc :cluster-snap-iter %)
      :on-set-snap-split #(swap! app-state assoc :cluster-snap-split %)}]])
 
+(defn- ga-tab-view
+  [{:keys [ga-data ga-selected-node ga-audit-view]}]
+  [:main
+   [ga-panel/ga-diagnostics-studio
+    {:ga-data ga-data :selected-node ga-selected-node :audit-view ga-audit-view
+     :on-select-node #(swap! app-state assoc :ga-selected-node %)
+     :on-set-audit-view #(swap! app-state assoc :ga-audit-view %)}]])
+
 (defn- app-root
   []
   (let [{:keys [data iter-idx selected-id active-tab] :as st-val} @app-state
@@ -297,8 +312,9 @@
         audit (st/point-audit-summary data r selected-id)]
     [:div.app-shell
      [header-bar st-val]
-     (if (= active-tab :policy)
-       [policy-tab-view st-val]
+     (case active-tab
+       :policy [policy-tab-view st-val]
+       :ga [ga-tab-view st-val]
        [audit-main-view st-val r cur-iter audit])]))
 
 (defn ^:dev/after-load mount-root
