@@ -276,16 +276,21 @@
     background: rgb(7 11 20 / 0.88);
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-sm);
-    padding: 0.12rem 0.4rem;
-    font-size: 0.68rem;
+    padding: 0.12rem 0.36rem;
+    font-size: 0.66rem;
     font-family: var(--font-mono);
     color: var(--text);
     white-space: nowrap;
+    max-width: 148px;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .tree-node-label.active-path {
     border-color: var(--accent);
     color: #67e8f9;
+    max-width: 210px;
+    z-index: 2;
   }
 
   .scrubber-controls {
@@ -356,7 +361,7 @@
   .audit-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
   }
 
   .audit-table thead th {
@@ -366,17 +371,18 @@
     background: var(--surface-elevated);
     color: var(--text-muted);
     text-align: left;
-    padding: 0.45rem 0.6rem;
+    padding: 0.4rem 0.45rem;
     border-bottom: 1px solid var(--border-strong);
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
   }
 
   .audit-table tbody td {
-    padding: 0.45rem 0.6rem;
+    padding: 0.4rem 0.45rem;
     border-bottom: 1px solid var(--border);
     vertical-align: top;
+    overflow-wrap: anywhere;
   }
 
   .audit-table tbody tr {
@@ -399,10 +405,16 @@
 
   .score-bar-row {
     display: grid;
-    grid-template-columns: 155px minmax(0, 1fr) 52px;
+    grid-template-columns: minmax(0, 175px) minmax(0, 1fr) 52px;
     align-items: center;
     gap: 0.5rem;
     font-size: 0.78rem;
+  }
+
+  .score-bar-row > :first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .score-bar-track {
