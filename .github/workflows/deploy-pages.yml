@@ -1,0 +1,85 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "webapp/**"
+      - ".github/workflows/deploy-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: webapp/package-lock.json
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Cache Maven dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: m2-${{ runner.os }}-${{ hashFiles('webapp/shadow-cljs.edn', 'webapp/package-lock.json') }}
+          restore-keys: |
+            m2-${{ runner.os }}-
+
+      - name: Build ClojureScript diagnostic webapp
+        working-directory: webapp
+        run: |
+          npm ci --no-audit --no-fund
+          npm run release
+
+      - name: Assemble site
+        run: |
+          rm -rf _site
+          mkdir -p _site/webapp
+          cp -a docs/. _site/
+          cp -a webapp/public/. _site/webapp/
+          touch _site/.nojekyll
+
+      - name: Publish to gh-pages branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin gh-pages:refs/remotes/origin/gh-pages || true
+          WT="$(mktemp -d)"
+          trap 'git worktree remove --force "$WT" >/dev/null 2>&1 || rm -rf "$WT"' EXIT
+          if git show-ref --verify --quiet refs/remotes/origin/gh-pages; then
+            git worktree add "$WT" -B gh-pages origin/gh-pages
+            find "$WT" -mindepth 1 -maxdepth 1 ! -name '.git' -exec rm -rf {} +
+          else
+            git worktree add --detach "$WT"
+            git -C "$WT" checkout --orphan gh-pages
+            git -C "$WT" rm -rf . >/dev/null 2>&1 || true
+          fi
+          cp -a _site/. "$WT"/
+          git -C "$WT" add -A
+          if git -C "$WT" diff --cached --quiet; then
+            echo "No changes to publish."
+            exit 0
+          fi
+          git -C "$WT" commit -m "docs(pages): deploy docs/ and webapp/ from ${GITHUB_SHA::7}"
+          git -C "$WT" push origin gh-pages
