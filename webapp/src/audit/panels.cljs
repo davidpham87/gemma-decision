@@ -167,28 +167,62 @@
      [:p "Select a point in Cosmograph or Continuous-Loss Explorer."]]
     [auditor-body audit]))
 
-(defn- schema-row
-  [item]
-  ^{:key (:name item)}
-  [:tr
-   [:td.mono (or (:dimension item) (:name item))]
-   [:td [:span.badge (:kind item)]]
-   [:td.col-hide-narrow (:policy_question item)]
-   [:td.mono (fmt-num (:linear_weight item) 3)]])
+(defn- choice-list
+  [prefix css-cls choices]
+  (when (seq choices)
+    [:div.schema-choices
+     (for [[idx txt] (map-indexed vector choices)]
+       ^{:key idx}
+       [:div.schema-choice {:class css-cls}
+        [:span.choice-tag prefix]
+        [:span txt]])]))
+
+(defn- contrastive-boundary
+  [{:keys [pos_label neg_label]}]
+  [:div.schema-choices
+   [:div.schema-choice.choice-pos
+    [:span.choice-tag "+"] [:span (str "Positive class: " (or pos_label "anger"))]]
+   [:div.schema-choice.choice-neg
+    [:span.choice-tag "-"] [:span (str "Contrastive boundary: " (or neg_label "other"))]]])
+
+(defn- schema-card
+  [show-choices? item]
+  (let [pd? (= (:kind item) "positive_description")
+        temp (:temperature item)]
+    ^{:key (:name item)}
+    [:article.schema-card
+     [:div.schema-card-head
+      [:span.mono.schema-dim (or (:dimension item) (:name item))]
+      [:div.header-meta
+       [:span.badge {:class (if pd? "badge-flip" "badge-fp")}
+        (if pd? "positive_description" "contrastive_head")]
+       (when temp [:span.badge (str "T=" (fmt-num temp 2))])
+       [:span.badge.mono (str "w=" (fmt-num (:linear_weight item) 3))]]]
+     [:div.schema-question (:policy_question item)]
+     (when show-choices?
+       (if pd?
+         [:div.schema-details
+          [choice-list "+" "choice-pos" (:pos_choices item)]
+          [choice-list "-" "choice-neg" (:neg_choices item)]]
+         [contrastive-boundary item]))]))
 
 (defn schema-inspector-panel
-  "Panel 3: Accessible responsive @container table of active schema features."
-  [{:keys [iter-data]}]
-  (let [schema (:schema iter-data)]
-    [:section.panel-card {:aria-label "Iteration Schema Inspector"}
+  "Panel 3: Full Question & Schema Inspector for active iteration features."
+  [{:keys [iter-data show-choices? on-toggle-choices]}]
+  (let [schema (:schema iter-data)
+        n-pd (count (filter #(= (:kind %) "positive_description") schema))
+        n-ch (- (count schema) n-pd)]
+    [:section.panel-card {:aria-label "Question and Schema Inspector"}
      [:div.panel-header
-      [:h2.panel-title "Iteration Schema Inspector"]
-      [:span.badge (str (count schema) " features")]]
-     [:div.table-container
-      [:table.audit-table
-       [:thead [:tr [:th "Dimension"] [:th "Kind"]
-                [:th.col-hide-narrow "Policy Question"] [:th "Weight"]]]
-       (into [:tbody] (map schema-row schema))]]]))
+      [:h2.panel-title "Questions & Iteration Schema"]
+      [:div.header-meta
+       [:span.badge (str n-pd " pos-desc · " n-ch " contrastive")]
+       [:button.btn {:class (when show-choices? "btn-active")
+                     :aria-pressed (boolean show-choices?)
+                     :on-click on-toggle-choices}
+        (if show-choices? "Hide Choices" "Show Choices")]]]
+     (into [:div.schema-list]
+           (map #(schema-card show-choices? %) schema))]))
 
 (defn- closs-row
   [data selected-id on-select-point ex]

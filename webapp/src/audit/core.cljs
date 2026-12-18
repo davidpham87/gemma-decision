@@ -8,6 +8,17 @@
             [reagent.core :as r]
             [reagent.dom.client :as rdom]))
 
+(def default-cosmos-opts
+  {:sim-running? false
+   :render-links? true
+   :curved-links? false
+   :point-size-scale 2.0
+   :link-opacity 0.25
+   :min-cos 0.72
+   :repulsion 0.9
+   :link-spring 0.8
+   :gravity 0.15})
+
 (defonce app-state
   (r/atom {:data fixture/fallback-data
            :source :fixture
@@ -16,25 +27,59 @@
            :collapsed-ids #{}
            :color-mode :status
            :space-mode :3d
+           :cosmos-opts default-cosmos-opts
+           :fullscreen-panel nil
+           :show-schema-choices? true
            :closs-kind :all
            :closs-query ""
            :selected-tree-node nil}))
 
 (defonce ^:private react-root (atom nil))
+(defonce ^:private esc-bound? (atom false))
+
+(defn- sync-native-fullscreen!
+  [panel-key]
+  (try
+    (if panel-key
+      (when-let [el (.getElementById js/document (str "panel-" (name panel-key)))]
+        (when (.-requestFullscreen el)
+          (-> (.requestFullscreen el) (.catch (fn [_] nil)))))
+      (when (.-fullscreenElement js/document)
+        (-> (.exitFullscreen js/document) (.catch (fn [_] nil)))))
+    (catch :default _ nil)))
+
+(defn- toggle-fullscreen!
+  [panel-key]
+  (let [next-panel (if (= (:fullscreen-panel @app-state) panel-key) nil panel-key)]
+    (swap! app-state assoc :fullscreen-panel next-panel)
+    (sync-native-fullscreen! next-panel)))
+
+(defn- bind-escape-key!
+  []
+  (when (and (exists? js/window) (not @esc-bound?))
+    (reset! esc-bound? true)
+    (.addEventListener js/window "keydown"
+                       (fn [^js e]
+                         (when (and (= (.-key e) "Escape")
+                                    (:fullscreen-panel @app-state))
+                           (swap! app-state assoc :fullscreen-panel nil))))
+    (.addEventListener js/document "fullscreenchange"
+                       (fn []
+                         (when (and (nil? (.-fullscreenElement js/document))
+                                    (:fullscreen-panel @app-state))
+                           (swap! app-state assoc :fullscreen-panel nil))))))
 
 (defn- fetch-audit-json!
   []
   (when (exists? js/fetch)
     (-> (js/fetch "./data/goemotions_audit.json")
-        (.then (fn [^js resp]
-                 (when (.-ok resp) (.json resp))))
+        (.then (fn [^js resp] (when (.-ok resp) (.json resp))))
         (.then (fn [raw]
                  (when raw
                    (let [d (js->clj raw :keywordize-keys true)
                          last-r (max 0 (dec (count (:iterations d))))
                          first-id (get-in d [:audit_points 0 :id] 0)]
-                     (swap! app-state assoc
-                            :data d :source :json
+                     (swap! app-state assoc :data d :source :json
                             :iter-idx last-r :selected-id first-id)))))
         (.catch (fn [_] nil)))))
 
@@ -46,15 +91,16 @@
 (defn- header-controls
   [color-mode space-mode]
   [:div.header-meta
-   (for [[m lbl] [[:status "Status"] [:flips "Flips"]
-                  [:continuous-loss "Unflippable"]]]
+   (for [[m lbl] [[:status "Status"] [:prob "P(Anger)"]
+                  [:flips "Flips"] [:continuous-loss "Unflippable"]]]
      ^{:key m}
      [:button.btn {:class (when (= color-mode m) "btn-active")
+                   :aria-pressed (= color-mode m)
                    :on-click #(swap! app-state assoc :color-mode m)}
       lbl])
-   [:button.btn
-    {:on-click #(swap! app-state update :space-mode
-                       (fn [s] (if (= s :3d) :2d :3d)))}
+   [:button.btn {:aria-pressed (= space-mode :3d)
+                 :on-click #(swap! app-state update :space-mode
+                                   (fn [s] (if (= s :3d) :2d :3d)))}
     (if (= space-mode :3d) "3D Orbit" "2D Flat")]])
 
 (defn- header-bar
@@ -69,45 +115,75 @@
             (if (= source :json) "Live JSON" "Embedded Fixture"))]]
      [header-controls color-mode space-mode]]))
 
+(defn- schema-question-for-node
+  [cur-iter node]
+  (when-let [feat (:feature node)]
+    (some #(when (= (:name %) feat) (:policy_question %)) (:schema cur-iter))))
+
+(defn- tree-stage-header
+  [selected-tree-node fs?]
+  [:div.panel-header
+   [:h2.panel-title "Three.js Radial Decision Tree"]
+   [:div.header-meta
+    (when selected-tree-node
+      [:span.badge
+       (str "Node #" (:id selected-tree-node)
+            " p=" (.toFixed (double (:p_anger selected-tree-node 0)) 2))])
+    [:button.btn {:on-click #(swap! app-state assoc :collapsed-ids #{})} "Expand All"]
+    [:button.btn {:class (when fs? "btn-active")
+                  :on-click #(toggle-fullscreen! :tree)}
+     (if fs? "Exit Fullscreen" "Fullscreen")]]])
+
 (defn- tree-stage-card
-  [cur-iter active-path collapsed-ids selected-tree-node]
-  [:section.panel-card {:aria-label "Three.js Radial Decision Tree"}
-   [:div.panel-header
-    [:h2.panel-title "Three.js Radial Decision Tree"]
-    [:div.header-meta
-     (when selected-tree-node
-       [:span.badge
-        (str "Node #" (:id selected-tree-node)
-             " p=" (.toFixed (double (:p_anger selected-tree-node 0)) 2))])
-     [:button.btn {:on-click #(swap! app-state assoc :collapsed-ids #{})}
-      "Expand All"]]]
-   [three-tree/radial-tree-view
-    {:tree-data (:tree cur-iter) :active-path-ids active-path
-     :collapsed-ids collapsed-ids :on-toggle-collapse toggle-collapse!
-     :on-select-node #(swap! app-state assoc :selected-tree-node %)}]])
+  [cur-iter active-path collapsed-ids selected-tree-node fs-panel]
+  (let [fs? (= fs-panel :tree)
+        q (schema-question-for-node cur-iter selected-tree-node)]
+    [:section#panel-tree.panel-card {:class (when fs? "panel-fullscreen")
+                                     :aria-label "Three.js Radial Decision Tree"}
+     [tree-stage-header selected-tree-node fs?]
+     (when q [:div.node-question-banner (str "Split Question: " q)])
+     [three-tree/radial-tree-view
+      {:tree-data (:tree cur-iter) :active-path-ids active-path
+       :collapsed-ids collapsed-ids :on-toggle-collapse toggle-collapse!
+       :on-select-node #(swap! app-state assoc :selected-tree-node %)}]]))
+
+(defn- cosmos-stage-card
+  [{:keys [data color-mode selected-id space-mode cosmos-opts fullscreen-panel]}
+   r pt]
+  (let [fs? (= fullscreen-panel :cosmos)]
+    [:section#panel-cosmos.panel-card {:class (when fs? "panel-fullscreen")
+                                       :aria-label "Cosmograph Embedding View"}
+     [:div.panel-header
+      [:h2.panel-title "Cosmograph GPU Scatter & k-NN Manifold"]
+      [:div.header-meta
+       [:span.badge (str "Selected #" (:test_idx pt))]
+       [:button.btn {:class (when fs? "btn-active")
+                     :on-click #(toggle-fullscreen! :cosmos)}
+        (if fs? "Exit Fullscreen" "Fullscreen")]]]
+     [cosmos-view/cosmos-scatter-view
+      {:data data :iter-idx r :color-mode color-mode :selected-id selected-id
+       :space-mode space-mode :cosmos-opts cosmos-opts
+       :on-update-opts #(swap! app-state assoc-in [:cosmos-opts %1] %2)
+       :on-select-point #(swap! app-state assoc :selected-id %)}]]))
 
 (defn- stage-section
-  [{:keys [data iter-idx selected-id collapsed-ids color-mode space-mode
-           selected-tree-node]} audit cur-iter]
+  [{:keys [data iter-idx collapsed-ids selected-tree-node fullscreen-panel]
+    :as st-val} audit cur-iter]
   (let [pt (:point audit)
         paths (:tree_path_by_iter pt)
         r (st/clamp-iter data iter-idx)
         active-path (if (seq paths) (nth paths r []) [])]
     [:div.stage-grid
-     [:section.panel-card {:aria-label "Cosmograph Embedding View"}
-      [:div.panel-header
-       [:h2.panel-title "Cosmograph GPU Scatter & k-NN Manifold"]
-       [:span.badge (str "Selected #" (:test_idx pt))]]
-      [cosmos-view/cosmos-scatter-view
-       {:data data :iter-idx r :color-mode color-mode
-        :selected-id selected-id :space-mode space-mode
-        :on-select-point #(swap! app-state assoc :selected-id %)}]]
-     [tree-stage-card cur-iter active-path collapsed-ids selected-tree-node]]))
+     [cosmos-stage-card st-val r pt]
+     [tree-stage-card cur-iter active-path collapsed-ids
+      selected-tree-node fullscreen-panel]]))
 
 (defn- right-panels-column
-  [data cur-iter selected-id closs-kind closs-query]
+  [{:keys [data selected-id closs-kind closs-query show-schema-choices?]} cur-iter]
   [:div {:style {:display "flex" :flex-direction "column" :gap "0.75rem"}}
-   [panels/schema-inspector-panel {:iter-data cur-iter}]
+   [panels/schema-inspector-panel
+    {:iter-data cur-iter :show-choices? show-schema-choices?
+     :on-toggle-choices #(swap! app-state update :show-schema-choices? not)}]
    [panels/continuous-loss-panel
     {:data data :selected-id selected-id
      :kind-filter closs-kind :query closs-query
@@ -117,8 +193,7 @@
 
 (defn- app-root
   []
-  (let [st-val @app-state
-        {:keys [data iter-idx selected-id closs-kind closs-query]} st-val
+  (let [{:keys [data iter-idx selected-id] :as st-val} @app-state
         r (st/clamp-iter data iter-idx)
         cur-iter (st/current-iteration data r)
         audit (st/point-audit-summary data r selected-id)]
@@ -127,13 +202,12 @@
      [:main
       [panels/iteration-scrubber-panel
        {:data data :iter-idx r
-        :on-change-iter #(swap! app-state assoc
-                                :iter-idx (st/clamp-iter data %)
+        :on-change-iter #(swap! app-state assoc :iter-idx (st/clamp-iter data %)
                                 :selected-tree-node nil)}]
       [stage-section st-val audit cur-iter]
       [:div.panels-grid
        [panels/per-input-auditor-panel {:audit audit}]
-       [right-panels-column data cur-iter selected-id closs-kind closs-query]]]]))
+       [right-panels-column st-val cur-iter]]]]))
 
 (defn ^:dev/after-load mount-root
   "Mounts or hot-reloads the Reagent application root."
@@ -145,5 +219,6 @@
 (defn init!
   "Application entrypoint."
   []
+  (bind-escape-key!)
   (mount-root)
   (fetch-audit-json!))

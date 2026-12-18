@@ -67,9 +67,19 @@
              (scale-coord (:z pt 0.0) c hs coord-bound)])
           points)))
 
+(defn- prob->hex
+  [p]
+  (let [v (clamp-num (or p 0.0) 0.0 1.0)]
+    (cond
+      (>= v 0.75) "#e11d48"
+      (>= v 0.50) "#f59e0b"
+      (>= v 0.25) "#22d3ee"
+      :else "#475569")))
+
 (defn- hex-alpha-for-mode
-  [status flip closs? flipped? color-mode]
+  [status flip closs? flipped? prob color-mode]
   (case color-mode
+    :prob [(prob->hex prob) (+ 0.42 (* 0.58 (clamp-num (or prob 0.0) 0.0 1.0)))]
     :continuous-loss
     (cond closs? [(:continuous-fn status-hex-colors) 1.0]
           (= status :tp) [(:tp status-hex-colors) 0.55]
@@ -90,8 +100,9 @@
   [pt iter-idx color-mode]
   (let [status (st/point-status-at pt iter-idx)
         flip (st/point-flip-at pt iter-idx)
+        prob (nth (:probs_by_iter pt) iter-idx 0.0)
         [hex alpha] (hex-alpha-for-mode status flip (boolean (:continuous_loss pt))
-                                        (boolean (:ever_flipped pt)) color-mode)]
+                                        (boolean (:ever_flipped pt)) prob color-mode)]
     (hex->rgba-unit hex alpha)))
 
 (defn point-size-value
@@ -117,46 +128,58 @@
              links)))
 
 (defn- base-render-config
-  [dim3?]
-  {:spaceDimensions (if dim3? 3 2)
-   :backgroundColor "#050814"
-   :pointSizeScale (if dim3? 2.1 1.4)
-   :pointOpacity 0.92
-   :pointGreyoutOpacity 0.15
-   :pointSphereShading dim3?
-   :pointDepthFade (if dim3? 0.35 0.0)
-   :cameraFov 45.0
-   :renderHoveredPointRing true
-   :hoveredPointRingColor "#f8fafc"
-   :focusedPointRingColor "#22d3ee"})
+  [dim3? point-size-scale]
+  (let [ps (clamp-num (or point-size-scale (if dim3? 2.1 1.4)) 0.4 5.0)]
+    {:spaceDimensions (if dim3? 3 2)
+     :backgroundColor "#050814"
+     :pointSizeScale ps
+     :pointOpacity 0.92
+     :pointGreyoutOpacity 0.15
+     :pointSphereShading dim3?
+     :pointDepthFade (if dim3? 0.35 0.0)
+     :cameraFov 45.0
+     :renderHoveredPointRing true
+     :hoveredPointRingColor "#f8fafc"
+     :focusedPointRingColor "#22d3ee"}))
+
+(defn- sim-and-link-config
+  [{:keys [sim-running? render-links? curved-links? link-opacity
+           repulsion gravity link-spring]}]
+  {:enableSimulation (boolean sim-running?)
+   :enableDrag true :enableZoom true :scalePointsOnZoom true
+   :fitViewOnInit true :fitViewDelay 120 :fitViewPadding 0.14
+   :renderLinks (if (nil? render-links?) true (boolean render-links?))
+   :curvedLinks (boolean curved-links?)
+   :curvedLinkSegments 15 :curvedLinkWeight 0.8 :curvedLinkControlPointDistance 0.45
+   :linkDefaultWidth 0.9
+   :linkOpacity (clamp-num (or link-opacity 0.25) 0.0 1.0)
+   :linkColorInterpolateFromEndpoints true
+   :simulationRepulsion (clamp-num (or repulsion 0.9) 0.1 3.0)
+   :simulationGravity (clamp-num (or gravity 0.15) 0.0 1.0)
+   :simulationLinkSpring (clamp-num (or link-spring 0.8) 0.1 2.5)
+   :simulationFriction 0.85 :rescalePositions false :randomSeed 42})
 
 (defn compile-cosmos-config
   "Compiles pure @cosmograph/cosmos GraphConfigInterface map."
-  [{:keys [space-mode sim-running?]
-    :or {space-mode :3d sim-running? false}}]
-  (merge (base-render-config (= space-mode :3d))
-         {:enableSimulation (boolean sim-running?)
-          :enableDrag true :enableZoom true :scalePointsOnZoom true
-          :fitViewOnInit true :fitViewDelay 120 :fitViewPadding 0.14
-          :renderLinks true :linkDefaultWidth 0.8 :linkOpacity 0.22
-          :linkColorInterpolateFromEndpoints true
-          :simulationRepulsion 0.9 :simulationGravity 0.15
-          :simulationLinkSpring 0.8 :simulationFriction 0.85
-          :rescalePositions false :randomSeed 42}))
+  [{:keys [space-mode point-size-scale]
+    :or {space-mode :3d}
+    :as opts}]
+  (merge (base-render-config (= space-mode :3d) point-size-scale)
+         (sim-and-link-config opts)))
 
 (defn build-cosmos-spec
   "Compiles full Cosmograph coordinates, colors, sizes, links, and config."
-  [data {:keys [iter-idx color-mode selected-id space-mode sim-running?
+  [data {:keys [iter-idx color-mode selected-id space-mode
                 coord-bound min-cos]
          :or {iter-idx 0 color-mode :status space-mode :3d
-              sim-running? false coord-bound 1200.0 min-cos 0.55}}]
+              coord-bound 1200.0 min-cos 0.55}
+         :as opts}]
   (let [pts (vec (:audit_points data))
         n (count pts)
         coords (if (= space-mode :3d)
                  (project-coords-3d pts default-space-size coord-bound)
                  (project-coords-2d pts default-space-size coord-bound))]
-    {:config (compile-cosmos-config {:space-mode space-mode
-                                    :sim-running? sim-running?})
+    {:config (compile-cosmos-config (assoc opts :space-mode space-mode))
      :n-nodes n :dimensions (if (= space-mode :3d) 3 2) :coords coords
      :colors (mapv #(point-color-rgba % iter-idx color-mode) pts)
      :sizes (mapv #(point-size-value % iter-idx selected-id) pts)
