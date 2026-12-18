@@ -57,28 +57,33 @@
               "onBackgroundClick" (fn [] nil))
     cfg))
 
-(defn- apply-sim-state!
-  [^js g sim-running?]
-  (if sim-running?
-    (.start g 1.0)
-    (.pause g)))
+(defn- render-if-paused!
+  [^js g sim-ref]
+  (when-not (j/get sim-ref :current)
+    (.render g 0.0 0)))
 
-(defn- upload-cosmos-buffers!
-  [^js g spec selected-idx sim-running? fit-view?]
-  (when (and g (pos? (:n-nodes spec 0)))
-    (let [dim (:dimensions spec 3)
-          cfg (clj->js (:config spec))]
-      (j/assoc! cfg "focusedPointIndex"
-                (if (some? selected-idx) selected-idx js/undefined))
-      (.setConfigPartial g cfg)
-      (.setPointPositions g (fill-positions (:coords spec) dim)
-                          #js {"dimensions" dim "dontRescale" true})
-      (.setPointColors g (fill-colors (:colors spec)))
-      (.setPointSizes g (fill-sizes (:sizes spec)))
-      (.setLinks g (fill-links (:links spec)))
-      (.render g 0.0 0)
-      (apply-sim-state! g sim-running?)
-      (when fit-view? (.fitView g 180 0.14)))))
+(defn- sync-geometry!
+  [^js g coords dim sim-ref]
+  (when (and g (pos? (count coords)))
+    (.setPointPositions g (fill-positions coords dim)
+                        #js {"dimensions" dim "dontRescale" true})
+    (render-if-paused! g sim-ref)
+    (.fitView g 180 0.14)))
+
+(defn- sync-links!
+  [^js g links sim-ref]
+  (when g
+    (.setLinks g (fill-links links))
+    (render-if-paused! g sim-ref)))
+
+(defn- sync-appearance!
+  [^js g colors sizes sel-idx sim-ref]
+  (when (and g (pos? (count colors)))
+    (.setPointColors g (fill-colors colors))
+    (.setPointSizes g (fill-sizes sizes))
+    (.setConfigPartial g #js {"focusedPointIndex"
+                              (if (some? sel-idx) sel-idx js/undefined)})
+    (render-if-paused! g sim-ref)))
 
 (defn- cosmos-legend
   [color-mode]
@@ -139,49 +144,81 @@
    [cosmos-sliders-grid cosmos-opts on-update-opts]])
 
 (defn- attach-resize-observer!
-  [el graph-ref]
+  [el graph-ref sim-ref]
   (let [ro (js/ResizeObserver.
             (fn []
               (when-let [^js g (j/get graph-ref :current)]
-                (.render g 0.0 0))))]
+                (render-if-paused! g sim-ref))))]
     (.observe ro el)
     ro))
 
 (defn- use-cosmos-mount!
-  [mount-ref graph-ref pts-ref spec on-select-point]
+  [mount-ref graph-ref pts-ref sim-ref init-cfg on-select-point]
   (react/useEffect
    (fn []
      (if-let [el (.-current mount-ref)]
        (let [on-click #(when-let [pt (nth (j/get pts-ref :current) % nil)]
                          (on-select-point (:id pt)))
-             ^js g (Graph. el (make-init-config spec on-click))
-             ro (attach-resize-observer! el graph-ref)]
+             ^js g (Graph. el (make-init-config {:config init-cfg} on-click))
+             ro (attach-resize-observer! el graph-ref sim-ref)]
          (j/assoc! graph-ref :current g)
          (some-> (j/get g :ready) (.catch (fn [_] nil)))
          #(do (.disconnect ro) (.destroy g) (j/assoc! graph-ref :current nil)))
        js/undefined))
    #js []))
 
-(defn- use-cosmos-sync!
-  [graph-ref prev-key-ref spec sel-idx sim-running? space-mode n-nodes]
+(defn- use-cosmos-geometry!
+  [graph-ref sim-ref data space-mode min-cos]
+  (let [pts (vec (:audit_points data))
+        dim (if (= space-mode :3d) 3 2)
+        coords (react/useMemo
+                #(if (= space-mode :3d)
+                   (cosmos/project-coords-3d pts cosmos/default-space-size 1200.0)
+                   (cosmos/project-coords-2d pts cosmos/default-space-size 1200.0))
+                #js [data space-mode])
+        links (react/useMemo
+               #(cosmos/filter-links (:graph_links data) (count pts) min-cos)
+               #js [data min-cos])]
+    (react/useEffect
+     #(do (sync-geometry! (j/get graph-ref :current) coords dim sim-ref) js/undefined)
+     #js [coords dim])
+    (react/useEffect
+     #(do (sync-links! (j/get graph-ref :current) links sim-ref) js/undefined)
+     #js [links])
+    {:n-nodes (count pts) :n-links (count links)}))
+
+(defn- use-cosmos-sim!
+  [graph-ref sim-running?]
   (react/useEffect
-   (fn []
-     (when-let [^js g (j/get graph-ref :current)]
-       (let [frame-key [space-mode n-nodes]
-             fit? (not= (j/get prev-key-ref :current) frame-key)]
-         (j/assoc! prev-key-ref :current frame-key)
-         (upload-cosmos-buffers! g spec sel-idx sim-running? fit?)))
-     js/undefined)
-   #js [spec sel-idx sim-running? space-mode n-nodes]))
+   #(do (when-let [^js g (j/get graph-ref :current)]
+          (if sim-running? (.start g 1.0) (.pause g)))
+        js/undefined)
+   #js [sim-running?]))
+
+(defn- use-cosmos-visuals!
+  [graph-ref sim-ref data iter-idx color-mode selected-id sel-idx cfg]
+  (let [pts (vec (:audit_points data))
+        colors (react/useMemo #(mapv (fn [p] (cosmos/point-color-rgba p iter-idx color-mode)) pts)
+                              #js [data iter-idx color-mode])
+        sizes (react/useMemo #(mapv (fn [p] (cosmos/point-size-value p iter-idx selected-id)) pts)
+                             #js [data iter-idx selected-id])]
+    (react/useEffect
+     #(do (when-let [^js g (j/get graph-ref :current)]
+            (.setConfigPartial g (clj->js cfg))
+            (render-if-paused! g sim-ref))
+          js/undefined)
+     #js [cfg])
+    (react/useEffect
+     #(do (sync-appearance! (j/get graph-ref :current) colors sizes sel-idx sim-ref) js/undefined)
+     #js [colors sizes sel-idx])))
 
 (defn- cosmos-viewport
-  [mount-ref spec color-mode]
+  [mount-ref n-nodes n-links color-mode]
   [:div.stage-viewport
    [:div.canvas-mount {:ref mount-ref}]
    [:div.stage-hud
     [:span.hud-pill
-     (str "@cosmograph/cosmos · " (:n-nodes spec) " pts · "
-          (count (:links spec)) " k-NN links")]
+     (str "@cosmograph/cosmos · " n-nodes " pts · " n-links " k-NN links")]
     [:div.hud-pill [cosmos-legend color-mode]]]])
 
 (defn- cosmos-stage-inner
@@ -189,20 +226,21 @@
            on-update-opts on-select-point]}]
   (let [mount-ref (react/useRef nil) graph-ref (react/useRef nil)
         pts (:audit_points data) pts-ref (react/useRef pts)
-        prev-ref (react/useRef nil)
+        sim-running? (boolean (:sim-running? cosmos-opts))
+        sim-ref (react/useRef sim-running?)
         sel-idx (first (keep-indexed #(when (= (:id %2) selected-id) %1) pts))
-        opts (assoc cosmos-opts :iter-idx iter-idx :color-mode color-mode
-                    :selected-id selected-id :space-mode space-mode)
-        spec (react/useMemo #(cosmos/build-cosmos-spec data opts)
-                            #js [data iter-idx color-mode selected-id space-mode cosmos-opts])
+        cfg (react/useMemo #(cosmos/compile-cosmos-config (assoc cosmos-opts :space-mode space-mode))
+                           #js [cosmos-opts space-mode])
         fit-fn #(when-let [^js g (j/get graph-ref :current)] (.fitView g 220 0.14))]
     (j/assoc! pts-ref :current pts)
-    (use-cosmos-mount! mount-ref graph-ref pts-ref spec on-select-point)
-    (use-cosmos-sync! graph-ref prev-ref spec sel-idx
-                      (boolean (:sim-running? cosmos-opts)) space-mode (:n-nodes spec))
-    [:div.cosmos-wrapper
-     [cosmos-controls-bar {:cosmos-opts cosmos-opts :on-update-opts on-update-opts :on-fit-view fit-fn}]
-     [cosmos-viewport mount-ref spec color-mode]]))
+    (j/assoc! sim-ref :current sim-running?)
+    (use-cosmos-mount! mount-ref graph-ref pts-ref sim-ref cfg on-select-point)
+    (let [{:keys [n-nodes n-links]} (use-cosmos-geometry! graph-ref sim-ref data space-mode (:min-cos cosmos-opts))]
+      (use-cosmos-visuals! graph-ref sim-ref data iter-idx color-mode selected-id sel-idx cfg)
+      (use-cosmos-sim! graph-ref sim-running?)
+      [:div.cosmos-wrapper
+       [cosmos-controls-bar {:cosmos-opts cosmos-opts :on-update-opts on-update-opts :on-fit-view fit-fn}]
+       [cosmos-viewport mount-ref n-nodes n-links color-mode]])))
 
 (defn cosmos-scatter-view
   "Mounts WebGL2 @cosmograph/cosmos GPU scatter & k-NN graph with controls."
