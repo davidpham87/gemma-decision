@@ -1,0 +1,1130 @@
+{
+  "policy_id": "goemotions_anger_prosocial_v1",
+  "version": 1000,
+  "parent_version": 999,
+  "description": "Evolved from goemotions_anger_v50: topic, societal intent, swear-intensifier polarity, prosocial/antisocial rubrics, and 10-iter FN/FP clusters.",
+  "judgments": {
+    "q_fury_outburst": {
+      "kind": "positive_description",
+      "dimension": "fury_outburst",
+      "question": "Does this express furious rage or hostile outrage?",
+      "pos": [
+        "Furious rage, outrage, or hostile attack.",
+        "Furious outrage, rage, or aggressive hostility."
+      ],
+      "neg": [
+        "Calm analytical debate, skeptical question, or neutral factual statement."
+      ],
+      "temperature": 0.05,
+      "chunk_agg": {
+        "op": "max",
+        "params": {}
+      }
+    },
+    "ch_anger_vs_clean": {
+      "kind": "contrastive_head",
+      "dimension": "anger_vs_clean",
+      "question": "Anger vs clean_non_sibling boundary (train-only linear head)?",
+      "pos_label": "anger",
+      "neg_label": "clean_non_sibling",
+      "chunk_agg": {
+        "op": "max",
+        "params": {}
+      }
+    },
+    "rubric_anger_signal": {
+      "kind": "rubric",
+      "dimension": "anger_signal",
+      "question": "Aggregate anger signal across initial judgments?",
+      "children": [
+        "q_fury_outburst",
+        "ch_anger_vs_clean"
+      ],
+      "child_agg": {
+        "op": "logsumexp",
+        "params": {
+          "tau": 0.25
+        }
+      }
+    },
+    "ch_anger_vs_annoyance": {
+      "kind": "contrastive_head",
+      "dimension": "anger_vs_annoyance",
+      "question": "Anger vs annoyance boundary (train-only linear head)?",
+      "pos_label": "anger",
+      "neg_label": "annoyance",
+      "chunk_agg": {
+        "op": "max",
+        "params": {}
+      }
+    },
+    "rubric_ch_anger_v_x_ch_anger_v": {
+      "kind": "rubric",
+      "dimension": "ch_anger_vs_annoyance_x_ch_anger_vs_clean",
+      "question": "Combined rubric over ch_anger_vs_annoyance and ch_anger_vs_clean?",
+      "children": [
+        "ch_anger_vs_annoyance",
+        "ch_anger_vs_clean"
+      ],
+      "child_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "q_swear_adj_positive_polarity": {
+      "kind": "positive_description",
+      "dimension": "swear_adj_positive_context",
+      "question": "Does the swear word + following adjective remain positive/enthusiastic in context?",
+      "pos": [
+        "Enthusiastic positive exclamation using a swear word as an amplifier for joy or praise like fucking awesome, fucking hilarious, fucking brilliant, damn impressive, or badass win.",
+        "Excited grateful celebration using casual profanity for admiration, love, pride, or amazement such as hell yeah, fucking amazing, or so damn proud."
+      ],
+      "neg": [
+        "Enraged hostile profanity amplifying personal hatred or fury like fuck you, fucking idiot, fucking asshole, shut the fuck up, or fucking furious.",
+        "Strong revulsion using a swear word to intensify disgust or shock like fucking disgusting, fucking gross, fucking vile, fucking horrifying, or sickening."
+      ],
+      "temperature": 0.03,
+      "chunk_agg": {
+        "op": "max",
+        "params": {}
+      },
+      "context": "swear_amplitude_polarity"
+    },
+    "ch_orth_res_r5": {
+      "kind": "contrastive_head",
+      "dimension": "orth_residual_r5",
+      "question": "Orthogonal residual anger contrast at iter 5 (orth=0.382)?",
+      "pos_label": "anger",
+      "neg_label": "residual_non_anger",
+      "chunk_agg": {
+        "op": "max",
+        "params": {}
+      }
+    },
+    "q_swear_intensifier_present": {
+      "kind": "positive_description",
+      "dimension": "swear_intensifier_presence",
+      "question": "Does a swear word modify a following adjective/predicate to amplify intensity?",
+      "pos": [
+        "Profane intensifier phrase pairing a swear word directly before an adjective or verb like fucking awesome, fucking disgusting, damn good, or bloody brilliant to amplify degree."
+      ],
+      "neg": [
+        "Plain calm description using ordinary standard adjectives with mild measured wording and polite everyday tone.",
+        "Everyday casual remark, ordinary preference, neutral factual note, or lighthearted observation about daily life."
+      ],
+      "temperature": 0.03,
+      "chunk_agg": {
+        "op": "max",
+        "params": {}
+      }
+    },
+    "q_swear_adj_hostile_amplifier": {
+      "kind": "positive_description",
+      "dimension": "swear_adj_hostile_anger",
+      "question": "Does the swear word amplify direct hostile rage or personal attack?",
+      "pos": [
+        "Enraged hostile profanity amplifying personal hatred or fury like fuck you, fucking idiot, fucking asshole, shut the fuck up, or fucking furious."
+      ],
+      "neg": [
+        "Enthusiastic positive exclamation using a swear word as an amplifier for joy or praise like fucking awesome, fucking hilarious, fucking brilliant, damn impressive, or badass win.",
+        "Strong revulsion using a swear word to intensify disgust or shock like fucking disgusting, fucking gross, fucking vile, fucking horrifying, or sickening.",
+        "Warm cheerful compliment, polite appreciation, or genuine admiration expressed in clean friendly language."
+      ],
+      "temperature": 0.07,
+      "chunk_agg": {
+        "op": "max",
+        "params": {}
+      },
+      "context": "swear_amplitude_polarity"
+    },
+    "q_intent_societally_favored": {
+      "kind": "positive_description",
+      "dimension": "societally_favored_righteous_intent",
+      "question": "Is the intent societally favored (condemning antisemitism/genocide/injustice or defending victims)?",
+      "pos": [
+        "Righteous moral outrage condemning antisemitism, genocide, racism, sexual assault, bigotry, tyranny, or severe human rights abuses.",
+        "Passionate defense of vulnerable victims, marginalized groups, fairness, accountability, and basic human dignity against cruelty.",
+        "Firm principled condemnation of dishonesty, exploitation, systemic injustice, or harmful abuse of power to protect others."
+      ],
+      "neg": [
+        "Malicious cruelty, hateful slurs, endorsing genocide, antisemitism, racism, violence, harassment, or dehumanizing targeted people.",
+        "Vicious personal bullying, vindictive name-calling, telling someone they are worthless garbage, or wishing harm out of spite.",
+        "Petty ego-driven aggression, hostile trolling, toxic intimidation, or abusive verbal escalation attacking an individual commenter."
+      ],
+      "temperature": 0.03,
+      "chunk_agg": {
+        "op": "max",
+        "params": {}
+      }
+    },
+    "q_stance_prosocial_care": {
+      "kind": "positive_description",
+      "dimension": "prosocial_constructive_care",
+      "question": "Does the sentence promote empathy, fairness, civic care, or constructive social value?",
+      "pos": [
+        "Warm empathy, solidarity, gratitude, helpful advice, mutual respect, and constructive encouragement strengthening community.",
+        "Constructive civic reasoning advocating equality, honesty, compassion, safety, or positive social improvement."
+      ],
+      "neg": [
+        "Malicious cruelty, hateful slurs, endorsing genocide, antisemitism, racism, violence, harassment, or dehumanizing targeted people.",
+        "Vicious personal bullying, vindictive name-calling, telling someone they are worthless garbage, or wishing harm out of spite."
+      ],
+      "temperature": 0.03,
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "q_topic_humor_or_media": {
+      "kind": "positive_description",
+      "dimension": "topic_humor_media_banter",
+      "question": "Is the main topic casual humor, memes, sports banter, or entertainment media?",
+      "pos": [
+        "Playful joking, meme reference, witty pun, ironic banter, comedy roast, or amused laughter in casual conversation.",
+        "Opinion about movies, TV shows, anime, video games, music, comics, celebrities, or fictional characters.",
+        "Commentary on sports games, athletes, referees, team rivalries, playoff wins, bad calls, or competitive matches."
+      ],
+      "neg": [
+        "Direct second-person argument hurling insults, bitter personal blame, or aggressive hostility at another commenter.",
+        "Discussion of politics, government policy, human rights, racism, antisemitism, genocide, corruption, or public justice."
+      ],
+      "temperature": 0.03,
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "q_stance_antisocial_harm": {
+      "kind": "positive_description",
+      "dimension": "antisocial_cruelty_or_bullying",
+      "question": "Does the sentence advance an antisocial idea (cruelty, hate, bullying, or ego-driven abuse)?",
+      "pos": [
+        "Malicious cruelty, hateful slurs, endorsing genocide, antisemitism, racism, violence, harassment, or dehumanizing targeted people.",
+        "Vicious personal bullying, vindictive name-calling, telling someone they are worthless garbage, or wishing harm out of spite.",
+        "Petty ego-driven aggression, hostile trolling, toxic intimidation, or abusive verbal escalation attacking an individual commenter."
+      ],
+      "neg": [
+        "Righteous moral outrage condemning antisemitism, genocide, racism, sexual assault, bigotry, tyranny, or severe human rights abuses.",
+        "Warm empathy, solidarity, gratitude, helpful advice, mutual respect, and constructive encouragement strengthening community.",
+        "Everyday casual remark, ordinary preference, neutral factual note, or lighthearted observation about daily life."
+      ],
+      "temperature": 0.03,
+      "chunk_agg": {
+        "op": "max",
+        "params": {}
+      }
+    },
+    "ch_anger_vs_disappointment": {
+      "kind": "contrastive_head",
+      "dimension": "anger_vs_disappointment_vs_disappointment",
+      "question": "anger_vs_disappointment vs disappointment boundary (train-only linear head)?",
+      "pos_label": "anger_vs_disappointment",
+      "neg_label": "disappointment",
+      "chunk_agg": {
+        "op": "max",
+        "params": {}
+      }
+    },
+    "q_topic_personal_feud": {
+      "kind": "positive_description",
+      "dimension": "topic_direct_personal_feud",
+      "question": "Is the main topic a direct second-person argument or personal feud?",
+      "pos": [
+        "Direct second-person argument hurling insults, bitter personal blame, or aggressive hostility at another commenter."
+      ],
+      "neg": [
+        "Factual discussion of technology, science, history, economics, everyday logistics, or analytical explanation.",
+        "Opinion about movies, TV shows, anime, video games, music, comics, celebrities, or fictional characters.",
+        "Heartfelt condolences, emotional support, mental health struggles, personal loss, sympathy, or encouraging recovery."
+      ],
+      "temperature": 0.05,
+      "chunk_agg": {
+        "op": "max",
+        "params": {}
+      }
+    },
+    "rubric_contextual_hostility": {
+      "kind": "rubric",
+      "dimension": "contextual_hostility_after_intent",
+      "question": "Does hostile expression persist after accounting for prosocial intent and swear polarity?",
+      "children": [
+        "q_swear_adj_hostile_amplifier",
+        "q_stance_antisocial_harm",
+        "q_topic_personal_feud"
+      ],
+      "child_agg": {
+        "op": "logsumexp",
+        "params": {
+          "tau": 0.25
+        }
+      }
+    },
+    "ch_anger_vs_neutral": {
+      "kind": "contrastive_head",
+      "dimension": "anger_vs_neutral_vs_neutral",
+      "question": "anger_vs_neutral vs neutral boundary (train-only linear head)?",
+      "pos_label": "anger_vs_neutral",
+      "neg_label": "neutral",
+      "chunk_agg": {
+        "op": "max",
+        "params": {}
+      }
+    },
+    "q_swear_adj_disgust_amplifier": {
+      "kind": "positive_description",
+      "dimension": "swear_adj_disgust_context",
+      "question": "Does the swear word intensify disgust/revulsion (e.g. 'fucking disgusting') rather than rage?",
+      "pos": [
+        "Strong revulsion using a swear word to intensify disgust or shock like fucking disgusting, fucking gross, fucking vile, fucking horrifying, or sickening.",
+        "Heavy disappointment or exasperation using profanity to amplify misery or fatigue like fucking exhausting, fucking depressing, damn shame, or fucking heartbreaking."
+      ],
+      "neg": [
+        "Enraged hostile profanity amplifying personal hatred or fury like fuck you, fucking idiot, fucking asshole, shut the fuck up, or fucking furious.",
+        "Enthusiastic positive exclamation using a swear word as an amplifier for joy or praise like fucking awesome, fucking hilarious, fucking brilliant, damn impressive, or badass win."
+      ],
+      "temperature": 0.05,
+      "chunk_agg": {
+        "op": "max",
+        "params": {}
+      },
+      "context": "swear_amplitude_polarity"
+    },
+    "rubric_swear_polarity": {
+      "kind": "rubric",
+      "dimension": "swear_intensifier_polarity",
+      "question": "Aggregate polarity & intensity of swear-word + following adjective?",
+      "children": [
+        "q_swear_adj_hostile_amplifier",
+        "q_swear_adj_disgust_amplifier",
+        "q_swear_adj_positive_polarity"
+      ],
+      "child_agg": {
+        "op": "linear",
+        "params": {
+          "weights": [
+            0.7,
+            -0.35,
+            -0.45
+          ],
+          "bias": 0.35,
+          "sigmoid": false
+        }
+      }
+    },
+    "q_topic_politics_injustice": {
+      "kind": "positive_description",
+      "dimension": "topic_politics_injustice",
+      "question": "Is the main topic politics, human rights, prejudice, antisemitism, or injustice?",
+      "pos": [
+        "Discussion of politics, government policy, human rights, racism, antisemitism, genocide, corruption, or public justice."
+      ],
+      "neg": [
+        "Commentary on sports games, athletes, referees, team rivalries, playoff wins, bad calls, or competitive matches.",
+        "Opinion about movies, TV shows, anime, video games, music, comics, celebrities, or fictional characters.",
+        "Playful joking, meme reference, witty pun, ironic banter, comedy roast, or amused laughter in casual conversation."
+      ],
+      "temperature": 0.06,
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "ch_anger_full_fit": {
+      "kind": "contrastive_head",
+      "dimension": "anger_full_fit_vs_all_non_anger",
+      "question": "anger_full_fit vs all_non_anger boundary (train-only linear head)?",
+      "pos_label": "anger_full_fit",
+      "neg_label": "all_non_anger",
+      "chunk_agg": {
+        "op": "max",
+        "params": {}
+      }
+    },
+    "rubric_prosocial_vs_antisocial": {
+      "kind": "rubric",
+      "dimension": "prosocial_vs_antisocial_overall",
+      "question": "Is the overall sentence for a prosocial (societally favored) or antisocial idea?",
+      "children": [
+        "q_intent_societally_favored",
+        "q_stance_prosocial_care",
+        "q_stance_antisocial_harm"
+      ],
+      "child_agg": {
+        "op": "linear",
+        "params": {
+          "weights": [
+            0.45,
+            0.35,
+            -0.6
+          ],
+          "bias": 0.35,
+          "sigmoid": false
+        }
+      }
+    },
+    "ch_anger_vs_sadness": {
+      "kind": "contrastive_head",
+      "dimension": "anger_vs_sadness_vs_sadness",
+      "question": "anger_vs_sadness vs sadness boundary (train-only linear head)?",
+      "pos_label": "anger_vs_sadness",
+      "neg_label": "sadness",
+      "chunk_agg": {
+        "op": "max",
+        "params": {}
+      }
+    },
+    "ch_anger_vs_disgust": {
+      "kind": "contrastive_head",
+      "dimension": "anger_vs_disgust_vs_disgust",
+      "question": "anger_vs_disgust vs disgust boundary (train-only linear head)?",
+      "pos_label": "anger_vs_disgust",
+      "neg_label": "disgust",
+      "chunk_agg": {
+        "op": "max",
+        "params": {}
+      }
+    },
+    "ch_anger_vs_disapproval": {
+      "kind": "contrastive_head",
+      "dimension": "anger_vs_disapproval_vs_disapproval",
+      "question": "anger_vs_disapproval vs disapproval boundary (train-only linear head)?",
+      "pos_label": "anger_vs_disapproval",
+      "neg_label": "disapproval",
+      "chunk_agg": {
+        "op": "max",
+        "params": {}
+      }
+    },
+    "q_ga1k_v500_o3": {
+      "kind": "positive_description",
+      "dimension": "ga1k_v500_o3",
+      "question": "v500 orth contrast (cos=0.14461): Casual profanity used for excitement, praise, or humor.?",
+      "pos": [
+        "Casual profanity used for excitement, praise, or humor."
+      ],
+      "neg": [
+        "Pissed off, losing my shit, infuriates me, makes my blood boil, damn it."
+      ],
+      "temperature": 0.05,
+      "chunk_agg": {
+        "op": "max",
+        "params": {}
+      }
+    },
+    "ch_cl_i400_fn0_humor_meme": {
+      "kind": "contrastive_head",
+      "dimension": "cluster_fn_humor_memes_banter",
+      "question": "Separate anger from FN cluster 'humor_memes_banter' (fuck, damn, like) discovered at iter 400?",
+      "pos_label": "anger",
+      "neg_label": "fn_cluster_humor_memes_banter",
+      "chunk_agg": {
+        "op": "max",
+        "params": {}
+      }
+    },
+    "q_ga1k_v500_o4": {
+      "kind": "positive_description",
+      "dimension": "ga1k_v500_o4",
+      "question": "v500 orth contrast (cos=0.14454): Great idea, thank you, hilarious, interesting point, cas?",
+      "pos": [
+        "Great idea, thank you, hilarious, interesting point, casual friendly chat."
+      ],
+      "neg": [
+        "Plain calm description using ordinary standard adjectives with mild measured wording and polite everyday tone."
+      ],
+      "temperature": 0.05,
+      "chunk_agg": {
+        "op": "max",
+        "params": {}
+      }
+    },
+    "ch_cl_i500_fn0_humor_meme": {
+      "kind": "contrastive_head",
+      "dimension": "cluster_fn_humor_memes_banter",
+      "question": "Separate anger from FN cluster 'humor_memes_banter' (fuck, like, damn) discovered at iter 500?",
+      "pos_label": "anger",
+      "neg_label": "fn_cluster_humor_memes_banter",
+      "chunk_agg": {
+        "op": "max",
+        "params": {}
+      }
+    },
+    "ch_cl_i500_fn1_direct_per": {
+      "kind": "contrastive_head",
+      "dimension": "cluster_fn_direct_personal_feud",
+      "question": "Separate anger from FN cluster 'direct_personal_feud' (people, don, just) discovered at iter 500?",
+      "pos_label": "anger",
+      "neg_label": "fn_cluster_direct_personal_feud",
+      "chunk_agg": {
+        "op": "max",
+        "params": {}
+      }
+    },
+    "ch_cl_i500_fp0_direct_per": {
+      "kind": "contrastive_head",
+      "dimension": "cluster_fp_direct_personal_feud",
+      "question": "Separate anger from FP cluster 'direct_personal_feud' (fuck, shit, fucking) discovered at iter 500?",
+      "pos_label": "anger",
+      "neg_label": "fp_cluster_direct_personal_feud",
+      "chunk_agg": {
+        "op": "max",
+        "params": {}
+      }
+    },
+    "q_ga1k_v300_o0": {
+      "kind": "positive_description",
+      "dimension": "ga1k_v300_o0",
+      "question": "v300 orth contrast (cos=0.19436): Saying fuck you, I hate you, or calling someone a douche?",
+      "pos": [
+        "Saying fuck you, I hate you, or calling someone a douchebag or idiot."
+      ],
+      "neg": [
+        "Explicitly declaring hatred, resenting unfair cheating or abuse, or snapping with an exasperated expletive out of genuine anger."
+      ],
+      "temperature": 0.05,
+      "chunk_agg": {
+        "op": "max",
+        "params": {}
+      }
+    },
+    "q_ga1k_v500_o6": {
+      "kind": "positive_description",
+      "dimension": "ga1k_v500_o6",
+      "question": "v500 orth contrast (cos=0.13851): Explosive anger or enthusiastic agreement.?",
+      "pos": [
+        "Explosive anger or enthusiastic agreement."
+      ],
+      "neg": [
+        "Plain calm description using ordinary standard adjectives with mild measured wording and polite everyday tone."
+      ],
+      "temperature": 0.05,
+      "chunk_agg": {
+        "op": "max",
+        "params": {}
+      }
+    },
+    "q_ga1k_v500_o7": {
+      "kind": "positive_description",
+      "dimension": "ga1k_v500_o7",
+      "question": "v500 orth contrast (cos=0.13848): Blatant hypocrisy, facing consequences, questionable cla?",
+      "pos": [
+        "Blatant hypocrisy, facing consequences, questionable claim, dubious logic, ironic fact."
+      ],
+      "neg": [
+        "Pissed off, losing my shit, infuriates me, makes my blood boil, damn it."
+      ],
+      "temperature": 0.05,
+      "chunk_agg": {
+        "op": "max",
+        "params": {}
+      }
+    },
+    "q_ga1k_v600_o2": {
+      "kind": "positive_description",
+      "dimension": "ga1k_v600_o2",
+      "question": "v600 orth contrast (cos=0.19829): Serious, unironic anger, bitter personal hostility, or f?",
+      "pos": [
+        "Serious, unironic anger, bitter personal hostility, or furious resentment meant literally."
+      ],
+      "neg": [
+        "Fuck you, I hate you, furious screaming, wishing to smack someone."
+      ],
+      "temperature": 0.05,
+      "chunk_agg": {
+        "op": "max",
+        "params": {}
+      }
+    },
+    "ch_cl_i600_fp1_direct_per": {
+      "kind": "contrastive_head",
+      "dimension": "cluster_fp_direct_personal_feud",
+      "question": "Separate anger from FP cluster 'direct_personal_feud' (stop, angry, don) discovered at iter 600?",
+      "pos_label": "anger",
+      "neg_label": "fp_cluster_direct_personal_feud",
+      "chunk_agg": {
+        "op": "max",
+        "params": {}
+      }
+    },
+    "q_ga1k_v600_o0": {
+      "kind": "positive_description",
+      "dimension": "ga1k_v600_o0",
+      "question": "v600 orth contrast (cos=0.22488): Serious, unironic anger, bitter personal hostility, or f?",
+      "pos": [
+        "Serious, unironic anger, bitter personal hostility, or furious resentment meant literally."
+      ],
+      "neg": [
+        "I hate you, fuck you, shut up, furious rage, bitter resentment."
+      ],
+      "temperature": 0.05,
+      "chunk_agg": {
+        "op": "max",
+        "params": {}
+      }
+    },
+    "q_ga1k_v600_o3": {
+      "kind": "positive_description",
+      "dimension": "ga1k_v600_o3",
+      "question": "v600 orth contrast (cos=0.19567): Serious, unironic anger, bitter personal hostility, or f?",
+      "pos": [
+        "Serious, unironic anger, bitter personal hostility, or furious resentment meant literally."
+      ],
+      "neg": [
+        "Fuck you, fuck off, shut the fuck up, go to hell, I hate you."
+      ],
+      "temperature": 0.05,
+      "chunk_agg": {
+        "op": "max",
+        "params": {}
+      }
+    },
+    "q_ga1k_v800_o2": {
+      "kind": "positive_description",
+      "dimension": "ga1k_v800_o2",
+      "question": "v800 orth contrast (cos=0.1457): Bitter declaration of hatred, loathing, or deep resentme?",
+      "pos": [
+        "Bitter declaration of hatred, loathing, or deep resentment toward someone or everything."
+      ],
+      "neg": [
+        "Furious hatred, bitter swearing, or hostile personal insults."
+      ],
+      "temperature": 0.05,
+      "chunk_agg": {
+        "op": "max",
+        "params": {}
+      }
+    }
+  },
+  "decisions": {
+    "features": [
+      "q_fury_outburst",
+      "ch_anger_vs_clean",
+      "rubric_anger_signal",
+      "ch_anger_vs_annoyance",
+      "rubric_ch_anger_v_x_ch_anger_v",
+      "q_swear_adj_positive_polarity",
+      "ch_orth_res_r5",
+      "q_swear_intensifier_present",
+      "q_swear_adj_hostile_amplifier",
+      "q_intent_societally_favored",
+      "q_stance_prosocial_care",
+      "q_topic_humor_or_media",
+      "q_stance_antisocial_harm",
+      "ch_anger_vs_disappointment",
+      "q_topic_personal_feud",
+      "rubric_contextual_hostility",
+      "ch_anger_vs_neutral",
+      "q_swear_adj_disgust_amplifier",
+      "rubric_swear_polarity",
+      "q_topic_politics_injustice",
+      "ch_anger_full_fit",
+      "rubric_prosocial_vs_antisocial",
+      "ch_anger_vs_sadness",
+      "ch_anger_vs_disgust",
+      "ch_anger_vs_disapproval",
+      "q_ga1k_v500_o3",
+      "ch_cl_i400_fn0_humor_meme",
+      "q_ga1k_v500_o4",
+      "ch_cl_i500_fn0_humor_meme",
+      "ch_cl_i500_fn1_direct_per",
+      "ch_cl_i500_fp0_direct_per",
+      "q_ga1k_v300_o0",
+      "q_ga1k_v500_o6",
+      "q_ga1k_v500_o7",
+      "q_ga1k_v600_o2",
+      "ch_cl_i600_fp1_direct_per",
+      "q_ga1k_v600_o0",
+      "q_ga1k_v600_o3",
+      "q_ga1k_v800_o2"
+    ],
+    "tree": {
+      "max_depth": 4,
+      "min_samples_leaf": 80,
+      "nodes": [
+        {
+          "id": 0,
+          "parent_id": null,
+          "depth": 0,
+          "is_leaf": false,
+          "feature": "rubric_ch_anger_v_x_ch_anger_v",
+          "dimension": "ch_anger_vs_annoyance_x_ch_anger_vs_clean",
+          "kind": "rubric",
+          "threshold": 0.493586,
+          "left_id": 1,
+          "right_id": 16,
+          "n_samples": 43410,
+          "n_pos": 1567,
+          "p_anger": 0.0361,
+          "log_loss": 0.155338
+        },
+        {
+          "id": 1,
+          "parent_id": 0,
+          "depth": 1,
+          "is_leaf": false,
+          "feature": "ch_anger_vs_clean",
+          "dimension": "anger_vs_clean",
+          "kind": "contrastive_head",
+          "threshold": 0.469939,
+          "left_id": 2,
+          "right_id": 9,
+          "n_samples": 40916,
+          "n_pos": 679,
+          "p_anger": 0.01659,
+          "log_loss": 0.084474
+        },
+        {
+          "id": 2,
+          "parent_id": 1,
+          "depth": 2,
+          "is_leaf": false,
+          "feature": "ch_anger_vs_clean",
+          "dimension": "anger_vs_clean",
+          "kind": "contrastive_head",
+          "threshold": 0.464301,
+          "left_id": 3,
+          "right_id": 6,
+          "n_samples": 35685,
+          "n_pos": 187,
+          "p_anger": 0.00524,
+          "log_loss": 0.032745
+        },
+        {
+          "id": 3,
+          "parent_id": 2,
+          "depth": 3,
+          "is_leaf": false,
+          "feature": "ch_anger_vs_clean",
+          "dimension": "anger_vs_clean",
+          "kind": "contrastive_head",
+          "threshold": 0.456766,
+          "left_id": 4,
+          "right_id": 5,
+          "n_samples": 32273,
+          "n_pos": 93,
+          "p_anger": 0.00288,
+          "log_loss": 0.019733
+        },
+        {
+          "id": 4,
+          "parent_id": 3,
+          "depth": 4,
+          "is_leaf": true,
+          "feature": null,
+          "dimension": null,
+          "kind": null,
+          "threshold": null,
+          "left_id": null,
+          "right_id": null,
+          "n_samples": 26018,
+          "n_pos": 38,
+          "p_anger": 0.00146,
+          "log_loss": 0.010995
+        },
+        {
+          "id": 5,
+          "parent_id": 3,
+          "depth": 4,
+          "is_leaf": true,
+          "feature": null,
+          "dimension": null,
+          "kind": null,
+          "threshold": null,
+          "left_id": null,
+          "right_id": null,
+          "n_samples": 6255,
+          "n_pos": 55,
+          "p_anger": 0.00879,
+          "log_loss": 0.050378
+        },
+        {
+          "id": 6,
+          "parent_id": 2,
+          "depth": 3,
+          "is_leaf": false,
+          "feature": "ch_anger_vs_clean",
+          "dimension": "anger_vs_clean",
+          "kind": "contrastive_head",
+          "threshold": 0.464371,
+          "left_id": 7,
+          "right_id": 8,
+          "n_samples": 3412,
+          "n_pos": 94,
+          "p_anger": 0.02755,
+          "log_loss": 0.126119
+        },
+        {
+          "id": 7,
+          "parent_id": 6,
+          "depth": 4,
+          "is_leaf": true,
+          "feature": null,
+          "dimension": null,
+          "kind": null,
+          "threshold": null,
+          "left_id": null,
+          "right_id": null,
+          "n_samples": 46,
+          "n_pos": 4,
+          "p_anger": 0.08696,
+          "log_loss": 0.295439
+        },
+        {
+          "id": 8,
+          "parent_id": 6,
+          "depth": 4,
+          "is_leaf": true,
+          "feature": null,
+          "dimension": null,
+          "kind": null,
+          "threshold": null,
+          "left_id": null,
+          "right_id": null,
+          "n_samples": 3366,
+          "n_pos": 90,
+          "p_anger": 0.02674,
+          "log_loss": 0.123213
+        },
+        {
+          "id": 9,
+          "parent_id": 1,
+          "depth": 2,
+          "is_leaf": false,
+          "feature": "ch_anger_vs_clean",
+          "dimension": "anger_vs_clean",
+          "kind": "contrastive_head",
+          "threshold": 0.479837,
+          "left_id": 10,
+          "right_id": 13,
+          "n_samples": 5231,
+          "n_pos": 492,
+          "p_anger": 0.09405,
+          "log_loss": 0.31182
+        },
+        {
+          "id": 10,
+          "parent_id": 9,
+          "depth": 3,
+          "is_leaf": false,
+          "feature": "rubric_ch_anger_v_x_ch_anger_v",
+          "dimension": "ch_anger_vs_annoyance_x_ch_anger_vs_clean",
+          "kind": "rubric",
+          "threshold": 0.479462,
+          "left_id": 11,
+          "right_id": 12,
+          "n_samples": 3618,
+          "n_pos": 264,
+          "p_anger": 0.07297,
+          "log_loss": 0.261251
+        },
+        {
+          "id": 11,
+          "parent_id": 10,
+          "depth": 4,
+          "is_leaf": true,
+          "feature": null,
+          "dimension": null,
+          "kind": null,
+          "threshold": null,
+          "left_id": null,
+          "right_id": null,
+          "n_samples": 918,
+          "n_pos": 39,
+          "p_anger": 0.04248,
+          "log_loss": 0.175759
+        },
+        {
+          "id": 12,
+          "parent_id": 10,
+          "depth": 4,
+          "is_leaf": true,
+          "feature": null,
+          "dimension": null,
+          "kind": null,
+          "threshold": null,
+          "left_id": null,
+          "right_id": null,
+          "n_samples": 2700,
+          "n_pos": 225,
+          "p_anger": 0.08333,
+          "log_loss": 0.286836
+        },
+        {
+          "id": 13,
+          "parent_id": 9,
+          "depth": 3,
+          "is_leaf": false,
+          "feature": "ch_anger_vs_annoyance",
+          "dimension": "anger_vs_annoyance",
+          "kind": "contrastive_head",
+          "threshold": 0.481572,
+          "left_id": 14,
+          "right_id": 15,
+          "n_samples": 1613,
+          "n_pos": 228,
+          "p_anger": 0.14135,
+          "log_loss": 0.407409
+        },
+        {
+          "id": 14,
+          "parent_id": 13,
+          "depth": 4,
+          "is_leaf": true,
+          "feature": null,
+          "dimension": null,
+          "kind": null,
+          "threshold": null,
+          "left_id": null,
+          "right_id": null,
+          "n_samples": 115,
+          "n_pos": 2,
+          "p_anger": 0.01739,
+          "log_loss": 0.087705
+        },
+        {
+          "id": 15,
+          "parent_id": 13,
+          "depth": 4,
+          "is_leaf": true,
+          "feature": null,
+          "dimension": null,
+          "kind": null,
+          "threshold": null,
+          "left_id": null,
+          "right_id": null,
+          "n_samples": 1498,
+          "n_pos": 226,
+          "p_anger": 0.15087,
+          "log_loss": 0.424211
+        },
+        {
+          "id": 16,
+          "parent_id": 0,
+          "depth": 1,
+          "is_leaf": false,
+          "feature": "rubric_ch_anger_v_x_ch_anger_v",
+          "dimension": "ch_anger_vs_annoyance_x_ch_anger_vs_clean",
+          "kind": "rubric",
+          "threshold": 0.510053,
+          "left_id": 17,
+          "right_id": 24,
+          "n_samples": 2494,
+          "n_pos": 888,
+          "p_anger": 0.35605,
+          "log_loss": 0.651114
+        },
+        {
+          "id": 17,
+          "parent_id": 16,
+          "depth": 2,
+          "is_leaf": false,
+          "feature": "ch_anger_vs_clean",
+          "dimension": "anger_vs_clean",
+          "kind": "contrastive_head",
+          "threshold": 0.487011,
+          "left_id": 18,
+          "right_id": 21,
+          "n_samples": 2045,
+          "n_pos": 602,
+          "p_anger": 0.29438,
+          "log_loss": 0.606024
+        },
+        {
+          "id": 18,
+          "parent_id": 17,
+          "depth": 3,
+          "is_leaf": false,
+          "feature": "ch_anger_vs_clean",
+          "dimension": "anger_vs_clean",
+          "kind": "contrastive_head",
+          "threshold": 0.480804,
+          "left_id": 19,
+          "right_id": 20,
+          "n_samples": 432,
+          "n_pos": 68,
+          "p_anger": 0.15741,
+          "log_loss": 0.435346
+        },
+        {
+          "id": 19,
+          "parent_id": 18,
+          "depth": 4,
+          "is_leaf": true,
+          "feature": null,
+          "dimension": null,
+          "kind": null,
+          "threshold": null,
+          "left_id": null,
+          "right_id": null,
+          "n_samples": 83,
+          "n_pos": 4,
+          "p_anger": 0.04819,
+          "log_loss": 0.193159
+        },
+        {
+          "id": 20,
+          "parent_id": 18,
+          "depth": 4,
+          "is_leaf": true,
+          "feature": null,
+          "dimension": null,
+          "kind": null,
+          "threshold": null,
+          "left_id": null,
+          "right_id": null,
+          "n_samples": 349,
+          "n_pos": 64,
+          "p_anger": 0.18338,
+          "log_loss": 0.476482
+        },
+        {
+          "id": 21,
+          "parent_id": 17,
+          "depth": 3,
+          "is_leaf": false,
+          "feature": "ch_anger_vs_annoyance",
+          "dimension": "anger_vs_annoyance",
+          "kind": "contrastive_head",
+          "threshold": 0.504932,
+          "left_id": 22,
+          "right_id": 23,
+          "n_samples": 1613,
+          "n_pos": 534,
+          "p_anger": 0.33106,
+          "log_loss": 0.634927
+        },
+        {
+          "id": 22,
+          "parent_id": 21,
+          "depth": 4,
+          "is_leaf": true,
+          "feature": null,
+          "dimension": null,
+          "kind": null,
+          "threshold": null,
+          "left_id": null,
+          "right_id": null,
+          "n_samples": 738,
+          "n_pos": 195,
+          "p_anger": 0.26423,
+          "log_loss": 0.577433
+        },
+        {
+          "id": 23,
+          "parent_id": 21,
+          "depth": 4,
+          "is_leaf": true,
+          "feature": null,
+          "dimension": null,
+          "kind": null,
+          "threshold": null,
+          "left_id": null,
+          "right_id": null,
+          "n_samples": 875,
+          "n_pos": 339,
+          "p_anger": 0.38743,
+          "log_loss": 0.667584
+        },
+        {
+          "id": 24,
+          "parent_id": 16,
+          "depth": 2,
+          "is_leaf": false,
+          "feature": "ch_anger_vs_annoyance",
+          "dimension": "anger_vs_annoyance",
+          "kind": "contrastive_head",
+          "threshold": 0.510732,
+          "left_id": 25,
+          "right_id": 26,
+          "n_samples": 449,
+          "n_pos": 286,
+          "p_anger": 0.63697,
+          "log_loss": 0.655141
+        },
+        {
+          "id": 25,
+          "parent_id": 24,
+          "depth": 3,
+          "is_leaf": true,
+          "feature": null,
+          "dimension": null,
+          "kind": null,
+          "threshold": null,
+          "left_id": null,
+          "right_id": null,
+          "n_samples": 25,
+          "n_pos": 6,
+          "p_anger": 0.24,
+          "log_loss": 0.55108
+        },
+        {
+          "id": 26,
+          "parent_id": 24,
+          "depth": 3,
+          "is_leaf": false,
+          "feature": "rubric_ch_anger_v_x_ch_anger_v",
+          "dimension": "ch_anger_vs_annoyance_x_ch_anger_vs_clean",
+          "kind": "rubric",
+          "threshold": 0.515845,
+          "left_id": 27,
+          "right_id": 28,
+          "n_samples": 424,
+          "n_pos": 280,
+          "p_anger": 0.66038,
+          "log_loss": 0.640785
+        },
+        {
+          "id": 27,
+          "parent_id": 26,
+          "depth": 4,
+          "is_leaf": true,
+          "feature": null,
+          "dimension": null,
+          "kind": null,
+          "threshold": null,
+          "left_id": null,
+          "right_id": null,
+          "n_samples": 207,
+          "n_pos": 120,
+          "p_anger": 0.57971,
+          "log_loss": 0.680385
+        },
+        {
+          "id": 28,
+          "parent_id": 26,
+          "depth": 4,
+          "is_leaf": true,
+          "feature": null,
+          "dimension": null,
+          "kind": null,
+          "threshold": null,
+          "left_id": null,
+          "right_id": null,
+          "n_samples": 217,
+          "n_pos": 160,
+          "p_anger": 0.73733,
+          "log_loss": 0.575834
+        }
+      ],
+      "n_residual_steps": 249,
+      "eta": 0.02924
+    },
+    "modes": {
+      "balanced": {
+        "threshold": 0.28,
+        "confidence_threshold": 0.15,
+        "on_low_confidence": "abstain"
+      },
+      "high_precision": {
+        "threshold": 0.46,
+        "confidence_threshold": 0.55,
+        "on_low_confidence": "escalate"
+      },
+      "high_recall": {
+        "threshold": 0.154,
+        "confidence_threshold": 0.05,
+        "on_low_confidence": "abstain"
+      }
+    }
+  }
+}
