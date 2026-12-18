@@ -93,3 +93,24 @@
                :train_overfit_unconstrained]]
     (vec (for [k order :let [r (get orth-data k)] :when r]
            (regime-row k r)))))
+
+(defn snapshot-iterations
+  "Returns sorted iteration numbers present in :error_cluster_snapshots."
+  [bundle]
+  (vec (sort (keep :iteration (:error_cluster_snapshots bundle)))))
+
+(defn snapshot-at-iter
+  "Returns {:iteration k :split split-key :n_fp ... :n_fn ... :fp_clusters ... :fn_clusters ...}."
+  [bundle snap-iter split-key]
+  (let [snaps (:error_cluster_snapshots bundle)
+        hit (or (some #(when (= (:iteration %) snap-iter) %) snaps)
+                (last snaps))]
+    (when hit
+      (get hit (or split-key :test)))))
+
+(defn topic-label
+  "Formats a snake_case topic key like topic_politics_injustice into a clean title."
+  [topic-id]
+  (let [s (str (or topic-id "unassigned"))
+        trimmed (if (.startsWith s "topic_") (.slice s 6) s)]
+    (.replace trimmed (js/RegExp. "_" "g") " ")))

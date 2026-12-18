@@ -25,8 +25,12 @@
            :source :fixture
            :active-tab :audit
            :replay-bundle nil
+           :prosocial-bundle nil
+           :replay-source :prosocial
            :replay-iter 0
            :replay-playing? false
+           :cluster-snap-iter 50
+           :cluster-snap-split :test
            :orth-data nil
            :iter-idx 0
            :selected-id 0
@@ -90,6 +94,12 @@
         (.then (fn [raw] (when raw (on-ok (js->clj raw :keywordize-keys true)))))
         (.catch (fn [_] nil)))))
 
+(defn- active-replay-bundle
+  [s]
+  (if (= (:replay-source s) :baseline)
+    (:replay-bundle s)
+    (or (:prosocial-bundle s) (:replay-bundle s))))
+
 (defn- fetch-all-data!
   []
   (fetch-json! "./data/goemotions_audit.json"
@@ -98,8 +108,10 @@
                         :iter-idx (max 0 (dec (count (:iterations d))))
                         :selected-id (get-in d [:audit_points 0 :id] 0))))
   (fetch-json! "./data/goemotions_policy_apo_50iter_replay.json"
-               (fn [b] (swap! app-state assoc :replay-bundle b
-                              :replay-iter (max 0 (dec (count (:iterations b)))))))
+               (fn [b] (swap! app-state assoc :replay-bundle b)))
+  (fetch-json! "./data/goemotions_prosocial_topic_50iter.json"
+               (fn [p] (swap! app-state assoc :prosocial-bundle p
+                              :replay-iter (max 0 (dec (count (:iterations p)))))))
   (fetch-json! "./data/goemotions_orth_overfit_50iter.json"
                (fn [o] (swap! app-state assoc :orth-data o))))
 
@@ -114,7 +126,7 @@
   []
   (if (:replay-playing? @app-state)
     (stop-replay-timer!)
-    (let [n (count (get-in @app-state [:replay-bundle :iterations]))]
+    (let [n (count (:iterations (active-replay-bundle @app-state)))]
       (when (pos? n)
         (when (>= (:replay-iter @app-state) (dec n))
           (swap! app-state assoc :replay-iter 0))
@@ -259,22 +271,34 @@
     [panels/per-input-auditor-panel {:audit audit}]
     [right-panels-column st-val cur-iter]]])
 
+(defn- policy-tab-view
+  [{:keys [replay-source prosocial-bundle replay-iter replay-playing?
+           orth-data cluster-snap-iter cluster-snap-split] :as st-val}]
+  [:main
+   [policy-panel/policy-replay-studio
+    {:replay-bundle (active-replay-bundle st-val)
+     :replay-source replay-source :has-prosocial? (some? prosocial-bundle)
+     :replay-iter replay-iter :playing? replay-playing? :orth-data orth-data
+     :snap-iter cluster-snap-iter :snap-split cluster-snap-split
+     :on-set-source #(do (stop-replay-timer!)
+                         (let [b (if (= % :baseline) (:replay-bundle @app-state) (:prosocial-bundle @app-state))]
+                           (swap! app-state assoc :replay-source %
+                                  :replay-iter (max 0 (dec (count (:iterations b)))))))
+     :on-set-iter #(do (stop-replay-timer!) (swap! app-state assoc :replay-iter %))
+     :on-toggle-play toggle-replay-play!
+     :on-set-snap-iter #(swap! app-state assoc :cluster-snap-iter %)
+     :on-set-snap-split #(swap! app-state assoc :cluster-snap-split %)}]])
+
 (defn- app-root
   []
-  (let [{:keys [data iter-idx selected-id active-tab replay-bundle
-                replay-iter replay-playing? orth-data] :as st-val} @app-state
+  (let [{:keys [data iter-idx selected-id active-tab] :as st-val} @app-state
         r (st/clamp-iter data iter-idx)
         cur-iter (st/current-iteration data r)
         audit (st/point-audit-summary data r selected-id)]
     [:div.app-shell
      [header-bar st-val]
      (if (= active-tab :policy)
-       [:main
-        [policy-panel/policy-replay-studio
-         {:replay-bundle replay-bundle :replay-iter replay-iter
-          :playing? replay-playing? :orth-data orth-data
-          :on-set-iter #(do (stop-replay-timer!) (swap! app-state assoc :replay-iter %))
-          :on-toggle-play toggle-replay-play!}]]
+       [policy-tab-view st-val]
        [audit-main-view st-val r cur-iter audit])]))
 
 (defn ^:dev/after-load mount-root

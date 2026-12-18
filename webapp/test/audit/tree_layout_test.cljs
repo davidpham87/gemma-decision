@@ -107,3 +107,14 @@
       (is (= 1 (count rubrics)))
       (is (= 1 (count leaves)))
       (is (= ["q1" "r1"] (get-in v1 [:decisions :features]))))))
+
+(deftest cluster-snapshot-helpers-test
+  (testing "snapshot-iterations, snapshot-at-iter, and topic-label handle 10-iter snapshots"
+    (let [bundle {:error_cluster_snapshots
+                  [{:iteration 0 :test {:iteration 0 :n_fp 10 :n_fn 5 :fp_clusters [] :fn_clusters []}}
+                   {:iteration 10 :test {:iteration 10 :n_fp 8 :n_fn 4 :fp_clusters [] :fn_clusters []}
+                    :train {:iteration 10 :n_fp 80 :n_fn 40 :fp_clusters [] :fn_clusters []}}]}]
+      (is (= [0 10] (preplay/snapshot-iterations bundle)))
+      (is (= 8 (:n_fp (preplay/snapshot-at-iter bundle 10 :test))))
+      (is (= 80 (:n_fp (preplay/snapshot-at-iter bundle 10 :train))))
+      (is (= "politics injustice" (preplay/topic-label "topic_politics_injustice"))))))

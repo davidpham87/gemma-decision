@@ -3,7 +3,8 @@
    Displays live reconstructed policies (rubrics, nested subquestions, chunk
    aggregators, confidence-gated decision modes), version diffs, SoA cache speed
    benchmarks, and the Orthogonal Overfit vs Val-Gated comparison."
-  (:require [audit.policy-replay :as pr]))
+  (:require [audit.cluster-panel :as cluster-panel]
+            [audit.policy-replay :as pr]))
 
 (defn- fmt
   [v digits]
@@ -229,17 +230,37 @@
      [flip-strip "Applied Test Flips:" (:flips_test rec)]
      (when-not (:accepted rec) [flip-strip "Attempted Test Flips:" (:attempted_flips_test rec)])]))
 
+(defn- source-switcher-bar
+  [replay-source has-prosocial? on-set-source]
+  [:section.panel-card {:aria-label "Replay Dataset Switcher"}
+   [:div.panel-header
+    [:h2.panel-title "Policy Evolution Run Selector"]
+    [:div.header-meta
+     [:button.btn {:class (when (= replay-source :prosocial) "btn-active")
+                   :disabled (not has-prosocial?)
+                   :on-click #(on-set-source :prosocial)}
+      "Prosocial / Topic / Swear + 10-Iter Clusters (v50 -> v50')"]
+     [:button.btn {:class (when (= replay-source :baseline) "btn-active")
+                   :on-click #(on-set-source :baseline)}
+      "Baseline First-Principles Policy (v0 -> v50)"]]]])
+
 (defn policy-replay-studio
   "Top-level Policy & 50-Iteration Replay Studio view."
-  [{:keys [replay-bundle replay-iter playing? orth-data on-set-iter on-toggle-play]}]
+  [{:keys [replay-bundle replay-source has-prosocial? replay-iter playing? orth-data
+           snap-iter snap-split on-set-source on-set-iter on-toggle-play on-set-snap-iter on-set-snap-split]}]
   (if-not replay-bundle
     [:section.panel-card [:h2.panel-title "Policy & 50-Iteration Replay Studio"]
-     [:p "Loading ./data/goemotions_policy_apo_50iter_replay.json ..."]]
+     [:p "Loading replay JSON bundle ..."]]
     (let [iters (:iterations replay-bundle)
           idx (pr/clamp-replay-iter replay-bundle replay-iter)
           rec (nth iters idx)
           pol (pr/reconstruct-policy-at replay-bundle idx)]
       [:div.replay-studio
+       [source-switcher-bar replay-source has-prosocial? on-set-source]
        [replay-controller-card replay-bundle iters idx rec playing? on-set-iter on-toggle-play]
+       [cluster-panel/cluster-snapshots-section
+        {:bundle replay-bundle :snap-iter snap-iter :snap-split snap-split
+         :on-set-iter on-set-snap-iter :on-set-split on-set-snap-split}]
+       [cluster-panel/semantic-audit-slices-section {:bundle replay-bundle}]
        [reconstructed-policy-grid pol rec]
        [orth-comparison-section orth-data]])))
