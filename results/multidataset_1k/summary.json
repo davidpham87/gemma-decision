@@ -1,0 +1,251 @@
+{
+  "datasets": {
+    "ag_news": {
+      "dataset": "ag_news",
+      "target_name": "sci_tech",
+      "splits": {
+        "train": 108000,
+        "val": 12000,
+        "test": 7600
+      },
+      "iters_completed": 1000,
+      "n_accepted": 473,
+      "n_judgments": 25,
+      "cum_flips": 4538,
+      "elapsed_s": 372.98,
+      "fitted_256d_test": {
+        "roc_auc": 0.97641,
+        "pr_auc": 0.92697,
+        "f1": 0.87244,
+        "precision": 0.8498,
+        "recall": 0.89632,
+        "tnr": 0.94719,
+        "log_loss": 0.170167
+      },
+      "residual_test": {
+        "roc_auc": 0.97834,
+        "pr_auc": 0.93268,
+        "f1": 0.88332,
+        "precision": 0.86677,
+        "recall": 0.90053,
+        "tnr": 0.95386,
+        "log_loss": 0.159511
+      },
+      "xgb_exact_test": {
+        "roc_auc": 0.97634,
+        "pr_auc": 0.92356,
+        "f1": 0.87291,
+        "precision": 0.85213,
+        "recall": 0.89474,
+        "tnr": 0.94825,
+        "log_loss": 0.171994
+      }
+    },
+    "banking77": {
+      "dataset": "banking77",
+      "target_name": "top10_intents",
+      "splits": {
+        "train": 8494,
+        "val": 1499,
+        "test": 3076
+      },
+      "iters_completed": 1000,
+      "n_accepted": 589,
+      "n_judgments": 23,
+      "cum_flips": 1083,
+      "elapsed_s": 162.06,
+      "fitted_256d_test": {
+        "roc_auc": 0.98585,
+        "pr_auc": 0.91828,
+        "f1": 0.8472,
+        "precision": 0.8399,
+        "recall": 0.85464,
+        "tnr": 0.97572,
+        "log_loss": 0.120438
+      },
+      "residual_test": {
+        "roc_auc": 0.99191,
+        "pr_auc": 0.95646,
+        "f1": 0.91492,
+        "precision": 0.90049,
+        "recall": 0.92982,
+        "tnr": 0.98468,
+        "log_loss": 0.069971
+      },
+      "xgb_exact_test": {
+        "roc_auc": 0.98556,
+        "pr_auc": 0.91924,
+        "f1": 0.87379,
+        "precision": 0.84706,
+        "recall": 0.90226,
+        "tnr": 0.97572,
+        "log_loss": 0.098742
+      }
+    },
+    "goemotions": {
+      "dataset": "goemotions",
+      "target_name": "anger",
+      "splits": {
+        "train": 43410,
+        "val": 5426,
+        "test": 5427
+      },
+      "iters_completed": 1000,
+      "n_accepted": 319,
+      "n_judgments": 27,
+      "cum_flips": 2625,
+      "elapsed_s": 210.22,
+      "fitted_256d_test": {
+        "roc_auc": 0.91603,
+        "pr_auc": 0.36755,
+        "f1": 0.37838,
+        "precision": 0.40698,
+        "recall": 0.35354,
+        "tnr": 0.98049,
+        "log_loss": 0.104367
+      },
+      "residual_test": {
+        "roc_auc": 0.90918,
+        "pr_auc": 0.37566,
+        "f1": 0.3844,
+        "precision": 0.42857,
+        "recall": 0.34848,
+        "tnr": 0.98241,
+        "log_loss": 0.103981
+      },
+      "xgb_exact_test": {
+        "roc_auc": 0.91528,
+        "pr_auc": 0.37665,
+        "f1": 0.39237,
+        "precision": 0.42604,
+        "recall": 0.36364,
+        "tnr": 0.98145,
+        "log_loss": 0.101957
+      }
+    },
+    "jigsaw": {
+      "dataset": "jigsaw",
+      "target_name": "toxic",
+      "splits": {
+        "train": 127655,
+        "val": 15958,
+        "test": 15958
+      },
+      "iters_completed": 1000,
+      "n_accepted": 237,
+      "n_judgments": 28,
+      "cum_flips": 2991,
+      "elapsed_s": 339.83,
+      "fitted_256d_test": {
+        "roc_auc": 0.97616,
+        "pr_auc": 0.86918,
+        "f1": 0.78274,
+        "precision": 0.78298,
+        "recall": 0.7825,
+        "tnr": 0.97544,
+        "log_loss": 0.109222
+      },
+      "residual_test": {
+        "roc_auc": 0.97646,
+        "pr_auc": 0.8689,
+        "f1": 0.78221,
+        "precision": 0.77886,
+        "recall": 0.78558,
+        "tnr": 0.97475,
+        "log_loss": 0.110445
+      },
+      "xgb_exact_test": {
+        "roc_auc": 0.97614,
+        "pr_auc": 0.86128,
+        "f1": 0.78055,
+        "precision": 0.78991,
+        "recall": 0.77141,
+        "tnr": 0.97677,
+        "log_loss": 0.111869
+      }
+    },
+    "scienceqa_mm": {
+      "dataset": "scienceqa_mm",
+      "target_name": "natural_science",
+      "splits": {
+        "train": 6218,
+        "val": 2097,
+        "test": 2017
+      },
+      "iters_completed": 1000,
+      "n_accepted": 399,
+      "n_judgments": 30,
+      "cum_flips": 234,
+      "elapsed_s": 139.37,
+      "fitted_256d_test": {
+        "roc_auc": 0.99177,
+        "pr_auc": 0.99183,
+        "f1": 0.98815,
+        "precision": 0.97658,
+        "recall": 1.0,
+        "tnr": 0.96411,
+        "log_loss": 0.083176
+      },
+      "residual_test": {
+        "roc_auc": 0.99945,
+        "pr_auc": 0.99962,
+        "f1": 0.99301,
+        "precision": 0.98693,
+        "recall": 0.99917,
+        "tnr": 0.9802,
+        "log_loss": 0.024431
+      },
+      "xgb_exact_test": {
+        "roc_auc": 0.99655,
+        "pr_auc": 0.99562,
+        "f1": 0.99136,
+        "precision": 0.98609,
+        "recall": 0.99669,
+        "tnr": 0.97896,
+        "log_loss": 0.056206
+      }
+    },
+    "sst2": {
+      "dataset": "sst2",
+      "target_name": "positive",
+      "splits": {
+        "train": 60614,
+        "val": 6735,
+        "test": 872
+      },
+      "iters_completed": 1000,
+      "n_accepted": 336,
+      "n_judgments": 31,
+      "cum_flips": 312,
+      "elapsed_s": 238.75,
+      "fitted_256d_test": {
+        "roc_auc": 0.93242,
+        "pr_auc": 0.93213,
+        "f1": 0.86538,
+        "precision": 0.82317,
+        "recall": 0.91216,
+        "tnr": 0.79673,
+        "log_loss": 0.342971
+      },
+      "residual_test": {
+        "roc_auc": 0.93465,
+        "pr_auc": 0.93807,
+        "f1": 0.86703,
+        "precision": 0.83368,
+        "recall": 0.90315,
+        "tnr": 0.81308,
+        "log_loss": 0.339626
+      },
+      "xgb_exact_test": {
+        "roc_auc": 0.93212,
+        "pr_auc": 0.92972,
+        "f1": 0.86567,
+        "precision": 0.82186,
+        "recall": 0.91441,
+        "tnr": 0.79439,
+        "log_loss": 0.341092
+      }
+    }
+  },
+  "n_completed": 6
+}

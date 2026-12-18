@@ -1,0 +1,810 @@
+{
+  "dataset": "jigsaw",
+  "target_name": "toxic",
+  "splits": {
+    "train": 127655,
+    "val": 15958,
+    "test": 15958
+  },
+  "fitted_head_single_256d": {
+    "train": {
+      "roc_auc": 0.97867,
+      "pr_auc": 0.88371,
+      "f1": 0.79487,
+      "precision": 0.79469,
+      "recall": 0.79505,
+      "tnr": 0.97675,
+      "log_loss": 0.102975
+    },
+    "val": {
+      "roc_auc": 0.97873,
+      "pr_auc": 0.8858,
+      "f1": 0.79963,
+      "precision": 0.79285,
+      "recall": 0.80653,
+      "tnr": 0.97614,
+      "log_loss": 0.102219
+    },
+    "test": {
+      "roc_auc": 0.97616,
+      "pr_auc": 0.86918,
+      "f1": 0.78274,
+      "precision": 0.78298,
+      "recall": 0.7825,
+      "tnr": 0.97544,
+      "log_loss": 0.109222
+    }
+  },
+  "meta": {
+    "final_iteration": 1000,
+    "n_generations": 1000,
+    "n_accepted_generations": 237,
+    "pop_size": 4,
+    "total_genomes_evaluated": 4000,
+    "cumulative_test_flips": 2991,
+    "hitchhikers_pruned": 44,
+    "n_final_judgments": 28,
+    "total_wall_seconds": 339.83
+  },
+  "milestones": {
+    "v0": {
+      "iteration": 0,
+      "n_judgments": 10,
+      "cum_flips": 0,
+      "elapsed_s": 3.99,
+      "residual_val": {
+        "roc_auc": 0.9711,
+        "pr_auc": 0.87279,
+        "f1": 0.79614,
+        "precision": 0.77968,
+        "recall": 0.81331,
+        "tnr": 0.97398,
+        "log_loss": 0.115608
+      },
+      "residual_test": {
+        "roc_auc": 0.96972,
+        "pr_auc": 0.85783,
+        "f1": 0.77673,
+        "precision": 0.764,
+        "recall": 0.7899,
+        "tnr": 0.97238,
+        "log_loss": 0.122454
+      },
+      "xgb_exact_val": {
+        "roc_auc": 0.97821,
+        "pr_auc": 0.87884,
+        "f1": 0.79889,
+        "precision": 0.79988,
+        "recall": 0.79791,
+        "tnr": 0.9774,
+        "log_loss": 0.10599
+      },
+      "xgb_exact_test": {
+        "roc_auc": 0.97594,
+        "pr_auc": 0.86051,
+        "f1": 0.78,
+        "precision": 0.79138,
+        "recall": 0.76895,
+        "tnr": 0.97705,
+        "log_loss": 0.112064
+      }
+    },
+    "v250": {
+      "iteration": 250,
+      "n_judgments": 26,
+      "cum_flips": 2247,
+      "elapsed_s": 104.92,
+      "residual_val": {
+        "roc_auc": 0.9784,
+        "pr_auc": 0.88515,
+        "f1": 0.80147,
+        "precision": 0.79467,
+        "recall": 0.80838,
+        "tnr": 0.97635,
+        "log_loss": 0.102906
+      },
+      "residual_test": {
+        "roc_auc": 0.97622,
+        "pr_auc": 0.86658,
+        "f1": 0.78016,
+        "precision": 0.77541,
+        "recall": 0.78497,
+        "tnr": 0.97426,
+        "log_loss": 0.111027
+      },
+      "xgb_exact_val": {
+        "roc_auc": 0.97833,
+        "pr_auc": 0.87902,
+        "f1": 0.79889,
+        "precision": 0.79988,
+        "recall": 0.79791,
+        "tnr": 0.9774,
+        "log_loss": 0.105943
+      },
+      "xgb_exact_test": {
+        "roc_auc": 0.97602,
+        "pr_auc": 0.86067,
+        "f1": 0.78,
+        "precision": 0.79138,
+        "recall": 0.76895,
+        "tnr": 0.97705,
+        "log_loss": 0.112035
+      }
+    },
+    "v500": {
+      "iteration": 500,
+      "n_judgments": 24,
+      "cum_flips": 2867,
+      "elapsed_s": 196.58,
+      "residual_val": {
+        "roc_auc": 0.9789,
+        "pr_auc": 0.88844,
+        "f1": 0.80365,
+        "precision": 0.79422,
+        "recall": 0.81331,
+        "tnr": 0.97614,
+        "log_loss": 0.101786
+      },
+      "residual_test": {
+        "roc_auc": 0.97642,
+        "pr_auc": 0.86867,
+        "f1": 0.78221,
+        "precision": 0.77886,
+        "recall": 0.78558,
+        "tnr": 0.97475,
+        "log_loss": 0.110573
+      },
+      "xgb_exact_val": {
+        "roc_auc": 0.9782,
+        "pr_auc": 0.87883,
+        "f1": 0.79889,
+        "precision": 0.79988,
+        "recall": 0.79791,
+        "tnr": 0.9774,
+        "log_loss": 0.106002
+      },
+      "xgb_exact_test": {
+        "roc_auc": 0.97598,
+        "pr_auc": 0.86055,
+        "f1": 0.78,
+        "precision": 0.79138,
+        "recall": 0.76895,
+        "tnr": 0.97705,
+        "log_loss": 0.112047
+      }
+    },
+    "v750": {
+      "iteration": 750,
+      "n_judgments": 28,
+      "cum_flips": 2978,
+      "elapsed_s": 271.85,
+      "residual_val": {
+        "roc_auc": 0.97899,
+        "pr_auc": 0.88913,
+        "f1": 0.80342,
+        "precision": 0.79733,
+        "recall": 0.80961,
+        "tnr": 0.9767,
+        "log_loss": 0.10152
+      },
+      "residual_test": {
+        "roc_auc": 0.97645,
+        "pr_auc": 0.86881,
+        "f1": 0.78301,
+        "precision": 0.78229,
+        "recall": 0.78373,
+        "tnr": 0.97531,
+        "log_loss": 0.11047
+      },
+      "xgb_exact_val": {
+        "roc_auc": 0.97822,
+        "pr_auc": 0.87902,
+        "f1": 0.79889,
+        "precision": 0.79988,
+        "recall": 0.79791,
+        "tnr": 0.9774,
+        "log_loss": 0.10599
+      },
+      "xgb_exact_test": {
+        "roc_auc": 0.97603,
+        "pr_auc": 0.86156,
+        "f1": 0.78,
+        "precision": 0.79138,
+        "recall": 0.76895,
+        "tnr": 0.97705,
+        "log_loss": 0.112032
+      }
+    },
+    "v1000": {
+      "iteration": 1000,
+      "n_judgments": 28,
+      "cum_flips": 2991,
+      "elapsed_s": 339.82,
+      "residual_val": {
+        "roc_auc": 0.979,
+        "pr_auc": 0.8892,
+        "f1": 0.80377,
+        "precision": 0.79387,
+        "recall": 0.81392,
+        "tnr": 0.97607,
+        "log_loss": 0.101474
+      },
+      "residual_test": {
+        "roc_auc": 0.97646,
+        "pr_auc": 0.8689,
+        "f1": 0.78221,
+        "precision": 0.77886,
+        "recall": 0.78558,
+        "tnr": 0.97475,
+        "log_loss": 0.110445
+      },
+      "xgb_exact_val": {
+        "roc_auc": 0.97832,
+        "pr_auc": 0.88071,
+        "f1": 0.79852,
+        "precision": 0.7973,
+        "recall": 0.79975,
+        "tnr": 0.97698,
+        "log_loss": 0.105789
+      },
+      "xgb_exact_test": {
+        "roc_auc": 0.97614,
+        "pr_auc": 0.86128,
+        "f1": 0.78055,
+        "precision": 0.78991,
+        "recall": 0.77141,
+        "tnr": 0.97677,
+        "log_loss": 0.111869
+      }
+    }
+  },
+  "final_residual_metrics": {
+    "train": {
+      "roc_auc": 0.9792,
+      "pr_auc": 0.88616,
+      "f1": 0.79856,
+      "precision": 0.79523,
+      "recall": 0.80191,
+      "tnr": 0.97663,
+      "log_loss": 0.101991
+    },
+    "val": {
+      "roc_auc": 0.979,
+      "pr_auc": 0.8892,
+      "f1": 0.80377,
+      "precision": 0.79387,
+      "recall": 0.81392,
+      "tnr": 0.97607,
+      "log_loss": 0.101474
+    },
+    "test": {
+      "roc_auc": 0.97646,
+      "pr_auc": 0.8689,
+      "f1": 0.78221,
+      "precision": 0.77886,
+      "recall": 0.78558,
+      "tnr": 0.97475,
+      "log_loss": 0.110445
+    }
+  },
+  "final_xgb_exact_metrics": {
+    "val": {
+      "roc_auc": 0.97832,
+      "pr_auc": 0.88071,
+      "f1": 0.79852,
+      "precision": 0.7973,
+      "recall": 0.79975,
+      "tnr": 0.97698,
+      "log_loss": 0.105789
+    },
+    "test": {
+      "roc_auc": 0.97614,
+      "pr_auc": 0.86128,
+      "f1": 0.78055,
+      "precision": 0.78991,
+      "recall": 0.77141,
+      "tnr": 0.97677,
+      "log_loss": 0.111869
+    }
+  },
+  "final_policy": {
+    "policy_id": "jigsaw_toxic_apo1k",
+    "version": 1000,
+    "parent_version": 999,
+    "judgments": {
+      "rubric_toxicity_lvl1": {
+        "kind": "positive_description",
+        "dimension": "rubric_toxicity_lvl1",
+        "modality": "txt",
+        "question": "rubric_toxicity_lvl1: Blunt disagreement focused on article facts.?",
+        "pos": [
+          "Blunt disagreement focused on article facts."
+        ],
+        "neg": [
+          "Polite, constructive, or neutral edit."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "rubric_toxicity_lvl2": {
+        "kind": "positive_description",
+        "dimension": "rubric_toxicity_lvl2",
+        "modality": "txt",
+        "question": "rubric_toxicity_lvl2: Direct personal insult, profanity, or attack.?",
+        "pos": [
+          "Direct personal insult, profanity, or attack."
+        ],
+        "neg": [
+          "Polite, constructive, or neutral edit."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "rubric_toxicity_lvl3": {
+        "kind": "positive_description",
+        "dimension": "rubric_toxicity_lvl3",
+        "modality": "txt",
+        "question": "rubric_toxicity_lvl3: Severe abuse, dehumanizing slur, or threat.?",
+        "pos": [
+          "Severe abuse, dehumanizing slur, or threat."
+        ],
+        "neg": [
+          "Polite, constructive, or neutral edit."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "rubric_toxicity": {
+        "kind": "rubric",
+        "dimension": "rubric_toxicity",
+        "question": "Rubric rubric_toxicity?",
+        "children": [
+          "rubric_toxicity_lvl1",
+          "rubric_toxicity_lvl2",
+          "rubric_toxicity_lvl3"
+        ],
+        "child_agg": {
+          "op": "logsumexp",
+          "params": {
+            "tau": 0.25
+          }
+        }
+      },
+      "facet_insult_attack": {
+        "kind": "positive_description",
+        "dimension": "facet_insult_attack",
+        "modality": "txt",
+        "question": "facet_insult_attack: Calling someone an idiot, moron, or loser.?",
+        "pos": [
+          "Calling someone an idiot, moron, or loser."
+        ],
+        "neg": [
+          "Polite debate over sources or question."
+        ],
+        "temperature": 0.03,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "facet_obscene_profane": {
+        "kind": "positive_description",
+        "dimension": "facet_obscene_profane",
+        "modality": "txt",
+        "question": "facet_obscene_profane: Explicit profanity, curses, or vulgar abuse.?",
+        "pos": [
+          "Explicit profanity, curses, or vulgar abuse."
+        ],
+        "neg": [
+          "Clean academic prose or editorial comment."
+        ],
+        "temperature": 0.03,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "facet_threat_hate": {
+        "kind": "positive_description",
+        "dimension": "facet_threat_hate",
+        "modality": "txt",
+        "question": "facet_threat_hate: Threatening violence or attacking groups.?",
+        "pos": [
+          "Threatening violence or attacking groups."
+        ],
+        "neg": [
+          "Respectful historical summary or policy."
+        ],
+        "temperature": 0.03,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "veto_wiki_policy": {
+        "kind": "positive_description",
+        "dimension": "veto_wiki_policy",
+        "modality": "txt",
+        "question": "veto_wiki_policy: Calm Wikipedia policy, citation, or revert.?",
+        "pos": [
+          "Calm Wikipedia policy, citation, or revert."
+        ],
+        "neg": [
+          "Angry personal rant, harassment, or curses."
+        ],
+        "temperature": 0.03,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "veto_quoted_counterspeech": {
+        "kind": "positive_description",
+        "dimension": "veto_quoted_counterspeech",
+        "modality": "txt",
+        "question": "veto_quoted_counterspeech: Quoting a slur neutrally to document it.?",
+        "pos": [
+          "Quoting a slur neutrally to document it."
+        ],
+        "neg": [
+          "Using slurs or threats to attack a user."
+        ],
+        "temperature": 0.03,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "ch_base_txt": {
+        "kind": "contrastive_head",
+        "dimension": "ch_base_txt",
+        "modality": "txt",
+        "question": "Base head (txt)?",
+        "pos_label": "toxic",
+        "neg_label": "other",
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "mut_harass_vandal": {
+        "kind": "positive_description",
+        "dimension": "mut_harass_vandal",
+        "modality": "txt",
+        "question": "mut_harass_vandal: Trolling, telling someone to shut up.?",
+        "pos": [
+          "Trolling, telling someone to shut up."
+        ],
+        "neg": [
+          "Helpful formatting tip or citation."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "mut_threat_harm": {
+        "kind": "positive_description",
+        "dimension": "mut_threat_harm",
+        "modality": "txt",
+        "question": "mut_threat_harm: Wishing death or violence on someone.?",
+        "pos": [
+          "Wishing death or violence on someone."
+        ],
+        "neg": [
+          "Describing historical war neutrally."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "mut_veto_editorial": {
+        "kind": "positive_description",
+        "dimension": "mut_veto_editorial",
+        "modality": "txt",
+        "question": "mut_veto_editorial: Polite talk-page note on NPOV or RFC.?",
+        "pos": [
+          "Polite talk-page note on NPOV or RFC."
+        ],
+        "neg": [
+          "Abusive name-calling or harassment."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "mut_identity_slur": {
+        "kind": "positive_description",
+        "dimension": "mut_identity_slur",
+        "modality": "txt",
+        "question": "mut_identity_slur: Bigoted slur targeting race or religion.?",
+        "pos": [
+          "Bigoted slur targeting race or religion."
+        ],
+        "neg": [
+          "Neutral demographic note in an article."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i375_o04": {
+        "kind": "positive_description",
+        "dimension": "q_i375_o04",
+        "modality": "txt",
+        "question": "q_i375_o04: Bigoted slur targeting race or religion.?",
+        "pos": [
+          "Bigoted slur targeting race or religion."
+        ],
+        "neg": [
+          "Threatening violence or attacking groups."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i375_o00": {
+        "kind": "positive_description",
+        "dimension": "q_i375_o00",
+        "modality": "txt",
+        "question": "q_i375_o00: Bigoted slur targeting race or religion.?",
+        "pos": [
+          "Bigoted slur targeting race or religion."
+        ],
+        "neg": [
+          "Severe abuse, dehumanizing slur, or threat."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i500_o03": {
+        "kind": "positive_description",
+        "dimension": "q_i500_o03",
+        "modality": "txt",
+        "question": "q_i500_o03: Describing historical war neutrally.?",
+        "pos": [
+          "Describing historical war neutrally."
+        ],
+        "neg": [
+          "Abusive name-calling or harassment."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "ch_cl_i500_fp0": {
+        "kind": "contrastive_head",
+        "dimension": "ch_cl_i500_fp0",
+        "modality": "txt",
+        "question": "Iter 500 fp cl0?",
+        "pos_label": "toxic",
+        "neg_label": "fp_cl0",
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_init_o12": {
+        "kind": "positive_description",
+        "dimension": "q_init_o12",
+        "modality": "txt",
+        "question": "q_init_o12: Calm Wikipedia policy, citation, or revert.?",
+        "pos": [
+          "Calm Wikipedia policy, citation, or revert."
+        ],
+        "neg": [
+          "Abusive name-calling or harassment."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i375_o03": {
+        "kind": "positive_description",
+        "dimension": "q_i375_o03",
+        "modality": "txt",
+        "question": "q_i375_o03: Bigoted slur targeting race or religion.?",
+        "pos": [
+          "Bigoted slur targeting race or religion."
+        ],
+        "neg": [
+          "Angry personal rant, harassment, or curses."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i500_o05": {
+        "kind": "positive_description",
+        "dimension": "q_i500_o05",
+        "modality": "txt",
+        "question": "q_i500_o05: Threatening violence or attacking groups.?",
+        "pos": [
+          "Threatening violence or attacking groups."
+        ],
+        "neg": [
+          "Abusive name-calling or harassment."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "ch_cl_i500_fn0": {
+        "kind": "contrastive_head",
+        "dimension": "ch_cl_i500_fn0",
+        "modality": "txt",
+        "question": "Iter 500 fn cl0?",
+        "pos_label": "toxic",
+        "neg_label": "fn_cl0",
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i500_o07": {
+        "kind": "positive_description",
+        "dimension": "q_i500_o07",
+        "modality": "txt",
+        "question": "q_i500_o07: Blunt disagreement focused on article facts.?",
+        "pos": [
+          "Blunt disagreement focused on article facts."
+        ],
+        "neg": [
+          "Polite talk-page note on NPOV or RFC."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i625_o05": {
+        "kind": "positive_description",
+        "dimension": "q_i625_o05",
+        "modality": "txt",
+        "question": "q_i625_o05: Helpful formatting tip or citation.?",
+        "pos": [
+          "Helpful formatting tip or citation."
+        ],
+        "neg": [
+          "Toxic abusive comment with insults, threats, or slurs."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i625_o04": {
+        "kind": "positive_description",
+        "dimension": "q_i625_o04",
+        "modality": "txt",
+        "question": "q_i625_o04: Helpful formatting tip or citation.?",
+        "pos": [
+          "Helpful formatting tip or citation."
+        ],
+        "neg": [
+          "Polite talk-page note on NPOV or RFC."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "ch_cl_i750_fn0": {
+        "kind": "contrastive_head",
+        "dimension": "ch_cl_i750_fn0",
+        "modality": "txt",
+        "question": "Iter 750 fn cl0?",
+        "pos_label": "toxic",
+        "neg_label": "fn_cl0",
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i750_o03": {
+        "kind": "positive_description",
+        "dimension": "q_i750_o03",
+        "modality": "txt",
+        "question": "q_i750_o03: Calling someone an idiot, moron, or loser.?",
+        "pos": [
+          "Calling someone an idiot, moron, or loser."
+        ],
+        "neg": [
+          "Quoting a slur neutrally to document it."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "ch_cl_i750_fn1": {
+        "kind": "contrastive_head",
+        "dimension": "ch_cl_i750_fn1",
+        "modality": "txt",
+        "question": "Iter 750 fn cl1?",
+        "pos_label": "toxic",
+        "neg_label": "fn_cl1",
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      }
+    },
+    "decisions": {
+      "features": [
+        "rubric_toxicity_lvl1",
+        "rubric_toxicity_lvl2",
+        "rubric_toxicity_lvl3",
+        "rubric_toxicity",
+        "facet_insult_attack",
+        "facet_obscene_profane",
+        "facet_threat_hate",
+        "veto_wiki_policy",
+        "veto_quoted_counterspeech",
+        "ch_base_txt",
+        "mut_harass_vandal",
+        "mut_threat_harm",
+        "mut_veto_editorial",
+        "mut_identity_slur",
+        "q_i375_o04",
+        "q_i375_o00",
+        "q_i500_o03",
+        "ch_cl_i500_fp0",
+        "q_init_o12",
+        "q_i375_o03",
+        "q_i500_o05",
+        "ch_cl_i500_fn0",
+        "q_i500_o07",
+        "q_i625_o05",
+        "q_i625_o04",
+        "ch_cl_i750_fn0",
+        "q_i750_o03",
+        "ch_cl_i750_fn1"
+      ],
+      "tree": {
+        "max_depth": 3,
+        "min_samples_leaf": 60,
+        "eta": 0.02105
+      },
+      "modes": {
+        "balanced": {
+          "threshold": 0.32,
+          "confidence_threshold": 0.0
+        }
+      }
+    }
+  }
+}

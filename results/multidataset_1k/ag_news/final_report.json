@@ -1,0 +1,767 @@
+{
+  "dataset": "ag_news",
+  "target_name": "sci_tech",
+  "splits": {
+    "train": 108000,
+    "val": 12000,
+    "test": 7600
+  },
+  "fitted_head_single_256d": {
+    "train": {
+      "roc_auc": 0.97754,
+      "pr_auc": 0.92543,
+      "f1": 0.87515,
+      "precision": 0.85411,
+      "recall": 0.89726,
+      "tnr": 0.94891,
+      "log_loss": 0.167664
+    },
+    "val": {
+      "roc_auc": 0.97958,
+      "pr_auc": 0.93015,
+      "f1": 0.8859,
+      "precision": 0.86333,
+      "recall": 0.90967,
+      "tnr": 0.952,
+      "log_loss": 0.161797
+    },
+    "test": {
+      "roc_auc": 0.97641,
+      "pr_auc": 0.92697,
+      "f1": 0.87244,
+      "precision": 0.8498,
+      "recall": 0.89632,
+      "tnr": 0.94719,
+      "log_loss": 0.170167
+    }
+  },
+  "meta": {
+    "final_iteration": 1000,
+    "n_generations": 1000,
+    "n_accepted_generations": 473,
+    "pop_size": 4,
+    "total_genomes_evaluated": 4000,
+    "cumulative_test_flips": 4538,
+    "hitchhikers_pruned": 101,
+    "n_final_judgments": 25,
+    "total_wall_seconds": 372.98
+  },
+  "milestones": {
+    "v0": {
+      "iteration": 0,
+      "n_judgments": 10,
+      "cum_flips": 0,
+      "elapsed_s": 3.56,
+      "residual_val": {
+        "roc_auc": 0.97886,
+        "pr_auc": 0.9275,
+        "f1": 0.88453,
+        "precision": 0.86134,
+        "recall": 0.909,
+        "tnr": 0.95122,
+        "log_loss": 0.170636
+      },
+      "residual_test": {
+        "roc_auc": 0.97464,
+        "pr_auc": 0.92055,
+        "f1": 0.87237,
+        "precision": 0.85015,
+        "recall": 0.89579,
+        "tnr": 0.94737,
+        "log_loss": 0.180187
+      },
+      "xgb_exact_val": {
+        "roc_auc": 0.9798,
+        "pr_auc": 0.92997,
+        "f1": 0.88726,
+        "precision": 0.86775,
+        "recall": 0.90767,
+        "tnr": 0.95389,
+        "log_loss": 0.164166
+      },
+      "xgb_exact_test": {
+        "roc_auc": 0.97636,
+        "pr_auc": 0.92359,
+        "f1": 0.87249,
+        "precision": 0.85276,
+        "recall": 0.89316,
+        "tnr": 0.9486,
+        "log_loss": 0.173065
+      }
+    },
+    "v250": {
+      "iteration": 250,
+      "n_judgments": 27,
+      "cum_flips": 2080,
+      "elapsed_s": 106.35,
+      "residual_val": {
+        "roc_auc": 0.98102,
+        "pr_auc": 0.93614,
+        "f1": 0.88773,
+        "precision": 0.86835,
+        "recall": 0.908,
+        "tnr": 0.95411,
+        "log_loss": 0.150555
+      },
+      "residual_test": {
+        "roc_auc": 0.97709,
+        "pr_auc": 0.92777,
+        "f1": 0.87707,
+        "precision": 0.86105,
+        "recall": 0.89368,
+        "tnr": 0.95193,
+        "log_loss": 0.164056
+      },
+      "xgb_exact_val": {
+        "roc_auc": 0.9798,
+        "pr_auc": 0.92971,
+        "f1": 0.88769,
+        "precision": 0.87227,
+        "recall": 0.90367,
+        "tnr": 0.95589,
+        "log_loss": 0.16403
+      },
+      "xgb_exact_test": {
+        "roc_auc": 0.97605,
+        "pr_auc": 0.9203,
+        "f1": 0.87154,
+        "precision": 0.85627,
+        "recall": 0.88737,
+        "tnr": 0.95035,
+        "log_loss": 0.173235
+      }
+    },
+    "v500": {
+      "iteration": 500,
+      "n_judgments": 23,
+      "cum_flips": 3428,
+      "elapsed_s": 203.86,
+      "residual_val": {
+        "roc_auc": 0.98212,
+        "pr_auc": 0.94196,
+        "f1": 0.89045,
+        "precision": 0.87264,
+        "recall": 0.909,
+        "tnr": 0.95578,
+        "log_loss": 0.146376
+      },
+      "residual_test": {
+        "roc_auc": 0.97783,
+        "pr_auc": 0.93081,
+        "f1": 0.88202,
+        "precision": 0.86377,
+        "recall": 0.90105,
+        "tnr": 0.95263,
+        "log_loss": 0.161447
+      },
+      "xgb_exact_val": {
+        "roc_auc": 0.97975,
+        "pr_auc": 0.92995,
+        "f1": 0.88704,
+        "precision": 0.86794,
+        "recall": 0.907,
+        "tnr": 0.954,
+        "log_loss": 0.164107
+      },
+      "xgb_exact_test": {
+        "roc_auc": 0.9761,
+        "pr_auc": 0.92257,
+        "f1": 0.87185,
+        "precision": 0.85297,
+        "recall": 0.89158,
+        "tnr": 0.94877,
+        "log_loss": 0.173166
+      }
+    },
+    "v750": {
+      "iteration": 750,
+      "n_judgments": 26,
+      "cum_flips": 4242,
+      "elapsed_s": 292.09,
+      "residual_val": {
+        "roc_auc": 0.98255,
+        "pr_auc": 0.94339,
+        "f1": 0.89262,
+        "precision": 0.87436,
+        "recall": 0.91167,
+        "tnr": 0.95633,
+        "log_loss": 0.144712
+      },
+      "residual_test": {
+        "roc_auc": 0.97811,
+        "pr_auc": 0.93192,
+        "f1": 0.88369,
+        "precision": 0.86455,
+        "recall": 0.90368,
+        "tnr": 0.95281,
+        "log_loss": 0.16042
+      },
+      "xgb_exact_val": {
+        "roc_auc": 0.97999,
+        "pr_auc": 0.93023,
+        "f1": 0.88659,
+        "precision": 0.87202,
+        "recall": 0.90167,
+        "tnr": 0.95589,
+        "log_loss": 0.163491
+      },
+      "xgb_exact_test": {
+        "roc_auc": 0.97657,
+        "pr_auc": 0.92314,
+        "f1": 0.87218,
+        "precision": 0.85948,
+        "recall": 0.88526,
+        "tnr": 0.95175,
+        "log_loss": 0.172273
+      }
+    },
+    "v1000": {
+      "iteration": 1000,
+      "n_judgments": 25,
+      "cum_flips": 4538,
+      "elapsed_s": 372.97,
+      "residual_val": {
+        "roc_auc": 0.98287,
+        "pr_auc": 0.94437,
+        "f1": 0.89325,
+        "precision": 0.87648,
+        "recall": 0.91067,
+        "tnr": 0.95722,
+        "log_loss": 0.143381
+      },
+      "residual_test": {
+        "roc_auc": 0.97834,
+        "pr_auc": 0.93268,
+        "f1": 0.88332,
+        "precision": 0.86677,
+        "recall": 0.90053,
+        "tnr": 0.95386,
+        "log_loss": 0.159511
+      },
+      "xgb_exact_val": {
+        "roc_auc": 0.98014,
+        "pr_auc": 0.93103,
+        "f1": 0.88744,
+        "precision": 0.86658,
+        "recall": 0.90933,
+        "tnr": 0.95333,
+        "log_loss": 0.162556
+      },
+      "xgb_exact_test": {
+        "roc_auc": 0.97634,
+        "pr_auc": 0.92356,
+        "f1": 0.87291,
+        "precision": 0.85213,
+        "recall": 0.89474,
+        "tnr": 0.94825,
+        "log_loss": 0.171994
+      }
+    }
+  },
+  "final_residual_metrics": {
+    "train": {
+      "roc_auc": 0.98119,
+      "pr_auc": 0.94045,
+      "f1": 0.88395,
+      "precision": 0.86839,
+      "recall": 0.90007,
+      "tnr": 0.95453,
+      "log_loss": 0.149801
+    },
+    "val": {
+      "roc_auc": 0.98287,
+      "pr_auc": 0.94437,
+      "f1": 0.89325,
+      "precision": 0.87648,
+      "recall": 0.91067,
+      "tnr": 0.95722,
+      "log_loss": 0.143381
+    },
+    "test": {
+      "roc_auc": 0.97834,
+      "pr_auc": 0.93268,
+      "f1": 0.88332,
+      "precision": 0.86677,
+      "recall": 0.90053,
+      "tnr": 0.95386,
+      "log_loss": 0.159511
+    }
+  },
+  "final_xgb_exact_metrics": {
+    "val": {
+      "roc_auc": 0.98014,
+      "pr_auc": 0.93103,
+      "f1": 0.88744,
+      "precision": 0.86658,
+      "recall": 0.90933,
+      "tnr": 0.95333,
+      "log_loss": 0.162556
+    },
+    "test": {
+      "roc_auc": 0.97634,
+      "pr_auc": 0.92356,
+      "f1": 0.87291,
+      "precision": 0.85213,
+      "recall": 0.89474,
+      "tnr": 0.94825,
+      "log_loss": 0.171994
+    }
+  },
+  "final_policy": {
+    "policy_id": "ag_news_sci_tech_apo1k",
+    "version": 1000,
+    "parent_version": 999,
+    "judgments": {
+      "rubric_tech_depth_lvl1": {
+        "kind": "positive_description",
+        "dimension": "rubric_tech_depth_lvl1",
+        "modality": "txt",
+        "question": "rubric_tech_depth_lvl1: Consumer gadget mention in business news.?",
+        "pos": [
+          "Consumer gadget mention in business news."
+        ],
+        "neg": [
+          "Sports match, election, or quarterly stock news."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "rubric_tech_depth_lvl2": {
+        "kind": "positive_description",
+        "dimension": "rubric_tech_depth_lvl2",
+        "modality": "txt",
+        "question": "rubric_tech_depth_lvl2: Software release, telecom deal, or web app.?",
+        "pos": [
+          "Software release, telecom deal, or web app."
+        ],
+        "neg": [
+          "Sports match, election, or quarterly stock news."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "rubric_tech_depth_lvl3": {
+        "kind": "positive_description",
+        "dimension": "rubric_tech_depth_lvl3",
+        "modality": "txt",
+        "question": "rubric_tech_depth_lvl3: Cybersecurity, chip hardware, or space probe.?",
+        "pos": [
+          "Cybersecurity, chip hardware, or space probe."
+        ],
+        "neg": [
+          "Sports match, election, or quarterly stock news."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "rubric_tech_depth_lvl4": {
+        "kind": "positive_description",
+        "dimension": "rubric_tech_depth_lvl4",
+        "modality": "txt",
+        "question": "rubric_tech_depth_lvl4: Deep scientific discovery, AI, or biotech.?",
+        "pos": [
+          "Deep scientific discovery, AI, or biotech."
+        ],
+        "neg": [
+          "Sports match, election, or quarterly stock news."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "rubric_tech_depth": {
+        "kind": "rubric",
+        "dimension": "rubric_tech_depth",
+        "question": "Rubric rubric_tech_depth?",
+        "children": [
+          "rubric_tech_depth_lvl1",
+          "rubric_tech_depth_lvl2",
+          "rubric_tech_depth_lvl3",
+          "rubric_tech_depth_lvl4"
+        ],
+        "child_agg": {
+          "op": "logsumexp",
+          "params": {
+            "tau": 0.25
+          }
+        }
+      },
+      "facet_world_politics": {
+        "kind": "positive_description",
+        "dimension": "facet_world_politics",
+        "modality": "txt",
+        "question": "facet_world_politics: Treaty, UN summit, election, or conflict.?",
+        "pos": [
+          "Treaty, UN summit, election, or conflict."
+        ],
+        "neg": [
+          "Playoff game, stock ticker, or software bug."
+        ],
+        "temperature": 0.03,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "facet_sports_match": {
+        "kind": "positive_description",
+        "dimension": "facet_sports_match",
+        "modality": "txt",
+        "question": "facet_sports_match: Scoreboard, playoff win, coach, or stadium.?",
+        "pos": [
+          "Scoreboard, playoff win, coach, or stadium."
+        ],
+        "neg": [
+          "Central bank rate, merger, or Mars rover."
+        ],
+        "temperature": 0.03,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "facet_business_mkt": {
+        "kind": "positive_description",
+        "dimension": "facet_business_mkt",
+        "modality": "txt",
+        "question": "facet_business_mkt: Quarterly earnings, IPO, oil price, or merger.?",
+        "pos": [
+          "Quarterly earnings, IPO, oil price, or merger."
+        ],
+        "neg": [
+          "Olympic medal, treaty, or Linux kernel."
+        ],
+        "temperature": 0.03,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "facet_sci_tech": {
+        "kind": "positive_description",
+        "dimension": "facet_sci_tech",
+        "modality": "txt",
+        "question": "facet_sci_tech: Software launch, microchip, NASA, or study.?",
+        "pos": [
+          "Software launch, microchip, NASA, or study."
+        ],
+        "neg": [
+          "Baseball game, parliament, or retail sales."
+        ],
+        "temperature": 0.03,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "ch_base_txt": {
+        "kind": "contrastive_head",
+        "dimension": "ch_base_txt",
+        "modality": "txt",
+        "question": "Base head (txt)?",
+        "pos_label": "sci_tech",
+        "neg_label": "other",
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "mut_sports_league": {
+        "kind": "positive_description",
+        "dimension": "mut_sports_league",
+        "modality": "txt",
+        "question": "mut_sports_league: NBA, NFL, Premier League, goal, or cup.?",
+        "pos": [
+          "NBA, NFL, Premier League, goal, or cup."
+        ],
+        "neg": [
+          "Wall Street, Senate bill, or telescope."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "mut_tech_internet": {
+        "kind": "positive_description",
+        "dimension": "mut_tech_internet",
+        "modality": "txt",
+        "question": "mut_tech_internet: Search engine, open source, or Mars lander.?",
+        "pos": [
+          "Search engine, open source, or Mars lander."
+        ],
+        "neg": [
+          "Soccer final, trade deficit, or minister."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "mut_biz_earnings": {
+        "kind": "positive_description",
+        "dimension": "mut_biz_earnings",
+        "modality": "txt",
+        "question": "mut_biz_earnings: Shares rose, profit forecast, or acquisition.?",
+        "pos": [
+          "Shares rose, profit forecast, or acquisition."
+        ],
+        "neg": [
+          "World Cup, embassy, or astronomy."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "mut_world_crisis": {
+        "kind": "positive_description",
+        "dimension": "mut_world_crisis",
+        "modality": "txt",
+        "question": "mut_world_crisis: Foreign minister, ceasefire, or sanctions.?",
+        "pos": [
+          "Foreign minister, ceasefire, or sanctions."
+        ],
+        "neg": [
+          "Quarterback, Nasdaq rally, or smartphone."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "ch_cl_i750_fn0": {
+        "kind": "contrastive_head",
+        "dimension": "ch_cl_i750_fn0",
+        "modality": "txt",
+        "question": "Iter 750 fn cl0?",
+        "pos_label": "sci_tech",
+        "neg_label": "fn_cl0",
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i875_o03": {
+        "kind": "positive_description",
+        "dimension": "q_i875_o03",
+        "modality": "txt",
+        "question": "q_i875_o03: Treaty, UN summit, election, or conflict.?",
+        "pos": [
+          "Treaty, UN summit, election, or conflict."
+        ],
+        "neg": [
+          "Deep scientific discovery, AI, or biotech."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i875_o00": {
+        "kind": "positive_description",
+        "dimension": "q_i875_o00",
+        "modality": "txt",
+        "question": "q_i875_o00: Treaty, UN summit, election, or conflict.?",
+        "pos": [
+          "Treaty, UN summit, election, or conflict."
+        ],
+        "neg": [
+          "Cybersecurity, chip hardware, or space probe."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i875_o06": {
+        "kind": "positive_description",
+        "dimension": "q_i875_o06",
+        "modality": "txt",
+        "question": "q_i875_o06: Playoff game, stock ticker, or software bug.?",
+        "pos": [
+          "Playoff game, stock ticker, or software bug."
+        ],
+        "neg": [
+          "Deep scientific discovery, AI, or biotech."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i875_o04": {
+        "kind": "positive_description",
+        "dimension": "q_i875_o04",
+        "modality": "txt",
+        "question": "q_i875_o04: Treaty, UN summit, election, or conflict.?",
+        "pos": [
+          "Treaty, UN summit, election, or conflict."
+        ],
+        "neg": [
+          "Software release, telecom deal, or web app."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i875_o01": {
+        "kind": "positive_description",
+        "dimension": "q_i875_o01",
+        "modality": "txt",
+        "question": "q_i875_o01: Playoff game, stock ticker, or software bug.?",
+        "pos": [
+          "Playoff game, stock ticker, or software bug."
+        ],
+        "neg": [
+          "Sports match, election, or quarterly stock news."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i875_o05": {
+        "kind": "positive_description",
+        "dimension": "q_i875_o05",
+        "modality": "txt",
+        "question": "q_i875_o05: Treaty, UN summit, election, or conflict.?",
+        "pos": [
+          "Treaty, UN summit, election, or conflict."
+        ],
+        "neg": [
+          "Sports match, election, or quarterly stock news."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i875_o02": {
+        "kind": "positive_description",
+        "dimension": "q_i875_o02",
+        "modality": "txt",
+        "question": "q_i875_o02: Playoff game, stock ticker, or software bug.?",
+        "pos": [
+          "Playoff game, stock ticker, or software bug."
+        ],
+        "neg": [
+          "Software release, telecom deal, or web app."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i875_o07": {
+        "kind": "positive_description",
+        "dimension": "q_i875_o07",
+        "modality": "txt",
+        "question": "q_i875_o07: Playoff game, stock ticker, or software bug.?",
+        "pos": [
+          "Playoff game, stock ticker, or software bug."
+        ],
+        "neg": [
+          "Cybersecurity, chip hardware, or space probe."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i625_o00": {
+        "kind": "positive_description",
+        "dimension": "q_i625_o00",
+        "modality": "txt",
+        "question": "q_i625_o00: Soccer final, trade deficit, or minister.?",
+        "pos": [
+          "Soccer final, trade deficit, or minister."
+        ],
+        "neg": [
+          "Baseball game, parliament, or retail sales."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "ch_cl_i750_fn1": {
+        "kind": "contrastive_head",
+        "dimension": "ch_cl_i750_fn1",
+        "modality": "txt",
+        "question": "Iter 750 fn cl1?",
+        "pos_label": "sci_tech",
+        "neg_label": "fn_cl1",
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      }
+    },
+    "decisions": {
+      "features": [
+        "rubric_tech_depth_lvl1",
+        "rubric_tech_depth_lvl2",
+        "rubric_tech_depth_lvl3",
+        "rubric_tech_depth_lvl4",
+        "rubric_tech_depth",
+        "facet_world_politics",
+        "facet_sports_match",
+        "facet_business_mkt",
+        "facet_sci_tech",
+        "ch_base_txt",
+        "mut_sports_league",
+        "mut_tech_internet",
+        "mut_biz_earnings",
+        "mut_world_crisis",
+        "ch_cl_i750_fn0",
+        "q_i875_o03",
+        "q_i875_o00",
+        "q_i875_o06",
+        "q_i875_o04",
+        "q_i875_o01",
+        "q_i875_o05",
+        "q_i875_o02",
+        "q_i875_o07",
+        "q_i625_o00",
+        "ch_cl_i750_fn1"
+      ],
+      "tree": {
+        "max_depth": 3,
+        "min_samples_leaf": 40,
+        "eta": 0.015
+      },
+      "modes": {
+        "balanced": {
+          "threshold": 0.44,
+          "confidence_threshold": 0.0
+        }
+      }
+    }
+  }
+}

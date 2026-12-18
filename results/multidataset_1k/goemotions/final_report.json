@@ -1,0 +1,797 @@
+{
+  "dataset": "goemotions",
+  "target_name": "anger",
+  "splits": {
+    "train": 43410,
+    "val": 5426,
+    "test": 5427
+  },
+  "fitted_head_single_256d": {
+    "train": {
+      "roc_auc": 0.93104,
+      "pr_auc": 0.41094,
+      "f1": 0.43517,
+      "precision": 0.4377,
+      "recall": 0.43267,
+      "tnr": 0.97918,
+      "log_loss": 0.097567
+    },
+    "val": {
+      "roc_auc": 0.91732,
+      "pr_auc": 0.40588,
+      "f1": 0.44221,
+      "precision": 0.4335,
+      "recall": 0.45128,
+      "tnr": 0.97802,
+      "log_loss": 0.100029
+    },
+    "test": {
+      "roc_auc": 0.91603,
+      "pr_auc": 0.36755,
+      "f1": 0.37838,
+      "precision": 0.40698,
+      "recall": 0.35354,
+      "tnr": 0.98049,
+      "log_loss": 0.104367
+    }
+  },
+  "meta": {
+    "final_iteration": 1000,
+    "n_generations": 1000,
+    "n_accepted_generations": 319,
+    "pop_size": 4,
+    "total_genomes_evaluated": 4000,
+    "cumulative_test_flips": 2625,
+    "hitchhikers_pruned": 83,
+    "n_final_judgments": 27,
+    "total_wall_seconds": 210.22
+  },
+  "milestones": {
+    "v0": {
+      "iteration": 0,
+      "n_judgments": 10,
+      "cum_flips": 0,
+      "elapsed_s": 1.32,
+      "residual_val": {
+        "roc_auc": 0.90894,
+        "pr_auc": 0.37904,
+        "f1": 0.42601,
+        "precision": 0.37849,
+        "recall": 0.48718,
+        "tnr": 0.97018,
+        "log_loss": 0.103978
+      },
+      "residual_test": {
+        "roc_auc": 0.89394,
+        "pr_auc": 0.34657,
+        "f1": 0.375,
+        "precision": 0.3578,
+        "recall": 0.39394,
+        "tnr": 0.97323,
+        "log_loss": 0.110901
+      },
+      "xgb_exact_val": {
+        "roc_auc": 0.91358,
+        "pr_auc": 0.42007,
+        "f1": 0.44552,
+        "precision": 0.42202,
+        "recall": 0.47179,
+        "tnr": 0.97591,
+        "log_loss": 0.099438
+      },
+      "xgb_exact_test": {
+        "roc_auc": 0.91377,
+        "pr_auc": 0.37264,
+        "f1": 0.39153,
+        "precision": 0.41111,
+        "recall": 0.37374,
+        "tnr": 0.97973,
+        "log_loss": 0.102587
+      }
+    },
+    "v250": {
+      "iteration": 250,
+      "n_judgments": 26,
+      "cum_flips": 1039,
+      "elapsed_s": 62.85,
+      "residual_val": {
+        "roc_auc": 0.92476,
+        "pr_auc": 0.43964,
+        "f1": 0.4534,
+        "precision": 0.44554,
+        "recall": 0.46154,
+        "tnr": 0.97859,
+        "log_loss": 0.095314
+      },
+      "residual_test": {
+        "roc_auc": 0.90765,
+        "pr_auc": 0.36164,
+        "f1": 0.38567,
+        "precision": 0.42424,
+        "recall": 0.35354,
+        "tnr": 0.98183,
+        "log_loss": 0.104696
+      },
+      "xgb_exact_val": {
+        "roc_auc": 0.91351,
+        "pr_auc": 0.42709,
+        "f1": 0.4534,
+        "precision": 0.44554,
+        "recall": 0.46154,
+        "tnr": 0.97859,
+        "log_loss": 0.099294
+      },
+      "xgb_exact_test": {
+        "roc_auc": 0.91344,
+        "pr_auc": 0.36849,
+        "f1": 0.39452,
+        "precision": 0.43114,
+        "recall": 0.36364,
+        "tnr": 0.98183,
+        "log_loss": 0.102548
+      }
+    },
+    "v500": {
+      "iteration": 500,
+      "n_judgments": 25,
+      "cum_flips": 2235,
+      "elapsed_s": 121.8,
+      "residual_val": {
+        "roc_auc": 0.92789,
+        "pr_auc": 0.46277,
+        "f1": 0.47312,
+        "precision": 0.49718,
+        "recall": 0.45128,
+        "tnr": 0.98299,
+        "log_loss": 0.093465
+      },
+      "residual_test": {
+        "roc_auc": 0.9094,
+        "pr_auc": 0.37374,
+        "f1": 0.39193,
+        "precision": 0.45638,
+        "recall": 0.34343,
+        "tnr": 0.98451,
+        "log_loss": 0.103975
+      },
+      "xgb_exact_val": {
+        "roc_auc": 0.91448,
+        "pr_auc": 0.42349,
+        "f1": 0.46194,
+        "precision": 0.47312,
+        "recall": 0.45128,
+        "tnr": 0.98127,
+        "log_loss": 0.099213
+      },
+      "xgb_exact_test": {
+        "roc_auc": 0.91335,
+        "pr_auc": 0.36584,
+        "f1": 0.38764,
+        "precision": 0.43671,
+        "recall": 0.34848,
+        "tnr": 0.98298,
+        "log_loss": 0.102685
+      }
+    },
+    "v750": {
+      "iteration": 750,
+      "n_judgments": 23,
+      "cum_flips": 2444,
+      "elapsed_s": 168.02,
+      "residual_val": {
+        "roc_auc": 0.92898,
+        "pr_auc": 0.47094,
+        "f1": 0.48309,
+        "precision": 0.45662,
+        "recall": 0.51282,
+        "tnr": 0.97725,
+        "log_loss": 0.09277
+      },
+      "residual_test": {
+        "roc_auc": 0.90902,
+        "pr_auc": 0.37535,
+        "f1": 0.41053,
+        "precision": 0.42857,
+        "recall": 0.39394,
+        "tnr": 0.98011,
+        "log_loss": 0.104027
+      },
+      "xgb_exact_val": {
+        "roc_auc": 0.91328,
+        "pr_auc": 0.41922,
+        "f1": 0.45789,
+        "precision": 0.47027,
+        "recall": 0.44615,
+        "tnr": 0.98127,
+        "log_loss": 0.099299
+      },
+      "xgb_exact_test": {
+        "roc_auc": 0.91442,
+        "pr_auc": 0.36825,
+        "f1": 0.38983,
+        "precision": 0.44231,
+        "recall": 0.34848,
+        "tnr": 0.98336,
+        "log_loss": 0.102586
+      }
+    },
+    "v1000": {
+      "iteration": 1000,
+      "n_judgments": 27,
+      "cum_flips": 2625,
+      "elapsed_s": 210.22,
+      "residual_val": {
+        "roc_auc": 0.92926,
+        "pr_auc": 0.47203,
+        "f1": 0.48294,
+        "precision": 0.49462,
+        "recall": 0.47179,
+        "tnr": 0.98203,
+        "log_loss": 0.092585
+      },
+      "residual_test": {
+        "roc_auc": 0.90918,
+        "pr_auc": 0.37566,
+        "f1": 0.3844,
+        "precision": 0.42857,
+        "recall": 0.34848,
+        "tnr": 0.98241,
+        "log_loss": 0.103981
+      },
+      "xgb_exact_val": {
+        "roc_auc": 0.91599,
+        "pr_auc": 0.42916,
+        "f1": 0.45387,
+        "precision": 0.44175,
+        "recall": 0.46667,
+        "tnr": 0.97802,
+        "log_loss": 0.098788
+      },
+      "xgb_exact_test": {
+        "roc_auc": 0.91528,
+        "pr_auc": 0.37665,
+        "f1": 0.39237,
+        "precision": 0.42604,
+        "recall": 0.36364,
+        "tnr": 0.98145,
+        "log_loss": 0.101957
+      }
+    }
+  },
+  "final_residual_metrics": {
+    "train": {
+      "roc_auc": 0.93995,
+      "pr_auc": 0.46541,
+      "f1": 0.47106,
+      "precision": 0.49508,
+      "recall": 0.44927,
+      "tnr": 0.98284,
+      "log_loss": 0.090186
+    },
+    "val": {
+      "roc_auc": 0.92926,
+      "pr_auc": 0.47203,
+      "f1": 0.48294,
+      "precision": 0.49462,
+      "recall": 0.47179,
+      "tnr": 0.98203,
+      "log_loss": 0.092585
+    },
+    "test": {
+      "roc_auc": 0.90918,
+      "pr_auc": 0.37566,
+      "f1": 0.3844,
+      "precision": 0.42857,
+      "recall": 0.34848,
+      "tnr": 0.98241,
+      "log_loss": 0.103981
+    }
+  },
+  "final_xgb_exact_metrics": {
+    "val": {
+      "roc_auc": 0.91599,
+      "pr_auc": 0.42916,
+      "f1": 0.45387,
+      "precision": 0.44175,
+      "recall": 0.46667,
+      "tnr": 0.97802,
+      "log_loss": 0.098788
+    },
+    "test": {
+      "roc_auc": 0.91528,
+      "pr_auc": 0.37665,
+      "f1": 0.39237,
+      "precision": 0.42604,
+      "recall": 0.36364,
+      "tnr": 0.98145,
+      "log_loss": 0.101957
+    }
+  },
+  "final_policy": {
+    "policy_id": "goemotions_anger_apo1k",
+    "version": 1000,
+    "parent_version": 999,
+    "judgments": {
+      "rubric_anger_intensity_lvl1": {
+        "kind": "positive_description",
+        "dimension": "rubric_anger_intensity_lvl1",
+        "modality": "txt",
+        "question": "rubric_anger_intensity_lvl1: Mildly critical or neutral disagreement.?",
+        "pos": [
+          "Mildly critical or neutral disagreement."
+        ],
+        "neg": [
+          "Calm, friendly, or appreciative statement."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "rubric_anger_intensity_lvl2": {
+        "kind": "positive_description",
+        "dimension": "rubric_anger_intensity_lvl2",
+        "modality": "txt",
+        "question": "rubric_anger_intensity_lvl2: Angry condemnation or sharp confrontational tone.?",
+        "pos": [
+          "Angry condemnation or sharp confrontational tone."
+        ],
+        "neg": [
+          "Calm, friendly, or appreciative statement."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "rubric_anger_intensity_lvl3": {
+        "kind": "positive_description",
+        "dimension": "rubric_anger_intensity_lvl3",
+        "modality": "txt",
+        "question": "rubric_anger_intensity_lvl3: Furious outrage, rage, or aggressive hostility.?",
+        "pos": [
+          "Furious outrage, rage, or aggressive hostility."
+        ],
+        "neg": [
+          "Calm, friendly, or appreciative statement."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "rubric_anger_intensity": {
+        "kind": "rubric",
+        "dimension": "rubric_anger_intensity",
+        "question": "Rubric rubric_anger_intensity?",
+        "children": [
+          "rubric_anger_intensity_lvl1",
+          "rubric_anger_intensity_lvl2",
+          "rubric_anger_intensity_lvl3"
+        ],
+        "child_agg": {
+          "op": "logsumexp",
+          "params": {
+            "tau": 0.25
+          }
+        }
+      },
+      "facet_anger_vs_annoy": {
+        "kind": "positive_description",
+        "dimension": "facet_anger_vs_annoy",
+        "modality": "txt",
+        "question": "facet_anger_vs_annoy: Furious rage, outrage, or hostile attack.?",
+        "pos": [
+          "Furious rage, outrage, or hostile attack."
+        ],
+        "neg": [
+          "Mild irritation, minor hassle, or eye-roll."
+        ],
+        "temperature": 0.03,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "facet_sadness_grief": {
+        "kind": "positive_description",
+        "dimension": "facet_sadness_grief",
+        "modality": "txt",
+        "question": "facet_sadness_grief: Deep sadness, grief, or disappointment.?",
+        "pos": [
+          "Deep sadness, grief, or disappointment."
+        ],
+        "neg": [
+          "Cheerful excitement, gratitude, or calm."
+        ],
+        "temperature": 0.03,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "facet_fear_nervous": {
+        "kind": "positive_description",
+        "dimension": "facet_fear_nervous",
+        "modality": "txt",
+        "question": "facet_fear_nervous: Anxiety, dread, panic, or being terrified.?",
+        "pos": [
+          "Anxiety, dread, panic, or being terrified."
+        ],
+        "neg": [
+          "Confident reassurance, humor, or neutral."
+        ],
+        "temperature": 0.03,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "veto_emphatic_praise": {
+        "kind": "positive_description",
+        "dimension": "veto_emphatic_praise",
+        "modality": "txt",
+        "question": "veto_emphatic_praise: Passionate praise using profanity for joy.?",
+        "pos": [
+          "Passionate praise using profanity for joy."
+        ],
+        "neg": [
+          "Genuine anger, hatred, or hostile insult."
+        ],
+        "temperature": 0.03,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "veto_neutral_fact": {
+        "kind": "positive_description",
+        "dimension": "veto_neutral_fact",
+        "modality": "txt",
+        "question": "veto_neutral_fact: Objective observation or polite question.?",
+        "pos": [
+          "Objective observation or polite question."
+        ],
+        "neg": [
+          "Emotional outburst, complaint, or distress."
+        ],
+        "temperature": 0.03,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "ch_base_txt": {
+        "kind": "contrastive_head",
+        "dimension": "ch_base_txt",
+        "modality": "txt",
+        "question": "Base head (txt)?",
+        "pos_label": "anger",
+        "neg_label": "other",
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "mut_joy_gratitude": {
+        "kind": "positive_description",
+        "dimension": "mut_joy_gratitude",
+        "modality": "txt",
+        "question": "mut_joy_gratitude: Warm gratitude, love, joy, or admiration.?",
+        "pos": [
+          "Warm gratitude, love, joy, or admiration."
+        ],
+        "neg": [
+          "Bitterness, grief, fear, or hostility."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "mut_anger_disgust": {
+        "kind": "positive_description",
+        "dimension": "mut_anger_disgust",
+        "modality": "txt",
+        "question": "mut_anger_disgust: Revulsion, nausea, or moral disgust.?",
+        "pos": [
+          "Revulsion, nausea, or moral disgust."
+        ],
+        "neg": [
+          "Admiration, amusement, or warm approval."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "mut_remorse_embarrass": {
+        "kind": "positive_description",
+        "dimension": "mut_remorse_embarrass",
+        "modality": "txt",
+        "question": "mut_remorse_embarrass: Guilt, apology, shame, or embarrassment.?",
+        "pos": [
+          "Guilt, apology, shame, or embarrassment."
+        ],
+        "neg": [
+          "Proud celebration or angry blame."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "ch_cl_i250_fp0": {
+        "kind": "contrastive_head",
+        "dimension": "ch_cl_i250_fp0",
+        "modality": "txt",
+        "question": "Iter 250 fp cl0?",
+        "pos_label": "anger",
+        "neg_label": "fp_cl0",
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i500_o07": {
+        "kind": "positive_description",
+        "dimension": "q_i500_o07",
+        "modality": "txt",
+        "question": "q_i500_o07: Proud celebration or angry blame.?",
+        "pos": [
+          "Proud celebration or angry blame."
+        ],
+        "neg": [
+          "Angry condemnation or sharp confrontational tone."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i625_o06": {
+        "kind": "positive_description",
+        "dimension": "q_i625_o06",
+        "modality": "txt",
+        "question": "q_i625_o06: Objective observation or polite question.?",
+        "pos": [
+          "Objective observation or polite question."
+        ],
+        "neg": [
+          "Mildly critical or neutral disagreement."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i625_o01": {
+        "kind": "positive_description",
+        "dimension": "q_i625_o01",
+        "modality": "txt",
+        "question": "q_i625_o01: Emotional outburst, complaint, or distress.?",
+        "pos": [
+          "Emotional outburst, complaint, or distress."
+        ],
+        "neg": [
+          "Angry condemnation or sharp confrontational tone."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i500_o03": {
+        "kind": "positive_description",
+        "dimension": "q_i500_o03",
+        "modality": "txt",
+        "question": "q_i500_o03: Positive, neutral, admiring, or supportive remark.?",
+        "pos": [
+          "Positive, neutral, admiring, or supportive remark."
+        ],
+        "neg": [
+          "Calm, friendly, or appreciative statement."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i750_o02": {
+        "kind": "positive_description",
+        "dimension": "q_i750_o02",
+        "modality": "txt",
+        "question": "q_i750_o02: Confident reassurance, humor, or neutral.?",
+        "pos": [
+          "Confident reassurance, humor, or neutral."
+        ],
+        "neg": [
+          "Mild irritation, minor hassle, or eye-roll."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i750_o04": {
+        "kind": "positive_description",
+        "dimension": "q_i750_o04",
+        "modality": "txt",
+        "question": "q_i750_o04: Positive, neutral, admiring, or supportive remark.?",
+        "pos": [
+          "Positive, neutral, admiring, or supportive remark."
+        ],
+        "neg": [
+          "Objective observation or polite question."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i750_o00": {
+        "kind": "positive_description",
+        "dimension": "q_i750_o00",
+        "modality": "txt",
+        "question": "q_i750_o00: Anxiety, dread, panic, or being terrified.?",
+        "pos": [
+          "Anxiety, dread, panic, or being terrified."
+        ],
+        "neg": [
+          "Furious rage, outrage, or hostile attack."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "ch_cl_i750_fn0": {
+        "kind": "contrastive_head",
+        "dimension": "ch_cl_i750_fn0",
+        "modality": "txt",
+        "question": "Iter 750 fn cl0?",
+        "pos_label": "anger",
+        "neg_label": "fn_cl0",
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i750_o03": {
+        "kind": "positive_description",
+        "dimension": "q_i750_o03",
+        "modality": "txt",
+        "question": "q_i750_o03: Anxiety, dread, panic, or being terrified.?",
+        "pos": [
+          "Anxiety, dread, panic, or being terrified."
+        ],
+        "neg": [
+          "Mild irritation, minor hassle, or eye-roll."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i750_o07": {
+        "kind": "positive_description",
+        "dimension": "q_i750_o07",
+        "modality": "txt",
+        "question": "q_i750_o07: Revulsion, nausea, or moral disgust.?",
+        "pos": [
+          "Revulsion, nausea, or moral disgust."
+        ],
+        "neg": [
+          "Mild irritation, minor hassle, or eye-roll."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "ch_cl_i750_fp0": {
+        "kind": "contrastive_head",
+        "dimension": "ch_cl_i750_fp0",
+        "modality": "txt",
+        "question": "Iter 750 fp cl0?",
+        "pos_label": "anger",
+        "neg_label": "fp_cl0",
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i875_o06": {
+        "kind": "positive_description",
+        "dimension": "q_i875_o06",
+        "modality": "txt",
+        "question": "q_i875_o06: Angry condemnation or sharp confrontational tone.?",
+        "pos": [
+          "Angry condemnation or sharp confrontational tone."
+        ],
+        "neg": [
+          "Genuine anger, hatred, or hostile insult."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i875_o00": {
+        "kind": "positive_description",
+        "dimension": "q_i875_o00",
+        "modality": "txt",
+        "question": "q_i875_o00: Negative emotion: anger, sadness, fear, or disgust.?",
+        "pos": [
+          "Negative emotion: anger, sadness, fear, or disgust."
+        ],
+        "neg": [
+          "Genuine anger, hatred, or hostile insult."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      }
+    },
+    "decisions": {
+      "features": [
+        "rubric_anger_intensity_lvl1",
+        "rubric_anger_intensity_lvl2",
+        "rubric_anger_intensity_lvl3",
+        "rubric_anger_intensity",
+        "facet_anger_vs_annoy",
+        "facet_sadness_grief",
+        "facet_fear_nervous",
+        "veto_emphatic_praise",
+        "veto_neutral_fact",
+        "ch_base_txt",
+        "mut_joy_gratitude",
+        "mut_anger_disgust",
+        "mut_remorse_embarrass",
+        "ch_cl_i250_fp0",
+        "q_i500_o07",
+        "q_i625_o06",
+        "q_i625_o01",
+        "q_i500_o03",
+        "q_i750_o02",
+        "q_i750_o04",
+        "q_i750_o00",
+        "ch_cl_i750_fn0",
+        "q_i750_o03",
+        "q_i750_o07",
+        "ch_cl_i750_fp0",
+        "q_i875_o06",
+        "q_i875_o00"
+      ],
+      "tree": {
+        "max_depth": 3,
+        "min_samples_leaf": 60,
+        "eta": 0.01757
+      },
+      "modes": {
+        "balanced": {
+          "threshold": 0.27,
+          "confidence_threshold": 0.0
+        }
+      }
+    }
+  }
+}

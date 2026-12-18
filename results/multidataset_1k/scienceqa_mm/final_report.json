@@ -1,0 +1,885 @@
+{
+  "dataset": "scienceqa_mm",
+  "target_name": "natural_science",
+  "splits": {
+    "train": 6218,
+    "val": 2097,
+    "test": 2017
+  },
+  "fitted_head_single_256d": {
+    "train": {
+      "roc_auc": 0.99342,
+      "pr_auc": 0.99453,
+      "f1": 0.99018,
+      "precision": 0.98131,
+      "recall": 0.99922,
+      "tnr": 0.96935,
+      "log_loss": 0.078551
+    },
+    "val": {
+      "roc_auc": 0.99206,
+      "pr_auc": 0.99281,
+      "f1": 0.99076,
+      "precision": 0.98169,
+      "recall": 1.0,
+      "tnr": 0.97037,
+      "log_loss": 0.080148
+    },
+    "test": {
+      "roc_auc": 0.99177,
+      "pr_auc": 0.99183,
+      "f1": 0.98815,
+      "precision": 0.97658,
+      "recall": 1.0,
+      "tnr": 0.96411,
+      "log_loss": 0.083176
+    }
+  },
+  "fitted_head_multimodal_768d": {
+    "train": {
+      "roc_auc": 0.99938,
+      "pr_auc": 0.9996,
+      "f1": 0.99147,
+      "precision": 0.98309,
+      "recall": 1.0,
+      "tnr": 0.97229,
+      "log_loss": 0.045209
+    },
+    "val": {
+      "roc_auc": 0.99864,
+      "pr_auc": 0.99907,
+      "f1": 0.99191,
+      "precision": 0.98394,
+      "recall": 1.0,
+      "tnr": 0.97407,
+      "log_loss": 0.04813
+    },
+    "test": {
+      "roc_auc": 0.99888,
+      "pr_auc": 0.99922,
+      "f1": 0.98896,
+      "precision": 0.97816,
+      "recall": 1.0,
+      "tnr": 0.96658,
+      "log_loss": 0.050813
+    }
+  },
+  "meta": {
+    "final_iteration": 1000,
+    "n_generations": 1000,
+    "n_accepted_generations": 399,
+    "pop_size": 4,
+    "total_genomes_evaluated": 4000,
+    "cumulative_test_flips": 234,
+    "hitchhikers_pruned": 92,
+    "n_final_judgments": 30,
+    "total_wall_seconds": 139.37
+  },
+  "milestones": {
+    "v0": {
+      "iteration": 0,
+      "n_judgments": 15,
+      "cum_flips": 0,
+      "elapsed_s": 0.29,
+      "residual_val": {
+        "roc_auc": 0.99751,
+        "pr_auc": 0.99806,
+        "f1": 0.99114,
+        "precision": 0.98318,
+        "recall": 0.99922,
+        "tnr": 0.97284,
+        "log_loss": 0.042275
+      },
+      "residual_test": {
+        "roc_auc": 0.99704,
+        "pr_auc": 0.99732,
+        "f1": 0.98977,
+        "precision": 0.97974,
+        "recall": 1.0,
+        "tnr": 0.96906,
+        "log_loss": 0.044132
+      },
+      "xgb_exact_val": {
+        "roc_auc": 0.99789,
+        "pr_auc": 0.99769,
+        "f1": 0.99306,
+        "precision": 0.98621,
+        "recall": 1.0,
+        "tnr": 0.97778,
+        "log_loss": 0.054542
+      },
+      "xgb_exact_test": {
+        "roc_auc": 0.99642,
+        "pr_auc": 0.99553,
+        "f1": 0.99179,
+        "precision": 0.98452,
+        "recall": 0.99917,
+        "tnr": 0.97649,
+        "log_loss": 0.057254
+      }
+    },
+    "v250": {
+      "iteration": 250,
+      "n_judgments": 33,
+      "cum_flips": 181,
+      "elapsed_s": 44.28,
+      "residual_val": {
+        "roc_auc": 0.99963,
+        "pr_auc": 0.99976,
+        "f1": 0.99612,
+        "precision": 0.99458,
+        "recall": 0.99767,
+        "tnr": 0.99136,
+        "log_loss": 0.020545
+      },
+      "residual_test": {
+        "roc_auc": 0.99926,
+        "pr_auc": 0.99946,
+        "f1": 0.99176,
+        "precision": 0.9885,
+        "recall": 0.99504,
+        "tnr": 0.98267,
+        "log_loss": 0.026145
+      },
+      "xgb_exact_val": {
+        "roc_auc": 0.998,
+        "pr_auc": 0.99771,
+        "f1": 0.99225,
+        "precision": 0.98995,
+        "recall": 0.99456,
+        "tnr": 0.98395,
+        "log_loss": 0.054516
+      },
+      "xgb_exact_test": {
+        "roc_auc": 0.99649,
+        "pr_auc": 0.99549,
+        "f1": 0.99299,
+        "precision": 0.99013,
+        "recall": 0.99586,
+        "tnr": 0.98515,
+        "log_loss": 0.054774
+      }
+    },
+    "v500": {
+      "iteration": 500,
+      "n_judgments": 29,
+      "cum_flips": 229,
+      "elapsed_s": 79.89,
+      "residual_val": {
+        "roc_auc": 0.99976,
+        "pr_auc": 0.99985,
+        "f1": 0.9969,
+        "precision": 0.99382,
+        "recall": 1.0,
+        "tnr": 0.99012,
+        "log_loss": 0.018581
+      },
+      "residual_test": {
+        "roc_auc": 0.9994,
+        "pr_auc": 0.99957,
+        "f1": 0.99342,
+        "precision": 0.98774,
+        "recall": 0.99917,
+        "tnr": 0.98144,
+        "log_loss": 0.024936
+      },
+      "xgb_exact_val": {
+        "roc_auc": 0.99846,
+        "pr_auc": 0.99848,
+        "f1": 0.99303,
+        "precision": 0.98921,
+        "recall": 0.99689,
+        "tnr": 0.98272,
+        "log_loss": 0.053762
+      },
+      "xgb_exact_test": {
+        "roc_auc": 0.9964,
+        "pr_auc": 0.99543,
+        "f1": 0.99257,
+        "precision": 0.99012,
+        "recall": 0.99504,
+        "tnr": 0.98515,
+        "log_loss": 0.055878
+      }
+    },
+    "v750": {
+      "iteration": 750,
+      "n_judgments": 33,
+      "cum_flips": 234,
+      "elapsed_s": 111.93,
+      "residual_val": {
+        "roc_auc": 0.99979,
+        "pr_auc": 0.99987,
+        "f1": 0.9969,
+        "precision": 0.99382,
+        "recall": 1.0,
+        "tnr": 0.99012,
+        "log_loss": 0.01797
+      },
+      "residual_test": {
+        "roc_auc": 0.99944,
+        "pr_auc": 0.99961,
+        "f1": 0.99301,
+        "precision": 0.98693,
+        "recall": 0.99917,
+        "tnr": 0.9802,
+        "log_loss": 0.02453
+      },
+      "xgb_exact_val": {
+        "roc_auc": 0.99885,
+        "pr_auc": 0.99904,
+        "f1": 0.99266,
+        "precision": 0.98769,
+        "recall": 0.99767,
+        "tnr": 0.98025,
+        "log_loss": 0.052686
+      },
+      "xgb_exact_test": {
+        "roc_auc": 0.99814,
+        "pr_auc": 0.99827,
+        "f1": 0.99179,
+        "precision": 0.98452,
+        "recall": 0.99917,
+        "tnr": 0.97649,
+        "log_loss": 0.056048
+      }
+    },
+    "v1000": {
+      "iteration": 1000,
+      "n_judgments": 30,
+      "cum_flips": 234,
+      "elapsed_s": 139.37,
+      "residual_val": {
+        "roc_auc": 0.9998,
+        "pr_auc": 0.99987,
+        "f1": 0.9969,
+        "precision": 0.99382,
+        "recall": 1.0,
+        "tnr": 0.99012,
+        "log_loss": 0.01776
+      },
+      "residual_test": {
+        "roc_auc": 0.99945,
+        "pr_auc": 0.99962,
+        "f1": 0.99301,
+        "precision": 0.98693,
+        "recall": 0.99917,
+        "tnr": 0.9802,
+        "log_loss": 0.024431
+      },
+      "xgb_exact_val": {
+        "roc_auc": 0.99803,
+        "pr_auc": 0.99777,
+        "f1": 0.99264,
+        "precision": 0.9892,
+        "recall": 0.99611,
+        "tnr": 0.98272,
+        "log_loss": 0.052776
+      },
+      "xgb_exact_test": {
+        "roc_auc": 0.99655,
+        "pr_auc": 0.99562,
+        "f1": 0.99136,
+        "precision": 0.98609,
+        "recall": 0.99669,
+        "tnr": 0.97896,
+        "log_loss": 0.056206
+      }
+    }
+  },
+  "final_residual_metrics": {
+    "train": {
+      "roc_auc": 0.99995,
+      "pr_auc": 0.99997,
+      "f1": 0.9974,
+      "precision": 0.99507,
+      "recall": 0.99974,
+      "tnr": 0.99202,
+      "log_loss": 0.012142
+    },
+    "val": {
+      "roc_auc": 0.9998,
+      "pr_auc": 0.99987,
+      "f1": 0.9969,
+      "precision": 0.99382,
+      "recall": 1.0,
+      "tnr": 0.99012,
+      "log_loss": 0.01776
+    },
+    "test": {
+      "roc_auc": 0.99945,
+      "pr_auc": 0.99962,
+      "f1": 0.99301,
+      "precision": 0.98693,
+      "recall": 0.99917,
+      "tnr": 0.9802,
+      "log_loss": 0.024431
+    }
+  },
+  "final_xgb_exact_metrics": {
+    "val": {
+      "roc_auc": 0.99803,
+      "pr_auc": 0.99777,
+      "f1": 0.99264,
+      "precision": 0.9892,
+      "recall": 0.99611,
+      "tnr": 0.98272,
+      "log_loss": 0.052776
+    },
+    "test": {
+      "roc_auc": 0.99655,
+      "pr_auc": 0.99562,
+      "f1": 0.99136,
+      "precision": 0.98609,
+      "recall": 0.99669,
+      "tnr": 0.97896,
+      "log_loss": 0.056206
+    }
+  },
+  "final_policy": {
+    "policy_id": "scienceqa_mm_natural_science_apo1k",
+    "version": 1000,
+    "parent_version": 999,
+    "judgments": {
+      "rubric_science_visual_lvl1": {
+        "kind": "positive_description",
+        "dimension": "rubric_science_visual_lvl1",
+        "modality": "mm",
+        "question": "rubric_science_visual_lvl1: Labeled chart or simple life-cycle drawing.?",
+        "pos": [
+          "Labeled chart or simple life-cycle drawing."
+        ],
+        "neg": [
+          "Simple object photo asking a basic observation."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "rubric_science_visual_lvl2": {
+        "kind": "positive_description",
+        "dimension": "rubric_science_visual_lvl2",
+        "modality": "mm",
+        "question": "rubric_science_visual_lvl2: Physics circuit, force arrows, or anatomy.?",
+        "pos": [
+          "Physics circuit, force arrows, or anatomy."
+        ],
+        "neg": [
+          "Simple object photo asking a basic observation."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "rubric_science_visual_lvl3": {
+        "kind": "positive_description",
+        "dimension": "rubric_science_visual_lvl3",
+        "modality": "mm",
+        "question": "rubric_science_visual_lvl3: Multi-step scientific schematic with data.?",
+        "pos": [
+          "Multi-step scientific schematic with data."
+        ],
+        "neg": [
+          "Simple object photo asking a basic observation."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "rubric_science_visual": {
+        "kind": "rubric",
+        "dimension": "rubric_science_visual",
+        "question": "Rubric rubric_science_visual?",
+        "children": [
+          "rubric_science_visual_lvl1",
+          "rubric_science_visual_lvl2",
+          "rubric_science_visual_lvl3"
+        ],
+        "child_agg": {
+          "op": "logsumexp",
+          "params": {
+            "tau": 0.25
+          }
+        }
+      },
+      "facet_natural_science": {
+        "kind": "positive_description",
+        "dimension": "facet_natural_science",
+        "modality": "mm",
+        "question": "facet_natural_science: Biology, physics, chemistry, or space figure.?",
+        "pos": [
+          "Biology, physics, chemistry, or space figure."
+        ],
+        "neg": [
+          "Historical map, state capital, or grammar."
+        ],
+        "temperature": 0.03,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "txt_facet_natural_science": {
+        "kind": "positive_description",
+        "dimension": "txt_facet_natural_science",
+        "modality": "txt",
+        "question": "txt_facet_natural_science: Biology, physics, chemistry, or space figure.?",
+        "pos": [
+          "Biology, physics, chemistry, or space figure."
+        ],
+        "neg": [
+          "Historical map, state capital, or grammar."
+        ],
+        "temperature": 0.03,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "facet_social_science": {
+        "kind": "positive_description",
+        "dimension": "facet_social_science",
+        "modality": "mm",
+        "question": "facet_social_science: US geography map, civics, or history.?",
+        "pos": [
+          "US geography map, civics, or history."
+        ],
+        "neg": [
+          "Food web, plant cell, or chemical reaction."
+        ],
+        "temperature": 0.03,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "txt_facet_social_science": {
+        "kind": "positive_description",
+        "dimension": "txt_facet_social_science",
+        "modality": "txt",
+        "question": "txt_facet_social_science: US geography map, civics, or history.?",
+        "pos": [
+          "US geography map, civics, or history."
+        ],
+        "neg": [
+          "Food web, plant cell, or chemical reaction."
+        ],
+        "temperature": 0.03,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "facet_language_arts": {
+        "kind": "positive_description",
+        "dimension": "facet_language_arts",
+        "modality": "mm",
+        "question": "facet_language_arts: Reading comprehension, grammar, or literature.?",
+        "pos": [
+          "Reading comprehension, grammar, or literature."
+        ],
+        "neg": [
+          "Lab measurement, circuit, or map quiz."
+        ],
+        "temperature": 0.03,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "txt_facet_language_arts": {
+        "kind": "positive_description",
+        "dimension": "txt_facet_language_arts",
+        "modality": "txt",
+        "question": "txt_facet_language_arts: Reading comprehension, grammar, or literature.?",
+        "pos": [
+          "Reading comprehension, grammar, or literature."
+        ],
+        "neg": [
+          "Lab measurement, circuit, or map quiz."
+        ],
+        "temperature": 0.03,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "veto_map_geography": {
+        "kind": "positive_description",
+        "dimension": "veto_map_geography",
+        "modality": "mm",
+        "question": "veto_map_geography: Political map of states, nations, or capitals.?",
+        "pos": [
+          "Political map of states, nations, or capitals."
+        ],
+        "neg": [
+          "Organism, weather chart, or physics lab."
+        ],
+        "temperature": 0.03,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "txt_veto_map_geography": {
+        "kind": "positive_description",
+        "dimension": "txt_veto_map_geography",
+        "modality": "txt",
+        "question": "txt_veto_map_geography: Political map of states, nations, or capitals.?",
+        "pos": [
+          "Political map of states, nations, or capitals."
+        ],
+        "neg": [
+          "Organism, weather chart, or physics lab."
+        ],
+        "temperature": 0.03,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "ch_base_mm": {
+        "kind": "contrastive_head",
+        "dimension": "ch_base_mm",
+        "modality": "mm",
+        "question": "Base head (mm)?",
+        "pos_label": "natural_science",
+        "neg_label": "other",
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "ch_base_txt": {
+        "kind": "contrastive_head",
+        "dimension": "ch_base_txt",
+        "modality": "txt",
+        "question": "Base head (txt)?",
+        "pos_label": "natural_science",
+        "neg_label": "other",
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "ch_base_img": {
+        "kind": "contrastive_head",
+        "dimension": "ch_base_img",
+        "modality": "img",
+        "question": "Base head (img)?",
+        "pos_label": "natural_science",
+        "neg_label": "other",
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "mut_physics_chem": {
+        "kind": "positive_description",
+        "dimension": "mut_physics_chem",
+        "modality": "mm",
+        "question": "mut_physics_chem: Magnet, circuit, states of matter, or force.?",
+        "pos": [
+          "Magnet, circuit, states of matter, or force."
+        ],
+        "neg": [
+          "Geography map, economics table, or poetry."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "mut_social_econ": {
+        "kind": "positive_description",
+        "dimension": "mut_social_econ",
+        "modality": "mm",
+        "question": "mut_social_econ: Supply demand, timeline, or US state map.?",
+        "pos": [
+          "Supply demand, timeline, or US state map."
+        ],
+        "neg": [
+          "Microscope image, circuit, or animal photo."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "mut_earth_astro": {
+        "kind": "positive_description",
+        "dimension": "mut_earth_astro",
+        "modality": "mm",
+        "question": "mut_earth_astro: Rock cycle, weather front, orbit, or fossil.?",
+        "pos": [
+          "Rock cycle, weather front, orbit, or fossil."
+        ],
+        "neg": [
+          "Civic government, state flag, or spelling."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "mut_bio_ecology": {
+        "kind": "positive_description",
+        "dimension": "mut_bio_ecology",
+        "modality": "mm",
+        "question": "mut_bio_ecology: Food web, organism trait, cell, or habitat.?",
+        "pos": [
+          "Food web, organism trait, cell, or habitat."
+        ],
+        "neg": [
+          "Map quiz, history event, or grammar."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i500_o05": {
+        "kind": "positive_description",
+        "dimension": "q_i500_o05",
+        "modality": "mm",
+        "question": "q_i500_o05: Lab measurement, circuit, or map quiz.?",
+        "pos": [
+          "Lab measurement, circuit, or map quiz."
+        ],
+        "neg": [
+          "Microscope image, circuit, or animal photo."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i625_o04": {
+        "kind": "positive_description",
+        "dimension": "q_i625_o04",
+        "modality": "mm",
+        "question": "q_i625_o04: Organism, weather chart, or physics lab.?",
+        "pos": [
+          "Organism, weather chart, or physics lab."
+        ],
+        "neg": [
+          "Labeled chart or simple life-cycle drawing."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i125_o01": {
+        "kind": "positive_description",
+        "dimension": "q_i125_o01",
+        "modality": "mm",
+        "question": "q_i125_o01: Social science map, history, or language arts task.?",
+        "pos": [
+          "Social science map, history, or language arts task."
+        ],
+        "neg": [
+          "Civic government, state flag, or spelling."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i625_o03": {
+        "kind": "positive_description",
+        "dimension": "q_i625_o03",
+        "modality": "mm",
+        "question": "q_i625_o03: Political map of states, nations, or capitals.?",
+        "pos": [
+          "Political map of states, nations, or capitals."
+        ],
+        "neg": [
+          "Historical map, state capital, or grammar."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i500_o03": {
+        "kind": "positive_description",
+        "dimension": "q_i500_o03",
+        "modality": "mm",
+        "question": "q_i500_o03: Social science map, history, or language arts task.?",
+        "pos": [
+          "Social science map, history, or language arts task."
+        ],
+        "neg": [
+          "Biology, physics, chemistry, or space figure."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i750_o01": {
+        "kind": "positive_description",
+        "dimension": "q_i750_o01",
+        "modality": "mm",
+        "question": "q_i750_o01: Natural science diagram, experiment, or bio/physics task.?",
+        "pos": [
+          "Natural science diagram, experiment, or bio/physics task."
+        ],
+        "neg": [
+          "Civic government, state flag, or spelling."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i750_o04": {
+        "kind": "positive_description",
+        "dimension": "q_i750_o04",
+        "modality": "mm",
+        "question": "q_i750_o04: Natural science diagram, experiment, or bio/physics task.?",
+        "pos": [
+          "Natural science diagram, experiment, or bio/physics task."
+        ],
+        "neg": [
+          "Labeled chart or simple life-cycle drawing."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i625_o05": {
+        "kind": "positive_description",
+        "dimension": "q_i625_o05",
+        "modality": "mm",
+        "question": "q_i625_o05: Organism, weather chart, or physics lab.?",
+        "pos": [
+          "Organism, weather chart, or physics lab."
+        ],
+        "neg": [
+          "Magnet, circuit, states of matter, or force."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i750_o06": {
+        "kind": "positive_description",
+        "dimension": "q_i750_o06",
+        "modality": "mm",
+        "question": "q_i750_o06: Natural science diagram, experiment, or bio/physics task.?",
+        "pos": [
+          "Natural science diagram, experiment, or bio/physics task."
+        ],
+        "neg": [
+          "Social science map, history, or language arts task."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i750_o07": {
+        "kind": "positive_description",
+        "dimension": "q_i750_o07",
+        "modality": "mm",
+        "question": "q_i750_o07: Natural science diagram, experiment, or bio/physics task.?",
+        "pos": [
+          "Natural science diagram, experiment, or bio/physics task."
+        ],
+        "neg": [
+          "Physics circuit, force arrows, or anatomy."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i875_o05": {
+        "kind": "positive_description",
+        "dimension": "q_i875_o05",
+        "modality": "mm",
+        "question": "q_i875_o05: Multi-step scientific schematic with data.?",
+        "pos": [
+          "Multi-step scientific schematic with data."
+        ],
+        "neg": [
+          "Lab measurement, circuit, or map quiz."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      }
+    },
+    "decisions": {
+      "features": [
+        "rubric_science_visual_lvl1",
+        "rubric_science_visual_lvl2",
+        "rubric_science_visual_lvl3",
+        "rubric_science_visual",
+        "facet_natural_science",
+        "txt_facet_natural_science",
+        "facet_social_science",
+        "txt_facet_social_science",
+        "facet_language_arts",
+        "txt_facet_language_arts",
+        "veto_map_geography",
+        "txt_veto_map_geography",
+        "ch_base_mm",
+        "ch_base_txt",
+        "ch_base_img",
+        "mut_physics_chem",
+        "mut_social_econ",
+        "mut_earth_astro",
+        "mut_bio_ecology",
+        "q_i500_o05",
+        "q_i625_o04",
+        "q_i125_o01",
+        "q_i625_o03",
+        "q_i500_o03",
+        "q_i750_o01",
+        "q_i750_o04",
+        "q_i625_o05",
+        "q_i750_o06",
+        "q_i750_o07",
+        "q_i875_o05"
+      ],
+      "tree": {
+        "max_depth": 3,
+        "min_samples_leaf": 80,
+        "eta": 0.01666
+      },
+      "modes": {
+        "balanced": {
+          "threshold": 0.53,
+          "confidence_threshold": 0.0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,860 @@
+{
+  "dataset": "sst2",
+  "target_name": "positive",
+  "splits": {
+    "train": 60614,
+    "val": 6735,
+    "test": 872
+  },
+  "fitted_head_single_256d": {
+    "train": {
+      "roc_auc": 0.94388,
+      "pr_auc": 0.95561,
+      "f1": 0.8855,
+      "precision": 0.85863,
+      "recall": 0.91411,
+      "tnr": 0.81013,
+      "log_loss": 0.302213
+    },
+    "val": {
+      "roc_auc": 0.94638,
+      "pr_auc": 0.95825,
+      "f1": 0.88674,
+      "precision": 0.85846,
+      "recall": 0.91696,
+      "tnr": 0.80927,
+      "log_loss": 0.296301
+    },
+    "test": {
+      "roc_auc": 0.93242,
+      "pr_auc": 0.93213,
+      "f1": 0.86538,
+      "precision": 0.82317,
+      "recall": 0.91216,
+      "tnr": 0.79673,
+      "log_loss": 0.342971
+    }
+  },
+  "meta": {
+    "final_iteration": 1000,
+    "n_generations": 1000,
+    "n_accepted_generations": 336,
+    "pop_size": 4,
+    "total_genomes_evaluated": 4000,
+    "cumulative_test_flips": 312,
+    "hitchhikers_pruned": 73,
+    "n_final_judgments": 31,
+    "total_wall_seconds": 238.75
+  },
+  "milestones": {
+    "v0": {
+      "iteration": 0,
+      "n_judgments": 10,
+      "cum_flips": 0,
+      "elapsed_s": 1.9,
+      "residual_val": {
+        "roc_auc": 0.94584,
+        "pr_auc": 0.95728,
+        "f1": 0.88705,
+        "precision": 0.86304,
+        "recall": 0.91243,
+        "tnr": 0.81733,
+        "log_loss": 0.301431
+      },
+      "residual_test": {
+        "roc_auc": 0.934,
+        "pr_auc": 0.93745,
+        "f1": 0.86602,
+        "precision": 0.82618,
+        "recall": 0.90991,
+        "tnr": 0.8014,
+        "log_loss": 0.350111
+      },
+      "xgb_exact_val": {
+        "roc_auc": 0.9464,
+        "pr_auc": 0.95671,
+        "f1": 0.88663,
+        "precision": 0.8564,
+        "recall": 0.91908,
+        "tnr": 0.80557,
+        "log_loss": 0.301761
+      },
+      "xgb_exact_test": {
+        "roc_auc": 0.9316,
+        "pr_auc": 0.93012,
+        "f1": 0.86446,
+        "precision": 0.8215,
+        "recall": 0.91216,
+        "tnr": 0.79439,
+        "log_loss": 0.342907
+      }
+    },
+    "v250": {
+      "iteration": 250,
+      "n_judgments": 27,
+      "cum_flips": 217,
+      "elapsed_s": 74.07,
+      "residual_val": {
+        "roc_auc": 0.94886,
+        "pr_auc": 0.96073,
+        "f1": 0.88866,
+        "precision": 0.87391,
+        "recall": 0.90391,
+        "tnr": 0.83546,
+        "log_loss": 0.288169
+      },
+      "residual_test": {
+        "roc_auc": 0.9349,
+        "pr_auc": 0.9384,
+        "f1": 0.86393,
+        "precision": 0.82988,
+        "recall": 0.9009,
+        "tnr": 0.80841,
+        "log_loss": 0.340245
+      },
+      "xgb_exact_val": {
+        "roc_auc": 0.94637,
+        "pr_auc": 0.95648,
+        "f1": 0.88663,
+        "precision": 0.8564,
+        "recall": 0.91908,
+        "tnr": 0.80557,
+        "log_loss": 0.301676
+      },
+      "xgb_exact_test": {
+        "roc_auc": 0.93276,
+        "pr_auc": 0.93379,
+        "f1": 0.86446,
+        "precision": 0.8215,
+        "recall": 0.91216,
+        "tnr": 0.79439,
+        "log_loss": 0.342524
+      }
+    },
+    "v500": {
+      "iteration": 500,
+      "n_judgments": 23,
+      "cum_flips": 283,
+      "elapsed_s": 138.46,
+      "residual_val": {
+        "roc_auc": 0.95065,
+        "pr_auc": 0.96218,
+        "f1": 0.8905,
+        "precision": 0.88178,
+        "recall": 0.89939,
+        "tnr": 0.84788,
+        "log_loss": 0.283152
+      },
+      "residual_test": {
+        "roc_auc": 0.93483,
+        "pr_auc": 0.93833,
+        "f1": 0.86825,
+        "precision": 0.83402,
+        "recall": 0.90541,
+        "tnr": 0.81308,
+        "log_loss": 0.339599
+      },
+      "xgb_exact_val": {
+        "roc_auc": 0.94637,
+        "pr_auc": 0.95659,
+        "f1": 0.88663,
+        "precision": 0.8564,
+        "recall": 0.91908,
+        "tnr": 0.80557,
+        "log_loss": 0.301797
+      },
+      "xgb_exact_test": {
+        "roc_auc": 0.93204,
+        "pr_auc": 0.93204,
+        "f1": 0.86446,
+        "precision": 0.8215,
+        "recall": 0.91216,
+        "tnr": 0.79439,
+        "log_loss": 0.342762
+      }
+    },
+    "v750": {
+      "iteration": 750,
+      "n_judgments": 26,
+      "cum_flips": 312,
+      "elapsed_s": 190.89,
+      "residual_val": {
+        "roc_auc": 0.95096,
+        "pr_auc": 0.96238,
+        "f1": 0.89039,
+        "precision": 0.88362,
+        "recall": 0.89726,
+        "tnr": 0.85091,
+        "log_loss": 0.282286
+      },
+      "residual_test": {
+        "roc_auc": 0.93462,
+        "pr_auc": 0.93808,
+        "f1": 0.86703,
+        "precision": 0.83368,
+        "recall": 0.90315,
+        "tnr": 0.81308,
+        "log_loss": 0.33981
+      },
+      "xgb_exact_val": {
+        "roc_auc": 0.94638,
+        "pr_auc": 0.95648,
+        "f1": 0.88663,
+        "precision": 0.8564,
+        "recall": 0.91908,
+        "tnr": 0.80557,
+        "log_loss": 0.301564
+      },
+      "xgb_exact_test": {
+        "roc_auc": 0.93141,
+        "pr_auc": 0.9284,
+        "f1": 0.86446,
+        "precision": 0.8215,
+        "recall": 0.91216,
+        "tnr": 0.79439,
+        "log_loss": 0.341804
+      }
+    },
+    "v1000": {
+      "iteration": 1000,
+      "n_judgments": 31,
+      "cum_flips": 312,
+      "elapsed_s": 238.75,
+      "residual_val": {
+        "roc_auc": 0.95101,
+        "pr_auc": 0.96242,
+        "f1": 0.89039,
+        "precision": 0.88362,
+        "recall": 0.89726,
+        "tnr": 0.85091,
+        "log_loss": 0.282154
+      },
+      "residual_test": {
+        "roc_auc": 0.93465,
+        "pr_auc": 0.93807,
+        "f1": 0.86703,
+        "precision": 0.83368,
+        "recall": 0.90315,
+        "tnr": 0.81308,
+        "log_loss": 0.339626
+      },
+      "xgb_exact_val": {
+        "roc_auc": 0.94682,
+        "pr_auc": 0.95678,
+        "f1": 0.88766,
+        "precision": 0.85556,
+        "recall": 0.92228,
+        "tnr": 0.80356,
+        "log_loss": 0.300533
+      },
+      "xgb_exact_test": {
+        "roc_auc": 0.93212,
+        "pr_auc": 0.92972,
+        "f1": 0.86567,
+        "precision": 0.82186,
+        "recall": 0.91441,
+        "tnr": 0.79439,
+        "log_loss": 0.341092
+      }
+    }
+  },
+  "final_residual_metrics": {
+    "train": {
+      "roc_auc": 0.94858,
+      "pr_auc": 0.95968,
+      "f1": 0.89069,
+      "precision": 0.88559,
+      "recall": 0.89584,
+      "tnr": 0.854,
+      "log_loss": 0.288351
+    },
+    "val": {
+      "roc_auc": 0.95101,
+      "pr_auc": 0.96242,
+      "f1": 0.89039,
+      "precision": 0.88362,
+      "recall": 0.89726,
+      "tnr": 0.85091,
+      "log_loss": 0.282154
+    },
+    "test": {
+      "roc_auc": 0.93465,
+      "pr_auc": 0.93807,
+      "f1": 0.86703,
+      "precision": 0.83368,
+      "recall": 0.90315,
+      "tnr": 0.81308,
+      "log_loss": 0.339626
+    }
+  },
+  "final_xgb_exact_metrics": {
+    "val": {
+      "roc_auc": 0.94682,
+      "pr_auc": 0.95678,
+      "f1": 0.88766,
+      "precision": 0.85556,
+      "recall": 0.92228,
+      "tnr": 0.80356,
+      "log_loss": 0.300533
+    },
+    "test": {
+      "roc_auc": 0.93212,
+      "pr_auc": 0.92972,
+      "f1": 0.86567,
+      "precision": 0.82186,
+      "recall": 0.91441,
+      "tnr": 0.79439,
+      "log_loss": 0.341092
+    }
+  },
+  "final_policy": {
+    "policy_id": "sst2_positive_apo1k",
+    "version": 1000,
+    "parent_version": 999,
+    "judgments": {
+      "rubric_sentiment_polar_lvl1": {
+        "kind": "positive_description",
+        "dimension": "rubric_sentiment_polar_lvl1",
+        "modality": "txt",
+        "question": "rubric_sentiment_polar_lvl1: Disappointed review citing dull pacing or flaws.?",
+        "pos": [
+          "Disappointed review citing dull pacing or flaws."
+        ],
+        "neg": [
+          "Scathing pan calling the film unwatchable."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "rubric_sentiment_polar_lvl2": {
+        "kind": "positive_description",
+        "dimension": "rubric_sentiment_polar_lvl2",
+        "modality": "txt",
+        "question": "rubric_sentiment_polar_lvl2: Mixed or lukewarm comment with pros and cons.?",
+        "pos": [
+          "Mixed or lukewarm comment with pros and cons."
+        ],
+        "neg": [
+          "Scathing pan calling the film unwatchable."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "rubric_sentiment_polar_lvl3": {
+        "kind": "positive_description",
+        "dimension": "rubric_sentiment_polar_lvl3",
+        "modality": "txt",
+        "question": "rubric_sentiment_polar_lvl3: Enjoyable review praising solid acting or charm.?",
+        "pos": [
+          "Enjoyable review praising solid acting or charm."
+        ],
+        "neg": [
+          "Scathing pan calling the film unwatchable."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "rubric_sentiment_polar_lvl4": {
+        "kind": "positive_description",
+        "dimension": "rubric_sentiment_polar_lvl4",
+        "modality": "txt",
+        "question": "rubric_sentiment_polar_lvl4: Rave acclaim calling the film brilliant.?",
+        "pos": [
+          "Rave acclaim calling the film brilliant."
+        ],
+        "neg": [
+          "Scathing pan calling the film unwatchable."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "rubric_sentiment_polar": {
+        "kind": "rubric",
+        "dimension": "rubric_sentiment_polar",
+        "question": "Rubric rubric_sentiment_polar?",
+        "children": [
+          "rubric_sentiment_polar_lvl1",
+          "rubric_sentiment_polar_lvl2",
+          "rubric_sentiment_polar_lvl3",
+          "rubric_sentiment_polar_lvl4"
+        ],
+        "child_agg": {
+          "op": "logsumexp",
+          "params": {
+            "tau": 0.25
+          }
+        }
+      },
+      "facet_praise_craft": {
+        "kind": "positive_description",
+        "dimension": "facet_praise_craft",
+        "modality": "txt",
+        "question": "facet_praise_craft: Compelling acting, sharp wit, or moving film.?",
+        "pos": [
+          "Compelling acting, sharp wit, or moving film."
+        ],
+        "neg": [
+          "Lifeless script, flat acting, or dull cliche."
+        ],
+        "temperature": 0.03,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "facet_critique_bore": {
+        "kind": "positive_description",
+        "dimension": "facet_critique_bore",
+        "modality": "txt",
+        "question": "facet_critique_bore: Boring, disjointed, or total waste of time.?",
+        "pos": [
+          "Boring, disjointed, or total waste of time."
+        ],
+        "neg": [
+          "Engaging, heartfelt, funny, or captivating."
+        ],
+        "temperature": 0.03,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "veto_ironic_praise": {
+        "kind": "positive_description",
+        "dimension": "veto_ironic_praise",
+        "modality": "txt",
+        "question": "veto_ironic_praise: Sarcastic backhanded praise mocking a bad film.?",
+        "pos": [
+          "Sarcastic backhanded praise mocking a bad film."
+        ],
+        "neg": [
+          "Sincere recommendation of a great movie."
+        ],
+        "temperature": 0.03,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "veto_negated_flaw": {
+        "kind": "positive_description",
+        "dimension": "veto_negated_flaw",
+        "modality": "txt",
+        "question": "veto_negated_flaw: Positive verdict despite minor flaws.?",
+        "pos": [
+          "Positive verdict despite minor flaws."
+        ],
+        "neg": [
+          "Overall negative dismissal of a failed film."
+        ],
+        "temperature": 0.03,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "ch_base_txt": {
+        "kind": "contrastive_head",
+        "dimension": "ch_base_txt",
+        "modality": "txt",
+        "question": "Base head (txt)?",
+        "pos_label": "positive",
+        "neg_label": "other",
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "mut_mixed_nuance": {
+        "kind": "positive_description",
+        "dimension": "mut_mixed_nuance",
+        "modality": "txt",
+        "question": "mut_mixed_nuance: Flawed but charming and worth seeing.?",
+        "pos": [
+          "Flawed but charming and worth seeing."
+        ],
+        "neg": [
+          "Utterly exhausting with nothing redeeming."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "mut_rave_masterpiece": {
+        "kind": "positive_description",
+        "dimension": "mut_rave_masterpiece",
+        "modality": "txt",
+        "question": "mut_rave_masterpiece: Triumphant, dazzling, funny, or affecting.?",
+        "pos": [
+          "Triumphant, dazzling, funny, or affecting."
+        ],
+        "neg": [
+          "Sloppy, tiresome, contrived, or forgettable."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "mut_harsh_pan": {
+        "kind": "positive_description",
+        "dimension": "mut_harsh_pan",
+        "modality": "txt",
+        "question": "mut_harsh_pan: Painfully unfunny, hollow, or painfully slow.?",
+        "pos": [
+          "Painfully unfunny, hollow, or painfully slow."
+        ],
+        "neg": [
+          "Crisp, witty, absorbing, or satisfying."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i500_o06": {
+        "kind": "positive_description",
+        "dimension": "q_i500_o06",
+        "modality": "txt",
+        "question": "q_i500_o06: Positive movie review praising acting or direction.?",
+        "pos": [
+          "Positive movie review praising acting or direction."
+        ],
+        "neg": [
+          "Crisp, witty, absorbing, or satisfying."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i500_o00": {
+        "kind": "positive_description",
+        "dimension": "q_i500_o00",
+        "modality": "txt",
+        "question": "q_i500_o00: Sloppy, tiresome, contrived, or forgettable.?",
+        "pos": [
+          "Sloppy, tiresome, contrived, or forgettable."
+        ],
+        "neg": [
+          "Painfully unfunny, hollow, or painfully slow."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i500_o01": {
+        "kind": "positive_description",
+        "dimension": "q_i500_o01",
+        "modality": "txt",
+        "question": "q_i500_o01: Triumphant, dazzling, funny, or affecting.?",
+        "pos": [
+          "Triumphant, dazzling, funny, or affecting."
+        ],
+        "neg": [
+          "Crisp, witty, absorbing, or satisfying."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "ch_cl_i500_fp0": {
+        "kind": "contrastive_head",
+        "dimension": "ch_cl_i500_fp0",
+        "modality": "txt",
+        "question": "Iter 500 fp cl0?",
+        "pos_label": "positive",
+        "neg_label": "fp_cl0",
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i250_o05": {
+        "kind": "positive_description",
+        "dimension": "q_i250_o05",
+        "modality": "txt",
+        "question": "q_i250_o05: Mixed or lukewarm comment with pros and cons.?",
+        "pos": [
+          "Mixed or lukewarm comment with pros and cons."
+        ],
+        "neg": [
+          "Engaging, heartfelt, funny, or captivating."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i250_o03": {
+        "kind": "positive_description",
+        "dimension": "q_i250_o03",
+        "modality": "txt",
+        "question": "q_i250_o03: Scathing pan calling the film unwatchable.?",
+        "pos": [
+          "Scathing pan calling the film unwatchable."
+        ],
+        "neg": [
+          "Boring, disjointed, or total waste of time."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "ch_cl_i500_fn1": {
+        "kind": "contrastive_head",
+        "dimension": "ch_cl_i500_fn1",
+        "modality": "txt",
+        "question": "Iter 500 fn cl1?",
+        "pos_label": "positive",
+        "neg_label": "fn_cl1",
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "ch_cl_i500_fn0": {
+        "kind": "contrastive_head",
+        "dimension": "ch_cl_i500_fn0",
+        "modality": "txt",
+        "question": "Iter 500 fn cl0?",
+        "pos_label": "positive",
+        "neg_label": "fn_cl0",
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_init_o09": {
+        "kind": "positive_description",
+        "dimension": "q_init_o09",
+        "modality": "txt",
+        "question": "q_init_o09: Utterly exhausting with nothing redeeming.?",
+        "pos": [
+          "Utterly exhausting with nothing redeeming."
+        ],
+        "neg": [
+          "Positive movie review praising acting or direction."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i625_o03": {
+        "kind": "positive_description",
+        "dimension": "q_i625_o03",
+        "modality": "txt",
+        "question": "q_i625_o03: Triumphant, dazzling, funny, or affecting.?",
+        "pos": [
+          "Triumphant, dazzling, funny, or affecting."
+        ],
+        "neg": [
+          "Engaging, heartfelt, funny, or captivating."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i625_o04": {
+        "kind": "positive_description",
+        "dimension": "q_i625_o04",
+        "modality": "txt",
+        "question": "q_i625_o04: Crisp, witty, absorbing, or satisfying.?",
+        "pos": [
+          "Crisp, witty, absorbing, or satisfying."
+        ],
+        "neg": [
+          "Engaging, heartfelt, funny, or captivating."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i750_o03": {
+        "kind": "positive_description",
+        "dimension": "q_i750_o03",
+        "modality": "txt",
+        "question": "q_i750_o03: Rave acclaim calling the film brilliant.?",
+        "pos": [
+          "Rave acclaim calling the film brilliant."
+        ],
+        "neg": [
+          "Sincere recommendation of a great movie."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i625_o07": {
+        "kind": "positive_description",
+        "dimension": "q_i625_o07",
+        "modality": "txt",
+        "question": "q_i625_o07: Positive movie review praising acting or direction.?",
+        "pos": [
+          "Positive movie review praising acting or direction."
+        ],
+        "neg": [
+          "Sincere recommendation of a great movie."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "ch_cl_i750_fp1": {
+        "kind": "contrastive_head",
+        "dimension": "ch_cl_i750_fp1",
+        "modality": "txt",
+        "question": "Iter 750 fp cl1?",
+        "pos_label": "positive",
+        "neg_label": "fp_cl1",
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i750_o02": {
+        "kind": "positive_description",
+        "dimension": "q_i750_o02",
+        "modality": "txt",
+        "question": "q_i750_o02: Flawed but charming and worth seeing.?",
+        "pos": [
+          "Flawed but charming and worth seeing."
+        ],
+        "neg": [
+          "Sarcastic backhanded praise mocking a bad film."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "ch_cl_i750_fp0": {
+        "kind": "contrastive_head",
+        "dimension": "ch_cl_i750_fp0",
+        "modality": "txt",
+        "question": "Iter 750 fp cl0?",
+        "pos_label": "positive",
+        "neg_label": "fp_cl0",
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i500_o02": {
+        "kind": "positive_description",
+        "dimension": "q_i500_o02",
+        "modality": "txt",
+        "question": "q_i500_o02: Positive verdict despite minor flaws.?",
+        "pos": [
+          "Positive verdict despite minor flaws."
+        ],
+        "neg": [
+          "Crisp, witty, absorbing, or satisfying."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      },
+      "q_i625_o06": {
+        "kind": "positive_description",
+        "dimension": "q_i625_o06",
+        "modality": "txt",
+        "question": "q_i625_o06: Positive verdict despite minor flaws.?",
+        "pos": [
+          "Positive verdict despite minor flaws."
+        ],
+        "neg": [
+          "Enjoyable review praising solid acting or charm."
+        ],
+        "temperature": 0.05,
+        "chunk_agg": {
+          "op": "max",
+          "params": {}
+        }
+      }
+    },
+    "decisions": {
+      "features": [
+        "rubric_sentiment_polar_lvl1",
+        "rubric_sentiment_polar_lvl2",
+        "rubric_sentiment_polar_lvl3",
+        "rubric_sentiment_polar_lvl4",
+        "rubric_sentiment_polar",
+        "facet_praise_craft",
+        "facet_critique_bore",
+        "veto_ironic_praise",
+        "veto_negated_flaw",
+        "ch_base_txt",
+        "mut_mixed_nuance",
+        "mut_rave_masterpiece",
+        "mut_harsh_pan",
+        "q_i500_o06",
+        "q_i500_o00",
+        "q_i500_o01",
+        "ch_cl_i500_fp0",
+        "q_i250_o05",
+        "q_i250_o03",
+        "ch_cl_i500_fn1",
+        "ch_cl_i500_fn0",
+        "q_init_o09",
+        "q_i625_o03",
+        "q_i625_o04",
+        "q_i750_o03",
+        "q_i625_o07",
+        "ch_cl_i750_fp1",
+        "q_i750_o02",
+        "ch_cl_i750_fp0",
+        "q_i500_o02",
+        "q_i625_o06"
+      ],
+      "tree": {
+        "max_depth": 3,
+        "min_samples_leaf": 60,
+        "eta": 0.01574
+      },
+      "modes": {
+        "balanced": {
+          "threshold": 0.48,
+          "confidence_threshold": 0.0
+        }
+      }
+    }
+  }
+}
