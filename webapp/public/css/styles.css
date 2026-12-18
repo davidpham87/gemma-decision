@@ -385,6 +385,13 @@
     overflow-wrap: anywhere;
   }
 
+  .audit-table td.mono,
+  .audit-table .badge,
+  .audit-table thead th {
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+
   .audit-table tbody tr {
     cursor: pointer;
   }
