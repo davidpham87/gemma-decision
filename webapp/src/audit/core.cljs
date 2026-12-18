@@ -1,6 +1,8 @@
 (ns audit.core
   "App shell & data loader for GoEmotions Anger APO & Radial Tree Auditor."
   (:require [audit.cosmos-view :as cosmos-view]
+            [audit.dataset-eval-panel :as ds-panel]
+            [audit.dataset-eval-state :as ds-st]
             [audit.fixture :as fixture]
             [audit.ga-diagnostics-panel :as ga-panel]
             [audit.panels :as panels]
@@ -21,10 +23,25 @@
    :link-spring 0.8
    :gravity 0.15})
 
+(def default-datasets-eval
+  {:manifest nil
+   :cache {}
+   :active-id nil
+   :active-model nil
+   :tau 0.5
+   :scatter-mode :status
+   :slice-key :all
+   :query ""
+   :selected-id nil
+   :muted-ids #{}
+   :loading? false
+   :error nil})
+
 (defonce app-state
   (r/atom {:data fixture/fallback-data
            :source :fixture
            :active-tab :audit
+           :datasets-eval default-datasets-eval
            :replay-bundle nil
            :prosocial-bundle nil
            :ga-data nil
@@ -98,6 +115,73 @@
         (.then (fn [raw] (when raw (on-ok (js->clj raw :keywordize-keys true)))))
         (.catch (fn [_] nil)))))
 
+(defn- fetch-json-checked!
+  [url on-ok on-err]
+  (when (exists? js/fetch)
+    (-> (js/fetch url)
+        (.then (fn [^js resp]
+                 (if (.-ok resp)
+                   (.json resp)
+                   (throw (js/Error. (str "HTTP " (.-status resp) " fetching " url))))))
+        (.then (fn [raw] (on-ok (js->clj raw :keywordize-keys true))))
+        (.catch (fn [e] (on-err (or (.-message e) (str "Failed to fetch " url))))))))
+
+(defn- apply-dataset-selection!
+  [ds-id ds-data]
+  (let [best-id (ds-st/id-str (get-in ds-data [:meta :best_model_id]))
+        bm (ds-st/active-model-entry ds-data best-id)
+        tau (ds-st/clamp-tau (get-in bm [:metrics :best_tau] 0.5))
+        first-id (get-in ds-data [:eval_samples 0 :id])]
+    (swap! app-state update :datasets-eval
+           #(-> %
+                (assoc :active-id ds-id :active-model best-id :tau tau
+                       :selected-id first-id :muted-ids #{} :slice-key :all
+                       :query "" :loading? false :error nil)
+                (assoc-in [:cache ds-id] ds-data)))))
+
+(defn- dataset-data-url
+  [ds-id]
+  (let [entries (get-in @app-state [:datasets-eval :manifest :datasets])
+        hit (some #(when (= (:id %) ds-id) (:data_url %)) entries)]
+    (or hit (str "./data/datasets/" ds-id ".json"))))
+
+(defn- load-dataset!
+  [ds-id]
+  (if-let [cached (get-in @app-state [:datasets-eval :cache ds-id])]
+    (apply-dataset-selection! ds-id cached)
+    (let [url (dataset-data-url ds-id)]
+      (swap! app-state update :datasets-eval assoc
+             :active-id ds-id :loading? true :error nil)
+      (fetch-json-checked!
+       url
+       #(apply-dataset-selection! ds-id %)
+       #(swap! app-state update :datasets-eval assoc :loading? false :error %)))))
+
+(defn- load-datasets-manifest!
+  []
+  (when-not (get-in @app-state [:datasets-eval :manifest])
+    (swap! app-state update :datasets-eval assoc :loading? true :error nil)
+    (fetch-json-checked!
+     "./data/datasets/catalog.json"
+     (fn [m]
+       (swap! app-state update :datasets-eval assoc :manifest m :loading? false :error nil)
+       (when-let [first-id (get-in m [:datasets 0 :id])]
+         (load-dataset! first-id)))
+     #(swap! app-state update :datasets-eval assoc :loading? false :error %))))
+
+(defn- select-dataset-model!
+  [mid]
+  (let [de (:datasets-eval @app-state)
+        ds (get-in de [:cache (:active-id de)])
+        m (ds-st/active-model-entry ds mid)
+        tau (ds-st/clamp-tau (get-in m [:metrics :best_tau] 0.5))]
+    (swap! app-state update :datasets-eval assoc :active-model mid :tau tau)))
+
+(defn- toggle-dataset-mute!
+  [jid]
+  (swap! app-state update-in [:datasets-eval :muted-ids]
+         #(if (contains? % jid) (disj % jid) (conj % jid))))
+
 (defn- active-replay-bundle
   [s]
   (if (= (:replay-source s) :baseline)
@@ -163,9 +247,17 @@
                  :on-click #(swap! app-state update :space-mode (fn [s] (if (= s :3d) :2d :3d)))}
     (if (= space-mode :3d) "3D Orbit" "2D Flat")]])
 
+(defn- open-datasets-tab!
+  []
+  (swap! app-state assoc :active-tab :datasets)
+  (load-datasets-manifest!))
+
 (defn- header-controls
   [active-tab color-mode space-mode]
   [:div.header-meta
+   [:button.btn {:class (when (= active-tab :datasets) "btn-active")
+                 :aria-pressed (= active-tab :datasets)
+                 :on-click open-datasets-tab!} "Dataset Evaluator (6)"]
    [:button.btn {:class (when (= active-tab :audit) "btn-active")
                  :aria-pressed (= active-tab :audit)
                  :on-click #(swap! app-state assoc :active-tab :audit)} "WebGL Audit"]
@@ -304,6 +396,23 @@
      :on-select-node #(swap! app-state assoc :ga-selected-node %)
      :on-set-audit-view #(swap! app-state assoc :ga-audit-view %)}]])
 
+(defn- datasets-tab-view
+  [{:keys [datasets-eval]}]
+  (let [{:keys [cache active-id]} datasets-eval]
+    [:main
+     [ds-panel/dataset-eval-studio
+      (assoc datasets-eval
+             :dataset (get cache active-id)
+             :on-select-dataset load-dataset!
+             :on-select-model select-dataset-model!
+             :on-set-tau #(swap! app-state assoc-in [:datasets-eval :tau] (ds-st/clamp-tau %))
+             :on-set-scatter-mode #(swap! app-state assoc-in [:datasets-eval :scatter-mode] %)
+             :on-select-sample #(swap! app-state assoc-in [:datasets-eval :selected-id] %)
+             :on-set-slice #(swap! app-state assoc-in [:datasets-eval :slice-key] %)
+             :on-set-query #(swap! app-state assoc-in [:datasets-eval :query] %)
+             :on-toggle-mute toggle-dataset-mute!
+             :on-reset-muted #(swap! app-state assoc-in [:datasets-eval :muted-ids] #{}))]]))
+
 (defn- app-root
   []
   (let [{:keys [data iter-idx selected-id active-tab] :as st-val} @app-state
@@ -313,6 +422,7 @@
     [:div.app-shell
      [header-bar st-val]
      (case active-tab
+       :datasets [datasets-tab-view st-val]
        :policy [policy-tab-view st-val]
        :ga [ga-tab-view st-val]
        [audit-main-view st-val r cur-iter audit])]))
