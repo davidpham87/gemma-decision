@@ -2,6 +2,8 @@
 
 **Fast cached EmbeddingGemma 2 + MediaPipe DecisionMaker inference with compiled OpenBLAS NumPy schemas, C99 JIT-compiled parameterized CEL (`op.*`) decision trees, and few-shot sibling-contrast linear heads.**
 
+**[Live Site & Engineering Blog (GitHub Pages)](https://davidpham87.github.io/gemma-decision/)** · [APO Strategy](https://davidpham87.github.io/gemma-decision/apo-strategy.html) · [10-Round APO Report](https://davidpham87.github.io/gemma-decision/apo-10round-report.html) · [AoS vs. SoA Batching](https://davidpham87.github.io/gemma-decision/aos-vs-soa.html) · [90s Video Script](https://davidpham87.github.io/gemma-decision/video-script.html)
+
 <p align="center">
   <img src="assets/gifs/pipeline_speedup.gif" alt="gemma-decision 2-stage pipeline and C99 CEL speedup" width="880" />
 </p>
