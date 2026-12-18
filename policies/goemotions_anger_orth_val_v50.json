@@ -1,0 +1,152 @@
+{
+  "policy_id": "goemotions_anger_v1",
+  "version": 50,
+  "parent_version": 49,
+  "description": "First-principles GoEmotions Anger policy (draft v0).",
+  "judgments": {
+    "q_fury_outburst": {
+      "kind": "positive_description",
+      "dimension": "fury_outburst",
+      "question": "Does this express furious rage or hostile outrage?",
+      "pos": [
+        "Furious rage, outrage, or hostile attack."
+      ],
+      "neg": [
+        "Calm analytical debate, skeptical question, or neutral factual statement."
+      ],
+      "temperature": 0.05,
+      "chunk_agg": {
+        "op": "max",
+        "params": {}
+      }
+    },
+    "ch_anger_vs_clean": {
+      "kind": "contrastive_head",
+      "dimension": "anger_vs_clean",
+      "question": "Anger vs clean_non_sibling boundary (train-only linear head)?",
+      "pos_label": "anger",
+      "neg_label": "clean_non_sibling",
+      "chunk_agg": {
+        "op": "max",
+        "params": {}
+      }
+    },
+    "rubric_anger_signal": {
+      "kind": "rubric",
+      "dimension": "anger_signal",
+      "question": "Aggregate anger signal across initial judgments?",
+      "children": [
+        "q_fury_outburst",
+        "ch_anger_vs_clean"
+      ],
+      "child_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "ch_orth_r1": {
+      "kind": "contrastive_head",
+      "dimension": "orth_head_r1",
+      "question": "Orthogonal residual contrastive boundary (iter 1)?",
+      "pos_label": "anger_residual_pos",
+      "neg_label": "anger_residual_neg",
+      "chunk_agg": {
+        "op": "max",
+        "params": {}
+      }
+    },
+    "q_orth_r2_1": {
+      "kind": "positive_description",
+      "dimension": "orth_res_r2_1",
+      "question": "Orthogonal residual prompt dimension (iter 2)?",
+      "pos": [
+        "Excited enthusiastic cheer celebrating a big win, awesome moment, or positive confidence boost."
+      ],
+      "neg": [
+        "Harsh negative critique: inconsequential, tedious, familiar, clumsy, pretentious, tiresome, sloppy, and wasted time."
+      ],
+      "temperature": 0.05,
+      "chunk_agg": {
+        "op": "max",
+        "params": {}
+      }
+    },
+    "q_orth_r3_1": {
+      "kind": "positive_description",
+      "dimension": "orth_res_r3_1",
+      "question": "Orthogonal residual prompt dimension (iter 3)?",
+      "pos": [
+        "Asking where ATM cash withdrawals are available, requesting a physical card, or checking pending transfer waits."
+      ],
+      "neg": [
+        "Self-congratulatory vanity exercise, clumsy stereotypes, and ineptly directed disappointment."
+      ],
+      "temperature": 0.05,
+      "chunk_agg": {
+        "op": "max",
+        "params": {}
+      }
+    },
+    "ch_orth_r5": {
+      "kind": "contrastive_head",
+      "dimension": "orth_head_r5",
+      "question": "Orthogonal residual contrastive boundary (iter 5)?",
+      "pos_label": "anger_residual_pos",
+      "neg_label": "anger_residual_neg",
+      "chunk_agg": {
+        "op": "max",
+        "params": {}
+      }
+    },
+    "q_orth_r6_0": {
+      "kind": "positive_description",
+      "dimension": "orth_res_r6_0",
+      "question": "Orthogonal residual prompt dimension (iter 6)?",
+      "pos": [
+        "United States directional state geography map, state capitals, and natural science lab diagrams."
+      ],
+      "neg": [
+        "Moral revulsion calling behavior disgusting, gross, evil, or calling out political extremism."
+      ],
+      "temperature": 0.05,
+      "chunk_agg": {
+        "op": "max",
+        "params": {}
+      }
+    }
+  },
+  "decisions": {
+    "features": [
+      "q_fury_outburst",
+      "ch_anger_vs_clean",
+      "rubric_anger_signal",
+      "ch_orth_r1",
+      "q_orth_r2_1",
+      "q_orth_r3_1",
+      "ch_orth_r5",
+      "q_orth_r6_0"
+    ],
+    "tree": {
+      "max_depth": 4,
+      "min_samples_leaf": 25,
+      "nodes": []
+    },
+    "modes": {
+      "balanced": {
+        "threshold": 0.25,
+        "confidence_threshold": 0.15,
+        "on_low_confidence": "abstain"
+      },
+      "high_precision": {
+        "threshold": 0.5,
+        "confidence_threshold": 0.55,
+        "on_low_confidence": "escalate"
+      },
+      "high_recall": {
+        "threshold": 0.12,
+        "confidence_threshold": 0.05,
+        "on_low_confidence": "abstain"
+      }
+    }
+  }
+}

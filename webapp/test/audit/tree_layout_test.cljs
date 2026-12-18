@@ -1,8 +1,9 @@
 (ns audit.tree-layout-test
   "Unit and generative/property-style tests for radial tree layout,
-   Cosmograph spec compiler, and audit state invariants."
+   Cosmograph spec compiler, policy diff replay, and audit state invariants."
   (:require [audit.cosmograph :as cosmos]
             [audit.fixture :as fixture]
+            [audit.policy-replay :as preplay]
             [audit.state :as st]
             [audit.tree-layout :as layout]
             [cljs.test :refer [deftest is testing]]))
@@ -63,7 +64,7 @@
 
 (deftest cosmograph-spec-invariants-test
   (testing "Cosmograph spec compiler satisfies coordinate, RGBA, and link bounds"
-    (doseq [mode [:status :flips :continuous-loss]
+    (doseq [mode [:status :prob :flips :continuous-loss]
             space [:3d :2d]
             r [0 1]]
       (let [spec (cosmos/build-cosmos-spec
@@ -88,3 +89,21 @@
       (is (= :fn->tp (:flip audit)))
       (is (= 3 (count (:tree-trace audit))))
       (is (= 1 (count closs-fp))))))
+
+(deftest policy-replay-diff-reconstruction-test
+  (testing "apply-policy-diff reconstructs versioned policies cleanly"
+    (let [v0 {:version 0 :judgments {:q1 {:kind "positive_description" :temperature 0.05}}
+              :decisions {:features ["q1"]}}
+          d1 {:from_version 0 :to_version 1
+              :judgments {:added {:r1 {:kind "rubric" :children ["q1"]}}
+                          :removed []
+                          :modified {:q1 {:temperature {:before 0.05 :after 0.08}}}}
+              :decisions {:features {:before ["q1"] :after ["q1" "r1"]}}}
+          bundle {:v0_policy v0 :iterations [{:iteration 0 :diff nil} {:iteration 1 :diff d1}]}
+          v1 (preplay/reconstruct-policy-at bundle 1)
+          {:keys [rubrics leaves]} (preplay/judgment-entries v1)]
+      (is (= 1 (:version v1)))
+      (is (= 0.08 (get-in v1 [:judgments :q1 :temperature])))
+      (is (= 1 (count rubrics)))
+      (is (= 1 (count leaves)))
+      (is (= ["q1" "r1"] (get-in v1 [:decisions :features]))))))

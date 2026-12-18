@@ -3,6 +3,7 @@
   (:require [audit.cosmos-view :as cosmos-view]
             [audit.fixture :as fixture]
             [audit.panels :as panels]
+            [audit.policy-panel :as policy-panel]
             [audit.state :as st]
             [audit.three-tree :as three-tree]
             [reagent.core :as r]
@@ -22,6 +23,11 @@
 (defonce app-state
   (r/atom {:data fixture/fallback-data
            :source :fixture
+           :active-tab :audit
+           :replay-bundle nil
+           :replay-iter 0
+           :replay-playing? false
+           :orth-data nil
            :iter-idx 0
            :selected-id 0
            :collapsed-ids #{}
@@ -37,6 +43,7 @@
 (defonce ^:private react-root (atom nil))
 (defonce ^:private esc-bound? (atom false))
 (defonce ^:private native-fs-at (atom 0))
+(defonce ^:private replay-timer (atom nil))
 
 (defn- sync-native-fullscreen!
   [panel-key]
@@ -75,42 +82,85 @@
                            (swap! app-state assoc :fullscreen-panel nil))))
     (.addEventListener js/document "fullscreenchange" on-native-fs-change!)))
 
-(defn- fetch-audit-json!
-  []
+(defn- fetch-json!
+  [url on-ok]
   (when (exists? js/fetch)
-    (-> (js/fetch "./data/goemotions_audit.json")
+    (-> (js/fetch url)
         (.then (fn [^js resp] (when (.-ok resp) (.json resp))))
-        (.then (fn [raw]
-                 (when raw
-                   (let [d (js->clj raw :keywordize-keys true)
-                         last-r (max 0 (dec (count (:iterations d))))
-                         first-id (get-in d [:audit_points 0 :id] 0)]
-                     (swap! app-state assoc :data d :source :json
-                            :iter-idx last-r :selected-id first-id)))))
+        (.then (fn [raw] (when raw (on-ok (js->clj raw :keywordize-keys true)))))
         (.catch (fn [_] nil)))))
+
+(defn- fetch-all-data!
+  []
+  (fetch-json! "./data/goemotions_audit.json"
+               (fn [d]
+                 (swap! app-state assoc :data d :source :json
+                        :iter-idx (max 0 (dec (count (:iterations d))))
+                        :selected-id (get-in d [:audit_points 0 :id] 0))))
+  (fetch-json! "./data/goemotions_policy_apo_50iter_replay.json"
+               (fn [b] (swap! app-state assoc :replay-bundle b
+                              :replay-iter (max 0 (dec (count (:iterations b)))))))
+  (fetch-json! "./data/goemotions_orth_overfit_50iter.json"
+               (fn [o] (swap! app-state assoc :orth-data o))))
+
+(defn- stop-replay-timer!
+  []
+  (when-let [tid @replay-timer]
+    (js/clearInterval tid)
+    (reset! replay-timer nil))
+  (swap! app-state assoc :replay-playing? false))
+
+(defn- toggle-replay-play!
+  []
+  (if (:replay-playing? @app-state)
+    (stop-replay-timer!)
+    (let [n (count (get-in @app-state [:replay-bundle :iterations]))]
+      (when (pos? n)
+        (when (>= (:replay-iter @app-state) (dec n))
+          (swap! app-state assoc :replay-iter 0))
+        (swap! app-state assoc :replay-playing? true)
+        (reset! replay-timer
+                (js/setInterval
+                 #(let [cur (:replay-iter @app-state)]
+                    (if (>= cur (dec n))
+                      (stop-replay-timer!)
+                      (swap! app-state assoc :replay-iter (inc cur))))
+                 420))))))
 
 (defn- toggle-collapse!
   [nid]
   (swap! app-state update :collapsed-ids
          #(if (contains? % nid) (disj % nid) (conj % nid))))
 
-(defn- header-controls
+(defn- audit-mode-buttons
   [color-mode space-mode]
-  [:div.header-meta
+  [:<>
    (for [[m lbl] [[:status "Status"] [:prob "P(Anger)"]
                   [:flips "Flips"] [:continuous-loss "Unflippable"]]]
      ^{:key m}
      [:button.btn {:class (when (= color-mode m) "btn-active")
                    :aria-pressed (= color-mode m)
-                   :on-click #(swap! app-state assoc :color-mode m)}
-      lbl])
+                   :on-click #(swap! app-state assoc :color-mode m)} lbl])
    [:button.btn {:aria-pressed (= space-mode :3d)
-                 :on-click #(swap! app-state update :space-mode
-                                   (fn [s] (if (= s :3d) :2d :3d)))}
+                 :on-click #(swap! app-state update :space-mode (fn [s] (if (= s :3d) :2d :3d)))}
     (if (= space-mode :3d) "3D Orbit" "2D Flat")]])
 
+(defn- header-controls
+  [active-tab color-mode space-mode]
+  [:div.header-meta
+   [:button.btn {:class (when (= active-tab :audit) "btn-active")
+                 :aria-pressed (= active-tab :audit)
+                 :on-click #(swap! app-state assoc :active-tab :audit)}
+    "WebGL Audit"]
+   [:button.btn {:class (when (= active-tab :policy) "btn-active")
+                 :aria-pressed (= active-tab :policy)
+                 :on-click #(swap! app-state assoc :active-tab :policy)}
+    "Policy & 50-Iter Replay"]
+   (when (= active-tab :audit)
+     [audit-mode-buttons color-mode space-mode])])
+
 (defn- header-bar
-  [{:keys [data source color-mode space-mode]}]
+  [{:keys [data source active-tab color-mode space-mode]}]
   (let [meta (:meta data)]
     [:header.app-header
      [:div.app-title-group
@@ -119,7 +169,7 @@
        (str (:model_id meta) " · " (:mrl_dim meta) "d · "
             (count (:audit_points data)) " audited test points · "
             (if (= source :json) "Live JSON" "Embedded Fixture"))]]
-     [header-controls color-mode space-mode]]))
+     [header-controls active-tab color-mode space-mode]]))
 
 (defn- schema-question-for-node
   [cur-iter node]
@@ -197,23 +247,35 @@
      :on-query #(swap! app-state assoc :closs-query %)
      :on-select-point #(swap! app-state assoc :selected-id %)}]])
 
+(defn- audit-main-view
+  [st-val r cur-iter audit]
+  [:main
+   [panels/iteration-scrubber-panel
+    {:data (:data st-val) :iter-idx r
+     :on-change-iter #(swap! app-state assoc :iter-idx (st/clamp-iter (:data st-val) %)
+                             :selected-tree-node nil)}]
+   [stage-section st-val audit cur-iter]
+   [:div.panels-grid
+    [panels/per-input-auditor-panel {:audit audit}]
+    [right-panels-column st-val cur-iter]]])
+
 (defn- app-root
   []
-  (let [{:keys [data iter-idx selected-id] :as st-val} @app-state
+  (let [{:keys [data iter-idx selected-id active-tab replay-bundle
+                replay-iter replay-playing? orth-data] :as st-val} @app-state
         r (st/clamp-iter data iter-idx)
         cur-iter (st/current-iteration data r)
         audit (st/point-audit-summary data r selected-id)]
     [:div.app-shell
      [header-bar st-val]
-     [:main
-      [panels/iteration-scrubber-panel
-       {:data data :iter-idx r
-        :on-change-iter #(swap! app-state assoc :iter-idx (st/clamp-iter data %)
-                                :selected-tree-node nil)}]
-      [stage-section st-val audit cur-iter]
-      [:div.panels-grid
-       [panels/per-input-auditor-panel {:audit audit}]
-       [right-panels-column st-val cur-iter]]]]))
+     (if (= active-tab :policy)
+       [:main
+        [policy-panel/policy-replay-studio
+         {:replay-bundle replay-bundle :replay-iter replay-iter
+          :playing? replay-playing? :orth-data orth-data
+          :on-set-iter #(do (stop-replay-timer!) (swap! app-state assoc :replay-iter %))
+          :on-toggle-play toggle-replay-play!}]]
+       [audit-main-view st-val r cur-iter audit])]))
 
 (defn ^:dev/after-load mount-root
   "Mounts or hot-reloads the Reagent application root."
@@ -227,4 +289,4 @@
   []
   (bind-escape-key!)
   (mount-root)
-  (fetch-audit-json!))
+  (fetch-all-data!))
