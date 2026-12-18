@@ -1,0 +1,20 @@
+{
+  "name": "goemotions-audit-webapp",
+  "private": true,
+  "scripts": {
+    "watch": "npx shadow-cljs watch app",
+    "compile": "npx shadow-cljs compile app",
+    "release": "npx shadow-cljs release app",
+    "test": "npx shadow-cljs compile test && node target/test.js",
+    "clean": "rm -rf .shadow-cljs public/js target"
+  },
+  "dependencies": {
+    "@cosmograph/cosmos": "2.6.1",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "shadow-cljs": "3.6.0"
+  }
+}
