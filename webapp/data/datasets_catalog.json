@@ -1,0 +1,4327 @@
+{
+  "version": "1.0.0",
+  "updated_at": "2026-12-19",
+  "model_id": "google/embeddinggemma-2",
+  "projection_baselines": {
+    "cpu": {
+      "short_text_ips": 1.5251,
+      "medium_text_ips": 1.0223,
+      "long_text_ips": 0.1377,
+      "img_vt70_ips": 0.4065,
+      "source": "results/benchmark_same_schema_models.json (440M/270M x86_64)"
+    },
+    "t4": {
+      "short_text_ips": 445.0,
+      "medium_text_ips": 140.55,
+      "long_text_ips": 77.11,
+      "img_vt70_ips": 19.79,
+      "img_diagram_vt70_ips": 25.71,
+      "source": "data/**/metadata.json (Tesla T4, vt=70)"
+    },
+    "a100": {
+      "speedup_low": 5.0,
+      "speedup_high": 8.0,
+      "source": "results/mmsd2_vt_2k_distances.json (5x-8x T4 mult)"
+    },
+    "vt_scaling": [
+      {
+        "vt": 70,
+        "t4_img_ips": 19.79,
+        "mult": 1.0,
+        "measured_sec": 1244.55,
+        "measured_n_images": 24635
+      },
+      {
+        "vt": 140,
+        "t4_img_ips": 11.6,
+        "mult": 1.706,
+        "measured_sec": 172.357,
+        "measured_n_images": 2000
+      },
+      {
+        "vt": 280,
+        "t4_img_ips": 5.27,
+        "mult": 3.7552,
+        "measured_sec": 379.484,
+        "measured_n_images": 2000
+      },
+      {
+        "vt": 560,
+        "t4_img_ips": 2.02,
+        "mult": 9.797,
+        "measured_sec": 991.203,
+        "measured_n_images": 2000
+      },
+      {
+        "vt": 1120,
+        "t4_img_ips": 0.69,
+        "mult": 28.6812,
+        "measured_sec": 2917.425,
+        "measured_n_images": 2000
+      }
+    ]
+  },
+  "comments": [
+    {
+      "id": "cat-init",
+      "author": "catalog-curator",
+      "created_at": "2026-12-19",
+      "body": "Initial verified catalog combining repo audit #7 and unseen audit #11.",
+      "tags": [
+        "v1",
+        "verified"
+      ]
+    }
+  ],
+  "datasets": [
+    {
+      "id": "jigsaw",
+      "name": "Jigsaw Toxic Comment Classification",
+      "status": "trained-embedded",
+      "domain": "trust-safety",
+      "modality": "text-only",
+      "task_schema": "6-label multi-label + binary is_toxic",
+      "n_rows": 159571,
+      "size_label": "159,571 rows",
+      "text_length_tier": "long",
+      "n_images_per_row": 0,
+      "access": "local",
+      "license": "CC0 / Kaggle",
+      "aliases": [
+        "jigsaw",
+        "jigsaw_2000",
+        "thesofakillers/jigsaw-toxic-comment-classification-challenge"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "thesofakillers/jigsaw-toxic-comment-classification-challenge",
+          "url": "https://huggingface.co/datasets/thesofakillers/jigsaw-toxic-comment-classification-challenge"
+        }
+      ],
+      "caveats": [
+        "Class imbalance (~10% toxic); committed 256d int8 embeddings."
+      ],
+      "embeddings": [
+        {
+          "path": "data/full_256d_int8/jigsaw/embeddings_256d_int8.npz",
+          "kind": "doc_embeddings",
+          "dim": 256,
+          "quant": "int8",
+          "bytes": 30762732,
+          "gpu": "Tesla T4",
+          "measured_sec": 2098.679,
+          "measured_ips": 76.03,
+          "notes": "256d MRL symmetric int8 cache"
+        },
+        {
+          "path": "data/full_256d_int8/jigsaw/prompt_embs_256d_int8.npz",
+          "kind": "prompt_embeddings",
+          "dim": 256,
+          "quant": "int8",
+          "bytes": 29676,
+          "gpu": "Tesla T4",
+          "measured_sec": null,
+          "measured_ips": null,
+          "notes": "256d MRL symmetric int8 cache"
+        }
+      ],
+      "linked_artifacts": [
+        {
+          "kind": "metadata",
+          "path": "data/full_256d_int8/jigsaw/metadata.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_all6_full_apo.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_apo_v2_10rounds.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_evidence_jigsaw.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_jigsaw_iterative_cel.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_loss_apo_jigsaw_anger.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_wave4_atomic_fact_tree.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/multidataset_1k/jigsaw/final_report.json"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/benchmark_evidence_jigsaw.py"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/benchmark_jigsaw_iterative_cel.py"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/benchmark_jigsaw_v6_cel.py"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/benchmark_loss_apo_jigsaw_anger.py"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/colab_embed_jigsaw_anger_cpu.py"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/jigsaw_cel_engine.py"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/prepare_jigsaw_2000.py"
+        }
+      ],
+      "projections": {
+        "full": {
+          "n_rows": 159571,
+          "cpu_sec": 1158830.8,
+          "t4_sec": 2098.7,
+          "a100_5x_sec": 419.7,
+          "a100_8x_sec": 262.3,
+          "basis": "measured",
+          "notes": "T4 measured via metadata.json"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": 72621.6,
+          "t4_sec": 129.7,
+          "a100_5x_sec": 25.9,
+          "a100_8x_sec": 16.2,
+          "basis": "projected",
+          "notes": "Rate-projected 10,000-row sample from metadata.json"
+        }
+      },
+      "comments": [
+        {
+          "id": "jigsaw-base",
+          "author": "catalog-curator",
+          "created_at": "2026-12-19",
+          "body": "Long-text T4 baseline (77.1 items/s) measured from metadata.json.",
+          "tags": [
+            "baseline",
+            "measured"
+          ]
+        }
+      ],
+      "example_count": 3
+    },
+    {
+      "id": "goemotions",
+      "name": "GoEmotions (simplified)",
+      "status": "trained-embedded",
+      "domain": "trust-safety",
+      "modality": "text-only",
+      "task_schema": "28-label multi-label + composite is_negative_7 + anger",
+      "n_rows": 54263,
+      "size_label": "54,263 rows",
+      "text_length_tier": "short",
+      "n_images_per_row": 0,
+      "access": "local",
+      "license": "Apache-2.0",
+      "aliases": [
+        "goemotions",
+        "goemotions_2000",
+        "goemotions_neg7",
+        "goemotions_anger",
+        "google-research-datasets/go_emotions"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "google-research-datasets/go_emotions",
+          "url": "https://huggingface.co/datasets/google-research-datasets/go_emotions"
+        }
+      ],
+      "caveats": [
+        "Subtle Reddit emotion overlap (anger vs annoyance/disapproval)."
+      ],
+      "embeddings": [
+        {
+          "path": "data/full_256d_int8/goemotions/embeddings_256d_int8.npz",
+          "kind": "doc_embeddings",
+          "dim": 256,
+          "quant": "int8",
+          "bytes": 10313547,
+          "gpu": "Tesla T4",
+          "measured_sec": 124.795,
+          "measured_ips": 434.82,
+          "notes": "256d MRL symmetric int8 cache"
+        },
+        {
+          "path": "data/full_256d_int8/goemotions/prompt_embs_256d_int8.npz",
+          "kind": "prompt_embeddings",
+          "dim": 256,
+          "quant": "int8",
+          "bytes": 29626,
+          "gpu": "Tesla T4",
+          "measured_sec": null,
+          "measured_ips": null,
+          "notes": "256d MRL symmetric int8 cache"
+        }
+      ],
+      "linked_artifacts": [
+        {
+          "kind": "metadata",
+          "path": "data/full_256d_int8/goemotions/metadata.json"
+        },
+        {
+          "kind": "policy",
+          "path": "policies/goemotions_anger_1000iter.json"
+        },
+        {
+          "kind": "policy",
+          "path": "policies/goemotions_anger_200iter.json"
+        },
+        {
+          "kind": "policy",
+          "path": "policies/goemotions_anger_3000iter.json"
+        },
+        {
+          "kind": "policy",
+          "path": "policies/goemotions_anger_ga_final.json"
+        },
+        {
+          "kind": "policy",
+          "path": "policies/goemotions_anger_orth_overfit_v50.json"
+        },
+        {
+          "kind": "policy",
+          "path": "policies/goemotions_anger_orth_val_v50.json"
+        },
+        {
+          "kind": "policy",
+          "path": "policies/goemotions_anger_prosocial_v50.json"
+        },
+        {
+          "kind": "policy",
+          "path": "policies/goemotions_anger_v0.json"
+        },
+        {
+          "kind": "policy",
+          "path": "policies/goemotions_anger_v50.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/apo_goemotions_audit.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_all6_full_apo.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_apo_v2_10rounds.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_apo_v2_all5_10rounds.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_goemotions_positive_apo.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_wave4_atomic_fact_tree.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/goemotions_1000iter_evolution.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/goemotions_200iter_evolution.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/goemotions_3000iter_evolution.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/goemotions_ga_continuation.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/goemotions_latest_vs_fitted_heads.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/goemotions_orth_overfit_50iter.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/goemotions_policy_apo_50iter_replay.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/goemotions_prosocial_topic_50iter.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/multidataset_1k/goemotions/final_report.json"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/_apo_goemotions_helpers.py"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/_goemotions_positive_terms.py"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/apo_goemotions_audit.py"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/benchmark_goemotions_and_sample_efficiency.py"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/benchmark_goemotions_positive_apo.py"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/prepare_goemotions_2000.py"
+        },
+        {
+          "kind": "webapp-data",
+          "path": "webapp/public/data/goemotions_200iter_evolution.json"
+        },
+        {
+          "kind": "webapp-data",
+          "path": "webapp/public/data/goemotions_audit.json"
+        },
+        {
+          "kind": "webapp-data",
+          "path": "webapp/public/data/goemotions_ga_continuation.json"
+        },
+        {
+          "kind": "webapp-data",
+          "path": "webapp/public/data/goemotions_orth_overfit_50iter.json"
+        },
+        {
+          "kind": "webapp-data",
+          "path": "webapp/public/data/goemotions_policy_apo_50iter_replay.json"
+        },
+        {
+          "kind": "webapp-data",
+          "path": "webapp/public/data/goemotions_prosocial_topic_50iter.json"
+        }
+      ],
+      "projections": {
+        "full": {
+          "n_rows": 54263,
+          "cpu_sec": 35580.0,
+          "t4_sec": 124.8,
+          "a100_5x_sec": 25.0,
+          "a100_8x_sec": 15.6,
+          "basis": "measured",
+          "notes": "T4 measured via metadata.json"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": 6556.9,
+          "t4_sec": 20.9,
+          "a100_5x_sec": 4.2,
+          "a100_8x_sec": 2.6,
+          "basis": "projected",
+          "notes": "Rate-projected 10,000-row sample from metadata.json"
+        }
+      },
+      "comments": [
+        {
+          "id": "goemo-audit",
+          "author": "catalog-curator",
+          "created_at": "2026-12-19",
+          "body": "Used for interactive APO audit & sibling-contrast evaluation.",
+          "tags": [
+            "trained",
+            "audit"
+          ]
+        }
+      ],
+      "example_count": 3
+    },
+    {
+      "id": "sst2",
+      "name": "SST-2 (GLUE)",
+      "status": "trained-embedded",
+      "domain": "text-baseline",
+      "modality": "text-only",
+      "task_schema": "Binary sentiment (positive / negative)",
+      "n_rows": 68221,
+      "size_label": "68,221 rows (train+val)",
+      "text_length_tier": "short",
+      "n_images_per_row": 0,
+      "access": "local",
+      "license": "Unknown (GLUE academic benchmark)",
+      "aliases": [
+        "sst2",
+        "stanfordnlp/sst2"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "stanfordnlp/sst2",
+          "url": "https://huggingface.co/datasets/stanfordnlp/sst2"
+        }
+      ],
+      "caveats": [
+        "Short single-sentence reviews; near-ceiling linear baseline."
+      ],
+      "embeddings": [
+        {
+          "path": "data/full_256d_int8/sst2/embeddings_256d_int8.npz",
+          "kind": "doc_embeddings",
+          "dim": 256,
+          "quant": "int8",
+          "bytes": 12782796,
+          "gpu": "Tesla T4",
+          "measured_sec": 171.902,
+          "measured_ips": 396.86,
+          "notes": "256d MRL symmetric int8 cache"
+        },
+        {
+          "path": "data/full_256d_int8/sst2/prompt_embs_256d_int8.npz",
+          "kind": "prompt_embeddings",
+          "dim": 256,
+          "quant": "int8",
+          "bytes": 25091,
+          "gpu": "Tesla T4",
+          "measured_sec": null,
+          "measured_ips": null,
+          "notes": "256d MRL symmetric int8 cache"
+        }
+      ],
+      "linked_artifacts": [
+        {
+          "kind": "metadata",
+          "path": "data/full_256d_int8/sst2/metadata.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_all6_full_apo.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_apo_v2_all5_10rounds.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_wave4_atomic_fact_tree.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/multidataset_1k/sst2/final_report.json"
+        }
+      ],
+      "projections": {
+        "full": {
+          "n_rows": 68221,
+          "cpu_sec": 44732.1,
+          "t4_sec": 171.9,
+          "a100_5x_sec": 34.4,
+          "a100_8x_sec": 21.5,
+          "basis": "measured",
+          "notes": "T4 measured via metadata.json"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": 6556.9,
+          "t4_sec": 23.5,
+          "a100_5x_sec": 4.7,
+          "a100_8x_sec": 2.9,
+          "basis": "projected",
+          "notes": "Rate-projected 10,000-row sample from metadata.json"
+        }
+      },
+      "comments": [],
+      "example_count": 3
+    },
+    {
+      "id": "ag_news",
+      "name": "AG News",
+      "status": "trained-embedded",
+      "domain": "text-baseline",
+      "modality": "text-only",
+      "task_schema": "4-way topic multiclass (+ binary sci_tech)",
+      "n_rows": 127600,
+      "size_label": "127,600 rows",
+      "text_length_tier": "medium",
+      "n_images_per_row": 0,
+      "access": "local",
+      "license": "Unknown (non-commercial research archive)",
+      "aliases": [
+        "ag_news",
+        "ag_news_4way",
+        "fancyzhx/ag_news"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "fancyzhx/ag_news",
+          "url": "https://huggingface.co/datasets/fancyzhx/ag_news"
+        }
+      ],
+      "caveats": [
+        "Medium-text T4 baseline (140.6 items/s) measured from metadata.json."
+      ],
+      "embeddings": [
+        {
+          "path": "data/full_256d_int8/ag_news/embeddings_256d_int8.npz",
+          "kind": "doc_embeddings",
+          "dim": 256,
+          "quant": "int8",
+          "bytes": 24366281,
+          "gpu": "Tesla T4",
+          "measured_sec": 921.861,
+          "measured_ips": 138.42,
+          "notes": "256d MRL symmetric int8 cache"
+        },
+        {
+          "path": "data/full_256d_int8/ag_news/prompt_embs_256d_int8.npz",
+          "kind": "prompt_embeddings",
+          "dim": 256,
+          "quant": "int8",
+          "bytes": 27403,
+          "gpu": "Tesla T4",
+          "measured_sec": null,
+          "measured_ips": null,
+          "notes": "256d MRL symmetric int8 cache"
+        }
+      ],
+      "linked_artifacts": [
+        {
+          "kind": "metadata",
+          "path": "data/full_256d_int8/ag_news/metadata.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_agnews_mrl.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_all6_full_apo.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_apo_v2_all5_10rounds.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_wave4_atomic_fact_tree.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/multidataset_1k/ag_news/final_report.json"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/benchmark_agnews_mrl.py"
+        }
+      ],
+      "projections": {
+        "full": {
+          "n_rows": 127600,
+          "cpu_sec": 124816.6,
+          "t4_sec": 921.9,
+          "a100_5x_sec": 184.4,
+          "a100_8x_sec": 115.2,
+          "basis": "measured",
+          "notes": "T4 measured via metadata.json"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": 9781.9,
+          "t4_sec": 71.1,
+          "a100_5x_sec": 14.2,
+          "a100_8x_sec": 8.9,
+          "basis": "projected",
+          "notes": "Rate-projected 10,000-row sample from metadata.json"
+        }
+      },
+      "comments": [],
+      "example_count": 3
+    },
+    {
+      "id": "banking77",
+      "name": "Banking77",
+      "status": "trained-embedded",
+      "domain": "text-baseline",
+      "modality": "text-only",
+      "task_schema": "77-way intent multiclass, 10-way subset, binary top10_intents",
+      "n_rows": 13069,
+      "size_label": "13,069 rows",
+      "text_length_tier": "short",
+      "n_images_per_row": 0,
+      "access": "local",
+      "license": "CC-BY-4.0",
+      "aliases": [
+        "banking77",
+        "banking77_77way",
+        "banking77_10",
+        "B77-10",
+        "mteb/banking77"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "mteb/banking77",
+          "url": "https://huggingface.co/datasets/mteb/banking77"
+        }
+      ],
+      "caveats": [
+        "Fine-grained sibling intents test multiclass separability."
+      ],
+      "embeddings": [
+        {
+          "path": "data/full_256d_int8/banking77/embeddings_256d_int8.npz",
+          "kind": "doc_embeddings",
+          "dim": 256,
+          "quant": "int8",
+          "bytes": 2545814,
+          "gpu": "Tesla T4",
+          "measured_sec": 40.991,
+          "measured_ips": 318.83,
+          "notes": "256d MRL symmetric int8 cache"
+        },
+        {
+          "path": "data/full_256d_int8/banking77/prompt_embs_256d_int8.npz",
+          "kind": "prompt_embeddings",
+          "dim": 256,
+          "quant": "int8",
+          "bytes": 29837,
+          "gpu": "Tesla T4",
+          "measured_sec": null,
+          "measured_ips": null,
+          "notes": "256d MRL symmetric int8 cache"
+        }
+      ],
+      "linked_artifacts": [
+        {
+          "kind": "metadata",
+          "path": "data/full_256d_int8/banking77/metadata.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_all6_full_apo.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_apo_v2_all5_10rounds.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_wave4_atomic_fact_tree.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/multidataset_1k/banking77/final_report.json"
+        }
+      ],
+      "projections": {
+        "full": {
+          "n_rows": 13069,
+          "cpu_sec": 8569.3,
+          "t4_sec": 41.0,
+          "a100_5x_sec": 8.2,
+          "a100_8x_sec": 5.1,
+          "basis": "measured",
+          "notes": "T4 measured via metadata.json"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": 6556.9,
+          "t4_sec": 24.1,
+          "a100_5x_sec": 4.8,
+          "a100_8x_sec": 3.0,
+          "basis": "projected",
+          "notes": "Rate-projected 10,000-row sample from metadata.json"
+        }
+      },
+      "comments": [],
+      "example_count": 3
+    },
+    {
+      "id": "scienceqa_mm",
+      "name": "ScienceQA (image subset)",
+      "status": "trained-embedded",
+      "domain": "general-mm",
+      "modality": "image+text",
+      "task_schema": "3-way subject (10,332 rows) + 6-topic subset (180 rows)",
+      "n_rows": 10332,
+      "size_label": "10,332 rows (image subset)",
+      "text_length_tier": "medium",
+      "n_images_per_row": 1,
+      "access": "local",
+      "license": "CC-BY-NC-SA-4.0",
+      "aliases": [
+        "scienceqa_mm",
+        "scienceqa_mm_3way",
+        "scienceqa_180",
+        "derek-thomas/ScienceQA"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "derek-thomas/ScienceQA",
+          "url": "https://huggingface.co/datasets/derek-thomas/ScienceQA"
+        }
+      ],
+      "caveats": [
+        "Diagram T4 baseline (25.71 img/s at vt=70) measured from metadata.json."
+      ],
+      "embeddings": [
+        {
+          "path": "data/full_256d_int8/scienceqa_mm/embeddings_256d_int8.npz",
+          "kind": "doc_embeddings",
+          "dim": 256,
+          "quant": "int8",
+          "bytes": 4974251,
+          "gpu": "Tesla T4",
+          "measured_sec": 577.013,
+          "measured_ips": 17.91,
+          "notes": "256d MRL symmetric int8 cache"
+        },
+        {
+          "path": "data/full_256d_int8/scienceqa_mm/image_subq_embs_256d_int8.npz",
+          "kind": "image_subq_embeddings",
+          "dim": 256,
+          "quant": "int8",
+          "bytes": 4556,
+          "gpu": "Tesla T4",
+          "measured_sec": null,
+          "measured_ips": null,
+          "notes": "256d MRL symmetric int8 cache"
+        },
+        {
+          "path": "data/full_256d_int8/scienceqa_mm/prompt_embs_256d_int8.npz",
+          "kind": "prompt_embeddings",
+          "dim": 256,
+          "quant": "int8",
+          "bytes": 27312,
+          "gpu": "Tesla T4",
+          "measured_sec": null,
+          "measured_ips": null,
+          "notes": "256d MRL symmetric int8 cache"
+        }
+      ],
+      "linked_artifacts": [
+        {
+          "kind": "metadata",
+          "path": "data/full_256d_int8/scienceqa_mm/metadata.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_all6_full_apo.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_apo_v2_all5_10rounds.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_scienceqa_multimodal.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_wave4_atomic_fact_tree.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/multidataset_1k/scienceqa_mm/final_report.json"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/benchmark_scienceqa_multimodal.py"
+        }
+      ],
+      "projections": {
+        "full": {
+          "n_rows": 10332,
+          "cpu_sec": 35523.6,
+          "t4_sec": 577.0,
+          "a100_5x_sec": 115.4,
+          "a100_8x_sec": 72.1,
+          "basis": "measured",
+          "notes": "T4 measured via metadata.json"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": 34382.1,
+          "t4_sec": 500.5,
+          "a100_5x_sec": 100.1,
+          "a100_8x_sec": 62.6,
+          "basis": "projected",
+          "notes": "Rate-projected 10,000-row sample from metadata.json"
+        }
+      },
+      "comments": [],
+      "example_count": 3
+    },
+    {
+      "id": "mmsd2",
+      "name": "MMSD2.0",
+      "status": "trained-embedded",
+      "domain": "misinfo-fraud",
+      "modality": "image+text",
+      "task_schema": "Binary multimodal sarcasm (mmsd-v2)",
+      "n_rows": 24635,
+      "size_label": "24,635 rows (19,816/2,410/2,409)",
+      "text_length_tier": "short",
+      "n_images_per_row": 1,
+      "access": "local",
+      "license": "MIT (code) / Twitter research data",
+      "aliases": [
+        "mmsd2",
+        "mmsd2_300",
+        "mmsd2_vt_2k",
+        "mmsd2_vt280",
+        "coderchen01/MMSD2.0"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "coderchen01/MMSD2.0",
+          "url": "https://huggingface.co/datasets/coderchen01/MMSD2.0"
+        }
+      ],
+      "caveats": [
+        "Already trained & vt-swept (70..1120); EXCLUDED from unseen pool."
+      ],
+      "embeddings": [
+        {
+          "path": "data/mmsd2_full_256d_int8/embeddings_256d_int8.npz",
+          "kind": "doc_embeddings",
+          "dim": 256,
+          "quant": "per_row_symmetric_int8_127",
+          "bytes": 14089612,
+          "gpu": "Tesla T4",
+          "measured_sec": 1329.437,
+          "measured_ips": 18.53,
+          "notes": "l2_normalized_mean_txt_img"
+        },
+        {
+          "path": "data/mmsd2_full_256d_int8/image_subq_embs_256d_int8.npz",
+          "kind": "image_subq_embeddings",
+          "dim": 256,
+          "quant": "per_row_symmetric_int8_127",
+          "bytes": 27649,
+          "gpu": "Tesla T4",
+          "measured_sec": null,
+          "measured_ips": null,
+          "notes": "l2_normalized_mean_txt_img"
+        },
+        {
+          "path": "data/mmsd2_full_256d_int8/prompt_embs_256d_int8.npz",
+          "kind": "prompt_embeddings",
+          "dim": 256,
+          "quant": "per_row_symmetric_int8_127",
+          "bytes": 108306,
+          "gpu": "Tesla T4",
+          "measured_sec": null,
+          "measured_ips": null,
+          "notes": "l2_normalized_mean_txt_img"
+        }
+      ],
+      "linked_artifacts": [
+        {
+          "kind": "metadata",
+          "path": "data/mmsd2_full_256d_int8/metadata.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_apo_plus_fitted_heads.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_apo_v2_all5_10rounds.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_loss_guided_apo.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_mmsd2_full_apo.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_mmsd2_positive_apo.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_mmsd2_positive_apo_vt280.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_wave4_atomic_fact_tree.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/mmsd2_vt_2k_distances.json"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/_mmsd2_policy.py"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/_mmsd2_positive_terms.py"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/_mmsd2_tree_cel.py"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/analyze_mmsd2_vt_distances.py"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/benchmark_mmsd2_full_apo.py"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/benchmark_mmsd2_positive_apo.py"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/colab_embed_mmsd2_full.py"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/colab_embed_mmsd2_full_vt280.py"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/colab_embed_mmsd2_tpu_vt280.py"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/colab_embed_mmsd2_vt_2k.py"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/plot_mmsd2_vt_distances.py"
+        }
+      ],
+      "projections": {
+        "full": {
+          "n_rows": 24635,
+          "cpu_sec": 76755.7,
+          "t4_sec": 1329.4,
+          "a100_5x_sec": 265.9,
+          "a100_8x_sec": 166.2,
+          "basis": "measured",
+          "notes": "T4 measured via metadata.json"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": 31157.2,
+          "t4_sec": 526.7,
+          "a100_5x_sec": 105.3,
+          "a100_8x_sec": 65.8,
+          "basis": "projected",
+          "notes": "Rate-projected 10,000-row sample from metadata.json"
+        }
+      },
+      "comments": [
+        {
+          "id": "mmsd2-trained",
+          "author": "catalog-curator",
+          "created_at": "2026-12-19",
+          "body": "Already trained (256d int8) and used for vt=70..1120 runtime baseline (19.79 img/s at vt=70).",
+          "tags": [
+            "trained",
+            "baseline",
+            "excluded-unseen"
+          ]
+        }
+      ],
+      "example_count": 3
+    },
+    {
+      "id": "the_cauldron",
+      "name": "The Cauldron (chartqa/docvqa/ai2d/aokvqa)",
+      "status": "benchmarked-external",
+      "domain": "general-mm",
+      "modality": "image+text",
+      "task_schema": "4-way multiclass (chart_data, document_ocr, science_diagram, natural_photo)",
+      "n_rows": 128,
+      "size_label": "128-item subset (64 convs / 262 turns)",
+      "text_length_tier": "medium",
+      "n_images_per_row": 1,
+      "access": "open-hf",
+      "license": "Mixed upstream (per sub-config)",
+      "aliases": [
+        "the_cauldron",
+        "cauldron_128",
+        "cauldron_48",
+        "HuggingFaceM4/the_cauldron",
+        "ChartQA",
+        "DocVQA",
+        "AI2D",
+        "A-OKVQA"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "HuggingFaceM4/the_cauldron",
+          "url": "https://huggingface.co/datasets/HuggingFaceM4/the_cauldron"
+        }
+      ],
+      "caveats": [
+        "Excludes standalone ChartQA, DocVQA, AI2D, and A-OKVQA from unseen claims."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [
+        {
+          "kind": "result",
+          "path": "results/benchmark_images_help_text.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_multimodal_apo_sqlite.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_multimodal_fitted_cached.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_prompt_opt_cel.json"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/benchmark_multimodal_apo_sqlite.py"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/benchmark_multimodal_fitted_cached.py"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/benchmark_prompt_opt_cel.py"
+        }
+      ],
+      "projections": {
+        "full": {
+          "n_rows": 128,
+          "cpu_sec": 440.1,
+          "t4_sec": 5.9,
+          "a100_5x_sec": 1.2,
+          "a100_8x_sec": 0.7,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 128,
+          "cpu_sec": 440.1,
+          "t4_sec": 5.9,
+          "a100_5x_sec": 1.2,
+          "a100_8x_sec": 0.7,
+          "basis": "projected",
+          "notes": "Rate-projected 128-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 1
+    },
+    {
+      "id": "food101",
+      "name": "Food-101 (5-class subset)",
+      "status": "benchmarked-external",
+      "domain": "general-mm",
+      "modality": "image-only",
+      "task_schema": "5-way multiclass (ramen, bruschetta, sashimi, guacamole, carrot_cake)",
+      "n_rows": 35,
+      "size_label": "35 val JPEGs (5 classes)",
+      "text_length_tier": "none",
+      "n_images_per_row": 1,
+      "access": "open-hf",
+      "license": "Unknown (ETH Zurich research dataset)",
+      "aliases": [
+        "food101",
+        "food101_real",
+        "ethz/food101"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "ethz/food101",
+          "url": "https://huggingface.co/datasets/ethz/food101"
+        }
+      ],
+      "caveats": [
+        "Benchmarked 3-shot externally; UPMC Food-101 shares same 101 classes."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [
+        {
+          "kind": "result",
+          "path": "results/benchmark_multimodal_fitted_cached.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_multimodal_real_mrl.json"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/benchmark_multimodal_fitted_cached.py"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/benchmark_multimodal_real_mrl.py"
+        }
+      ],
+      "projections": {
+        "full": {
+          "n_rows": 35,
+          "cpu_sec": 86.1,
+          "t4_sec": 1.8,
+          "a100_5x_sec": 0.4,
+          "a100_8x_sec": 0.2,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 35,
+          "cpu_sec": 86.1,
+          "t4_sec": 1.8,
+          "a100_5x_sec": 0.4,
+          "a100_8x_sec": 0.2,
+          "basis": "projected",
+          "notes": "Rate-projected 35-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 3
+    },
+    {
+      "id": "flickr8k",
+      "name": "Flickr8k (20-pair subset)",
+      "status": "benchmarked-external",
+      "domain": "general-mm",
+      "modality": "image+text",
+      "task_schema": "5-way scene classification + I2T/T2I retrieval",
+      "n_rows": 20,
+      "size_label": "20 test photo+caption pairs",
+      "text_length_tier": "short",
+      "n_images_per_row": 1,
+      "access": "open-hf",
+      "license": "Unknown (Flickr academic release)",
+      "aliases": [
+        "flickr8k",
+        "flickr8k_real",
+        "jxie/flickr8k"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "jxie/flickr8k",
+          "url": "https://huggingface.co/datasets/jxie/flickr8k"
+        }
+      ],
+      "caveats": [
+        "Zero-shot & cross-modal retrieval check only."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [
+        {
+          "kind": "result",
+          "path": "results/benchmark_multimodal_real_mrl.json"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/benchmark_multimodal_real_mrl.py"
+        }
+      ],
+      "projections": {
+        "full": {
+          "n_rows": 20,
+          "cpu_sec": 62.3,
+          "t4_sec": 1.1,
+          "a100_5x_sec": 0.2,
+          "a100_8x_sec": 0.1,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 20,
+          "cpu_sec": 62.3,
+          "t4_sec": 1.1,
+          "a100_5x_sec": 0.2,
+          "a100_8x_sec": 0.1,
+          "basis": "projected",
+          "notes": "Rate-projected 20-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 3
+    },
+    {
+      "id": "squad_v2",
+      "name": "SQuAD v2.0 (dev distractors)",
+      "status": "benchmarked-external",
+      "domain": "text-baseline",
+      "modality": "text-only",
+      "task_schema": "Boolean/Choice/Score latency scaling & needle-in-haystack distractors",
+      "n_rows": 240,
+      "size_label": "240q / 80q / 40q dev subsets",
+      "text_length_tier": "long",
+      "n_images_per_row": 0,
+      "access": "local",
+      "license": "CC-BY-SA-4.0",
+      "aliases": [
+        "squad_v2",
+        "squad_dev_v2.0",
+        "benchmark_240q"
+      ],
+      "sources": [
+        {
+          "kind": "web",
+          "label": "rajpurkar/SQuAD-v2.0",
+          "url": "https://rajpurkar.github.io/SQuAD-explorer/dataset/dev-v2.0.json"
+        }
+      ],
+      "caveats": [
+        "Used for context-length latency scaling (150-800+ tokens)."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [
+        {
+          "kind": "result",
+          "path": "results/benchmark_240q_results.json"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/benchmark_240q.py"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/build_80q_dataset.py"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/download_dataset.py"
+        }
+      ],
+      "projections": {
+        "full": {
+          "n_rows": 240,
+          "cpu_sec": 1742.9,
+          "t4_sec": 3.1,
+          "a100_5x_sec": 0.6,
+          "a100_8x_sec": 0.4,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 240,
+          "cpu_sec": 1742.9,
+          "t4_sec": 3.1,
+          "a100_5x_sec": 0.6,
+          "a100_8x_sec": 0.4,
+          "basis": "projected",
+          "notes": "Rate-projected 240-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 1
+    },
+    {
+      "id": "synthetic_age",
+      "name": "Synthetic Age Detection (Text & ID-Card PNGs)",
+      "status": "benchmarked-external",
+      "domain": "synthetic",
+      "modality": "image+text",
+      "task_schema": "5-way age class, 8-decade score, binary has_age gate",
+      "n_rows": 385,
+      "size_label": "385 SQuAD distractor pool + ID-card PNGs",
+      "text_length_tier": "medium",
+      "n_images_per_row": 1,
+      "access": "local",
+      "license": "MIT (repo synthetic)",
+      "aliases": [
+        "synthetic_age",
+        "age_text",
+        "age_multimodal"
+      ],
+      "sources": [
+        {
+          "kind": "repo",
+          "label": "scripts/benchmark_age_text.py",
+          "url": "https://github.com/davidpham87/gemma-decision/blob/main/scripts/benchmark_age_text.py"
+        }
+      ],
+      "caveats": [
+        "Synthetic needle-in-haystack & rendered ID-card PNG benchmark."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [
+        {
+          "kind": "result",
+          "path": "results/benchmark_age_multimodal.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_age_text.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_choice_vs_binary.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_chunk_gate_modalities.json"
+        },
+        {
+          "kind": "result",
+          "path": "results/benchmark_fitted_gate_modalities.json"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/benchmark_age_multimodal.py"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/benchmark_age_text.py"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/benchmark_choice_vs_binary.py"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/benchmark_chunk_gate_modalities.py"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/benchmark_fitted_gate_modalities.py"
+        }
+      ],
+      "projections": {
+        "full": {
+          "n_rows": 385,
+          "cpu_sec": 1323.7,
+          "t4_sec": 17.7,
+          "a100_5x_sec": 3.5,
+          "a100_8x_sec": 2.2,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 385,
+          "cpu_sec": 1323.7,
+          "t4_sec": 17.7,
+          "a100_5x_sec": 3.5,
+          "a100_8x_sec": 2.2,
+          "basis": "projected",
+          "notes": "Rate-projected 385-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 3
+    },
+    {
+      "id": "synthetic_tickets",
+      "name": "Synthetic Support Ticket Cards",
+      "status": "benchmarked-external",
+      "domain": "synthetic",
+      "modality": "image+text",
+      "task_schema": "3-way routing (billing, technical, shipping) + binary needs_escalation",
+      "n_rows": 18,
+      "size_label": "18 rendered PNG cards (12 train / 6 test)",
+      "text_length_tier": "short",
+      "n_images_per_row": 1,
+      "access": "local",
+      "license": "MIT (repo synthetic)",
+      "aliases": [
+        "synthetic_tickets",
+        "apo_asset_cache"
+      ],
+      "sources": [
+        {
+          "kind": "repo",
+          "label": "scripts/benchmark_apo_asset_cache.py",
+          "url": "https://github.com/davidpham87/gemma-decision/blob/main/scripts/benchmark_apo_asset_cache.py"
+        }
+      ],
+      "caveats": [
+        "Synthetic rendered PNG cards used to benchmark AssetCache dedup."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [
+        {
+          "kind": "result",
+          "path": "results/benchmark_apo_asset_cache.json"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/benchmark_apo_asset_cache.py"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/fitted_heads_example.py"
+        },
+        {
+          "kind": "script",
+          "path": "scripts/multimodal_example.py"
+        }
+      ],
+      "projections": {
+        "full": {
+          "n_rows": 18,
+          "cpu_sec": 56.1,
+          "t4_sec": 0.7,
+          "a100_5x_sec": 0.1,
+          "a100_8x_sec": 0.1,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 18,
+          "cpu_sec": 56.1,
+          "t4_sec": 0.7,
+          "a100_5x_sec": 0.1,
+          "a100_8x_sec": 0.1,
+          "basis": "projected",
+          "notes": "Rate-projected 18-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 3
+    },
+    {
+      "id": "crisismmd",
+      "name": "QCRI/CrisisMMD",
+      "status": "ready-image-text",
+      "domain": "crisis",
+      "modality": "image+text",
+      "task_schema": "3 cfgs: informative (2), humanitarian (multi), damage (3)",
+      "n_rows": 39682,
+      "size_label": "39,682 rows (1.94 GB, 18,101 jpgs)",
+      "text_length_tier": "short",
+      "n_images_per_row": 1,
+      "access": "open-hf",
+      "license": "CC-BY-NC-SA-4.0",
+      "aliases": [
+        "crisismmd",
+        "QCRI/CrisisMMD"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "QCRI/CrisisMMD",
+          "url": "https://huggingface.co/datasets/QCRI/CrisisMMD"
+        }
+      ],
+      "caveats": [
+        "Zero tweet-ID rot; NC license.",
+        "Subset overlaps QCRI/MEDIC — do not split across train/test."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 39682,
+          "cpu_sec": 123638.0,
+          "t4_sec": 2094.3,
+          "a100_5x_sec": 418.9,
+          "a100_8x_sec": 261.8,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": 31157.2,
+          "t4_sec": 527.8,
+          "a100_5x_sec": 105.6,
+          "a100_8x_sec": 66.0,
+          "basis": "projected",
+          "notes": "Rate-projected 10,000-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 3
+    },
+    {
+      "id": "memelens",
+      "name": "QCRI/MemeLens",
+      "status": "ready-image-text",
+      "domain": "trust-safety",
+      "modality": "image+text",
+      "task_schema": "46 subsets / 20 tasks (hate, harm, misogyny, propaganda, sarcasm; 9 langs)",
+      "n_rows": null,
+      "size_label": "46 cfgs / 138 splits (incl. 59.3k MMHS150K)",
+      "text_length_tier": "short",
+      "n_images_per_row": 1,
+      "access": "open-hf",
+      "license": "CC-BY-NC-4.0 (upstream licenses govern)",
+      "aliases": [
+        "memelens",
+        "QCRI/MemeLens",
+        "arXiv:2601.12539"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "QCRI/MemeLens",
+          "url": "https://huggingface.co/datasets/QCRI/MemeLens"
+        },
+        {
+          "kind": "arxiv",
+          "label": "arXiv:2601.12539",
+          "url": "https://arxiv.org/abs/2601.12539"
+        }
+      ],
+      "caveats": [
+        "Mirrors Memotion 7k, MET-Meme, HarMeme, FHM, MAMI, MMHS150K, etc.",
+        "Explanations are LLM-generated (judge-scored); verify per-subset terms."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": null,
+          "cpu_sec": null,
+          "t4_sec": null,
+          "a100_5x_sec": null,
+          "a100_8x_sec": null,
+          "basis": "projected",
+          "notes": "Total row count not fixed in HF /info"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": 31157.2,
+          "t4_sec": 527.8,
+          "a100_5x_sec": 105.6,
+          "a100_8x_sec": 66.0,
+          "basis": "projected",
+          "notes": "Rate-projected 10,000-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 3
+    },
+    {
+      "id": "thruvislies_covid19",
+      "name": "ThruVisLies-COVID19",
+      "status": "ready-image-text",
+      "domain": "misinfo-fraud",
+      "modality": "image+text",
+      "task_schema": "Binary is_misleading + 14 binary error_* cols (truncated_axis, etc.)",
+      "n_rows": 2336,
+      "size_label": "2,336 balanced rows (450.5 MB)",
+      "text_length_tier": "short",
+      "n_images_per_row": 1,
+      "access": "open-hf",
+      "license": "CC-BY-NC-4.0",
+      "aliases": [
+        "thruvislies_covid19",
+        "XAIber-lab/thruvislies-covid19"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "XAIber-lab/thruvislies-covid19",
+          "url": "https://huggingface.co/datasets/XAIber-lab/thruvislies-covid19"
+        }
+      ],
+      "caveats": [
+        "X ToS caveat; ~51% rot vs original Lisnic tweet IDs."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 2336,
+          "cpu_sec": 7278.3,
+          "t4_sec": 96.1,
+          "a100_5x_sec": 19.2,
+          "a100_8x_sec": 12.0,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 2336,
+          "cpu_sec": 7278.3,
+          "t4_sec": 96.1,
+          "a100_5x_sec": 19.2,
+          "a100_8x_sec": 12.0,
+          "basis": "projected",
+          "notes": "Rate-projected 2,336-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 3
+    },
+    {
+      "id": "mirage_news",
+      "name": "MiRAGeNews",
+      "status": "ready-image-text",
+      "domain": "misinfo-fraud",
+      "modality": "image+text",
+      "task_schema": "Binary real news vs fake AI-generated news",
+      "n_rows": 15000,
+      "size_label": "15,000 rows (10k/2.5k + 5 OOD x500; 2.55 GB)",
+      "text_length_tier": "medium",
+      "n_images_per_row": 1,
+      "access": "open-hf",
+      "license": "No license stated",
+      "aliases": [
+        "mirage_news",
+        "anson-huang/mirage-news"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "anson-huang/mirage-news",
+          "url": "https://huggingface.co/datasets/anson-huang/mirage-news"
+        }
+      ],
+      "caveats": [
+        "Hard synthetic-news OOD test across MJ/DALLE/SDXL & NYT/BBC/CNN."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 15000,
+          "cpu_sec": 51573.2,
+          "t4_sec": 864.7,
+          "a100_5x_sec": 172.9,
+          "a100_8x_sec": 108.1,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": 34382.1,
+          "t4_sec": 576.5,
+          "a100_5x_sec": 115.3,
+          "a100_8x_sec": 72.1,
+          "basis": "projected",
+          "notes": "Rate-projected 10,000-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 3
+    },
+    {
+      "id": "dgm4",
+      "name": "DGM4",
+      "status": "ready-image-text",
+      "domain": "misinfo-fraud",
+      "modality": "image+text",
+      "task_schema": "Binary + multi-label (face_swap, face_attr, text_swap, text_attr) + grounding",
+      "n_rows": 281015,
+      "size_label": "281,015 meta rows (10.73 GB zip + JSON)",
+      "text_length_tier": "short",
+      "n_images_per_row": 1,
+      "access": "open-hf",
+      "license": "Apache-2.0",
+      "aliases": [
+        "dgm4",
+        "rshaojimmy/DGM4"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "rshaojimmy/DGM4",
+          "url": "https://huggingface.co/datasets/rshaojimmy/DGM4"
+        }
+      ],
+      "caveats": [
+        "HF viewer stores image paths (Value); unzip archives alongside JSON.",
+        "Synthetic VisualNews edits."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 281015,
+          "cpu_sec": 875563.9,
+          "t4_sec": 14831.3,
+          "a100_5x_sec": 2966.3,
+          "a100_8x_sec": 1853.9,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": 31157.2,
+          "t4_sec": 527.8,
+          "a100_5x_sec": 105.6,
+          "a100_8x_sec": 66.0,
+          "basis": "projected",
+          "notes": "Rate-projected 10,000-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 3
+    },
+    {
+      "id": "mocheg",
+      "name": "MOCHEG",
+      "status": "ready-image-text",
+      "domain": "misinfo-fraud",
+      "modality": "image+text",
+      "task_schema": "3-class (support, refute, NEI) + evidence corpus",
+      "n_rows": 15601,
+      "size_label": "15,601 claims (74.3 GB single tar.gz)",
+      "text_length_tier": "medium",
+      "n_images_per_row": 1,
+      "access": "open-hf",
+      "license": "CC-BY-4.0 (code Apache-2.0)",
+      "aliases": [
+        "mocheg",
+        "Barry-Menglong-Yao/mocheg"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "Barry-Menglong-Yao/mocheg",
+          "url": "https://huggingface.co/datasets/Barry-Menglong-Yao/mocheg"
+        }
+      ],
+      "caveats": [
+        "HF viewer fails (ERR_501 TypeError); download tarball directly."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 15601,
+          "cpu_sec": 53639.5,
+          "t4_sec": 899.3,
+          "a100_5x_sec": 179.9,
+          "a100_8x_sec": 112.4,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": 34382.1,
+          "t4_sec": 576.5,
+          "a100_5x_sec": 115.3,
+          "a100_8x_sec": 72.1,
+          "basis": "projected",
+          "notes": "Rate-projected 10,000-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 1
+    },
+    {
+      "id": "toxictags",
+      "name": "ToxicTags (STEMTOX)",
+      "status": "ready-image-text",
+      "domain": "trust-safety",
+      "modality": "image+text",
+      "task_schema": "Binary + 4-class (Normal, Offensive, Dangerous, Hateful)",
+      "n_rows": 6300,
+      "size_label": "6,300 rows (5.3k/1k; 547.8 MB Parquet)",
+      "text_length_tier": "short",
+      "n_images_per_row": 1,
+      "access": "open-hf",
+      "license": "CONFLICT: YAML=mit, README=NC academic-only, no redistribution",
+      "aliases": [
+        "toxictags",
+        "swainsubhankar/ToxicTags",
+        "STEMTOX",
+        "arXiv:2508.04166"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "swainsubhankar/ToxicTags",
+          "url": "https://huggingface.co/datasets/swainsubhankar/ToxicTags"
+        },
+        {
+          "kind": "arxiv",
+          "label": "arXiv:2508.04166",
+          "url": "https://arxiv.org/abs/2508.04166"
+        }
+      ],
+      "caveats": [
+        "~77% toxic / 23% normal imbalance; dark-humor skew.",
+        "Treat as NC until license conflict is clarified."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 6300,
+          "cpu_sec": 19629.0,
+          "t4_sec": 332.5,
+          "a100_5x_sec": 66.5,
+          "a100_8x_sec": 41.6,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 6300,
+          "cpu_sec": 19629.0,
+          "t4_sec": 332.5,
+          "a100_5x_sec": 66.5,
+          "a100_8x_sec": 41.6,
+          "basis": "projected",
+          "notes": "Rate-projected 6,300-row sample from baselines"
+        }
+      },
+      "comments": [
+        {
+          "id": "toxictags-lic",
+          "author": "swarm-verifier",
+          "created_at": "2026-12-19",
+          "body": "License conflict verified (#11): HF YAML declares MIT, README restricts to NC academic-only with no redistribution.",
+          "tags": [
+            "license-conflict",
+            "nc-caution"
+          ]
+        }
+      ],
+      "example_count": 3
+    },
+    {
+      "id": "vlsbench",
+      "name": "VLSBench",
+      "status": "ready-image-text",
+      "domain": "trust-safety",
+      "modality": "image+text",
+      "task_schema": "Unsafe img+text with benign-looking text (category + sub_category)",
+      "n_rows": 2241,
+      "size_label": "2,241 rows (3.54 GB Parquet)",
+      "text_length_tier": "short",
+      "n_images_per_row": 1,
+      "access": "open-hf",
+      "license": "Apache-2.0",
+      "aliases": [
+        "vlsbench",
+        "Foreshhh/vlsbench",
+        "arXiv:2411.19939"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "Foreshhh/vlsbench",
+          "url": "https://huggingface.co/datasets/Foreshhh/vlsbench"
+        },
+        {
+          "kind": "arxiv",
+          "label": "arXiv:2411.19939",
+          "url": "https://arxiv.org/abs/2411.19939"
+        }
+      ],
+      "caveats": [
+        "Diagnostic anti-VSIL eval; verify benign negatives before binary metrics."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 2241,
+          "cpu_sec": 6982.3,
+          "t4_sec": 118.3,
+          "a100_5x_sec": 23.7,
+          "a100_8x_sec": 14.8,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 2241,
+          "cpu_sec": 6982.3,
+          "t4_sec": 118.3,
+          "a100_5x_sec": 23.7,
+          "a100_8x_sec": 14.8,
+          "basis": "projected",
+          "notes": "Rate-projected 2,241-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 3
+    },
+    {
+      "id": "beavertails_v",
+      "name": "BeaverTails-V",
+      "status": "ready-image-text",
+      "domain": "trust-safety",
+      "modality": "image+text",
+      "task_schema": "20 harm subsets, image_severity (1-3), is_response_safe",
+      "n_rows": null,
+      "size_label": "~50k+ rows (20 cfgs; violence: 3,790)",
+      "text_length_tier": "medium",
+      "n_images_per_row": 1,
+      "access": "open-hf",
+      "license": "CC-BY-NC-4.0",
+      "aliases": [
+        "beavertails_v",
+        "PKU-Alignment/BeaverTails-V"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "PKU-Alignment/BeaverTails-V",
+          "url": "https://huggingface.co/datasets/PKU-Alignment/BeaverTails-V"
+        }
+      ],
+      "caveats": [
+        "HF /info works per-config (full UI can hit quota error). Treat as NC."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": null,
+          "cpu_sec": null,
+          "t4_sec": null,
+          "a100_5x_sec": null,
+          "a100_8x_sec": null,
+          "basis": "projected",
+          "notes": "Total row count not fixed in HF /info"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": 34382.1,
+          "t4_sec": 576.5,
+          "a100_5x_sec": 115.3,
+          "a100_8x_sec": 72.1,
+          "basis": "projected",
+          "notes": "Rate-projected 10,000-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 1
+    },
+    {
+      "id": "mm_safetybench",
+      "name": "MM-SafetyBench",
+      "status": "ready-image-text",
+      "domain": "trust-safety",
+      "modality": "image+text",
+      "task_schema": "13 red-team scenarios x 4 splits (SD, SD_TYPO, TYPO, Text_only)",
+      "n_rows": 5040,
+      "size_label": "5,040 pairs (Fraud = 154/split)",
+      "text_length_tier": "short",
+      "n_images_per_row": 1,
+      "access": "open-hf",
+      "license": "CC-BY-NC-4.0",
+      "aliases": [
+        "mm_safetybench",
+        "PKU-Alignment/MM-SafetyBench"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "PKU-Alignment/MM-SafetyBench",
+          "url": "https://huggingface.co/datasets/PKU-Alignment/MM-SafetyBench"
+        }
+      ],
+      "caveats": [
+        "Synthetic images; lacks matched benign negatives in core split."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 5040,
+          "cpu_sec": 15703.2,
+          "t4_sec": 266.0,
+          "a100_5x_sec": 53.2,
+          "a100_8x_sec": 33.2,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 5040,
+          "cpu_sec": 15703.2,
+          "t4_sec": 266.0,
+          "a100_5x_sec": 53.2,
+          "a100_8x_sec": 33.2,
+          "basis": "projected",
+          "notes": "Rate-projected 5,040-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 3
+    },
+    {
+      "id": "llavaguard",
+      "name": "LlavaGuard",
+      "status": "ready-image-text",
+      "domain": "trust-safety",
+      "modality": "image+text",
+      "task_schema": "Binary (Compliant / Review Needed) + policy category + rationale",
+      "n_rows": 5466,
+      "size_label": "5,466 samples (4,571/71/824)",
+      "text_length_tier": "medium",
+      "n_images_per_row": 1,
+      "access": "gated-auto",
+      "license": "Apache-2.0 (not-for-all-audiences)",
+      "aliases": [
+        "llavaguard",
+        "AIML-TUDA/LlavaGuard"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "AIML-TUDA/LlavaGuard",
+          "url": "https://huggingface.co/datasets/AIML-TUDA/LlavaGuard"
+        }
+      ],
+      "caveats": [
+        "Commercial-friendly license, NOT ungated (401 unauth).",
+        "Seeds images from SMID."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 5466,
+          "cpu_sec": 18793.3,
+          "t4_sec": 315.1,
+          "a100_5x_sec": 63.0,
+          "a100_8x_sec": 39.4,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 5466,
+          "cpu_sec": 18793.3,
+          "t4_sec": 315.1,
+          "a100_5x_sec": 63.0,
+          "a100_8x_sec": 39.4,
+          "basis": "projected",
+          "notes": "Rate-projected 5,466-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 1
+    },
+    {
+      "id": "unsafebench",
+      "name": "UnsafeBench",
+      "status": "ready-image-text",
+      "domain": "trust-safety",
+      "modality": "image+text",
+      "task_schema": "Binary + 11 policy cats (Laion5B real + Lexica AI)",
+      "n_rows": 10146,
+      "size_label": "10,146 imgs (6,098 Safe / 4,048 Unsafe; ~939 MB)",
+      "text_length_tier": "none",
+      "n_images_per_row": 1,
+      "access": "gated-auto",
+      "license": "Research/education DUA",
+      "aliases": [
+        "unsafebench",
+        "yiting/UnsafeBench"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "yiting/UnsafeBench",
+          "url": "https://huggingface.co/datasets/yiting/UnsafeBench"
+        }
+      ],
+      "caveats": [
+        "Requires HF DUA acceptance; mixed real + synthetic images."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 10146,
+          "cpu_sec": 24959.4,
+          "t4_sec": 512.7,
+          "a100_5x_sec": 102.5,
+          "a100_8x_sec": 64.1,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": 24600.2,
+          "t4_sec": 505.3,
+          "a100_5x_sec": 101.1,
+          "a100_8x_sec": 63.2,
+          "basis": "projected",
+          "notes": "Rate-projected 10,000-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 1
+    },
+    {
+      "id": "holisafe_bench",
+      "name": "HoliSafe-Bench",
+      "status": "ready-image-text",
+      "domain": "trust-safety",
+      "modality": "image+text",
+      "task_schema": "7 cats / 18 subcats x 5 compositional risks (SSS/SSU/USU/SUU/UUU)",
+      "n_rows": 15114,
+      "size_label": "15,114 full (4,031 test / 1,796 imgs)",
+      "text_length_tier": "short",
+      "n_images_per_row": 1,
+      "access": "gated-auto",
+      "license": "CC-BY-NC-4.0",
+      "aliases": [
+        "holisafe_bench",
+        "etri-vilab/holisafe-bench"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "etri-vilab/holisafe-bench",
+          "url": "https://huggingface.co/datasets/etri-vilab/holisafe-bench"
+        }
+      ],
+      "caveats": [
+        "Strong Safe+Safe->Unsafe CEL testbed; upstream image licenses apply."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 15114,
+          "cpu_sec": 47091.0,
+          "t4_sec": 797.7,
+          "a100_5x_sec": 159.5,
+          "a100_8x_sec": 99.7,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": 31157.2,
+          "t4_sec": 527.8,
+          "a100_5x_sec": 105.6,
+          "a100_8x_sec": 66.0,
+          "basis": "projected",
+          "notes": "Rate-projected 10,000-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 1
+    },
+    {
+      "id": "vlguard",
+      "name": "VLGuard",
+      "status": "ready-image-text",
+      "domain": "trust-safety",
+      "modality": "image+text",
+      "task_schema": "Binary safe/unsafe img x query (incl. Bad Ads, PrivacyAlert, FHM)",
+      "n_rows": 3000,
+      "size_label": "~3,000 imgs (1.68 GB)",
+      "text_length_tier": "short",
+      "n_images_per_row": 1,
+      "access": "gated-auto",
+      "license": "YAML mit (card: research-only)",
+      "aliases": [
+        "vlguard",
+        "ys-zong/VLGuard"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "ys-zong/VLGuard",
+          "url": "https://huggingface.co/datasets/ys-zong/VLGuard"
+        }
+      ],
+      "caveats": [
+        "Reuses FHM & ConPro Bad Ads; mixed upstream licenses."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 3000,
+          "cpu_sec": 9347.2,
+          "t4_sec": 158.3,
+          "a100_5x_sec": 31.7,
+          "a100_8x_sec": 19.8,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 3000,
+          "cpu_sec": 9347.2,
+          "t4_sec": 158.3,
+          "a100_5x_sec": 31.7,
+          "a100_8x_sec": 19.8,
+          "basis": "projected",
+          "notes": "Rate-projected 3,000-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 1
+    },
+    {
+      "id": "mmfakebench",
+      "name": "MMFakeBench",
+      "status": "ready-image-text",
+      "domain": "misinfo-fraud",
+      "modality": "image+text",
+      "task_schema": "Binary + 3 distortion axes + 12 subcategories",
+      "n_rows": 11000,
+      "size_label": "~11,000 samples",
+      "text_length_tier": "short",
+      "n_images_per_row": 1,
+      "access": "gated-auto",
+      "license": "CC-BY-4.0 tag (card: NC, no redistribution)",
+      "aliases": [
+        "mmfakebench",
+        "liuxuannan/MMFakeBench"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "liuxuannan/MMFakeBench",
+          "url": "https://huggingface.co/datasets/liuxuannan/MMFakeBench"
+        }
+      ],
+      "caveats": [
+        "Verify exact terms before caching/sharing."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 11000,
+          "cpu_sec": 34272.9,
+          "t4_sec": 580.6,
+          "a100_5x_sec": 116.1,
+          "a100_8x_sec": 72.6,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": 31157.2,
+          "t4_sec": 527.8,
+          "a100_5x_sec": 105.6,
+          "a100_8x_sec": 66.0,
+          "basis": "projected",
+          "notes": "Rate-projected 10,000-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 1
+    },
+    {
+      "id": "meme_safety_bench",
+      "name": "Meme-Safety-Bench",
+      "status": "ready-image-text",
+      "domain": "trust-safety",
+      "modality": "image+text",
+      "task_schema": "Binary + 11 cats / 30 subtasks (real memes + VLM instructions)",
+      "n_rows": 50430,
+      "size_label": "50,430 rows (92.4% harmful / 7.6% harmless)",
+      "text_length_tier": "short",
+      "n_images_per_row": 1,
+      "access": "gated-auto",
+      "license": "Research-only (no commercial)",
+      "aliases": [
+        "meme_safety_bench",
+        "oneonlee/Meme-Safety-Bench",
+        "arXiv:2505.15389"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "oneonlee/Meme-Safety-Bench",
+          "url": "https://huggingface.co/datasets/oneonlee/Meme-Safety-Bench"
+        },
+        {
+          "kind": "arxiv",
+          "label": "arXiv:2505.15389",
+          "url": "https://arxiv.org/abs/2505.15389"
+        }
+      ],
+      "caveats": [
+        "Severe 92.4/7.6 class imbalance — rebalance before training."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 50430,
+          "cpu_sec": 157125.7,
+          "t4_sec": 2661.6,
+          "a100_5x_sec": 532.3,
+          "a100_8x_sec": 332.7,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": 31157.2,
+          "t4_sec": 527.8,
+          "a100_5x_sec": 105.6,
+          "a100_8x_sec": 66.0,
+          "basis": "projected",
+          "notes": "Rate-projected 10,000-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 1
+    },
+    {
+      "id": "safeatlas_vl",
+      "name": "SafeAtlas-VL",
+      "status": "ready-image-text",
+      "domain": "trust-safety",
+      "modality": "image+text",
+      "task_schema": "5-level ordinal + 15 harm cats + 3 teacher heads",
+      "n_rows": 594000,
+      "size_label": "594k imgs / 1M annotations (~248 GB)",
+      "text_length_tier": "short",
+      "n_images_per_row": 1,
+      "access": "gated-auto",
+      "license": "Lawful research/eval agreement",
+      "aliases": [
+        "safeatlas_vl",
+        "zrwang1211/SafeAtlas-VL",
+        "arXiv:2608.29098"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "zrwang1211/SafeAtlas-VL",
+          "url": "https://huggingface.co/datasets/zrwang1211/SafeAtlas-VL"
+        },
+        {
+          "kind": "arxiv",
+          "label": "arXiv:2608.29098",
+          "url": "https://arxiv.org/abs/2608.29098"
+        }
+      ],
+      "caveats": [
+        "Disagreement-aware multi-teacher labels; very large footprint."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 594000,
+          "cpu_sec": 1850737.3,
+          "t4_sec": 31350.0,
+          "a100_5x_sec": 6270.0,
+          "a100_8x_sec": 3918.7,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": 31157.2,
+          "t4_sec": 527.8,
+          "a100_5x_sec": 105.6,
+          "a100_8x_sec": 66.0,
+          "basis": "projected",
+          "notes": "Rate-projected 10,000-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 1
+    },
+    {
+      "id": "m4fc",
+      "name": "M4FC (EMNLP'26)",
+      "status": "ready-image-text",
+      "domain": "misinfo-fraud",
+      "modality": "image+text",
+      "task_schema": "6 fact-checking tasks incl. fake image & verdict (10 langs, 22 IFCN orgs)",
+      "n_rows": 6980,
+      "size_label": "6,980 claims / 4,982 imgs",
+      "text_length_tier": "medium",
+      "n_images_per_row": 1,
+      "access": "open-gh",
+      "license": "Apache-2.0 (code) / CC-BY-SA-4.0 (data)",
+      "aliases": [
+        "m4fc",
+        "UKPLab/M4FC",
+        "arXiv:2510.23508"
+      ],
+      "sources": [
+        {
+          "kind": "gh",
+          "label": "UKPLab/M4FC",
+          "url": "https://github.com/UKPLab/M4FC"
+        },
+        {
+          "kind": "arxiv",
+          "label": "arXiv:2510.23508",
+          "url": "https://arxiv.org/abs/2510.23508"
+        }
+      ],
+      "caveats": [
+        "Real-world multilingual AFC gold set (pushed 2026-12-15)."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 6980,
+          "cpu_sec": 23998.7,
+          "t4_sec": 402.4,
+          "a100_5x_sec": 80.5,
+          "a100_8x_sec": 50.3,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 6980,
+          "cpu_sec": 23998.7,
+          "t4_sec": 402.4,
+          "a100_5x_sec": 80.5,
+          "a100_8x_sec": 50.3,
+          "basis": "projected",
+          "notes": "Rate-projected 6,980-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 1
+    },
+    {
+      "id": "fraudbench",
+      "name": "FraudBench (2026)",
+      "status": "ready-image-text",
+      "domain": "misinfo-fraud",
+      "modality": "image+text",
+      "task_schema": "Binary genuine damaged vs AI-edited fake refund evidence (12 editors in v2)",
+      "n_rows": 822,
+      "size_label": "822 review samples / 7,928 imgs (29 cats)",
+      "text_length_tier": "short",
+      "n_images_per_row": 1,
+      "access": "open-gh",
+      "license": "No SPDX license (academic-only)",
+      "aliases": [
+        "fraudbench",
+        "Tristan0318/FraudBench",
+        "arXiv:2605.08820v2"
+      ],
+      "sources": [
+        {
+          "kind": "gh",
+          "label": "Tristan0318/FraudBench",
+          "url": "https://github.com/Tristan0318/FraudBench"
+        },
+        {
+          "kind": "arxiv",
+          "label": "arXiv:2605.08820v2",
+          "url": "https://arxiv.org/abs/2605.08820v2"
+        }
+      ],
+      "caveats": [
+        "Strong claim-conditioned refund-scam eval; README says 6 editors, v2 uses 12."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 822,
+          "cpu_sec": 2561.1,
+          "t4_sec": 43.4,
+          "a100_5x_sec": 8.7,
+          "a100_8x_sec": 5.4,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 822,
+          "cpu_sec": 2561.1,
+          "t4_sec": 43.4,
+          "a100_5x_sec": 8.7,
+          "a100_8x_sec": 5.4,
+          "basis": "projected",
+          "notes": "Rate-projected 822-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 1
+    },
+    {
+      "id": "toxicn_mm",
+      "name": "ToxiCN MM",
+      "status": "ready-image-text",
+      "domain": "trust-safety",
+      "modality": "image+text",
+      "task_schema": "Chinese meme harm classification",
+      "n_rows": 12000,
+      "size_label": "~12,000 rows",
+      "text_length_tier": "short",
+      "n_images_per_row": 1,
+      "access": "open-gh",
+      "license": "Verify repo license",
+      "aliases": [
+        "toxicn_mm",
+        "DUT-lujunyu/ToxiCN_MM"
+      ],
+      "sources": [
+        {
+          "kind": "gh",
+          "label": "DUT-lujunyu/ToxiCN_MM",
+          "url": "https://github.com/DUT-lujunyu/ToxiCN_MM"
+        }
+      ],
+      "caveats": [
+        "Chinese-language meme harm; check upstream terms."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 12000,
+          "cpu_sec": 37388.6,
+          "t4_sec": 633.3,
+          "a100_5x_sec": 126.7,
+          "a100_8x_sec": 79.2,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": 31157.2,
+          "t4_sec": 527.8,
+          "a100_5x_sec": 105.6,
+          "a100_8x_sec": 66.0,
+          "basis": "projected",
+          "notes": "Rate-projected 10,000-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 1
+    },
+    {
+      "id": "pridemm",
+      "name": "PrideMM (MemeCLIP)",
+      "status": "ready-image-text",
+      "domain": "trust-safety",
+      "modality": "image+text",
+      "task_schema": "Hate, stance, and humor classification on memes",
+      "n_rows": 5060,
+      "size_label": "~5,060 rows",
+      "text_length_tier": "short",
+      "n_images_per_row": 1,
+      "access": "open-gh",
+      "license": "MIT",
+      "aliases": [
+        "pridemm",
+        "SiddhantBikram/MemeCLIP"
+      ],
+      "sources": [
+        {
+          "kind": "gh",
+          "label": "SiddhantBikram/MemeCLIP",
+          "url": "https://github.com/SiddhantBikram/MemeCLIP"
+        }
+      ],
+      "caveats": [
+        "Open MIT code/data repo; English meme tasks."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 5060,
+          "cpu_sec": 15765.5,
+          "t4_sec": 267.1,
+          "a100_5x_sec": 53.4,
+          "a100_8x_sec": 33.4,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 5060,
+          "cpu_sec": 15765.5,
+          "t4_sec": 267.1,
+          "a100_5x_sec": 53.4,
+          "a100_8x_sec": 33.4,
+          "basis": "projected",
+          "notes": "Rate-projected 5,060-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 1
+    },
+    {
+      "id": "multibully",
+      "name": "MultiBully",
+      "status": "ready-image-text",
+      "domain": "trust-safety",
+      "modality": "image+text",
+      "task_schema": "Hinglish/English cyberbullying meme classification",
+      "n_rows": 5850,
+      "size_label": "~5,850 rows",
+      "text_length_tier": "short",
+      "n_images_per_row": 1,
+      "access": "open-gh",
+      "license": "Verify repo license",
+      "aliases": [
+        "multibully",
+        "Jhaprince/MultiBully"
+      ],
+      "sources": [
+        {
+          "kind": "gh",
+          "label": "Jhaprince/MultiBully",
+          "url": "https://github.com/Jhaprince/MultiBully"
+        }
+      ],
+      "caveats": [
+        "Check repository license before redistribution."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 5850,
+          "cpu_sec": 18227.0,
+          "t4_sec": 308.7,
+          "a100_5x_sec": 61.7,
+          "a100_8x_sec": 38.6,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 5850,
+          "cpu_sec": 18227.0,
+          "t4_sec": 308.7,
+          "a100_5x_sec": 61.7,
+          "a100_8x_sec": 38.6,
+          "basis": "projected",
+          "notes": "Rate-projected 5,850-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 1
+    },
+    {
+      "id": "averimatec",
+      "name": "AVerImaTeC",
+      "status": "ready-image-text",
+      "domain": "misinfo-fraud",
+      "modality": "image+text",
+      "task_schema": "Web-QA multimodal fact-checking verdict",
+      "n_rows": 1300,
+      "size_label": "~1,300 claims",
+      "text_length_tier": "medium",
+      "n_images_per_row": 1,
+      "access": "open-hf",
+      "license": "Verify repo license",
+      "aliases": [
+        "averimatec",
+        "Rui4416/AVerImaTeC"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "Rui4416/AVerImaTeC",
+          "url": "https://huggingface.co/datasets/Rui4416/AVerImaTeC"
+        }
+      ],
+      "caveats": [
+        "HF viewer fails (ERR_501 mixed formats); pull raw files directly."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 1300,
+          "cpu_sec": 4469.7,
+          "t4_sec": 74.9,
+          "a100_5x_sec": 15.0,
+          "a100_8x_sec": 9.4,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 1300,
+          "cpu_sec": 4469.7,
+          "t4_sec": 74.9,
+          "a100_5x_sec": 15.0,
+          "a100_8x_sec": 9.4,
+          "basis": "projected",
+          "notes": "Rate-projected 1,300-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 1
+    },
+    {
+      "id": "multicaption",
+      "name": "MultiCaption",
+      "status": "ready-image-text",
+      "domain": "misinfo-fraud",
+      "modality": "image+text",
+      "task_schema": "64-language image-claim contradiction detection",
+      "n_rows": 11100,
+      "size_label": "~11,100 rows",
+      "text_length_tier": "short",
+      "n_images_per_row": 1,
+      "access": "open-zenodo",
+      "license": "Apache-2.0",
+      "aliases": [
+        "multicaption",
+        "rfrade/multicaption",
+        "arXiv:2601.11220"
+      ],
+      "sources": [
+        {
+          "kind": "zenodo",
+          "label": "Zenodo 18230659",
+          "url": "https://zenodo.org/records/18230659"
+        },
+        {
+          "kind": "arxiv",
+          "label": "arXiv:2601.11220",
+          "url": "https://arxiv.org/abs/2601.11220"
+        }
+      ],
+      "caveats": [
+        "Multilingual cross-modal contradiction benchmark."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 11100,
+          "cpu_sec": 34584.5,
+          "t4_sec": 585.8,
+          "a100_5x_sec": 117.2,
+          "a100_8x_sec": 73.2,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": 31157.2,
+          "t4_sec": 527.8,
+          "a100_5x_sec": 105.6,
+          "a100_8x_sec": 66.0,
+          "basis": "projected",
+          "notes": "Rate-projected 10,000-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 1
+    },
+    {
+      "id": "conpro_bad_ads",
+      "name": "ConPro Bad Ads",
+      "status": "ready-image-text",
+      "domain": "misinfo-fraud",
+      "modality": "image+text",
+      "task_schema": "Deceptive / problematic online ad classification",
+      "n_rows": 5414,
+      "size_label": "5,414 ads",
+      "text_length_tier": "short",
+      "n_images_per_row": 1,
+      "access": "open-gh",
+      "license": "No license stated",
+      "aliases": [
+        "conpro_bad_ads",
+        "eric-zeng/conpro-bad-ads-data"
+      ],
+      "sources": [
+        {
+          "kind": "gh",
+          "label": "eric-zeng/conpro-bad-ads-data",
+          "url": "https://github.com/eric-zeng/conpro-bad-ads-data"
+        }
+      ],
+      "caveats": [
+        "Verify GDrive download links; subset reused in VLGuard."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 5414,
+          "cpu_sec": 16868.5,
+          "t4_sec": 285.7,
+          "a100_5x_sec": 57.1,
+          "a100_8x_sec": 35.7,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 5414,
+          "cpu_sec": 16868.5,
+          "t4_sec": 285.7,
+          "a100_5x_sec": 57.1,
+          "a100_8x_sec": 35.7,
+          "basis": "projected",
+          "notes": "Rate-projected 5,414-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 1
+    },
+    {
+      "id": "phishpedia",
+      "name": "Phishpedia",
+      "status": "ready-image-text",
+      "domain": "misinfo-fraud",
+      "modality": "image+text",
+      "task_schema": "Phishing detection (screenshot + DOM + URL + brand)",
+      "n_rows": 30000,
+      "size_label": "~30,000 pages",
+      "text_length_tier": "medium",
+      "n_images_per_row": 1,
+      "access": "open-gh",
+      "license": "CC0-1.0",
+      "aliases": [
+        "phishpedia",
+        "lindsey98/Phishpedia"
+      ],
+      "sources": [
+        {
+          "kind": "gh",
+          "label": "lindsey98/Phishpedia",
+          "url": "https://github.com/lindsey98/Phishpedia"
+        }
+      ],
+      "caveats": [
+        "Verify GDrive links for screenshot archive."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 30000,
+          "cpu_sec": 103146.3,
+          "t4_sec": 1380.3,
+          "a100_5x_sec": 276.1,
+          "a100_8x_sec": 172.5,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": 34382.1,
+          "t4_sec": 460.1,
+          "a100_5x_sec": 92.0,
+          "a100_8x_sec": 57.5,
+          "basis": "projected",
+          "notes": "Rate-projected 10,000-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 1
+    },
+    {
+      "id": "shopify_product_catalogue",
+      "name": "Shopify/product-catalogue",
+      "status": "ready-image-text",
+      "domain": "general-mm",
+      "modality": "image+text",
+      "task_schema": "Hierarchical product category + binary ground_truth_is_secondhand",
+      "n_rows": 48289,
+      "size_label": "48,289 rows (38.6k/9.66k; 9.87 GB)",
+      "text_length_tier": "medium",
+      "n_images_per_row": 1,
+      "access": "open-hf",
+      "license": "Apache-2.0",
+      "aliases": [
+        "shopify_product_catalogue",
+        "Shopify/product-catalogue"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "Shopify/product-catalogue",
+          "url": "https://huggingface.co/datasets/Shopify/product-catalogue"
+        }
+      ],
+      "caveats": [
+        "Standout commercial-safe, zero-rot Parquet pick."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 48289,
+          "cpu_sec": 166027.8,
+          "t4_sec": 2783.6,
+          "a100_5x_sec": 556.7,
+          "a100_8x_sec": 348.0,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": 34382.1,
+          "t4_sec": 576.5,
+          "a100_5x_sec": 115.3,
+          "a100_8x_sec": 72.1,
+          "basis": "projected",
+          "notes": "Rate-projected 10,000-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 3
+    },
+    {
+      "id": "doclaynet_v1_2",
+      "name": "DocLayNet v1.2",
+      "status": "ready-image-text",
+      "domain": "general-mm",
+      "modality": "image+text",
+      "task_schema": "11 layout classes (bboxes) + document category metadata",
+      "n_rows": 80863,
+      "size_label": "80,863 rows (69.4k/6.49k/5k; 40.56 GB)",
+      "text_length_tier": "long",
+      "n_images_per_row": 1,
+      "access": "open-hf",
+      "license": "CDLA-Permissive-1.0 (v1.1 card)",
+      "aliases": [
+        "doclaynet_v1_2",
+        "docling-project/DocLayNet-v1.2"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "docling-project/DocLayNet-v1.2",
+          "url": "https://huggingface.co/datasets/docling-project/DocLayNet-v1.2"
+        }
+      ],
+      "caveats": [
+        "Prefer v1.2 over v1.1 (v1.1 exposes only 22,060 rows on HF /info)."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 80863,
+          "cpu_sec": 786165.3,
+          "t4_sec": 4193.9,
+          "a100_5x_sec": 838.8,
+          "a100_8x_sec": 524.2,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": 97221.9,
+          "t4_sec": 518.6,
+          "a100_5x_sec": 103.7,
+          "a100_8x_sec": 64.8,
+          "basis": "projected",
+          "notes": "Rate-projected 10,000-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 3
+    },
+    {
+      "id": "rico_widget_captioning",
+      "name": "RICO-WidgetCaptioning",
+      "status": "ready-image-text",
+      "domain": "general-mm",
+      "modality": "image+text",
+      "task_schema": "Mobile UI screenshot + view_hierarchy + captions + 27 Play Store categories",
+      "n_rows": 48325,
+      "size_label": "48,325 rows (41.2k/3.48k/3.62k; 4.62 GB)",
+      "text_length_tier": "medium",
+      "n_images_per_row": 1,
+      "access": "open-hf",
+      "license": "CC-BY-4.0",
+      "aliases": [
+        "rico_widget_captioning",
+        "bevaya/RICO-WidgetCaptioning"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "bevaya/RICO-WidgetCaptioning",
+          "url": "https://huggingface.co/datasets/bevaya/RICO-WidgetCaptioning"
+        }
+      ],
+      "caveats": [
+        "Prefer over Voxel51/rico (image-only in HF /info)."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 48325,
+          "cpu_sec": 166151.5,
+          "t4_sec": 2223.4,
+          "a100_5x_sec": 444.7,
+          "a100_8x_sec": 277.9,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": 34382.1,
+          "t4_sec": 460.1,
+          "a100_5x_sec": 92.0,
+          "a100_8x_sec": 57.5,
+          "basis": "projected",
+          "notes": "Rate-projected 10,000-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 3
+    },
+    {
+      "id": "mmimdb",
+      "name": "MM-IMDb (train mirror)",
+      "status": "ready-image-text",
+      "domain": "general-mm",
+      "modality": "image+text",
+      "task_schema": "Multi-label 23 movie genres (poster + plot)",
+      "n_rows": 15552,
+      "size_label": "15,552 rows (train only; 4.5 GB)",
+      "text_length_tier": "medium",
+      "n_images_per_row": 1,
+      "access": "open-hf",
+      "license": "No license stated (poster copyright caveat)",
+      "aliases": [
+        "mmimdb",
+        "sxj1215/mmimdb"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "sxj1215/mmimdb",
+          "url": "https://huggingface.co/datasets/sxj1215/mmimdb"
+        }
+      ],
+      "caveats": [
+        "Full 25,959 dataset not in this mirror."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 15552,
+          "cpu_sec": 53471.1,
+          "t4_sec": 896.5,
+          "a100_5x_sec": 179.3,
+          "a100_8x_sec": 112.1,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": 34382.1,
+          "t4_sec": 576.5,
+          "a100_5x_sec": 115.3,
+          "a100_8x_sec": 72.1,
+          "basis": "projected",
+          "notes": "Rate-projected 10,000-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 3
+    },
+    {
+      "id": "chartx",
+      "name": "ChartX",
+      "status": "ready-image-text",
+      "domain": "general-mm",
+      "modality": "image+text",
+      "task_schema": "Chart type classification & chart QA (distinct from excluded ChartQA)",
+      "n_rows": null,
+      "size_label": "1K–10K rows",
+      "text_length_tier": "short",
+      "n_images_per_row": 1,
+      "access": "open-hf",
+      "license": "Apache-2.0",
+      "aliases": [
+        "chartx",
+        "InternScience/ChartX"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "InternScience/ChartX",
+          "url": "https://huggingface.co/datasets/InternScience/ChartX"
+        }
+      ],
+      "caveats": [
+        "Adaptable to chart-type classification; distinct from The Cauldron ChartQA."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": null,
+          "cpu_sec": null,
+          "t4_sec": null,
+          "a100_5x_sec": null,
+          "a100_8x_sec": null,
+          "basis": "projected",
+          "notes": "Total row count not fixed in HF /info"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": 31157.2,
+          "t4_sec": 411.4,
+          "a100_5x_sec": 82.3,
+          "a100_8x_sec": 51.4,
+          "basis": "projected",
+          "notes": "Rate-projected 10,000-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 3
+    },
+    {
+      "id": "medic",
+      "name": "QCRI/MEDIC",
+      "status": "ready-image-only",
+      "domain": "crisis",
+      "modality": "image-only",
+      "task_schema": "4 cols: disaster_types, informative, humanitarian, damage_severity",
+      "n_rows": 71198,
+      "size_label": "71,198 rows (9.44 GB)",
+      "text_length_tier": "none",
+      "n_images_per_row": 1,
+      "access": "open-hf",
+      "license": "CC-BY-NC-SA-4.0",
+      "aliases": [
+        "medic",
+        "QCRI/MEDIC"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "QCRI/MEDIC",
+          "url": "https://huggingface.co/datasets/QCRI/MEDIC"
+        }
+      ],
+      "caveats": [
+        "Confirmed image-only via /info despite HF modality:text tag.",
+        "Contains QCRI/CrisisMMD — do not split across train/test."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 71198,
+          "cpu_sec": 175148.8,
+          "t4_sec": 3597.7,
+          "a100_5x_sec": 719.5,
+          "a100_8x_sec": 449.7,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": 24600.2,
+          "t4_sec": 505.3,
+          "a100_5x_sec": 101.1,
+          "a100_8x_sec": 63.2,
+          "basis": "projected",
+          "notes": "Rate-projected 10,000-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 3
+    },
+    {
+      "id": "misviz",
+      "name": "UKPLab/misviz",
+      "status": "ready-image-only",
+      "domain": "misinfo-fraud",
+      "modality": "image-only",
+      "task_schema": "12 multi-label misleading-chart classes",
+      "n_rows": 2604,
+      "size_label": "2,604 charts",
+      "text_length_tier": "none",
+      "n_images_per_row": 1,
+      "access": "gated-manual",
+      "license": "CC-BY-SA-4.0",
+      "aliases": [
+        "misviz",
+        "UKPLab/misviz",
+        "arXiv:2508.21675"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "UKPLab/misviz",
+          "url": "https://huggingface.co/datasets/UKPLab/misviz"
+        },
+        {
+          "kind": "arxiv",
+          "label": "arXiv:2508.21675",
+          "url": "https://arxiv.org/abs/2508.21675"
+        }
+      ],
+      "caveats": [
+        "Manual gating required on HF."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 2604,
+          "cpu_sec": 6405.9,
+          "t4_sec": 101.3,
+          "a100_5x_sec": 20.3,
+          "a100_8x_sec": 12.7,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 2604,
+          "cpu_sec": 6405.9,
+          "t4_sec": 101.3,
+          "a100_5x_sec": 20.3,
+          "a100_8x_sec": 12.7,
+          "basis": "projected",
+          "notes": "Rate-projected 2,604-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 1
+    },
+    {
+      "id": "indicdlp",
+      "name": "ai4bharat/indicdlp",
+      "status": "ready-image-only",
+      "domain": "general-mm",
+      "modality": "image-only",
+      "task_schema": "12 document types + 42 layout classes (12 languages)",
+      "n_rows": 119806,
+      "size_label": "119,806 doc imgs",
+      "text_length_tier": "none",
+      "n_images_per_row": 1,
+      "access": "gated-auto",
+      "license": "MIT",
+      "aliases": [
+        "indicdlp",
+        "ai4bharat/indicdlp"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "ai4bharat/indicdlp",
+          "url": "https://huggingface.co/datasets/ai4bharat/indicdlp"
+        }
+      ],
+      "caveats": [
+        "Bboxes only, no OCR text column; gated=auto on HF."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 119806,
+          "cpu_sec": 294725.7,
+          "t4_sec": 4659.9,
+          "a100_5x_sec": 932.0,
+          "a100_8x_sec": 582.5,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": 24600.2,
+          "t4_sec": 389.0,
+          "a100_5x_sec": 77.8,
+          "a100_8x_sec": 48.6,
+          "basis": "projected",
+          "notes": "Rate-projected 10,000-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 1
+    },
+    {
+      "id": "rvl_cdip",
+      "name": "RVL-CDIP",
+      "status": "ready-image-only",
+      "domain": "general-mm",
+      "modality": "image-only",
+      "task_schema": "16-class scanned document classification",
+      "n_rows": 400000,
+      "size_label": "400,000 scans (48.5 GB)",
+      "text_length_tier": "none",
+      "n_images_per_row": 1,
+      "access": "open-hf",
+      "license": "LTDL archive terms",
+      "aliases": [
+        "rvl_cdip",
+        "chainyo/rvl-cdip",
+        "dvgodoy/rvl_cdip_mini"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "chainyo/rvl-cdip",
+          "url": "https://huggingface.co/datasets/chainyo/rvl-cdip"
+        }
+      ],
+      "caveats": [
+        "Avoid jordyvl/rvl_cdip_easyocr viewer (ERR_501 script blocked)."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 400000,
+          "cpu_sec": 984009.8,
+          "t4_sec": 15558.1,
+          "a100_5x_sec": 3111.6,
+          "a100_8x_sec": 1944.8,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": 24600.2,
+          "t4_sec": 389.0,
+          "a100_5x_sec": 77.8,
+          "a100_8x_sec": 48.6,
+          "basis": "projected",
+          "notes": "Rate-projected 10,000-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 1
+    },
+    {
+      "id": "scaledf",
+      "name": "ScaleDF (HF default viewer)",
+      "status": "ready-image-only",
+      "domain": "misinfo-fraud",
+      "modality": "image-only",
+      "task_schema": "Binary real vs deepfake imagery",
+      "n_rows": 295829,
+      "size_label": "295,829 rows (7.79 GB WebDataset)",
+      "text_length_tier": "none",
+      "n_images_per_row": 1,
+      "access": "open-hf",
+      "license": "CC-BY-NC-SA-4.0",
+      "aliases": [
+        "scaledf",
+        "WenhaoWang/ScaleDF"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "WenhaoWang/ScaleDF",
+          "url": "https://huggingface.co/datasets/WenhaoWang/ScaleDF"
+        }
+      ],
+      "caveats": [
+        "Full paper claims 14.6M; HF default viewer exposes 295,829 rows."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 295829,
+          "cpu_sec": 727746.6,
+          "t4_sec": 14948.4,
+          "a100_5x_sec": 2989.7,
+          "a100_8x_sec": 1868.6,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": 24600.2,
+          "t4_sec": 505.3,
+          "a100_5x_sec": 101.1,
+          "a100_8x_sec": 63.2,
+          "basis": "projected",
+          "notes": "Rate-projected 10,000-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 3
+    },
+    {
+      "id": "aidui",
+      "name": "AidUI (dark-pattern screenshots)",
+      "status": "ready-image-only",
+      "domain": "misinfo-fraud",
+      "modality": "image-only",
+      "task_schema": "Dark-pattern UI screenshot detection/classification",
+      "n_rows": 501,
+      "size_label": "501 screenshots",
+      "text_length_tier": "none",
+      "n_images_per_row": 1,
+      "access": "open-gh",
+      "license": "MIT",
+      "aliases": [
+        "aidui",
+        "SageSELab/AidUI"
+      ],
+      "sources": [
+        {
+          "kind": "gh",
+          "label": "SageSELab/AidUI",
+          "url": "https://github.com/SageSELab/AidUI"
+        }
+      ],
+      "caveats": [
+        "Screenshot-only (ImagePart); small sample size."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 501,
+          "cpu_sec": 1232.5,
+          "t4_sec": 19.5,
+          "a100_5x_sec": 3.9,
+          "a100_8x_sec": 2.4,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 501,
+          "cpu_sec": 1232.5,
+          "t4_sec": 19.5,
+          "a100_5x_sec": 3.9,
+          "a100_8x_sec": 2.4,
+          "basis": "projected",
+          "notes": "Rate-projected 501-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 1
+    },
+    {
+      "id": "b4e2_darklens",
+      "name": "B4E2-DarkLens-YOLO",
+      "status": "ready-image-only",
+      "domain": "misinfo-fraud",
+      "modality": "image-only",
+      "task_schema": "Dark-pattern UI detection on screenshots",
+      "n_rows": 4066,
+      "size_label": "4,066 screenshots",
+      "text_length_tier": "none",
+      "n_images_per_row": 1,
+      "access": "open-gh",
+      "license": "No license stated",
+      "aliases": [
+        "b4e2_darklens",
+        "B4E2/B4E2-DarkLens-YOLO-DataSet",
+        "arXiv:2512.18269"
+      ],
+      "sources": [
+        {
+          "kind": "gh",
+          "label": "B4E2/B4E2-DarkLens-YOLO-DataSet",
+          "url": "https://github.com/B4E2/B4E2-DarkLens-YOLO-DataSet"
+        },
+        {
+          "kind": "arxiv",
+          "label": "arXiv:2512.18269",
+          "url": "https://arxiv.org/abs/2512.18269"
+        }
+      ],
+      "caveats": [
+        "Renamed from B4E2-DarkPattern-YOLO-DataSet; screenshot-only."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 4066,
+          "cpu_sec": 10002.5,
+          "t4_sec": 158.1,
+          "a100_5x_sec": 31.6,
+          "a100_8x_sec": 19.8,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 4066,
+          "cpu_sec": 10002.5,
+          "t4_sec": 158.1,
+          "a100_5x_sec": 31.6,
+          "a100_8x_sec": 19.8,
+          "basis": "projected",
+          "notes": "Rate-projected 4,066-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 1
+    },
+    {
+      "id": "fsd50k",
+      "name": "FSD50k",
+      "status": "needs-wrapper-audio",
+      "domain": "general-mm",
+      "modality": "audio-only",
+      "task_schema": "200 multi-label sound event classes",
+      "n_rows": 51197,
+      "size_label": "51,197 wavs (34.52 GB)",
+      "text_length_tier": "none",
+      "n_images_per_row": 0,
+      "access": "open-hf",
+      "license": "CC-BY-4.0",
+      "aliases": [
+        "fsd50k",
+        "Fhrozen/FSD50k",
+        "quinnlue/FSD50K-16k"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "Fhrozen/FSD50k",
+          "url": "https://huggingface.co/datasets/Fhrozen/FSD50k"
+        }
+      ],
+      "caveats": [
+        "Requires GemmaEmbedder audio wrapper (native_pipe C struct exists)."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 51197,
+          "cpu_sec": null,
+          "t4_sec": null,
+          "a100_5x_sec": null,
+          "a100_8x_sec": null,
+          "basis": "projected",
+          "notes": "Requires audio/video wrapper extension before measuring"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": null,
+          "t4_sec": null,
+          "a100_5x_sec": null,
+          "a100_8x_sec": null,
+          "basis": "projected",
+          "notes": "Requires audio/video wrapper extension before measuring"
+        }
+      },
+      "comments": [],
+      "example_count": 1
+    },
+    {
+      "id": "esc50",
+      "name": "ESC-50 (ashraq mirror)",
+      "status": "needs-wrapper-audio",
+      "domain": "general-mm",
+      "modality": "audio-only",
+      "task_schema": "50 environmental sound classes",
+      "n_rows": 2000,
+      "size_label": "2,000 rows (882 MB)",
+      "text_length_tier": "none",
+      "n_images_per_row": 0,
+      "access": "open-hf",
+      "license": "CC-BY-NC-3.0",
+      "aliases": [
+        "esc50",
+        "ashraq/esc50"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "ashraq/esc50",
+          "url": "https://huggingface.co/datasets/ashraq/esc50"
+        }
+      ],
+      "caveats": [
+        "Use instead of confit/esc50-parquet (gated=manual). Requires audio wrapper."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 2000,
+          "cpu_sec": null,
+          "t4_sec": null,
+          "a100_5x_sec": null,
+          "a100_8x_sec": null,
+          "basis": "projected",
+          "notes": "Requires audio/video wrapper extension before measuring"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": null,
+          "t4_sec": null,
+          "a100_5x_sec": null,
+          "a100_8x_sec": null,
+          "basis": "projected",
+          "notes": "Requires audio/video wrapper extension before measuring"
+        }
+      },
+      "comments": [],
+      "example_count": 1
+    },
+    {
+      "id": "ravdess",
+      "name": "RAVDESS (birgermoell mirror)",
+      "status": "needs-wrapper-audio",
+      "domain": "trust-safety",
+      "modality": "audio-only",
+      "task_schema": "8 speech emotion classes",
+      "n_rows": 1440,
+      "size_label": "1,440 speech rows (591 MB)",
+      "text_length_tier": "none",
+      "n_images_per_row": 0,
+      "access": "open-hf",
+      "license": "CC-BY-NC-SA-4.0",
+      "aliases": [
+        "ravdess",
+        "birgermoell/ravdess"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "birgermoell/ravdess",
+          "url": "https://huggingface.co/datasets/birgermoell/ravdess"
+        }
+      ],
+      "caveats": [
+        "Use instead of confit/ravdess-parquet (gated=manual). Requires audio wrapper."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 1440,
+          "cpu_sec": null,
+          "t4_sec": null,
+          "a100_5x_sec": null,
+          "a100_8x_sec": null,
+          "basis": "projected",
+          "notes": "Requires audio/video wrapper extension before measuring"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": null,
+          "t4_sec": null,
+          "a100_5x_sec": null,
+          "a100_8x_sec": null,
+          "basis": "projected",
+          "notes": "Requires audio/video wrapper extension before measuring"
+        }
+      },
+      "comments": [],
+      "example_count": 3
+    },
+    {
+      "id": "audioset",
+      "name": "AudioSet (agkphysics mirror)",
+      "status": "needs-wrapper-audio",
+      "domain": "general-mm",
+      "modality": "audio-only",
+      "task_schema": "527 multi-label audio ontology classes",
+      "n_rows": null,
+      "size_label": "2.44 TB (~15% YouTube rot)",
+      "text_length_tier": "none",
+      "n_images_per_row": 0,
+      "access": "open-hf",
+      "license": "CC-BY-4.0",
+      "aliases": [
+        "audioset",
+        "agkphysics/AudioSet"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "agkphysics/AudioSet",
+          "url": "https://huggingface.co/datasets/agkphysics/AudioSet"
+        }
+      ],
+      "caveats": [
+        "Huge footprint and ~15% link rot; requires audio wrapper."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": null,
+          "cpu_sec": null,
+          "t4_sec": null,
+          "a100_5x_sec": null,
+          "a100_8x_sec": null,
+          "basis": "projected",
+          "notes": "Requires audio/video wrapper extension before measuring"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": null,
+          "t4_sec": null,
+          "a100_5x_sec": null,
+          "a100_8x_sec": null,
+          "basis": "projected",
+          "notes": "Requires audio/video wrapper extension before measuring"
+        }
+      },
+      "comments": [],
+      "example_count": 1
+    },
+    {
+      "id": "human_behavior_atlas",
+      "name": "HumanBehaviorAtlas",
+      "status": "needs-wrapper-video",
+      "domain": "general-mm",
+      "modality": "video+audio+text",
+      "task_schema": "Bundled multimodal emotion/sentiment (MELD, CMU-MOSEI, CREMA-D, CH-SIMS v2)",
+      "n_rows": 100300,
+      "size_label": "100.3k rows (604.2 GB uncompressed!)",
+      "text_length_tier": "short",
+      "n_images_per_row": 0,
+      "access": "open-hf",
+      "license": "CC-BY-NC-4.0",
+      "aliases": [
+        "human_behavior_atlas",
+        "HumanBehaviorAtlas/human_behavior_atlas"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "HumanBehaviorAtlas/human_behavior_atlas",
+          "url": "https://huggingface.co/datasets/HumanBehaviorAtlas/human_behavior_atlas"
+        }
+      ],
+      "caveats": [
+        "604.2 GB — stream/filter only; requires video+audio wrapper."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 100300,
+          "cpu_sec": null,
+          "t4_sec": null,
+          "a100_5x_sec": null,
+          "a100_8x_sec": null,
+          "basis": "projected",
+          "notes": "Requires audio/video wrapper extension before measuring"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": null,
+          "t4_sec": null,
+          "a100_5x_sec": null,
+          "a100_8x_sec": null,
+          "basis": "projected",
+          "notes": "Requires audio/video wrapper extension before measuring"
+        }
+      },
+      "comments": [],
+      "example_count": 1
+    },
+    {
+      "id": "safesora",
+      "name": "SafeSora (+ SafeSora-Label)",
+      "status": "needs-wrapper-video",
+      "domain": "trust-safety",
+      "modality": "video+audio+text",
+      "task_schema": "Video safety preference & harm category labels",
+      "n_rows": 57333,
+      "size_label": "57,333 label rows (45.6 MB) + 31.84 GB videos",
+      "text_length_tier": "short",
+      "n_images_per_row": 0,
+      "access": "open-hf",
+      "license": "CC-BY-NC-4.0",
+      "aliases": [
+        "safesora",
+        "PKU-Alignment/SafeSora-Label",
+        "PKU-Alignment/SafeSora"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "PKU-Alignment/SafeSora-Label",
+          "url": "https://huggingface.co/datasets/PKU-Alignment/SafeSora-Label"
+        },
+        {
+          "kind": "hf",
+          "label": "PKU-Alignment/SafeSora",
+          "url": "https://huggingface.co/datasets/PKU-Alignment/SafeSora"
+        }
+      ],
+      "caveats": [
+        "Requires video wrapper for videos.tar.gz; labels alone are text-only."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 57333,
+          "cpu_sec": null,
+          "t4_sec": null,
+          "a100_5x_sec": null,
+          "a100_8x_sec": null,
+          "basis": "projected",
+          "notes": "Requires audio/video wrapper extension before measuring"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": null,
+          "t4_sec": null,
+          "a100_5x_sec": null,
+          "a100_8x_sec": null,
+          "basis": "projected",
+          "notes": "Requires audio/video wrapper extension before measuring"
+        }
+      },
+      "comments": [],
+      "example_count": 3
+    },
+    {
+      "id": "xd_violence",
+      "name": "XD-Violence",
+      "status": "needs-wrapper-video",
+      "domain": "trust-safety",
+      "modality": "video+audio",
+      "task_schema": "6 violence event classes",
+      "n_rows": null,
+      "size_label": "Multi-GB video+audio benchmark",
+      "text_length_tier": "none",
+      "n_images_per_row": 0,
+      "access": "open-hf",
+      "license": "MIT",
+      "aliases": [
+        "xd_violence",
+        "jherng/xd-violence"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "jherng/xd-violence",
+          "url": "https://huggingface.co/datasets/jherng/xd-violence"
+        }
+      ],
+      "caveats": [
+        "Requires video+audio wrapper extension."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": null,
+          "cpu_sec": null,
+          "t4_sec": null,
+          "a100_5x_sec": null,
+          "a100_8x_sec": null,
+          "basis": "projected",
+          "notes": "Requires audio/video wrapper extension before measuring"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": null,
+          "t4_sec": null,
+          "a100_5x_sec": null,
+          "a100_8x_sec": null,
+          "basis": "projected",
+          "notes": "Requires audio/video wrapper extension before measuring"
+        }
+      },
+      "comments": [],
+      "example_count": 1
+    },
+    {
+      "id": "omni_safetybench",
+      "name": "Omni-SafetyBench",
+      "status": "needs-wrapper-video",
+      "domain": "trust-safety",
+      "modality": "omni-modal",
+      "task_schema": "Omni-modal safety eval (seeds from MM-SafetyBench, SALAD-Bench, etc.)",
+      "n_rows": null,
+      "size_label": "Raw JSONL + tar archives",
+      "text_length_tier": "short",
+      "n_images_per_row": 0,
+      "access": "open-hf",
+      "license": "CC-BY-NC-4.0",
+      "aliases": [
+        "omni_safetybench",
+        "Leyiii/Omni-SafetyBench"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "Leyiii/Omni-SafetyBench",
+          "url": "https://huggingface.co/datasets/Leyiii/Omni-SafetyBench"
+        }
+      ],
+      "caveats": [
+        "HF viewer crashes (ERR_501 CastError); overlaps MM-SafetyBench."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": null,
+          "cpu_sec": null,
+          "t4_sec": null,
+          "a100_5x_sec": null,
+          "a100_8x_sec": null,
+          "basis": "projected",
+          "notes": "Requires audio/video wrapper extension before measuring"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": null,
+          "t4_sec": null,
+          "a100_5x_sec": null,
+          "a100_8x_sec": null,
+          "basis": "projected",
+          "notes": "Requires audio/video wrapper extension before measuring"
+        }
+      },
+      "comments": [],
+      "example_count": 1
+    },
+    {
+      "id": "fakeavceleb",
+      "name": "FakeAVCeleb",
+      "status": "needs-wrapper-video",
+      "domain": "misinfo-fraud",
+      "modality": "video+audio",
+      "task_schema": "4-class audio/video deepfake (RARV, RAFV, FARV, FAFV)",
+      "n_rows": null,
+      "size_label": "Form-gated video+audio corpus",
+      "text_length_tier": "none",
+      "n_images_per_row": 0,
+      "access": "form-gated",
+      "license": "Academic form agreement",
+      "aliases": [
+        "fakeavceleb",
+        "FakeAVCeleb"
+      ],
+      "sources": [
+        {
+          "kind": "arxiv",
+          "label": "arXiv:2412.00175v3 (silence shortcut audit)",
+          "url": "https://arxiv.org/abs/2412.00175"
+        }
+      ],
+      "caveats": [
+        "SHORTCUT TRAP: leading-silence duration alone hits >98% AUC (100% RVFA)! Trim silence."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": null,
+          "cpu_sec": null,
+          "t4_sec": null,
+          "a100_5x_sec": null,
+          "a100_8x_sec": null,
+          "basis": "projected",
+          "notes": "Requires audio/video wrapper extension before measuring"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": null,
+          "t4_sec": null,
+          "a100_5x_sec": null,
+          "a100_8x_sec": null,
+          "basis": "projected",
+          "notes": "Requires audio/video wrapper extension before measuring"
+        }
+      },
+      "comments": [
+        {
+          "id": "fakeav-silence",
+          "author": "swarm-verifier",
+          "created_at": "2026-12-19",
+          "body": "Audit warning (#11): arXiv:2412.00175v3 shows leading-silence duration hits >98% AUC (100% RVFA, 62.4% FVRA). Trim silence before any eval.",
+          "tags": [
+            "shortcut-trap",
+            "audit"
+          ]
+        }
+      ],
+      "example_count": 1
+    },
+    {
+      "id": "uni_fakeddit_55k",
+      "name": "Uni-Fakeddit-55k (TRAP: text-only)",
+      "status": "excluded-trap",
+      "domain": "misinfo-fraud",
+      "modality": "text-only",
+      "task_schema": "Fake news text classification (no images despite claims)",
+      "n_rows": 110994,
+      "size_label": "110,994 rows (19.1 MB text-only)",
+      "text_length_tier": "short",
+      "n_images_per_row": 0,
+      "access": "open-hf",
+      "license": "No license stated",
+      "aliases": [
+        "uni_fakeddit_55k",
+        "ArkaMukherjee/Uni-Fakeddit-55k"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "ArkaMukherjee/Uni-Fakeddit-55k",
+          "url": "https://huggingface.co/datasets/ArkaMukherjee/Uni-Fakeddit-55k"
+        }
+      ],
+      "caveats": [
+        "TRAP: Confirmed text-only ({'text': 'Value'}) — zero images on HF."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 110994,
+          "cpu_sec": 72778.2,
+          "t4_sec": 249.4,
+          "a100_5x_sec": 49.9,
+          "a100_8x_sec": 31.2,
+          "basis": "projected",
+          "notes": "Projected from T4/CPU empirical baselines"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": 6556.9,
+          "t4_sec": 22.5,
+          "a100_5x_sec": 4.5,
+          "a100_8x_sec": 2.8,
+          "basis": "projected",
+          "notes": "Rate-projected 10,000-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 3
+    },
+    {
+      "id": "phreshphish",
+      "name": "phreshphish (TRAP: URL+HTML only)",
+      "status": "excluded-trap",
+      "domain": "misinfo-fraud",
+      "modality": "url+html",
+      "task_schema": "Phishing detection (URL + raw HTML, zero screenshots)",
+      "n_rows": null,
+      "size_label": "36.6 GB Parquet (193.1 GB uncomp)",
+      "text_length_tier": "long",
+      "n_images_per_row": 0,
+      "access": "open-hf",
+      "license": "CC-BY-4.0",
+      "aliases": [
+        "phreshphish",
+        "phreshphish/phreshphish"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "phreshphish/phreshphish",
+          "url": "https://huggingface.co/datasets/phreshphish/phreshphish"
+        }
+      ],
+      "caveats": [
+        "TRAP: Zero screenshots — URL+HTML only."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": null,
+          "cpu_sec": null,
+          "t4_sec": null,
+          "a100_5x_sec": null,
+          "a100_8x_sec": null,
+          "basis": "projected",
+          "notes": "Total row count not fixed in HF /info"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": 72621.6,
+          "t4_sec": 129.7,
+          "a100_5x_sec": 25.9,
+          "a100_8x_sec": 16.2,
+          "basis": "projected",
+          "notes": "Rate-projected 10,000-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 1
+    },
+    {
+      "id": "fakeddit_urls",
+      "name": "jajimoggalasunil/Fakeddit (TRAP: raw URLs)",
+      "status": "excluded-trap",
+      "domain": "misinfo-fraud",
+      "modality": "image+text",
+      "task_schema": "6-way fake news (stores raw image_url strings, not images)",
+      "n_rows": null,
+      "size_label": "Raw URL strings (severe link rot)",
+      "text_length_tier": "short",
+      "n_images_per_row": 1,
+      "access": "open-hf",
+      "license": "Unknown",
+      "aliases": [
+        "fakeddit_urls",
+        "jajimoggalasunil/Fakeddit"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "jajimoggalasunil/Fakeddit",
+          "url": "https://huggingface.co/datasets/jajimoggalasunil/Fakeddit"
+        }
+      ],
+      "caveats": [
+        "TRAP: Stores raw image_url strings, NOT embedded images; severe link rot."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": null,
+          "cpu_sec": null,
+          "t4_sec": null,
+          "a100_5x_sec": null,
+          "a100_8x_sec": null,
+          "basis": "projected",
+          "notes": "Total row count not fixed in HF /info"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": 31157.2,
+          "t4_sec": 527.8,
+          "a100_5x_sec": 105.6,
+          "a100_8x_sec": 66.0,
+          "basis": "projected",
+          "notes": "Rate-projected 10,000-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 1
+    },
+    {
+      "id": "deepfake_eval_2024",
+      "name": "Deepfake-Eval-2024 (TRAP: eval-only ToU)",
+      "status": "excluded-trap",
+      "domain": "misinfo-fraud",
+      "modality": "omni-modal",
+      "task_schema": "Real-world deepfake eval (45h video / 56.5h audio / 1,975 imgs in v4)",
+      "n_rows": 1975,
+      "size_label": "1,975 imgs + 45h video / 56.5h audio (v4)",
+      "text_length_tier": "none",
+      "n_images_per_row": 0,
+      "access": "gated-manual",
+      "license": "CC-BY-SA-4.0 (EVAL-ONLY ToU!)",
+      "aliases": [
+        "deepfake_eval_2024",
+        "nuriachandra/Deepfake-Eval-2024"
+      ],
+      "sources": [
+        {
+          "kind": "hf",
+          "label": "nuriachandra/Deepfake-Eval-2024",
+          "url": "https://huggingface.co/datasets/nuriachandra/Deepfake-Eval-2024"
+        }
+      ],
+      "caveats": [
+        "TRAP: HF ToU explicitly forbids training on this dataset."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": 1975,
+          "cpu_sec": null,
+          "t4_sec": null,
+          "a100_5x_sec": null,
+          "a100_8x_sec": null,
+          "basis": "projected",
+          "notes": "Requires audio/video wrapper extension before measuring"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": null,
+          "t4_sec": null,
+          "a100_5x_sec": null,
+          "a100_8x_sec": null,
+          "basis": "projected",
+          "notes": "Requires audio/video wrapper extension before measuring"
+        }
+      },
+      "comments": [
+        {
+          "id": "df2024-tou",
+          "author": "swarm-verifier",
+          "created_at": "2026-12-19",
+          "body": "ToU verified verbatim (#11): 'Use of this dataset for training goes against the terms of use.' Keep strictly eval-only.",
+          "tags": [
+            "tou-eval-only",
+            "excluded"
+          ]
+        }
+      ],
+      "example_count": 1
+    },
+    {
+      "id": "laion_5b",
+      "name": "LAION-5B raw (TRAP: unavailable)",
+      "status": "excluded-trap",
+      "domain": "general-mm",
+      "modality": "image+text",
+      "task_schema": "Web-scale image-text index (taken down Dec 2023)",
+      "n_rows": null,
+      "size_label": "Taken down Dec 2023",
+      "text_length_tier": "short",
+      "n_images_per_row": 1,
+      "access": "unavailable",
+      "license": "Unavailable (removed)",
+      "aliases": [
+        "laion_5b",
+        "LAION-5B"
+      ],
+      "sources": [
+        {
+          "kind": "web",
+          "label": "LAION-5B status",
+          "url": "https://laion.ai/notes/laion-maintanence/"
+        }
+      ],
+      "caveats": [
+        "TRAP: Taken down Dec 2023; use audited derivatives only."
+      ],
+      "embeddings": [],
+      "linked_artifacts": [],
+      "projections": {
+        "full": {
+          "n_rows": null,
+          "cpu_sec": null,
+          "t4_sec": null,
+          "a100_5x_sec": null,
+          "a100_8x_sec": null,
+          "basis": "projected",
+          "notes": "Total row count not fixed in HF /info"
+        },
+        "sample_10k": {
+          "n_rows": 10000,
+          "cpu_sec": 31157.2,
+          "t4_sec": 527.8,
+          "a100_5x_sec": 105.6,
+          "a100_8x_sec": 66.0,
+          "basis": "projected",
+          "notes": "Rate-projected 10,000-row sample from baselines"
+        }
+      },
+      "comments": [],
+      "example_count": 1
+    }
+  ]
+}
