@@ -7,6 +7,7 @@
    5. Interactive What-If Judgment Ablation Evaluator."
   (:require [audit.dataset-eval-charts :as charts]
             [audit.dataset-eval-state :as st]
+            [audit.datasets-state :as ds]
             [audit.nav-select :as nav]))
 
 (defn- fmt
@@ -40,13 +41,49 @@
       [:span (str "AUC " (fmt (:roc_auc bm) 4))] [:span (str "PR " (fmt (:pr_auc bm) 4))]
       [:span (str "LL " (fmt (:log_loss bm) 4))] [:span (str "F1 " (fmt (:f1 bm) 4))]]]))
 
+(defn- eval-benchmark-picker
+  [datasets active-id on-select]
+  (let [step (ds/prev-next-id (mapv :id datasets) active-id)
+        opts (mapv #(vector (:id %) (str (:name %) " · " (:modality %)))
+                   datasets)]
+    [:div.header-meta
+     [nav/adaptive-choice
+      {:id "eval-dataset-select" :label "Benchmark"
+       :aria-label "Select benchmark dataset"
+       :hint (str (count datasets) " trained benchmarks")
+       :always-select? true :options opts
+       :value active-id :on-change on-select}]
+     [:button.btn {:type "button" :disabled (nil? (:prev step))
+                   :on-click #(on-select (:prev step))} "< Prev"]
+     [:button.btn {:type "button" :disabled (nil? (:next step))
+                   :on-click #(on-select (:next step))} "Next >"]]))
+
+(defn- eval-cross-links
+  [active-id on-view-catalog on-jump-examples]
+  (when active-id
+    [:div.header-meta
+     (when on-view-catalog
+       [:button.btn {:type "button" :on-click #(on-view-catalog active-id)}
+        "Open in Catalog"])
+     (when on-jump-examples
+       [:button.btn {:type "button" :on-click #(on-jump-examples active-id)}
+        "View Examples"])]))
+
+(defn- eval-dataset-subnav
+  [manifest active-id on-select on-view-catalog on-jump-examples]
+  [:div.subnav-bar {:role "region" :aria-label "Benchmark navigation"}
+   [eval-benchmark-picker (:datasets manifest) active-id on-select]
+   [eval-cross-links active-id on-view-catalog on-jump-examples]])
+
 (defn- champion-selector-section
-  [manifest active-id on-select]
+  [manifest active-id on-select on-view-catalog on-jump-examples]
   [:section.panel-card {:aria-label "Cross-Dataset Champion Selector"}
    [:div.panel-header
     [:h2.panel-title "6-Dataset Champion Selector"]
     [:span.badge.mono (str (count (:datasets manifest)) " benchmarks · "
                            (or (:generated_at manifest) "live"))]]
+   [eval-dataset-subnav manifest active-id on-select
+    on-view-catalog on-jump-examples]
    [:div.dataset-grid
     (for [ds (:datasets manifest)]
       [dataset-champion-card ds active-id on-select])]])
@@ -55,7 +92,7 @@
   [dataset active-model on-select-model]
   (let [ids (st/ordered-model-ids dataset)
         best-id (st/id-str (get-in dataset [:meta :best_model_id]))]
-    [:div.header-meta
+    [:div.header-meta {:role "group" :aria-label "Select model"}
      (for [[idx mid] (map-indexed vector ids)
            :let [m (st/lookup-by-id (:models dataset) mid)
                  act? (= mid active-model)]]
@@ -120,6 +157,17 @@
    [:div.metric-box [:div.metric-label "TNR"] [:div.metric-val (fmt (:tnr sweep-pt) 4)]]
    [:div.metric-box [:div.metric-label "Accuracy"] [:div.metric-val (fmt (:accuracy sweep-pt) 4)]]])
 
+(defn- tau-preset-buttons
+  [active-model-entry tau on-set-tau]
+  [:div.header-meta {:role "group" :aria-label "Threshold presets"}
+   (for [[pk lbl] [[:max_f1 "Max F1"] [:high_precision "High Prec"]
+                   [:high_recall "High Recall"] [:default "0.50"]]
+         :let [ptau (st/preset-tau active-model-entry pk)
+               act? (< (js/Math.abs (- (double tau) (double ptau))) 0.005)]]
+     ^{:key pk}
+     [:button.btn {:type "button" :class (when act? "btn-active")
+                   :aria-pressed act? :on-click #(on-set-tau ptau)} lbl])])
+
 (defn- threshold-controls-box
   [active-model-entry tau sweep-pt on-set-tau]
   [:div.threshold-box
@@ -130,12 +178,7 @@
       :aria-label "Operating threshold tau"
       :on-change #(on-set-tau (js/parseFloat (.. % -target -value)))}]
     [:span.badge.mono (str "sweep=" (fmt (:tau sweep-pt) 2))]]
-   [:div.header-meta
-    (for [[pk lbl] [[:max_f1 "Max F1"] [:high_precision "High Prec"]
-                    [:high_recall "High Recall"] [:default "0.50"]]]
-      ^{:key pk}
-      [:button.btn {:type "button"
-                    :on-click #(on-set-tau (st/preset-tau active-model-entry pk))} lbl])]
+   [tau-preset-buttons active-model-entry tau on-set-tau]
    [confusion-matrix-grid sweep-pt]
    [threshold-kpi-strip sweep-pt]])
 
@@ -211,6 +254,21 @@
      [:td (let [txt (str (or (:text s) (:label_info s) ""))]
             (if (> (count txt) 96) (str (subs txt 0 96) "...") txt))]]))
 
+(defn- slice-search-controls
+  [slice-key query n-shown n-total on-set-slice on-set-query]
+  [:div.header-meta
+   [:div.choice-field
+    [:label.choice-label {:for "eval-search-input"} "Search"]
+    [:input#eval-search-input.filter-input
+     {:type "search" :placeholder "Filter text / label..."
+      :value (or query "") :aria-label "Search audited examples"
+      :on-change #(on-set-query (.. % -target -value))}]]
+   [:span.badge.mono (str n-shown "/" n-total)]
+   (when (or (not= slice-key :all) (seq (str query)))
+     [:button.btn {:type "button"
+                   :on-click #(do (on-set-slice :all) (on-set-query ""))}
+      "Reset slice"])])
+
 (defn- slice-filter-bar
   [slice-key query n-shown n-total on-set-slice on-set-query]
   (let [slices [[:all "All"] [:disagreements "Disagreements"]
@@ -218,18 +276,21 @@
                 [:tp "TP"] [:tn "TN"]]]
     [:div.panel-header
      [nav/adaptive-choice
-      {:id "eval-slice-select"
-       :label "Slice"
+      {:id "eval-slice-select" :label "Slice"
        :aria-label "Filter audited examples by slice"
-       :options slices
-       :value slice-key
-       :on-change on-set-slice}]
-     [:div.header-meta
-      [:input.filter-input
-       {:type "search" :placeholder "Filter text / label..." :value (or query "")
-        :aria-label "Search audited examples"
-        :on-change #(on-set-query (.. % -target -value))}]
-      [:span.badge.mono (str n-shown "/" n-total)]]]))
+       :options slices :value slice-key :on-change on-set-slice}]
+     [slice-search-controls slice-key query n-shown n-total
+      on-set-slice on-set-query]]))
+
+(defn- empty-samples-row
+  [on-set-slice on-set-query]
+  [:tr.empty-state-row
+   [:td {:col-span 7}
+    [:div.empty-state-inner
+     [:span.ds-sub-text "No audited samples match this slice or query."]
+     [:button.btn {:type "button"
+                   :on-click #(do (on-set-slice :all) (on-set-query ""))}
+      "Reset slice"]]]])
 
 (defn- examples-explorer-card
   [{:keys [samples filtered active-model model-order tau slice-key query
@@ -237,14 +298,17 @@
   [:section.panel-card {:aria-label "Audited Examples Explorer"}
    [slice-filter-bar slice-key query (count filtered) (count samples)
     on-set-slice on-set-query]
-   [:div.table-container {:tabIndex 0 :role "region" :aria-label "Audited Examples Table"}
+   [:div.table-container {:tabIndex 0 :role "region"
+                          :aria-label "Audited Examples Table"}
     [:table.audit-table
      [:thead
       [:tr [:th "#Idx"] [:th "y"] [:th "Status"] [:th "Prob"]
        [:th "|Diff|"] [:th.col-hide-narrow "Slice"] [:th "Text / Sample"]]]
-     (into [:tbody]
-           (map #(example-table-row % active-model model-order tau selected-id on-select-sample)
-                filtered))]]])
+     (if (seq filtered)
+       (into [:tbody] (map #(example-table-row % active-model model-order tau
+                                               selected-id on-select-sample)
+                           filtered))
+       [:tbody [empty-samples-row on-set-slice on-set-query]])]]])
 
 (defn- what-if-summary-strip
   [p-base p-whatif tau batch]
@@ -352,16 +416,20 @@
 
 (defn dataset-eval-studio
   "Top-level 6-Dataset Best Model Evaluator view."
-  [{:keys [manifest active-id dataset loading? error on-select-dataset] :as props}]
+  [{:keys [manifest active-id dataset loading? error on-select-dataset
+           on-view-catalog on-jump-examples] :as props}]
   [:div.replay-studio
    (cond
      error [:section.panel-card [:h2.panel-title "6-Dataset Best Model Evaluator"]
             [:p.mono {:style {:color "#fb7185"}} error]]
-     (nil? manifest) [:section.panel-card [:h2.panel-title "6-Dataset Best Model Evaluator"]
+     (nil? manifest) [:section.panel-card
+                      [:h2.panel-title "6-Dataset Best Model Evaluator"]
                       [:p.mono "Loading ./data/datasets/catalog.json ..."]]
      :else
      [:<>
-      [champion-selector-section manifest active-id on-select-dataset]
+      [champion-selector-section manifest active-id on-select-dataset
+       on-view-catalog on-jump-examples]
       (if (or loading? (nil? dataset))
-        [:section.panel-card [:p.mono (str "Loading dataset '" (or active-id "...") "' ...")]]
+        [:section.panel-card
+         [:p.mono (str "Loading dataset '" (or active-id "...") "' ...")]]
         [active-dataset-body props])])])

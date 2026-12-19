@@ -66,10 +66,11 @@
   [proj-mode on-set-proj-mode]
   [:div.panel-header
    [:h2.panel-title "Empirical Baselines & Vision-Token Scaling"]
-   [:div.header-meta
+   [:div.header-meta {:role "group" :aria-label "Projection scope"}
     (for [[mode lbl] [[:full "Full Dataset"] [:sample_10k "Sample 10,000"]]]
       ^{:key (name mode)}
-      [:button.btn {:class (when (= proj-mode mode) "btn-active")
+      [:button.btn {:type "button"
+                    :class (when (= proj-mode mode) "btn-active")
                     :aria-pressed (= proj-mode mode)
                     :on-click #(on-set-proj-mode mode)} lbl])]])
 
@@ -98,51 +99,74 @@
      [baselines-rates b]
      [vt-scaling-strip (:vt_scaling b)]]))
 
-(defn- select-control
-  [label value options on-change]
-  [:select.filter-select
-   {:aria-label label :value value
-    :on-change #(on-change (.. % -target -value))}
-   (for [[v lbl] options]
-     ^{:key v} [:option {:value v} lbl])])
+(defn- domain-options
+  [datasets]
+  (into [["all" "All Domains"]]
+        (map #(vector % (ds/human-label %))
+             (ds/unique-field-values datasets :domain))))
 
-(defn- status-select-control
-  [active-status on-select]
-  [nav/adaptive-choice
-   {:id "catalog-status-filter"
-    :label "Status"
-    :aria-label "Filter datasets by status"
-    :options ds/status-filter-chips
-    :value active-status
-    :on-change on-select}])
+(defn- modality-options
+  [datasets]
+  (into [["all" "All Modalities"]]
+        (map #(vector % (ds/human-label %))
+             (ds/unique-field-values datasets :modality))))
+
+(defn- catalog-status-domain-controls
+  [datasets filters on-update-filter]
+  [:<>
+   [nav/adaptive-choice
+    {:id "catalog-status-filter" :label "Status"
+     :aria-label "Filter datasets by status"
+     :options (ds/status-options-with-counts datasets)
+     :value (:status filters) :always-select? true
+     :on-change #(on-update-filter :status %)}]
+   [nav/adaptive-choice
+    {:id "catalog-domain-filter" :label "Domain"
+     :aria-label "Filter datasets by domain"
+     :options (domain-options datasets)
+     :value (:domain filters) :always-select? true
+     :on-change #(on-update-filter :domain %)}]])
+
+(defn- catalog-mod-sort-controls
+  [datasets filters sort-key on-update-filter on-set-sort]
+  (let [sorts (mapv (fn [[k l]] [(name k) l]) ds/sort-options)]
+    [:<>
+     [nav/adaptive-choice
+      {:id "catalog-modality-filter" :label "Modality"
+       :aria-label "Filter datasets by modality"
+       :options (modality-options datasets)
+       :value (:modality filters) :always-select? true
+       :on-change #(on-update-filter :modality %)}]
+     [nav/adaptive-choice
+      {:id "catalog-sort-select" :label "Sort"
+       :aria-label "Sort catalog datasets"
+       :options sorts :value (name sort-key) :always-select? true
+       :on-change #(on-set-sort (keyword %))}]]))
 
 (defn- filter-selects-row
-  [datasets filters sort-key shown-count on-update-filter on-set-sort]
-  (let [doms (into [["all" "All Domains"]]
-                   (map #(vector % (ds/human-label %))
-                        (ds/unique-field-values datasets :domain)))
-        mods (into [["all" "All Modalities"]]
-                   (map #(vector % (ds/human-label %))
-                        (ds/unique-field-values datasets :modality)))
-        sorts (map (fn [[k l]] [(name k) (str "Sort: " l)]) ds/sort-options)]
+  [{:keys [datasets filters sort-key shown-count on-update-filter
+           on-set-sort on-reset-filters]}]
+  (let [active? (or (ds/filters-active? filters) (not= sort-key :status))]
     [:div.filter-controls-row
-     [status-select-control (:status filters) #(on-update-filter :status %)]
-     [select-control "Domain" (:domain filters) doms
-      #(on-update-filter :domain %)]
-     [select-control "Modality" (:modality filters) mods
-      #(on-update-filter :modality %)]
-     [select-control "Sort" (name sort-key) sorts #(on-set-sort (keyword %))]
-     [:input.filter-input
-      {:type "search" :placeholder "Search name, id, alias, .npz, caveat..."
-       :value (:query filters)
-       :on-change #(on-update-filter :query (.. % -target -value))}]
-     [:span.badge (str shown-count " / " (count datasets) " shown")]]))
+     [catalog-status-domain-controls datasets filters on-update-filter]
+     [catalog-mod-sort-controls datasets filters sort-key
+      on-update-filter on-set-sort]
+     [:div.choice-field
+      [:label.choice-label {:for "catalog-search-input"} "Search"]
+      [:input#catalog-search-input.filter-input
+       {:type "search" :value (:query filters)
+        :aria-label "Search name, id, alias, .npz, caveat, or comment"
+        :placeholder "name, id, alias, .npz..."
+        :on-change #(on-update-filter :query (.. % -target -value))}]]
+     [:span.badge (str shown-count " / " (count datasets) " shown")]
+     (when active?
+       [:button.btn {:type "button" :on-click on-reset-filters}
+        "Reset filters"])]))
 
 (defn- filter-bar
-  [datasets filters sort-key shown-count on-update-filter on-set-sort]
+  [ctx]
   [:section.panel-card {:aria-label "Dataset Filters"}
-   [filter-selects-row datasets filters sort-key shown-count
-    on-update-filter on-set-sort]])
+   [filter-selects-row ctx]])
 
 (defn- sources-cell
   [item]
@@ -281,25 +305,32 @@
      [:div.ds-sub-text (str "Projection note: " (:notes proj))])])
 
 (defn- detail-comments-block
-  [item draft on-update-draft on-jump-examples]
+  [item draft on-update-draft on-jump-examples on-jump-evaluator]
   [:div.ds-detail-col
    [:div.panel-header
     [:div.panel-title (str "Comments (" (count (:comments item)) ")")]
-    [:button.btn.btn-active {:on-click #(on-jump-examples (:id item))}
-     "Jump to Examples ->"]]
+    [:div.header-meta
+     (when (and on-jump-evaluator (ds/evaluator-dataset? (:id item)))
+       [:button.btn {:type "button"
+                     :on-click #(on-jump-evaluator (:id item))}
+        "Open in Evaluator"])
+     [:button.btn.btn-active {:type "button"
+                              :on-click #(on-jump-examples (:id item))}
+      "Jump to Examples ->"]]]
    (if (seq (:comments item))
      (into [:div.comment-list] (map comment-card (:comments item)))
      [:div.ds-sub-text "No catalog comments recorded yet."])
    [comment-draft-form (:id item) draft on-update-draft]])
 
 (defn- expanded-detail-row
-  [item proj-mode draft on-update-draft on-jump-examples]
+  [item proj-mode draft on-update-draft on-jump-examples on-jump-evaluator]
   (let [proj (ds/projection-for item proj-mode)]
     [:tr.ds-detail-tr
      [:td {:col-span 6}
       [:div.ds-detail-box
        [detail-artifacts-block item proj]
-       [detail-comments-block item draft on-update-draft on-jump-examples]]]]))
+       [detail-comments-block item draft on-update-draft
+        on-jump-examples on-jump-evaluator]]]]))
 
 (defn- dataset-identity-cell
   [item]
@@ -321,7 +352,7 @@
 
 (defn- dataset-row
   [{:keys [item proj-mode expanded? draft on-toggle-expand
-           on-update-draft on-jump-examples]}]
+           on-update-draft on-jump-examples on-jump-evaluator]}]
   (let [sinfo (ds/status-info (:status item))]
     [:<>
      [:tr {:class (when expanded? "row-selected")
@@ -338,7 +369,7 @@
       [dataset-action-cell item expanded? on-toggle-expand]]
      (when expanded?
        [expanded-detail-row item proj-mode draft
-        on-update-draft on-jump-examples])]))
+        on-update-draft on-jump-examples on-jump-evaluator])]))
 
 (defn- catalog-comments-section
   [comments]
@@ -350,7 +381,7 @@
 
 (defn- table-row-for
   [{:keys [proj-mode expanded-ids comment-drafts on-toggle-expand
-           on-update-draft on-jump-examples]} item]
+           on-update-draft on-jump-examples on-jump-evaluator]} item]
   ^{:key (:id item)}
   [dataset-row
    {:item item :proj-mode proj-mode
@@ -358,11 +389,22 @@
     :draft (get comment-drafts (:id item))
     :on-toggle-expand on-toggle-expand
     :on-update-draft on-update-draft
-    :on-jump-examples on-jump-examples}])
+    :on-jump-examples on-jump-examples
+    :on-jump-evaluator on-jump-evaluator}])
+
+(defn- empty-table-row
+  [on-reset-filters]
+  [:tr.empty-state-row
+   [:td {:col-span 6}
+    [:div.empty-state-inner
+     [:span.ds-sub-text "No datasets match the active filters."]
+     (when on-reset-filters
+       [:button.btn {:type "button" :on-click on-reset-filters}
+        "Reset filters"])]]])
 
 (defn- dataset-table-card
-  [visible props]
-  (let [proj-hdr (if (= (:proj-mode props) :sample_10k)
+  [visible {:keys [proj-mode on-reset-filters] :as props}]
+  (let [proj-hdr (if (= proj-mode :sample_10k)
                    "Embed Time (10k)" "Embed Time (Full)")]
     [:section.panel-card {:aria-label "Datasets and Embeddings Table"}
      [:div.ds-table-wrap
@@ -371,25 +413,26 @@
         [:tr [:th "Dataset / Schema"] [:th "Status / Mod / Dom"]
          [:th "Where It Lives"] [:th "Linked Embeddings"]
          [:th proj-hdr] [:th "Notes"]]]
-       (into [:tbody] (map #(table-row-for props %) visible))]]]))
+       (if (seq visible)
+         (into [:tbody] (map #(table-row-for props %) visible))
+         [:tbody [empty-table-row on-reset-filters]])]]]))
 
 (defn datasets-studio
   "Main view for Tab 4: Datasets & Embeddings catalog."
-  [{:keys [catalog filters sort-key proj-mode
-           on-update-filter on-set-sort on-set-proj-mode] :as props}]
+  [{:keys [catalog filters sort-key proj-mode on-update-filter
+           on-set-sort on-set-proj-mode on-reset-filters] :as props}]
   (let [datasets (or (:datasets catalog) [])
-        kpis (ds/catalog-kpis datasets)
         visible (-> datasets
                     (ds/filter-datasets filters)
                     (ds/sort-datasets sort-key proj-mode))]
     [:div.replay-studio
      (when-not catalog
        [:section.panel-card
-        [:div.ds-sub-text
-         "Loading datasets_catalog.json (or not generated yet)..."]])
-     [kpi-strip kpis]
+        [:div.ds-sub-text "Loading datasets_catalog.json..."]])
+     [kpi-strip (ds/catalog-kpis datasets)]
      [baselines-bar catalog proj-mode on-set-proj-mode]
-     [filter-bar datasets filters sort-key (count visible)
-      on-update-filter on-set-sort]
+     [filter-bar {:datasets datasets :filters filters :sort-key sort-key
+                  :shown-count (count visible) :on-update-filter on-update-filter
+                  :on-set-sort on-set-sort :on-reset-filters on-reset-filters}]
      [dataset-table-card visible props]
      [catalog-comments-section (:comments catalog)]]))

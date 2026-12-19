@@ -54,6 +54,7 @@
     {:id "policy-jump-accepted"
      :label "Jump accepted"
      :aria-label "Jump to accepted policy version"
+     :unlisted-label #(str "Current (v" % ", rejected)")
      :options (mapv (fn [a] [a (str "v" a)]) accepted-iters)
      :value idx
      :on-change on-set-idx}]])
@@ -237,12 +238,16 @@
   [:section.panel-card {:aria-label "Replay Dataset Switcher"}
    [:div.panel-header
     [:h2.panel-title "Policy Evolution Run Selector"]
-    [:div.header-meta
-     [:button.btn {:class (when (= replay-source :prosocial) "btn-active")
+    [:div.header-meta {:role "group" :aria-label "Policy evolution run"}
+     [:button.btn {:type "button"
+                   :class (when (= replay-source :prosocial) "btn-active")
+                   :aria-pressed (= replay-source :prosocial)
                    :disabled (not has-prosocial?)
                    :on-click #(on-set-source :prosocial)}
       "Prosocial / Topic / Swear + 10-Iter Clusters (v50 -> v50')"]
-     [:button.btn {:class (when (= replay-source :baseline) "btn-active")
+     [:button.btn {:type "button"
+                   :class (when (= replay-source :baseline) "btn-active")
+                   :aria-pressed (= replay-source :baseline)
                    :on-click #(on-set-source :baseline)}
       "Baseline First-Principles Policy (v0 -> v50)"]]]])
 

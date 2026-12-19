@@ -184,18 +184,40 @@ def _resolve_split(repo: str, cfg: str, split: str) -> tuple[str, str]:
     return str(chosen["config"]), str(chosen["split"])
 
 
-def _extract_image_url(row: dict[str, Any], redact: bool) -> tuple[str | None, bool]:
+HF_IMAGE_NOTE = (
+    "Image hosted on Hugging Face viewer (signed preview URLs expire)."
+)
+
+
+def _is_expiring_hf_url(url: str) -> bool:
+    low = url.lower()
+    return (
+        "datasets-server.huggingface.co" in low
+        or "expires=" in low
+        or "signature=" in low
+    )
+
+
+def _hf_viewer_url(repo: str) -> str:
+    return f"https://huggingface.co/datasets/{repo}/viewer"
+
+
+def _extract_image_url(
+    row: dict[str, Any], redact: bool,
+) -> tuple[str | None, bool, bool]:
     for key, val in row.items():
         if isinstance(val, dict) and isinstance(val.get("src"), str):
             if redact:
-                return None, True
+                return None, True, False
             url = val["src"]
+            if _is_expiring_hf_url(url):
+                return None, False, True
             if url.startswith("http") and len(url) < 600:
-                return url, False
-            return None, False
+                return url, False, False
+            return None, False, False
         if "image" in key.lower() and isinstance(val, str) and redact:
-            return None, True
-    return None, redact
+            return None, True, False
+    return None, redact, False
 
 
 _TEXT_KEYS = (
@@ -228,16 +250,21 @@ def _extract_text_and_labels(row: dict[str, Any]) -> tuple[str, list[str]]:
 
 def _hf_row_to_ex(
     ds_id: str, idx: int, row: dict[str, Any],
-    modality: str, cfg: str, split: str, redact: bool,
+    modality: str, cfg: str, split: str, redact: bool, repo: str = "",
 ) -> dict[str, Any]:
     text, labels = _extract_text_and_labels(row)
-    img_url, is_red = _extract_image_url(row, redact)
+    img_url, is_red, has_hf_img = _extract_image_url(row, redact)
+    meta: dict[str, Any] = {
+        "config": cfg, "split": split, "fields": list(row.keys())[:10],
+    }
+    if has_hf_img and repo:
+        meta["hf_viewer_url"] = _hf_viewer_url(repo)
+        meta["image_note"] = HF_IMAGE_NOTE
     return _ex(
         f"{ds_id}-{idx+1}", "hf-first-rows", modality,
         text or f"Record #{idx+1} ({cfg}/{split})",
         labels or [f"split: {split}"],
-        {"config": cfg, "split": split, "fields": list(row.keys())[:10]},
-        image_url=img_url, image_redacted=is_red,
+        meta, image_url=img_url, image_redacted=is_red,
     )
 
 
@@ -252,7 +279,9 @@ def _fetch_hf_examples(ds: dict[str, Any], spec: dict[str, Any]) -> tuple[list[d
         if not rows:
             return [], f"{repo}: empty rows"
         return [
-            _hf_row_to_ex(ds["id"], i, r["row"], ds["modality"], cfg, split, redact)
+            _hf_row_to_ex(
+                ds["id"], i, r["row"], ds["modality"], cfg, split, redact, repo,
+            )
             for i, r in enumerate(rows)
         ], None
     except Exception as exc:

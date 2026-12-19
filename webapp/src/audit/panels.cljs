@@ -241,11 +241,14 @@
 (defn- closs-filter-bar
   [kind-filter query on-kind-filter on-query]
   [:div.header-meta
-   (for [[k lbl] [[:all "All"] [:fp "Persistent FP"] [:fn "Persistent FN"]]]
-     ^{:key k}
-     [:button.btn {:class (when (= kind-filter k) "btn-active")
-                   :on-click #(on-kind-filter k)}
-      lbl])
+   [:div.header-meta {:role "group" :aria-label "Continuous-loss filter"}
+    (for [[k lbl] [[:all "All"] [:fp "Persistent FP"] [:fn "Persistent FN"]]]
+      ^{:key k}
+      [:button.btn {:type "button"
+                    :class (when (= kind-filter k) "btn-active")
+                    :aria-pressed (= kind-filter k)
+                    :on-click #(on-kind-filter k)}
+       lbl])]
    [:input.filter-input
     {:type "search" :placeholder "Filter Reddit text..."
      :value query :aria-label "Filter continuous-loss examples"

@@ -1,93 +1,66 @@
 (ns audit.core
-  "App shell & data loader for GoEmotions Anger APO & Radial Tree Auditor."
+  "App shell, hash-routed navigation, and data loader."
   (:require [audit.cosmos-view :as cosmos-view]
             [audit.dataset-eval-panel :as ds-panel]
             [audit.dataset-eval-state :as ds-st]
             [audit.datasets-panel :as datasets-panel]
+            [audit.datasets-state :as ds]
             [audit.examples-panel :as examples-panel]
             [audit.fixture :as fixture]
             [audit.ga-diagnostics-panel :as ga-panel]
             [audit.nav-select :as nav]
             [audit.panels :as panels]
             [audit.policy-panel :as policy-panel]
+            [audit.router :as router]
             [audit.state :as st]
             [audit.three-tree :as three-tree]
             [reagent.core :as r]
             [reagent.dom.client :as rdom]))
 
 (def default-cosmos-opts
-  {:sim-running? false
-   :render-links? true
-   :curved-links? false
-   :point-size-scale 2.0
-   :link-opacity 0.25
-   :min-cos 0.72
-   :repulsion 0.9
-   :link-spring 0.8
-   :gravity 0.15})
+  {:sim-running? false :render-links? true :curved-links? false
+   :point-size-scale 2.0 :link-opacity 0.25 :min-cos 0.72
+   :repulsion 0.9 :link-spring 0.8 :gravity 0.15})
 
 (def default-datasets-eval
-  {:manifest nil
-   :cache {}
-   :active-id nil
-   :active-model nil
-   :tau 0.5
-   :scatter-mode :status
-   :slice-key :all
-   :query ""
-   :selected-id nil
-   :muted-ids #{}
-   :loading? false
-   :error nil})
+  {:manifest nil :cache {} :active-id nil :active-model nil :tau 0.5
+   :scatter-mode :status :slice-key :all :query "" :selected-id nil
+   :muted-ids #{} :loading? false :error nil})
 
 (defonce app-state
-  (r/atom {:data fixture/fallback-data
-           :source :fixture
-           :active-tab :audit
-           :datasets-eval default-datasets-eval
-           :replay-bundle nil
-           :prosocial-bundle nil
-           :ga-data nil
-           :ga-selected-node nil
-           :ga-audit-view :at25
-           :replay-source :prosocial
-           :replay-iter 0
-           :replay-playing? false
-           :cluster-snap-iter 50
-           :cluster-snap-split :test
-           :orth-data nil
-           :iter-idx 0
-           :selected-id 0
-           :collapsed-ids #{}
-           :color-mode :status
-           :space-mode :3d
-           :cosmos-opts default-cosmos-opts
-           :fullscreen-panel nil
-           :show-schema-choices? true
-           :closs-kind :all
-           :closs-query ""
-           :selected-tree-node nil
-           :datasets-catalog nil
-           :datasets-examples nil
-           :datasets-filters {:status "all" :domain "all"
-                              :modality "all" :query ""}
-           :datasets-sort :status
-           :examples-dataset-id nil
-           :examples-filters {:status "all" :modality "all" :query ""}
-           :expanded-dataset-ids #{}
-           :comment-drafts {}
-           :proj-mode :full}))
+  (r/atom {:data fixture/fallback-data :source :fixture
+           :active-tab :audit :datasets-eval default-datasets-eval
+           :replay-bundle nil :prosocial-bundle nil :ga-data nil
+           :ga-selected-node nil :ga-audit-view :at25 :replay-source :prosocial
+           :replay-iter 0 :replay-playing? false :cluster-snap-iter 50
+           :cluster-snap-split :test :orth-data nil :iter-idx 0 :selected-id 0
+           :collapsed-ids #{} :color-mode :status :space-mode :3d
+           :cosmos-opts default-cosmos-opts :fullscreen-panel nil
+           :show-schema-choices? true :closs-kind :all :closs-query ""
+           :selected-tree-node nil :datasets-catalog nil :datasets-examples nil
+           :datasets-filters ds/default-datasets-filters :datasets-sort :status
+           :examples-dataset-id nil :examples-filters ds/default-examples-filters
+           :expanded-dataset-ids #{} :comment-drafts {} :proj-mode :full}))
 
 (defonce ^:private react-root (atom nil))
-(defonce ^:private esc-bound? (atom false))
+(defonce ^:private listeners-bound? (atom false))
 (defonce ^:private native-fs-at (atom 0))
 (defonce ^:private replay-timer (atom nil))
+
+(defn- sync-route-meta!
+  [push?]
+  (let [s @app-state
+        tab (:active-tab s)
+        ds-id (router/active-ds-for-tab s)]
+    (router/sync-hash! tab ds-id push?)
+    (router/sync-document-title! tab ds-id)))
 
 (defn- sync-native-fullscreen!
   [panel-key]
   (try
     (if panel-key
-      (when-let [el (.getElementById js/document (str "panel-" (name panel-key)))]
+      (when-let [el (.getElementById js/document
+                                     (str "panel-" (name panel-key)))]
         (when (and (.-fullscreenEnabled js/document) (.-requestFullscreen el))
           (reset! native-fs-at (.now js/Date))
           (-> (.requestFullscreen el) (.catch (fn [_] nil)))))
@@ -97,28 +70,16 @@
 
 (defn- toggle-fullscreen!
   [panel-key]
-  (let [next-panel (if (= (:fullscreen-panel @app-state) panel-key) nil panel-key)]
-    (swap! app-state assoc :fullscreen-panel next-panel)
-    (sync-native-fullscreen! next-panel)))
+  (let [next-p (when (not= (:fullscreen-panel @app-state) panel-key) panel-key)]
+    (swap! app-state assoc :fullscreen-panel next-p)
+    (sync-native-fullscreen! next-p)))
 
 (defn- on-native-fs-change!
   []
-  (let [elapsed (- (.now js/Date) @native-fs-at)]
-    (when (and (nil? (.-fullscreenElement js/document))
-               (:fullscreen-panel @app-state)
-               (> elapsed 400))
-      (swap! app-state assoc :fullscreen-panel nil))))
-
-(defn- bind-escape-key!
-  []
-  (when (and (exists? js/window) (not @esc-bound?))
-    (reset! esc-bound? true)
-    (.addEventListener js/window "keydown"
-                       (fn [^js e]
-                         (when (and (= (.-key e) "Escape")
-                                    (:fullscreen-panel @app-state))
-                           (swap! app-state assoc :fullscreen-panel nil))))
-    (.addEventListener js/document "fullscreenchange" on-native-fs-change!)))
+  (when (and (nil? (.-fullscreenElement js/document))
+             (:fullscreen-panel @app-state)
+             (> (- (.now js/Date) @native-fs-at) 400))
+    (swap! app-state assoc :fullscreen-panel nil)))
 
 (defn- fetch-json!
   [url on-ok]
@@ -132,12 +93,12 @@
   [url on-ok on-err]
   (when (exists? js/fetch)
     (-> (js/fetch url)
-        (.then (fn [^js resp]
-                 (if (.-ok resp)
-                   (.json resp)
-                   (throw (js/Error. (str "HTTP " (.-status resp) " fetching " url))))))
+        (.then (fn [^js r]
+                 (if (.-ok r)
+                   (.json r)
+                   (throw (js/Error. (str "HTTP " (.-status r) " · " url))))))
         (.then (fn [raw] (on-ok (js->clj raw :keywordize-keys true))))
-        (.catch (fn [e] (on-err (or (.-message e) (str "Failed to fetch " url))))))))
+        (.catch (fn [e] (on-err (or (.-message e) (str "Fetch failed: " url))))))))
 
 (defn- apply-dataset-selection!
   [ds-id ds-data]
@@ -150,7 +111,9 @@
                 (assoc :active-id ds-id :active-model best-id :tau tau
                        :selected-id first-id :muted-ids #{} :slice-key :all
                        :query "" :loading? false :error nil)
-                (assoc-in [:cache ds-id] ds-data)))))
+                (assoc-in [:cache ds-id] ds-data)))
+    (when (= (:active-tab @app-state) :datasets)
+      (sync-route-meta! false))))
 
 (defn- dataset-data-url
   [ds-id]
@@ -159,41 +122,95 @@
     (or hit (str "./data/datasets/" ds-id ".json"))))
 
 (defn- load-dataset!
-  [ds-id]
-  (if-let [cached (get-in @app-state [:datasets-eval :cache ds-id])]
-    (apply-dataset-selection! ds-id cached)
-    (let [url (dataset-data-url ds-id)]
-      (swap! app-state update :datasets-eval assoc
-             :active-id ds-id :loading? true :error nil)
-      (fetch-json-checked!
-       url
-       #(apply-dataset-selection! ds-id %)
-       #(swap! app-state update :datasets-eval assoc :loading? false :error %)))))
+  ([ds-id] (load-dataset! ds-id false))
+  ([ds-id push?]
+   (if-let [cached (get-in @app-state [:datasets-eval :cache ds-id])]
+     (do (apply-dataset-selection! ds-id cached)
+         (when push? (sync-route-meta! true)))
+     (do (swap! app-state update :datasets-eval assoc
+                :active-id ds-id :loading? true :error nil)
+         (when push? (sync-route-meta! true))
+         (fetch-json-checked!
+          (dataset-data-url ds-id) #(apply-dataset-selection! ds-id %)
+          #(swap! app-state update :datasets-eval assoc
+                  :loading? false :error %))))))
 
 (defn- load-datasets-manifest!
+  [preferred-id]
+  (if-let [manifest (get-in @app-state [:datasets-eval :manifest])]
+    (when-let [tid (or preferred-id
+                       (get-in @app-state [:datasets-eval :active-id])
+                       (get-in manifest [:datasets 0 :id]))]
+      (load-dataset! tid false))
+    (do
+      (swap! app-state update :datasets-eval assoc :loading? true :error nil)
+      (fetch-json-checked!
+       "./data/datasets/catalog.json"
+       (fn [m]
+         (swap! app-state update :datasets-eval assoc
+                :manifest m :loading? false :error nil)
+         (when-let [tid (or preferred-id (get-in m [:datasets 0 :id]))]
+           (load-dataset! tid false)))
+       #(swap! app-state update :datasets-eval assoc
+               :loading? false :error %)))))
+
+(defn- apply-route!
+  [{:keys [tab ds]} push?]
+  (case tab
+    :datasets (do (swap! app-state assoc :active-tab :datasets)
+                  (load-datasets-manifest!
+                   (when (ds/evaluator-dataset? ds) ds)))
+    :examples (swap! app-state assoc :active-tab :examples
+                     :examples-dataset-id ds)
+    :catalog  (swap! app-state assoc :active-tab :catalog
+                     :expanded-dataset-ids (if ds #{ds} #{}))
+    (swap! app-state assoc :active-tab (or tab :audit)))
+  (sync-route-meta! push?))
+
+(defn- jump-to-examples!
+  [ds-id]
+  (swap! app-state assoc :active-tab :examples
+         :examples-filters ds/default-examples-filters
+         :examples-dataset-id ds-id)
+  (sync-route-meta! true))
+
+(defn- jump-to-catalog!
+  [ds-id]
+  (swap! app-state assoc :active-tab :catalog
+         :datasets-filters ds/default-datasets-filters
+         :expanded-dataset-ids (if ds-id #{ds-id} #{}))
+  (sync-route-meta! true))
+
+(defn- jump-to-evaluator!
+  [ds-id]
+  (swap! app-state assoc :active-tab :datasets)
+  (load-datasets-manifest! ds-id)
+  (sync-route-meta! true))
+
+(defn- select-primary-tab!
+  [tab]
+  (swap! app-state assoc :active-tab tab)
+  (when (= tab :datasets) (load-datasets-manifest! nil))
+  (sync-route-meta! true))
+
+(defn- bind-window-listeners!
   []
-  (when-not (get-in @app-state [:datasets-eval :manifest])
-    (swap! app-state update :datasets-eval assoc :loading? true :error nil)
-    (fetch-json-checked!
-     "./data/datasets/catalog.json"
-     (fn [m]
-       (swap! app-state update :datasets-eval assoc :manifest m :loading? false :error nil)
-       (when-let [first-id (get-in m [:datasets 0 :id])]
-         (load-dataset! first-id)))
-     #(swap! app-state update :datasets-eval assoc :loading? false :error %))))
+  (when (and (exists? js/window) (not @listeners-bound?))
+    (reset! listeners-bound? true)
+    (.addEventListener
+     js/window "keydown"
+     (fn [^js e]
+       (when (and (= (.-key e) "Escape") (:fullscreen-panel @app-state))
+         (swap! app-state assoc :fullscreen-panel nil))))
+    (.addEventListener js/document "fullscreenchange" on-native-fs-change!)
+    (router/bind-hashchange! #(apply-route! % false))))
 
 (defn- select-dataset-model!
   [mid]
   (let [de (:datasets-eval @app-state)
-        ds (get-in de [:cache (:active-id de)])
-        m (ds-st/active-model-entry ds mid)
+        m (ds-st/active-model-entry (get-in de [:cache (:active-id de)]) mid)
         tau (ds-st/clamp-tau (get-in m [:metrics :best_tau] 0.5))]
     (swap! app-state update :datasets-eval assoc :active-model mid :tau tau)))
-
-(defn- toggle-dataset-mute!
-  [jid]
-  (swap! app-state update-in [:datasets-eval :muted-ids]
-         #(if (contains? % jid) (disj % jid) (conj % jid))))
 
 (defn- active-replay-bundle
   [s]
@@ -201,30 +218,25 @@
     (:replay-bundle s)
     (or (:prosocial-bundle s) (:replay-bundle s))))
 
-(defn- fetch-catalog-data!
-  []
-  (fetch-json! "./data/datasets_catalog.json"
-               (fn [c] (swap! app-state assoc :datasets-catalog c)))
-  (fetch-json! "./data/dataset_examples.json"
-               (fn [e] (swap! app-state assoc :datasets-examples e))))
-
 (defn- fetch-all-data!
   []
   (fetch-json! "./data/goemotions_audit.json"
-               (fn [d]
-                 (swap! app-state assoc :data d :source :json
-                        :iter-idx (max 0 (dec (count (:iterations d))))
-                        :selected-id (get-in d [:audit_points 0 :id] 0))))
+               #(swap! app-state assoc :data % :source :json
+                       :iter-idx (max 0 (dec (count (:iterations %))))
+                       :selected-id (get-in % [:audit_points 0 :id] 0)))
   (fetch-json! "./data/goemotions_policy_apo_50iter_replay.json"
-               (fn [b] (swap! app-state assoc :replay-bundle b)))
+               #(swap! app-state assoc :replay-bundle %))
   (fetch-json! "./data/goemotions_prosocial_topic_50iter.json"
-               (fn [p] (swap! app-state assoc :prosocial-bundle p
-                              :replay-iter (max 0 (dec (count (:iterations p)))))))
+               #(swap! app-state assoc :prosocial-bundle %
+                       :replay-iter (max 0 (dec (count (:iterations %))))))
   (fetch-json! "./data/goemotions_ga_continuation.json"
-               (fn [g] (swap! app-state assoc :ga-data g)))
+               #(swap! app-state assoc :ga-data %))
   (fetch-json! "./data/goemotions_orth_overfit_50iter.json"
-               (fn [o] (swap! app-state assoc :orth-data o)))
-  (fetch-catalog-data!))
+               #(swap! app-state assoc :orth-data %))
+  (fetch-json! "./data/datasets_catalog.json"
+               #(swap! app-state assoc :datasets-catalog %))
+  (fetch-json! "./data/dataset_examples.json"
+               #(swap! app-state assoc :datasets-examples %)))
 
 (defn- stop-replay-timer!
   []
@@ -250,54 +262,40 @@
                       (swap! app-state assoc :replay-iter (inc cur))))
                  420))))))
 
-(defn- toggle-collapse!
-  [nid]
-  (swap! app-state update :collapsed-ids
-         #(if (contains? % nid) (disj % nid) (conj % nid))))
+(defn- toggle-set-item!
+  [k id]
+  (swap! app-state update k #(if (contains? % id) (disj % id) (conj % id))))
 
 (defn- audit-mode-buttons
   [color-mode space-mode]
-  [:<>
-   (for [[m lbl] [[:status "Status"] [:prob "P(Anger)"]
-                  [:flips "Flips"] [:continuous-loss "Unflippable"]]]
-     ^{:key m}
-     [:button.btn {:class (when (= color-mode m) "btn-active")
-                   :aria-pressed (= color-mode m)
-                   :on-click #(swap! app-state assoc :color-mode m)} lbl])
-   [:button.btn {:aria-pressed (= space-mode :3d)
-                 :on-click #(swap! app-state update :space-mode (fn [s] (if (= s :3d) :2d :3d)))}
-    (if (= space-mode :3d) "3D Orbit" "2D Flat")]])
-
-(defn- open-datasets-tab!
-  []
-  (swap! app-state assoc :active-tab :datasets)
-  (load-datasets-manifest!))
-
-(defn- select-primary-tab!
-  [tab]
-  (if (= tab :datasets)
-    (open-datasets-tab!)
-    (swap! app-state assoc :active-tab tab)))
-
-(defn- header-controls
-  [active-tab color-mode space-mode]
   [:div.header-meta
-   [nav/primary-nav {:active-tab active-tab
-                     :on-select-tab select-primary-tab!}]
-   (when (= active-tab :audit)
-     [audit-mode-buttons color-mode space-mode])])
+   [:div.header-meta {:role "group" :aria-label "WebGL audit color mode"}
+    (for [[m lbl] [[:status "Status"] [:prob "P(Anger)"]
+                   [:flips "Flips"] [:continuous-loss "Unflippable"]]]
+      ^{:key m}
+      [:button.btn {:type "button" :aria-pressed (= color-mode m)
+                    :class (when (= color-mode m) "btn-active")
+                    :on-click #(swap! app-state assoc :color-mode m)} lbl])]
+   [:button.btn {:type "button" :aria-pressed (= space-mode :3d)
+                 :on-click #(swap! app-state update :space-mode
+                                   (fn [s] (if (= s :3d) :2d :3d)))}
+    (if (= space-mode :3d) "Switch to 2D" "Switch to 3D")]])
 
 (defn- header-bar
-  [{:keys [data source active-tab color-mode space-mode]}]
-  (let [meta (:meta data)]
+  [{:keys [active-tab color-mode space-mode] :as st-val}]
+  (let [sctx (router/subtitle-ctx st-val)
+        ds-id (router/active-ds-for-tab st-val)]
     [:header.app-header
      [:div.app-title-group
-      [:h1 "GoEmotions Anger · APO & Radial Decision Tree Auditor"]
-      [:p.app-subtitle
-       (str (:model_id meta) " · " (:mrl_dim meta) "d · "
-            (count (:audit_points data)) " audited test points · "
-            (if (= source :json) "Live JSON" "Embedded Fixture"))]]
-     [header-controls active-tab color-mode space-mode]]))
+      [:h1 (router/route-title active-tab)]
+      [:p.app-subtitle (router/route-subtitle active-tab sctx)]]
+     [:div.sr-only {:role "status" :aria-live "polite"}
+      (router/route-announcement active-tab ds-id)]
+     [:div.header-meta
+      [nav/primary-nav {:active-tab active-tab :eval-count (:eval-count sctx)
+                        :catalog-count (:catalog-count sctx)
+                        :on-select-tab select-primary-tab!}]
+      (when (= active-tab :audit) [audit-mode-buttons color-mode space-mode])]]))
 
 (defn- schema-question-for-node
   [cur-iter node]
@@ -310,11 +308,12 @@
    [:h2.panel-title "Three.js Radial Decision Tree"]
    [:div.header-meta
     (when selected-tree-node
-      [:span.badge
-       (str "Node #" (:id selected-tree-node)
-            " p=" (.toFixed (double (:p_anger selected-tree-node 0)) 2))])
-    [:button.btn {:on-click #(swap! app-state assoc :collapsed-ids #{})} "Expand All"]
-    [:button.btn {:class (when fs? "btn-active")
+      [:span.badge (str "Node #" (:id selected-tree-node) " p="
+                        (.toFixed (double (:p_anger selected-tree-node 0)) 2))])
+    [:button.btn {:type "button"
+                  :on-click #(swap! app-state assoc :collapsed-ids #{})}
+     "Expand All"]
+    [:button.btn {:type "button" :class (when fs? "btn-active")
                   :on-click #(toggle-fullscreen! :tree)}
      (if fs? "Exit Fullscreen" "Fullscreen")]]])
 
@@ -328,12 +327,13 @@
      (when q [:div.node-question-banner (str "Split Question: " q)])
      [three-tree/radial-tree-view
       {:tree-data (:tree cur-iter) :active-path-ids active-path
-       :collapsed-ids collapsed-ids :on-toggle-collapse toggle-collapse!
+       :collapsed-ids collapsed-ids
+       :on-toggle-collapse #(toggle-set-item! :collapsed-ids %)
        :on-select-node #(swap! app-state assoc :selected-tree-node %)}]]))
 
 (defn- cosmos-stage-card
-  [{:keys [data color-mode selected-id space-mode cosmos-opts fullscreen-panel]}
-   r pt]
+  [{:keys [data color-mode selected-id space-mode cosmos-opts
+           fullscreen-panel]} r pt]
   (let [fs? (= fullscreen-panel :cosmos)]
     [:section#panel-cosmos.panel-card {:class (when fs? "panel-fullscreen")
                                        :aria-label "Cosmograph Embedding View"}
@@ -341,7 +341,7 @@
       [:h2.panel-title "Cosmograph GPU Scatter & k-NN Manifold"]
       [:div.header-meta
        [:span.badge (str "Selected #" (:test_idx pt))]
-       [:button.btn {:class (when fs? "btn-active")
+       [:button.btn {:type "button" :class (when fs? "btn-active")
                      :on-click #(toggle-fullscreen! :cosmos)}
         (if fs? "Exit Fullscreen" "Fullscreen")]]]
      [cosmos-view/cosmos-scatter-view
@@ -350,60 +350,56 @@
        :on-update-opts #(swap! app-state assoc-in [:cosmos-opts %1] %2)
        :on-select-point #(swap! app-state assoc :selected-id %)}]]))
 
-(defn- stage-section
-  [{:keys [data iter-idx collapsed-ids selected-tree-node fullscreen-panel]
-    :as st-val} audit cur-iter]
-  (let [pt (:point audit)
-        paths (:tree_path_by_iter pt)
-        r (st/clamp-iter data iter-idx)
-        active-path (if (seq paths) (nth paths r []) [])]
-    [:div.stage-grid
-     [cosmos-stage-card st-val r pt]
-     [tree-stage-card cur-iter active-path collapsed-ids
-      selected-tree-node fullscreen-panel]]))
-
-(defn- right-panels-column
-  [{:keys [data selected-id closs-kind closs-query show-schema-choices?]} cur-iter]
+(defn- audit-side-panels
+  [{:keys [data selected-id closs-kind closs-query show-schema-choices?]}
+   cur-iter]
   [:div {:style {:display "flex" :flex-direction "column" :gap "0.75rem"}}
    [panels/schema-inspector-panel
     {:iter-data cur-iter :show-choices? show-schema-choices?
      :on-toggle-choices #(swap! app-state update :show-schema-choices? not)}]
    [panels/continuous-loss-panel
-    {:data data :selected-id selected-id
-     :kind-filter closs-kind :query closs-query
-     :on-kind-filter #(swap! app-state assoc :closs-kind %)
+    {:data data :selected-id selected-id :kind-filter closs-kind
+     :query closs-query :on-kind-filter #(swap! app-state assoc :closs-kind %)
      :on-query #(swap! app-state assoc :closs-query %)
      :on-select-point #(swap! app-state assoc :selected-id %)}]])
 
 (defn- audit-main-view
-  [st-val r cur-iter audit]
-  [:main
-   [panels/iteration-scrubber-panel
-    {:data (:data st-val) :iter-idx r
-     :on-change-iter #(swap! app-state assoc :iter-idx (st/clamp-iter (:data st-val) %)
-                             :selected-tree-node nil)}]
-   [stage-section st-val audit cur-iter]
-   [:div.panels-grid
-    [panels/per-input-auditor-panel {:audit audit}]
-    [right-panels-column st-val cur-iter]]])
+  [{:keys [data collapsed-ids selected-tree-node fullscreen-panel] :as st-val}
+   r cur-iter audit]
+  (let [paths (:tree_path_by_iter (:point audit))
+        active-path (if (seq paths) (nth paths r []) [])]
+    [:main
+     [panels/iteration-scrubber-panel
+      {:data data :iter-idx r
+       :on-change-iter #(swap! app-state assoc :iter-idx (st/clamp-iter data %)
+                               :selected-tree-node nil)}]
+     [:div.stage-grid
+      [cosmos-stage-card st-val r (:point audit)]
+      [tree-stage-card cur-iter active-path collapsed-ids
+       selected-tree-node fullscreen-panel]]
+     [:div.panels-grid
+      [panels/per-input-auditor-panel {:audit audit}]
+      [audit-side-panels st-val cur-iter]]]))
 
 (defn- policy-tab-view
   [{:keys [replay-source prosocial-bundle replay-iter replay-playing?
            orth-data cluster-snap-iter cluster-snap-split] :as st-val}]
-  [:main
-   [policy-panel/policy-replay-studio
-    {:replay-bundle (active-replay-bundle st-val)
-     :replay-source replay-source :has-prosocial? (some? prosocial-bundle)
-     :replay-iter replay-iter :playing? replay-playing? :orth-data orth-data
-     :snap-iter cluster-snap-iter :snap-split cluster-snap-split
-     :on-set-source #(do (stop-replay-timer!)
-                         (let [b (if (= % :baseline) (:replay-bundle @app-state) (:prosocial-bundle @app-state))]
-                           (swap! app-state assoc :replay-source %
-                                  :replay-iter (max 0 (dec (count (:iterations b)))))))
-     :on-set-iter #(do (stop-replay-timer!) (swap! app-state assoc :replay-iter %))
-     :on-toggle-play toggle-replay-play!
-     :on-set-snap-iter #(swap! app-state assoc :cluster-snap-iter %)
-     :on-set-snap-split #(swap! app-state assoc :cluster-snap-split %)}]])
+  (let [set-src #(do (stop-replay-timer!)
+                     (let [k (if (= % :baseline) :replay-bundle :prosocial-bundle)
+                           iters (:iterations (get @app-state k))]
+                       (swap! app-state assoc :replay-source %
+                              :replay-iter (max 0 (dec (count iters))))))]
+    [:main
+     [policy-panel/policy-replay-studio
+      {:replay-bundle (active-replay-bundle st-val)
+       :replay-source replay-source :has-prosocial? (some? prosocial-bundle)
+       :replay-iter replay-iter :playing? replay-playing? :orth-data orth-data
+       :snap-iter cluster-snap-iter :snap-split cluster-snap-split
+       :on-set-source set-src :on-toggle-play toggle-replay-play!
+       :on-set-iter #(do (stop-replay-timer!)
+                         (swap! app-state assoc :replay-iter %))
+       :on-set-snap-iter #(swap! app-state assoc :cluster-snap-iter %)
+       :on-set-snap-split #(swap! app-state assoc :cluster-snap-split %)}]]))
 
 (defn- ga-tab-view
   [{:keys [ga-data ga-selected-node ga-audit-view]}]
@@ -415,25 +411,24 @@
 
 (defn- datasets-tab-view
   [{:keys [datasets-eval]}]
-  (let [{:keys [cache active-id]} datasets-eval]
+  (let [set-ev (fn [k] #(swap! app-state assoc-in [:datasets-eval k] %))
+        toggle-m #(swap! app-state update-in [:datasets-eval :muted-ids]
+                         (fn [s] (if (s %) (disj s %) (conj s %))))]
     [:main
      [ds-panel/dataset-eval-studio
       (assoc datasets-eval
-             :dataset (get cache active-id)
-             :on-select-dataset load-dataset!
+             :dataset (get-in datasets-eval [:cache (:active-id datasets-eval)])
+             :on-select-dataset #(load-dataset! % true)
              :on-select-model select-dataset-model!
-             :on-set-tau #(swap! app-state assoc-in [:datasets-eval :tau] (ds-st/clamp-tau %))
-             :on-set-scatter-mode #(swap! app-state assoc-in [:datasets-eval :scatter-mode] %)
-             :on-select-sample #(swap! app-state assoc-in [:datasets-eval :selected-id] %)
-             :on-set-slice #(swap! app-state assoc-in [:datasets-eval :slice-key] %)
-             :on-set-query #(swap! app-state assoc-in [:datasets-eval :query] %)
-             :on-toggle-mute toggle-dataset-mute!
-             :on-reset-muted #(swap! app-state assoc-in [:datasets-eval :muted-ids] #{}))]]))
-
-(defn- toggle-dataset-expand!
-  [ds-id]
-  (swap! app-state update :expanded-dataset-ids
-         #(if (contains? % ds-id) (disj % ds-id) (conj % ds-id))))
+             :on-set-tau #((set-ev :tau) (ds-st/clamp-tau %))
+             :on-set-scatter-mode (set-ev :scatter-mode)
+             :on-select-sample (set-ev :selected-id)
+             :on-set-slice (set-ev :slice-key)
+             :on-set-query (set-ev :query)
+             :on-toggle-mute toggle-m
+             :on-reset-muted #((set-ev :muted-ids) #{})
+             :on-view-catalog jump-to-catalog!
+             :on-jump-examples jump-to-examples!)]]))
 
 (defn- catalog-tab-view
   [{:keys [datasets-catalog datasets-filters datasets-sort proj-mode
@@ -444,12 +439,14 @@
      :sort-key datasets-sort :proj-mode proj-mode
      :expanded-ids expanded-dataset-ids :comment-drafts comment-drafts
      :on-update-filter #(swap! app-state assoc-in [:datasets-filters %1] %2)
+     :on-reset-filters #(swap! app-state assoc :datasets-sort :status
+                               :datasets-filters ds/default-datasets-filters)
      :on-set-sort #(swap! app-state assoc :datasets-sort %)
      :on-set-proj-mode #(swap! app-state assoc :proj-mode %)
-     :on-toggle-expand toggle-dataset-expand!
+     :on-toggle-expand #(do (toggle-set-item! :expanded-dataset-ids %)
+                            (sync-route-meta! false))
      :on-update-draft #(swap! app-state assoc-in [:comment-drafts %1 %2] %3)
-     :on-jump-examples #(swap! app-state assoc :active-tab :examples
-                               :examples-dataset-id %)}]])
+     :on-jump-examples jump-to-examples! :on-jump-evaluator jump-to-evaluator!}]])
 
 (defn- examples-tab-view
   [{:keys [datasets-catalog datasets-examples examples-filters
@@ -459,9 +456,11 @@
     {:catalog datasets-catalog :examples-data datasets-examples
      :filters examples-filters :selected-id examples-dataset-id
      :on-update-filter #(swap! app-state assoc-in [:examples-filters %1] %2)
-     :on-select-dataset #(swap! app-state assoc :examples-dataset-id %)
-     :on-view-catalog #(swap! app-state assoc :active-tab :catalog
-                              :expanded-dataset-ids #{%})}]])
+     :on-reset-filters #(swap! app-state assoc
+                               :examples-filters ds/default-examples-filters)
+     :on-select-dataset #(do (swap! app-state assoc :examples-dataset-id %)
+                             (sync-route-meta! true))
+     :on-view-catalog jump-to-catalog! :on-jump-evaluator jump-to-evaluator!}]])
 
 (defn- app-root
   []
@@ -489,6 +488,7 @@
 (defn init!
   "Application entrypoint."
   []
-  (bind-escape-key!)
+  (bind-window-listeners!)
+  (apply-route! (router/read-current-route) false)
   (mount-root)
   (fetch-all-data!))

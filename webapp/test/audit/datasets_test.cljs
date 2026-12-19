@@ -167,3 +167,65 @@
       (is (<= (:a100_8x_sec p) (:a100_5x_sec p)))
       (is (<= (:a100_5x_sec p) (:t4_sec p)))
       (is (<= (:t4_sec p) (:cpu_sec p))))))
+
+(deftest human-label-polish-test
+  (testing "formats acronyms and compound tokens cleanly"
+    (is (= "General MM" (ds/human-label "general-mm")))
+    (is (= "Image + Text" (ds/human-label "image+text")))
+    (is (= "URL + HTML" (ds/human-label "url+html")))
+    (is (= "Video + Audio + Text" (ds/human-label "video+audio+text")))
+    (is (= "Trust & Safety" (ds/human-label "trust-safety")))
+    (is (= "Misinfo & Fraud" (ds/human-label "misinfo-fraud")))
+    (is (= "—" (ds/human-label nil)))))
+
+(deftest comment-and-multitoken-search-test
+  (testing "matches comment bodies/tags, human labels, and out-of-order tokens"
+    (let [with-cmt (assoc-in sample-datasets [0 :comments]
+                             [{:author "reviewer"
+                               :body "Checked leading silence"
+                               :tags [:shortcut-trap]}])]
+      (is (= ["jigsaw"]
+             (mapv :id (ds/filter-datasets
+                        with-cmt {:query "silence checked"}))))
+      (is (= ["jigsaw"]
+             (mapv :id (ds/filter-datasets with-cmt {:query "shortcut-trap"}))))
+      (is (= ["medic"]
+             (mapv :id (ds/filter-datasets with-cmt {:query "image-only"})))))))
+
+(deftest prev-next-id-test
+  (testing "returns bounded prev/next neighbors and handles missing IDs"
+    (let [ids ["a" "b" "c"]]
+      (is (= {:prev nil :next "b" :index 0 :total 3} (ds/prev-next-id ids "a")))
+      (is (= {:prev "a" :next "c" :index 1 :total 3} (ds/prev-next-id ids "b")))
+      (is (= {:prev "b" :next nil :index 2 :total 3} (ds/prev-next-id ids "c")))
+      (is (= {:prev nil :next nil :index nil :total 3}
+             (ds/prev-next-id ids "zzz"))))))
+
+(deftest resolve-examples-shown-test
+  (testing "never leaks filtered-out focused dataset cards"
+    (let [matching [(first sample-datasets)]
+          ok (ds/resolve-examples-shown matching "jigsaw")
+          stale (ds/resolve-examples-shown matching "QCRI/CrisisMMD")
+          none (ds/resolve-examples-shown matching nil)]
+      (is (= ["jigsaw"] (mapv :id (:shown ok))))
+      (is (false? (:stale? ok)))
+      (is (= "jigsaw" (:effective-id ok)))
+      (is (= ["jigsaw"] (mapv :id (:shown stale))))
+      (is (true? (:stale? stale)))
+      (is (nil? (:effective-id stale)))
+      (is (false? (:stale? none))))))
+
+(deftest evaluator-dataset-and-filter-helpers-test
+  (testing "identifies 6 overlapping evaluator IDs, active filters, and counts"
+    (doseq [id ["ag_news" "banking77" "goemotions"
+                "jigsaw" "scienceqa_mm" "sst2"]]
+      (is (true? (ds/evaluator-dataset? id))))
+    (is (false? (ds/evaluator-dataset? "mmsd2")))
+    (is (false? (ds/evaluator-dataset? nil)))
+    (is (false? (ds/filters-active? ds/default-datasets-filters)))
+    (is (true? (ds/filters-active? (assoc ds/default-datasets-filters
+                                          :query "jigsaw"))))
+    (let [opts (into {} (ds/status-options-with-counts sample-datasets))]
+      (is (= "Needs Wrapper (All) (1)" (get opts "needs-wrapper")))
+      (is (= "Needs Wrapper · Audio (1)" (get opts "needs-wrapper-audio")))
+      (is (= "Needs Wrapper · Video (0)" (get opts "needs-wrapper-video"))))))

@@ -57,10 +57,15 @@
      :options (mapv (fn [k] [k (str "iter " k)]) iters)
      :value cur-iter
      :on-change on-set-iter}]
-   [:button.btn {:class (when (= cur-split :test) "btn-active")
-                 :on-click #(on-set-split :test)} "Test Audit"]
-   [:button.btn {:class (when (= cur-split :train) "btn-active")
-                 :on-click #(on-set-split :train)} "Train Discovery"]])
+   [:div.header-meta {:role "group" :aria-label "Cluster snapshot split"}
+    [:button.btn {:type "button"
+                  :class (when (= cur-split :test) "btn-active")
+                  :aria-pressed (= cur-split :test)
+                  :on-click #(on-set-split :test)} "Test Audit"]
+    [:button.btn {:type "button"
+                  :class (when (= cur-split :train) "btn-active")
+                  :aria-pressed (= cur-split :train)
+                  :on-click #(on-set-split :train)} "Train Discovery"]]])
 
 (defn cluster-snapshots-section
   "Renders 10-iteration FN/FP topic cluster snapshots side-by-side."

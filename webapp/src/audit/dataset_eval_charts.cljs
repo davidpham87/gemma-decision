@@ -287,11 +287,13 @@
   [n-samples color-mode on-set-color-mode]
   [:div.panel-header
    [:h3.panel-title (str "2D Embedding Manifold (" n-samples " Audited)")]
-   [:div.header-meta
-    [:button.btn {:class (when (= color-mode :status) "btn-active")
+   [:div.header-meta {:role "group" :aria-label "2D scatter color mode"}
+    [:button.btn {:type "button"
+                  :class (when (= color-mode :status) "btn-active")
                   :aria-pressed (= color-mode :status)
                   :on-click #(on-set-color-mode :status)} "Status"]
-    [:button.btn {:class (when (= color-mode :disagreement) "btn-active")
+    [:button.btn {:type "button"
+                  :class (when (= color-mode :disagreement) "btn-active")
                   :aria-pressed (= color-mode :disagreement)
                   :on-click #(on-set-color-mode :disagreement)} "Disagreement"]]])
 

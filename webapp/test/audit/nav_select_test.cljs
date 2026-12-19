@@ -47,4 +47,31 @@
 (deftest format-choice-summary-test
   (testing "pluralizes option summaries cleanly"
     (is (= "1 view" (nav/format-choice-summary [[:a "A"]] "view")))
-    (is (= "6 views" (nav/format-choice-summary nav/primary-nav-groups "view")))))
+    (is (= "6 views"
+           (nav/format-choice-summary nav/primary-nav-groups "view")))))
+
+(deftest always-select-override-test
+  (testing "always-select? forces select mode even when option count <= 5"
+    (is (false? (nav/use-select? (make-opts 2))))
+    (is (true? (nav/use-select? (make-opts 2) true)))
+    (is (true? (nav/use-select? (make-opts 0) true)))))
+
+(deftest resolve-unlisted-label-test
+  (testing "resolves string, function, and default unlisted option labels"
+    (is (= "Custom" (nav/resolve-unlisted-label "Custom" 38)))
+    (is (= "Current (v38, rejected)"
+           (nav/resolve-unlisted-label #(str "Current (v" % ", rejected)") 38)))
+    (is (= "Unlisted (foo)" (nav/resolve-unlisted-label nil :foo)))
+    (is (= "Select..." (nav/resolve-unlisted-label nil nil)))))
+
+(deftest nav-groups-with-counts-test
+  (testing "default groups carry (65) and dynamic overrides update counts"
+    (let [flat-default (into {} (nav/flatten-options nav/primary-nav-groups))
+          flat-custom (into {} (nav/flatten-options
+                                (nav/nav-groups-with-counts
+                                 {:eval-count 8 :catalog-count 70})))]
+      (is (= "Datasets & Embeddings (65)" (:catalog flat-default)))
+      (is (= "Dataset Examples (65)" (:examples flat-default)))
+      (is (= "Dataset Evaluator (8)" (:datasets flat-custom)))
+      (is (= "Datasets & Embeddings (70)" (:catalog flat-custom)))
+      (is (= "Dataset Examples (70)" (:examples flat-custom))))))

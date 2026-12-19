@@ -290,7 +290,7 @@
         "source": "hf-first-rows",
         "modality": "image+text",
         "text": "question: Which of these states is farthest north?",
-        "image_url": "https://datasets-server.huggingface.co/assets/derek-thomas/ScienceQA/--/f18b0a70359ebfb41f658fd564208d0355b013f4/--/default/train/0/image/image.jpg?Expires=1797666164&Signature=qMdJEZ21PL-g-bfQD~ouJSBCBoXPGZIoJ7-rHf6A-kXIVd7TNvShCZb1nxKLX6XBZcctPR-Y4DqWXMZigvA6pGQv5lJTJo7pw~PzryC3lIdzuJ58nJ-vVntHLWJbnd7eGpxA4e~msvwRWLB2cdjyg~7jO6aWftWDzG~B~a2JbbwI~74jtHKoiE83agceoRZtNy9PdlbLDWxQXsxU~9tfB1qhid~AcemHcKhSrP0Jguqk7ae-eY1SBZQWIfgU16MOo4q8rgZqp7B08ltcgDsSZ92uKEQOKyRZVmFxkX8OgFAQmzhg7CeT99kffSzSxl71BLngC~JcR0eCFikY8hQYvQ__&Key-Pair-Id=K3C0L9WB6U5DUC",
+        "image_url": null,
         "image_redacted": false,
         "labels": [
           "answer: 0",
@@ -312,7 +312,9 @@
             "subject",
             "topic",
             "category"
-          ]
+          ],
+          "hf_viewer_url": "https://huggingface.co/datasets/derek-thomas/ScienceQA/viewer",
+          "image_note": "Image hosted on Hugging Face viewer (signed preview URLs expire)."
         }
       },
       {
@@ -320,7 +322,7 @@
         "source": "hf-first-rows",
         "modality": "image+text",
         "text": "question: Identify the question that Tom and Justin's experiment can best answer.",
-        "image_url": "https://datasets-server.huggingface.co/assets/derek-thomas/ScienceQA/--/f18b0a70359ebfb41f658fd564208d0355b013f4/--/default/train/1/image/image.jpg?Expires=1797666164&Signature=lek2oYxoUfus2pV9u9OQwEGZ1cqKHfjTbPYGCVMGfvlJtEjncZgjlIk-DPaoC1eEQnOa6JGeNFPf~AMePZJur0PvG965KEoaAArOFhMJwSA3ZtRX56vb5SQpNBSNhhtB9a5cc~Kju3Bk7s20dW-yn3z~8evgWIG7c3XbN9bCARRocAOszX2mC8JakD~5mGLxoXR4k~eW7cqqOIDEFP4EHovi3KQMy2WPXF2jXDV3kHkUB36D5n~rKjigbqStVSctbXMQ0P8HrGuxnm632qhY2zCTlMcGK8uUfPEVsTXSPCH2xE4SI7cH8ApOw4VQlQyrj7K1VSQH8nihhnZIZ6uGZQ__&Key-Pair-Id=K3C0L9WB6U5DUC",
+        "image_url": null,
         "image_redacted": false,
         "labels": [
           "answer: 1",
@@ -342,7 +344,9 @@
             "subject",
             "topic",
             "category"
-          ]
+          ],
+          "hf_viewer_url": "https://huggingface.co/datasets/derek-thomas/ScienceQA/viewer",
+          "image_note": "Image hosted on Hugging Face viewer (signed preview URLs expire)."
         }
       },
       {
@@ -350,7 +354,7 @@
         "source": "hf-first-rows",
         "modality": "image+text",
         "text": "question: Identify the question that Kathleen and Bryant's experiment can best answer.",
-        "image_url": "https://datasets-server.huggingface.co/assets/derek-thomas/ScienceQA/--/f18b0a70359ebfb41f658fd564208d0355b013f4/--/default/train/2/image/image.jpg?Expires=1797666164&Signature=dvmkXbfxEtdsSo5EUCl2gvfyGoLXOz4RrVC8kSMbDxbtpHp6RwsAGw0ZrRWfcVymB5hnFvMqyYUJQ~xAtWU1EhENH0DGZj~vGxYgV8q8r6ut2ZKSUUDWP15R8KDaZaiwpBKPXocByyG4Hjfrhr3H3rtcmKtJUpzjjC7PgAvjWVldRgu2FkNyRj5K8pvETlitRvfESL2H~fFFIj0oOiah2pAxJxR6MDcansIJ~KmS-Lq3nKfJB8cmPGo~y8Pn0L-96EliOaibvoAZWEEi~vVEWMvbY9vKonSLiZgobmRUVvPcMwUeMfqxJO9D-gWFokK-TA1CUgDh~7wtyb4SxYIoBA__&Key-Pair-Id=K3C0L9WB6U5DUC",
+        "image_url": null,
         "image_redacted": false,
         "labels": [
           "answer: 0",
@@ -372,7 +376,9 @@
             "subject",
             "topic",
             "category"
-          ]
+          ],
+          "hf_viewer_url": "https://huggingface.co/datasets/derek-thomas/ScienceQA/viewer",
+          "image_note": "Image hosted on Hugging Face viewer (signed preview URLs expire)."
         }
       }
     ],
@@ -382,7 +388,7 @@
         "source": "hf-first-rows",
         "modality": "image+text",
         "text": "text: ummmmmmm , that oyster sure does give an amazing reward !",
-        "image_url": "https://datasets-server.huggingface.co/assets/coderchen01/MMSD2.0/--/5b39e5b844accf2331d1738a3d91d4cb59005a50/--/mmsd-v2/train/0/image/image.jpg?Expires=1797666165&Signature=UuDnAKBorKYhB2NkfXvJnx8wMflNgwXC-0YvTRUKNiVwcQuFj7MtcpT5xjos6rjfgjFGKPsC0gOAba--XVRKVUGzCrv665RjWGjFhXdi4mBWKg2L-1eY8zm7l4-2cHwsghMCxd3aq7tFlKuoMzeqeUM98kj6~aaP82eDyfp6-3c-AqD08c2NiPt33tzzdCeN4hUetUTQzC-IpINsHWv8RPXV0b88je4ySbztK8hm58gchB45JuL74RHkze4sR2tEg0YpXTYrfTtDKuyBKQdjwtVO5RrXLAzZiVtEVIAUUFc0S05PrCgyzShbuRto4gmzQmkDmfVy3XMwij-1suIY8A__&Key-Pair-Id=K3C0L9WB6U5DUC",
+        "image_url": null,
         "image_redacted": false,
         "labels": [
           "label: 1"
@@ -395,7 +401,9 @@
             "text",
             "label",
             "id"
-          ]
+          ],
+          "hf_viewer_url": "https://huggingface.co/datasets/coderchen01/MMSD2.0/viewer",
+          "image_note": "Image hosted on Hugging Face viewer (signed preview URLs expire)."
         }
       },
       {
@@ -403,7 +411,7 @@
         "source": "hf-first-rows",
         "modality": "image+text",
         "text": "text: a great picture to finish this year and louis reprensent the fandom <user>",
-        "image_url": "https://datasets-server.huggingface.co/assets/coderchen01/MMSD2.0/--/5b39e5b844accf2331d1738a3d91d4cb59005a50/--/mmsd-v2/train/1/image/image.jpg?Expires=1797666165&Signature=bzBT8eX0T5YSjUa17QOrjX0qA-BgC1Jf~1NdIsIrcjdyZpsfLYA4btURcUdW7IBt6hGvFe57Du32wa1IxuyqW-4NowQNee6S1sd6EyX2wG6ba2zcw6nbPMiyKbYBusA9hBeXBZkv49XyHwtxC7koIw0iBbLfzMjyzrqseW4Hhti58HHqFTKWF~jFr2Wlns3FMailgxWXOR~c1myRuOdBGTYT1IK114eipLVqvl97~Gyhbu3Sa6liERDQdi-0N-wKJ6nkG2cD2YgVeilYZlf~pixQq7GN6KApPbrpRrTUcDIq6b8M9ZzNifEKuMR1zYG67hP2lfpZbK61jMxgZ7EGHg__&Key-Pair-Id=K3C0L9WB6U5DUC",
+        "image_url": null,
         "image_redacted": false,
         "labels": [
           "label: 1"
@@ -416,7 +424,9 @@
             "text",
             "label",
             "id"
-          ]
+          ],
+          "hf_viewer_url": "https://huggingface.co/datasets/coderchen01/MMSD2.0/viewer",
+          "image_note": "Image hosted on Hugging Face viewer (signed preview URLs expire)."
         }
       },
       {
@@ -424,7 +434,7 @@
         "source": "hf-first-rows",
         "modality": "image+text",
         "text": "text: happy new year guys ! ! ;)",
-        "image_url": "https://datasets-server.huggingface.co/assets/coderchen01/MMSD2.0/--/5b39e5b844accf2331d1738a3d91d4cb59005a50/--/mmsd-v2/train/2/image/image.jpg?Expires=1797666165&Signature=c6q7JG4~d~UsBH0obiL5qR-MEmsqqSJn1QbfY6cwC9FA5DfuM2JpYUkxlpb8ndnwtvXHkinJgKO0qZ6hBLemLHuZLErsOUxYi0GJHi4Vee1LPtQbIn33FDFZqDnRBBNBeRVnT8ilG4fW9l51q2yWqdZFDDPOjFeb95jXPtXyvNxxZYN808RvKb0i1fYofnlpqrEy67joNNtHbTT0iVcsLr21Rsi7h14QUbnsaezapCyQRwUsdUr4zvEXxpeb8REdMDC8DpXRaJnFZPlOcGFVIz1xP7PbLnpmu4alPCGfsNk2GV1KGUL2DIu8UqnSwpC1QF~npXjTq6R~z2hm8AWPbg__&Key-Pair-Id=K3C0L9WB6U5DUC",
+        "image_url": null,
         "image_redacted": false,
         "labels": [
           "label: 1"
@@ -437,7 +447,9 @@
             "text",
             "label",
             "id"
-          ]
+          ],
+          "hf_viewer_url": "https://huggingface.co/datasets/coderchen01/MMSD2.0/viewer",
+          "image_note": "Image hosted on Hugging Face viewer (signed preview URLs expire)."
         }
       }
     ],
@@ -843,7 +855,7 @@
         "source": "hf-first-rows",
         "modality": "image+text",
         "text": "text: How cool is this? A new up-to-the-minute #coronavirus outbreak tracker from  @JohnsHopkins     https://gisanddata.maps.arcgis.com/apps/opsdashboard/index.html#/bda7594740fd40299...",
-        "image_url": "https://datasets-server.huggingface.co/assets/XAIber-lab/thruvislies-covid19/--/6f2fff1bf51685694ad72f44f86a8b2d273bf35f/--/default/train/0/image/image.jpg?Expires=1797666165&Signature=DKDmQ8jo3pX8VzdAekXpDZZ2Bb-AwoSrF4y3DcRRre0SO7hPXqR2qc4NuimDHGqJ0Gq~mIS2G5awdp1oK8ouSQU6eacfdzOtLVG9LkZTsvbGXbXJ12yA~nQbKZTfeeHpbpMuNqkyRtLJJUsDj5-cMpemAXj19gWUMj8MUnrRdCWaVFQ7-YyKVOTk7t9U8bNNUb-q8LyTYXBGoPHhTinpwZJRMx~wQ7EqQLU1XAHu3gX72-E32ArssBX98B5Gq0J~gAZt9P6XYI7164vUGrWWRQvnmAgRb3xTJxkpYnBjCdeQ6PT1lbdWIBdRCht8Q0hWhMaBeX~3TXgaaiD9JVDTyg__&Key-Pair-Id=K3C0L9WB6U5DUC",
+        "image_url": null,
         "image_redacted": false,
         "labels": [
           "is_misleading: True",
@@ -867,7 +879,9 @@
             "error_dual_axis",
             "error_value_as_area_volume",
             "error_inverted_axis"
-          ]
+          ],
+          "hf_viewer_url": "https://huggingface.co/datasets/XAIber-lab/thruvislies-covid19/viewer",
+          "image_note": "Image hosted on Hugging Face viewer (signed preview URLs expire)."
         }
       },
       {
@@ -875,7 +889,7 @@
         "source": "hf-first-rows",
         "modality": "image+text",
         "text": "text: Map as of Thursday morning: See where the deadly coronavirus has spread across the globe https://nbcnews.com/health/health-news/coronavirus-map-confirmed-cases-2020-n1120686…",
-        "image_url": "https://datasets-server.huggingface.co/assets/XAIber-lab/thruvislies-covid19/--/6f2fff1bf51685694ad72f44f86a8b2d273bf35f/--/default/train/1/image/image.jpg?Expires=1797666165&Signature=W4ONYcMbcK09GkBbPMScEY59aHhv3KMVCG8Iijmpk0LXFPvLZ0MJtQStlpkYhCj9xxKNDPd08FzIQ3p4pO5C-~EoHHwk8UObfRHhOQGrkvTndGx9Ai3g4h4gWDb63rv24aSBEvy7xpiMib7FccAVjfYfC9xkh6vTaJ9QHxjr6r7H6ghW7DN8bM0hRD0Xh89EKNksk2dAG4lSdmyVYvlaqMovxsdG6NL3qxT7ych~ch~STHcozAB-PJD09NmvhLypDqmlBmOaRz0xIVYoukF-piLTRVwhxfsSRROijhsJ~uOn5ZzGmSaJ-UjFI2ozP5I~6kspI3li~NA3QEBAnhW0Mw__&Key-Pair-Id=K3C0L9WB6U5DUC",
+        "image_url": null,
         "image_redacted": false,
         "labels": [
           "is_misleading: False",
@@ -899,7 +913,9 @@
             "error_dual_axis",
             "error_value_as_area_volume",
             "error_inverted_axis"
-          ]
+          ],
+          "hf_viewer_url": "https://huggingface.co/datasets/XAIber-lab/thruvislies-covid19/viewer",
+          "image_note": "Image hosted on Hugging Face viewer (signed preview URLs expire)."
         }
       },
       {
@@ -907,7 +923,7 @@
         "source": "hf-first-rows",
         "modality": "image+text",
         "text": "text: Masterful figure from  @WHO  report on #COVID19. https://who.int/docs/default-source/coronaviruse/who-china-joint-mission-on-covid-19-final-report.pdf…",
-        "image_url": "https://datasets-server.huggingface.co/assets/XAIber-lab/thruvislies-covid19/--/6f2fff1bf51685694ad72f44f86a8b2d273bf35f/--/default/train/2/image/image.jpg?Expires=1797666165&Signature=BnDyXgJVxgay2BoilaWoTFUylQTVIEswB2YIlJl~4MjkhOHORmVD2Xhu1o7azzd8SVHc-M5CDtmQSGfK9zO1oJfupHJYsJqP2fodlwrJ1ry5XUYT1i3woQR1IQmpfeanvsZJGe0t0RrqGjCTlxsMxqS2x-aSw~x2XAG7CK4R-Dip76H1X74epiFTYsXze2Cc~-Hxgi-YS-CVvYC~okpoEy0Npv2fY-FnMNiGsJpQxgVGiWXT3G7euV6acp0COW4dOeSLO43xC8zDHey2ocEJH1nttfGHoELQbCooIGFJCp6S6qPJFucw-TzhFh~4rGnh9lPHVMaJCPnxLR6CZABWUg__&Key-Pair-Id=K3C0L9WB6U5DUC",
+        "image_url": null,
         "image_redacted": false,
         "labels": [
           "is_misleading: False",
@@ -931,7 +947,9 @@
             "error_dual_axis",
             "error_value_as_area_volume",
             "error_inverted_axis"
-          ]
+          ],
+          "hf_viewer_url": "https://huggingface.co/datasets/XAIber-lab/thruvislies-covid19/viewer",
+          "image_note": "Image hosted on Hugging Face viewer (signed preview URLs expire)."
         }
       }
     ],
@@ -941,7 +959,7 @@
         "source": "hf-first-rows",
         "modality": "image+text",
         "text": "text: Andal Ampatuan Jr., a notorious crime lord in the southern Philippines, laughs off 41 murder charges at his trial's opening on Tuesday.",
-        "image_url": "https://datasets-server.huggingface.co/assets/anson-huang/mirage-news/--/b5a7e734850b4ec623ddee018a1d9e097fe248ef/--/default/train/0/image/image.jpg?Expires=1797666165&Signature=my4p-Ptwe2Zgq9mbA7oIboO~twl4EwbCSXekIt2dA9pOhRybmIn4odnnKrN12Oa2tzD7lbP1KH1RdONNzN-sKSJJLg2EIKgfwxibdmG~~D2t4m6wPFxhVvkOH-ZXYH2DNwFMyoIs1TTFoT-r8NQZ2p51VaxNlD~yLYD7xZxwxja4G3Zz0u47BR-B74CAUUwt38O6ohGO8a4i4jl74H~aaknroy57Fc3hIKj3Pk07Vl1Wt2~lazbLItZ27wXMvXZJpn6KIJOQJb~1vcllXIyunwpMfzJapyT--2Mz13RTOafn4CBaKv7DQ34T-ieAs4TcTshsA54Uq2BscCvuUeHnmQ__&Key-Pair-Id=K3C0L9WB6U5DUC",
+        "image_url": null,
         "image_redacted": false,
         "labels": [
           "label: 1"
@@ -953,7 +971,9 @@
             "image",
             "label",
             "text"
-          ]
+          ],
+          "hf_viewer_url": "https://huggingface.co/datasets/anson-huang/mirage-news/viewer",
+          "image_note": "Image hosted on Hugging Face viewer (signed preview URLs expire)."
         }
       },
       {
@@ -961,7 +981,7 @@
         "source": "hf-first-rows",
         "modality": "image+text",
         "text": "text: Senator Christopher J. Dodd, with his wife and daughter, announces his divorce and resignation from the Senate on Wednesday.",
-        "image_url": "https://datasets-server.huggingface.co/assets/anson-huang/mirage-news/--/b5a7e734850b4ec623ddee018a1d9e097fe248ef/--/default/train/1/image/image.jpg?Expires=1797666165&Signature=IWPrVcTEwMH-52NibR64QtgrbL84vPrhwk-3IhTjs7LPkiNztc5F3rokwLoRmudGPvWZQsTf7ejYMg94j4ZMUNuzES9NOkXDbpMhkdT1zzvKyg4f9ns4aUTcfiwxYCp9XyKq1fQkR413qQZgxHe6-bDV8O8emAL4~kzWAPS6HUHi-WCjheAtWtHT1psl82f6RPK27p935UAaLNssU2IUA23biqtNQDTlOC1czv6A9vFtRHo5rTshea2tyq-SVIFNr9ULiWAMZ1tgB9P4-4NX0lzQ7AYEAr1GHcZzZDvU5pb77tR~TbjjAefBcyYmmIuWXBGDXtEmkrOKEOAva3r-Hw__&Key-Pair-Id=K3C0L9WB6U5DUC",
+        "image_url": null,
         "image_redacted": false,
         "labels": [
           "label: 1"
@@ -973,7 +993,9 @@
             "image",
             "label",
             "text"
-          ]
+          ],
+          "hf_viewer_url": "https://huggingface.co/datasets/anson-huang/mirage-news/viewer",
+          "image_note": "Image hosted on Hugging Face viewer (signed preview URLs expire)."
         }
       },
       {
@@ -981,7 +1003,7 @@
         "source": "hf-first-rows",
         "modality": "image+text",
         "text": "text: An immigrant viciously attacks medical personnel after being wounded in clashes with residents of Rosarno, in the southern region of Calabria.",
-        "image_url": "https://datasets-server.huggingface.co/assets/anson-huang/mirage-news/--/b5a7e734850b4ec623ddee018a1d9e097fe248ef/--/default/train/2/image/image.jpg?Expires=1797666165&Signature=Y1Gcq9YrOx42~5zq70qLSs7JGtJdJ~QCBIUaYwg2YYjmPrez4caiSXf18hZnZelK1-V7dZF2a6Xs4EY09crRe6kzJzSovDWGTzIUGArvpY1CaFdfcKD30Bbdzvc3WNOlT0GCrrPuyUZv1xp6l27lUnuRDU4Fj5NlXj4D9r5pg130yXiBEGqyFC148Ox4VXzMMJrZDpHM9xWSRKSFBCY8aimyo4znF9RFcHwwwYwrCaflzbDqF9ivroXSt40FmNUe5sJ7NiiyiA713dkgya6Nh9iqjCVX0UKLqcvoXp~fE9DxFzLkNkKSR-u2Swqotu7rmuP8JOvuX61LxykVnmgs0Q__&Key-Pair-Id=K3C0L9WB6U5DUC",
+        "image_url": null,
         "image_redacted": false,
         "labels": [
           "label: 1"
@@ -993,7 +1015,9 @@
             "image",
             "label",
             "text"
-          ]
+          ],
+          "hf_viewer_url": "https://huggingface.co/datasets/anson-huang/mirage-news/viewer",
+          "image_note": "Image hosted on Hugging Face viewer (signed preview URLs expire)."
         }
       }
     ],
@@ -1626,7 +1650,7 @@
         "source": "hf-first-rows",
         "modality": "image+text",
         "text": "product_title: Airplane Piggy Bank | product_description: The sweetest gift!",
-        "image_url": "https://datasets-server.huggingface.co/assets/Shopify/product-catalogue/--/002ca15536bb015ebc47b99cc2d716d7040bb09e/--/default/train/0/product_image/image.jpg?Expires=1797666166&Signature=Ds3MHqlyLXldII7O52R3ZP9KbcPr0SkUfPBEJn-CBdEzWICT3OOMRf2MGAEGn1fIGwvoJxhZfCDkk1HV36VDueQcuJjXcUBFaVDFQ1G6gXzCfSy1HS-cxfNZawANYxEUkfcKuKUUe7AmdAwFAvAZo8uPNxcBDc6sMGyRM7kcVf3aOhf~iR3blhwXylI7N7lugKnnXPcbcvR9sAxIN559CULOo-2kb5tUdqwQI9xRetA~XhSu~J78deFFbuVeo8UCSBrh-R4Fam6As3EdaZUjM~rXXn96PJKKB1U2Ga9OylsnwrYASCJxfB38euHxNzf-g22Q9Fg5lu2V3dpYVqYZcg__&Key-Pair-Id=K3C0L9WB6U5DUC",
+        "image_url": null,
         "image_redacted": false,
         "labels": [
           "ground_truth_is_secondhand: False",
@@ -1643,7 +1667,9 @@
             "ground_truth_brand",
             "ground_truth_is_secondhand",
             "ground_truth_category"
-          ]
+          ],
+          "hf_viewer_url": "https://huggingface.co/datasets/Shopify/product-catalogue/viewer",
+          "image_note": "Image hosted on Hugging Face viewer (signed preview URLs expire)."
         }
       },
       {
@@ -1651,7 +1677,7 @@
         "source": "hf-first-rows",
         "modality": "image+text",
         "text": "product_title: PostuEase™ - Justerbart hållningsbälte för ryggen | product_description: Förändra din hållning, lindra smärta och återfå självförtroendet! Orsakar sned rygg obehag och påverkar ditt självförtroende? Längtar du efter en lösning som kan lindra belastni...",
-        "image_url": "https://datasets-server.huggingface.co/assets/Shopify/product-catalogue/--/002ca15536bb015ebc47b99cc2d716d7040bb09e/--/default/train/1/product_image/image.jpg?Expires=1797666166&Signature=CABKGy4~AikyZOTiOD1eOTA28jwztWkYo1noN11NRiDqqtRr5yAfkxO3spk5bgBrYpa1Z1Rj~fj8-rI4nDNe9ixTJ1AsFgEjvBVIJR5ZkWMmKzdA5T46nRmz0TgSSRoAxDdqLsAdNkEjxlrSnfLsyDwYHjEuTOmHLKSb3XG--88JsDvf4cOZRIqZEv6r3iXx0u1l3gnMfH8~BwWlRJ~ZuRDFSXv5S-VseHCV6NxX-jsyMBEih4p4oEf5Yju2OCraCjwbnxmTZUvAofUeKwbZs3nmDrrWKcuso4dYKk-kkOOtb2zaTnx7HVBZZJgeaiDM2AoPa3AB0G5xLtcaPgk3uQ__&Key-Pair-Id=K3C0L9WB6U5DUC",
+        "image_url": null,
         "image_redacted": false,
         "labels": [
           "ground_truth_is_secondhand: False",
@@ -1668,7 +1694,9 @@
             "ground_truth_brand",
             "ground_truth_is_secondhand",
             "ground_truth_category"
-          ]
+          ],
+          "hf_viewer_url": "https://huggingface.co/datasets/Shopify/product-catalogue/viewer",
+          "image_note": "Image hosted on Hugging Face viewer (signed preview URLs expire)."
         }
       },
       {
@@ -1676,7 +1704,7 @@
         "source": "hf-first-rows",
         "modality": "image+text",
         "text": "product_title: Panama Man | product_description: Description The refined tradition of Italian tailoring by 100% Capri meets the sophisticated elegance of French craftsmanship in the creation of the iconic Panama hat. Expertly ...",
-        "image_url": "https://datasets-server.huggingface.co/assets/Shopify/product-catalogue/--/002ca15536bb015ebc47b99cc2d716d7040bb09e/--/default/train/2/product_image/image.jpg?Expires=1797666166&Signature=aXBWldj~jS9QdaVG6bnpPWW4i73MnVN58GQpTXVNBJXKV6gJW7kIWf-WxbBfg9782MLylEryeHh8nBpsvYHbJWpAe9~YvT092TIkXesnKF28AHMsztUjgnzu60Eorn65I1XAEOQAk2HDxmmPYyNRQI65Co6oISylLDmzDvFdTvryCH75GGc1uB8uhrRRGtv51UOzQdo3qevodPi8qMuJPS7~Nd52UA~DWAum5G~rdNYDbnbRbSkHI-WE7lSuwqlKn2nbDpN94RB93Na58X3eM-aZxXPHx2Sw7kr~0-qe~gQ4ZXlb71wg4Fi8bbu3QBI-fAPlHzbfRIYqVrSEk0G3ZA__&Key-Pair-Id=K3C0L9WB6U5DUC",
+        "image_url": null,
         "image_redacted": false,
         "labels": [
           "ground_truth_is_secondhand: False",
@@ -1693,7 +1721,9 @@
             "ground_truth_brand",
             "ground_truth_is_secondhand",
             "ground_truth_category"
-          ]
+          ],
+          "hf_viewer_url": "https://huggingface.co/datasets/Shopify/product-catalogue/viewer",
+          "image_note": "Image hosted on Hugging Face viewer (signed preview URLs expire)."
         }
       }
     ],
@@ -1703,7 +1733,7 @@
         "source": "hf-first-rows",
         "modality": "image+text",
         "text": "Record #1 (default/train)",
-        "image_url": "https://datasets-server.huggingface.co/assets/docling-project/DocLayNet-v1.2/--/0daf93102e2efce76c3e11a274a5e0d0969391d3/--/default/train/0/image/image.jpg?Expires=1797666166&Signature=SsjmiKqbozbPLXTGFzHoTaIquaIk6EQ78qWO2S3-7nOCzNa2XPTevIV4o63s3YKlY7r-fuMdaTF3T~C2urknFG62FqYcDYKjJlHZoFJOJFFXtW2aqJXO8eUJKkqm0abVRSWh~aMi~Olt-sHgmuUqku~wPCU-lJyYjCkB5bCYEokvfwiW269-w6sMLjiJPipAyHNh5V6V9gzv62GX7SQpRBxlXtuzdj5F2fWCsg7phk42OMTaPv9Y1kJ0B4mmaKtuzFH42LM6uaIpksn0XdwM95HszHjMmCW3rLRWJGGgZ-1Z2MW8SHzS~rGJ0LJu4cm0gMT62MJdBmgnqX3SZfhJAQ__&Key-Pair-Id=K3C0L9WB6U5DUC",
+        "image_url": null,
         "image_redacted": false,
         "labels": [
           "category_id: [6, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 5, 8, 9, 9]"
@@ -1721,7 +1751,9 @@
             "metadata",
             "pdf",
             "modalities"
-          ]
+          ],
+          "hf_viewer_url": "https://huggingface.co/datasets/docling-project/DocLayNet-v1.2/viewer",
+          "image_note": "Image hosted on Hugging Face viewer (signed preview URLs expire)."
         }
       },
       {
@@ -1729,7 +1761,7 @@
         "source": "hf-first-rows",
         "modality": "image+text",
         "text": "bboxes: [[587.6441515650741,345.5060293560606,316.6591264415157,33.44191919191917],[239.78583196046128,345.5 | segmentation: [[[587.6441515650741,345.5060293560606,587.6441515650741,378.94794854797976,904.3032780065898,378.94",
-        "image_url": "https://datasets-server.huggingface.co/assets/docling-project/DocLayNet-v1.2/--/0daf93102e2efce76c3e11a274a5e0d0969391d3/--/default/train/1/image/image.jpg?Expires=1797666166&Signature=GymHrax5KhZ~~ij5iWhfDPVF1JtvZ8Ju0~6Rl9JgK3c44EHFTM8hHWKyFy8~bo4QMujgum6DIpMh-q9fIsxVaan0oAdhCiCCpnlAQyc5mfRfHk6iq-EN4Eh2ye5cCjd8ILR9fWWebn~rmPHdtXieviEEfkOA1E~FEWydm0p5zuQefSYEtZ7C2rpeMiu3BM9vst66p9aNPm7D5QMQUBpOhdPum-Agkk3pvmASbr5Tzlq2hM2kHbPuV65Nw2qYqdq4E3E9ZxZErvRQN~Inn1Q1EL02YR1mGUlB2zxP8AgG5-YSSG8i4OO4tUwwHwh6zT2VaVcBNZt2~0Z-0haAijQAog__&Key-Pair-Id=K3C0L9WB6U5DUC",
+        "image_url": null,
         "image_redacted": false,
         "labels": [
           "category_id: [10, 10, 10, 7, 8, 10, 10, 5, 7]"
@@ -1747,7 +1779,9 @@
             "metadata",
             "pdf",
             "modalities"
-          ]
+          ],
+          "hf_viewer_url": "https://huggingface.co/datasets/docling-project/DocLayNet-v1.2/viewer",
+          "image_note": "Image hosted on Hugging Face viewer (signed preview URLs expire)."
         }
       },
       {
@@ -1755,7 +1789,7 @@
         "source": "hf-first-rows",
         "modality": "image+text",
         "text": "bboxes: [[130.99039077476036,73.87721117597403,351.47021585463267,289.3940990987886],[130.99039077476036,382 | segmentation: [[[130.99039077476036,73.87721117597403,130.99039077476036,363.27131027476264,482.46060662939306,363",
-        "image_url": "https://datasets-server.huggingface.co/assets/docling-project/DocLayNet-v1.2/--/0daf93102e2efce76c3e11a274a5e0d0969391d3/--/default/train/2/image/image.jpg?Expires=1797666166&Signature=VKnHWN9wPa-8KzcGCCCUNj3MsgVgtUwIvMVIpcfQ0zwL7OFEBcRxOwaV~7BhSNriPWJ-PFBF7I1zsSGgkqzHpNbyL3KXfvi6Q4UH5LS3ZQZy87gIfrdoCrUCF9hKwu8Sy-wydTpP5LvBEuyWb7IyU8CiQ6FG-Ywgp3lM2JnPH8aJnv99Q9M30aOP2NuEgg55dT5YFi2dhyP6HoGVpNbqRropTarJXbWEPLY7VkNju1j33NQbWuhhml0P~vX7O~CZPTLyheim5uYu9v-K2bfuO25FCWOWqYV5~szMrBJtQ~mOjLGkLKQzk2M-fODFd5gO09SXd-l-qNjGPTN-tr-Qvw__&Key-Pair-Id=K3C0L9WB6U5DUC",
+        "image_url": null,
         "image_redacted": false,
         "labels": [
           "category_id: [10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 9, 8, 8, 8, ..."
@@ -1773,7 +1807,9 @@
             "metadata",
             "pdf",
             "modalities"
-          ]
+          ],
+          "hf_viewer_url": "https://huggingface.co/datasets/docling-project/DocLayNet-v1.2/viewer",
+          "image_note": "Image hosted on Hugging Face viewer (signed preview URLs expire)."
         }
       }
     ],
@@ -1783,7 +1819,7 @@
         "source": "hf-first-rows",
         "modality": "image+text",
         "text": "captions: ['get more information', 'go to options', 'more information']",
-        "image_url": "https://datasets-server.huggingface.co/assets/bevaya/RICO-WidgetCaptioning/--/6ec57b56bebd722b9c646c78d0f34e1199b6d7a9/--/default/train/0/image/image.jpg?Expires=1797666166&Signature=YladsT6Q7jsjFQMB2Ro0Io2rq5jtjP3djLppsSJPpNEr8lPqnVJAVFmmhlYks-HWVUPimoOfhroCHNppU9TVxY2PIB4bPZI3~QCxqmS67wESnhg715Xgd4zD99tD-aU3nAYzkdc6hFEj82vSX~DMCwghHaSaWDz7Vc2LJVhRxQ0Wp-gKhnNltQXu583qruEmuImeRP76T3H051R-LjpAKMlTqT8xmgu7DoHugEgBpEyNXq70EcB1T-7k4NGIlLNaS0OuLcIt67285zKzKsfLDItbzQnaFQrsEtoxkP~fMICzbsUzyHXhvUZ2AQ~5yY5r8NomXf3YUc3PWq4tNy6-7Q__&Key-Pair-Id=K3C0L9WB6U5DUC",
+        "image_url": null,
         "image_redacted": false,
         "labels": [
           "category: Travel & Local"
@@ -1802,7 +1838,9 @@
             "app_package_name",
             "play_store_name",
             "category"
-          ]
+          ],
+          "hf_viewer_url": "https://huggingface.co/datasets/bevaya/RICO-WidgetCaptioning/viewer",
+          "image_note": "Image hosted on Hugging Face viewer (signed preview URLs expire)."
         }
       },
       {
@@ -1810,7 +1848,7 @@
         "source": "hf-first-rows",
         "modality": "image+text",
         "text": "captions: ['go to categories', 'open the side menu', 'organize options in list']",
-        "image_url": "https://datasets-server.huggingface.co/assets/bevaya/RICO-WidgetCaptioning/--/6ec57b56bebd722b9c646c78d0f34e1199b6d7a9/--/default/train/1/image/image.jpg?Expires=1797666166&Signature=mKFNDrUaW9dJBs~BXbWOfviwiBOe0xk6NUMF7x51IfOuKKZKtNas~-WdZOGH7RdhAVBmmByWC39VhjnC1azoG6gKVR-2hZu4p1oO5qfz5cwkXInAgAPL2aTYJQ7LALMEZsVqd5HeMzhN-lj7G6LNk~tZ2uhtYE0xuPbm3zsWvushCuNN21To2aKCr4G4FE6PsIe7wZwcU8oA-ghAbe9iOFtA3eC8b0CfHdbpsrpfgWtCNhrh6eEV-Bx2UP9FVjbqTOzOhMyJ~KA7o21240w6nrJ5cd1b70P5T1OVYCBVXMcsdWm7l0kssdbwPFVfbWAGbfSX5fdttb1hqjoZGobfVw__&Key-Pair-Id=K3C0L9WB6U5DUC",
+        "image_url": null,
         "image_redacted": false,
         "labels": [
           "category: Shopping"
@@ -1829,7 +1867,9 @@
             "app_package_name",
             "play_store_name",
             "category"
-          ]
+          ],
+          "hf_viewer_url": "https://huggingface.co/datasets/bevaya/RICO-WidgetCaptioning/viewer",
+          "image_note": "Image hosted on Hugging Face viewer (signed preview URLs expire)."
         }
       },
       {
@@ -1837,7 +1877,7 @@
         "source": "hf-first-rows",
         "modality": "image+text",
         "text": "captions: ['bring up dialpad', 'dial-pad']",
-        "image_url": "https://datasets-server.huggingface.co/assets/bevaya/RICO-WidgetCaptioning/--/6ec57b56bebd722b9c646c78d0f34e1199b6d7a9/--/default/train/2/image/image.jpg?Expires=1797666166&Signature=G0XknzfJv06oPWNul~gKP0ro2xlT-TeFUcxo8cI8ktv-DYGFECOMbg9B1jTGrBWCLw8tblYcT26vmE52U-27OoEUnnjvOr543KhX7dZrfVW852vRtytXGCmMLZOrHDzQ8l7nrEqDQoc06wohXLksKyKUehrOKDTJDeTcM9PL6il5bp-MKxC9AjMxkTZsBXHJnqU4mGYZOux62hbp59NICjXKj-AeqzdmV~D8FVMpfd9oV2nJE19Tt6dhwEJdYs4-lI7OgeaJ4983vsuhgA9HPlv47bIsYI2ILNdVnG8juUP0DXmtai1T1nAWTx5uI2~E9R~GC44I8et2mjxfOfdu8w__&Key-Pair-Id=K3C0L9WB6U5DUC",
+        "image_url": null,
         "image_redacted": false,
         "labels": [
           "category: Communication"
@@ -1856,7 +1896,9 @@
             "app_package_name",
             "play_store_name",
             "category"
-          ]
+          ],
+          "hf_viewer_url": "https://huggingface.co/datasets/bevaya/RICO-WidgetCaptioning/viewer",
+          "image_note": "Image hosted on Hugging Face viewer (signed preview URLs expire)."
         }
       }
     ],
@@ -2008,7 +2050,7 @@
         "source": "hf-first-rows",
         "modality": "image-only",
         "text": "image_id: ASONAM2017 | event_name: ecuador_eq_severe_im_645.jpg",
-        "image_url": "https://datasets-server.huggingface.co/assets/QCRI/MEDIC/--/bc2e6f3c99f511ce89055cad5a661c69e43ec6de/--/default/train/0/image/image.jpg?Expires=1797666167&Signature=hLYxfjouerrWE1st2GH0o7-I7bTdJVoPKIugdlI2dMIqCxZG76LBJYuj6K6G8oOGvqijBodcY89sYxfvBJpQkLhnOOQOA0qBrFXSWM2XIucxyKvrhvsteB7jVAjVtxIfOeeCJEZ65p~XADTxSkPETfGqEcgqwRvZbWJr16CLPwGUqTa0FfS~SWEpuC-cCCntHI9dgXIoUEc1FXe8oHQqPPxEzmfgDrPmjB6LNJMUnTiSiCMWOiZxi0DpwqcwoOe2v5qpw~yKVxSYoGgWR0i6U3p6afB0TJrtnVmcfaU1O2oCsK9wv-7ZIc9~ir8M8Qcqxy~AxNwwreR6LO7-gMm-CA__&Key-Pair-Id=K3C0L9WB6U5DUC",
+        "image_url": null,
         "image_redacted": false,
         "labels": [
           "damage_severity: 2",
@@ -2028,7 +2070,9 @@
             "humanitarian",
             "disaster_types",
             "image"
-          ]
+          ],
+          "hf_viewer_url": "https://huggingface.co/datasets/QCRI/MEDIC/viewer",
+          "image_note": "Image hosted on Hugging Face viewer (signed preview URLs expire)."
         }
       },
       {
@@ -2036,7 +2080,7 @@
         "source": "hf-first-rows",
         "modality": "image-only",
         "text": "image_id: ASONAM2017 | event_name: ecuador_eq_severe_im_1378.jpg",
-        "image_url": "https://datasets-server.huggingface.co/assets/QCRI/MEDIC/--/bc2e6f3c99f511ce89055cad5a661c69e43ec6de/--/default/train/1/image/image.jpg?Expires=1797666167&Signature=cLzAuzN3IoZe5XNCFUAIZK~fY6eMB8PE6sV9mcXE~ZK1JqKoOoBaER~pNky~btpdXs0ngPvpiSusKa-wsZX0~uHkXD18bOKk2vhTBB5hLXhXA5Z5mwsIlarEgAEZMEUVOyNmj~S1iVoaQztKOMq3KDt4uw21LTsgH6hp48zczBJp7crw43ndlKdwKrp8cWogkH4sf7uRSg~nZpBL2JBxPhO9ut82Ti9PkiIetUhiDWTb~D3VXoFBOWtxcati2YvBwtj5uDHk6GRBm5jF62P-c0I~0cBW6Juw8ro2G88AQ4-cVH2gQ0w6wm0k1QfLrKnkFcStAVpYzXQdrwEpKnNL4Q__&Key-Pair-Id=K3C0L9WB6U5DUC",
+        "image_url": null,
         "image_redacted": false,
         "labels": [
           "damage_severity: 2",
@@ -2056,7 +2100,9 @@
             "humanitarian",
             "disaster_types",
             "image"
-          ]
+          ],
+          "hf_viewer_url": "https://huggingface.co/datasets/QCRI/MEDIC/viewer",
+          "image_note": "Image hosted on Hugging Face viewer (signed preview URLs expire)."
         }
       },
       {
@@ -2064,7 +2110,7 @@
         "source": "hf-first-rows",
         "modality": "image-only",
         "text": "image_id: ASONAM2017 | event_name: ecuador_eq_unlabelled_im_100.jpg",
-        "image_url": "https://datasets-server.huggingface.co/assets/QCRI/MEDIC/--/bc2e6f3c99f511ce89055cad5a661c69e43ec6de/--/default/train/2/image/image.jpg?Expires=1797666167&Signature=jts5B-w0Gi~tQpjWyXuiGs6Oiq1jM7v1HQixQ0yfzu19ZW6GMMNI89x309K3Xs3NXh1O2VdmaxNJUfwPkWAcy6dd-E6kd1MQVBufk4-I-~92nDPlkZUOLJeBQGbMBHmRF3C5xWZJLF~0PiniZhYIvFeYXSjpKE40ahs-AiE~nGUULKTi55QeH3Q9-6VEASZpJJYIP0g7~v6aGUYKlSWA0yOq530NHzGqxslW6o4~TLaGI~x3ypDQBTGqXbSDKjeokh0f6J-e5f5cD7M8dn6QNLX69gFLJXarE11tAz3eE3pYcA6Nh2N2LPLECIeWfLwbBT0vxMudQzLjlCxedNh-eA__&Key-Pair-Id=K3C0L9WB6U5DUC",
+        "image_url": null,
         "image_redacted": false,
         "labels": [
           "damage_severity: 0",
@@ -2084,7 +2130,9 @@
             "humanitarian",
             "disaster_types",
             "image"
-          ]
+          ],
+          "hf_viewer_url": "https://huggingface.co/datasets/QCRI/MEDIC/viewer",
+          "image_note": "Image hosted on Hugging Face viewer (signed preview URLs expire)."
         }
       }
     ],

@@ -58,13 +58,47 @@
   (let [k (or (some-> src name) "schema-only")]
     (get source-meta k {:label k :cls "badge-tn"})))
 
+(def default-datasets-filters
+  {:status "all" :domain "all" :modality "all" :query ""})
+
+(def default-examples-filters
+  {:status "all" :modality "all" :query ""})
+
+(def evaluator-dataset-ids
+  #{"ag_news" "banking77" "goemotions" "jigsaw" "scienceqa_mm" "sst2"})
+
+(defn evaluator-dataset?
+  "Returns true when dataset id has a trained Evaluator bundle."
+  ([ds-id] (evaluator-dataset? ds-id evaluator-dataset-ids))
+  ([ds-id valid-ids]
+   (boolean (and ds-id (contains? (or valid-ids evaluator-dataset-ids)
+                                  (name ds-id))))))
+
+(def ^:private label-overrides
+  {"general-mm"       "General MM"
+   "image+text"       "Image + Text"
+   "audio+text"       "Audio + Text"
+   "url+html"         "URL + HTML"
+   "video+audio"      "Video + Audio"
+   "video+audio+text" "Video + Audio + Text"
+   "audio-only"       "Audio-Only"
+   "image-only"       "Image-Only"
+   "text-only"        "Text-Only"
+   "omni-modal"       "Omni-Modal"
+   "trust-safety"     "Trust & Safety"
+   "misinfo-fraud"    "Misinfo & Fraud"
+   "text-baseline"    "Text Baseline"
+   "crisis"           "Crisis"
+   "synthetic"        "Synthetic"})
+
 (defn human-label
-  "Formats kebab/snake token such as \"trust-safety\" -> \"Trust Safety\"."
+  "Formats kebab/snake/plus tokens into readable display labels."
   [v]
   (if-let [s (some-> v name not-empty)]
-    (->> (str/split s #"[-_]")
-         (map str/capitalize)
-         (str/join " "))
+    (or (get label-overrides (str/lower-case s))
+        (->> (str/split s #"[-_+]")
+             (map str/capitalize)
+             (str/join " ")))
     "—"))
 
 (defn- valid-pos-num?
@@ -143,16 +177,33 @@
                                            "needs-wrapper-video"} ds-s)
       :else (= ds-s f-s))))
 
+(defn- comment-search-tokens
+  [comments]
+  (mapcat (fn [c]
+            (concat [(:body c) (:author c)]
+                    (map name (:tags c))))
+          comments))
+
 (defn- dataset-search-blob
   [ds]
   (->> (concat [(:id ds) (:name ds) (:domain ds) (:modality ds)
+                (human-label (:domain ds)) (human-label (:modality ds))
                 (:task_schema ds) (:license ds) (:access ds)]
                (:aliases ds)
                (:caveats ds)
+               (comment-search-tokens (:comments ds))
                (map :path (:embeddings ds)))
        (remove nil?)
        (str/join " ")
        str/lower-case))
+
+(defn- query-matches?
+  [ds q]
+  (if (str/blank? q)
+    true
+    (let [blob (dataset-search-blob ds)
+          tokens (remove str/blank? (str/split q #"\s+"))]
+      (every? #(str/includes? blob %) tokens))))
 
 (defn filter-datasets
   "Filters datasets by status, domain, modality, and case-insensitive query."
@@ -167,8 +218,7 @@
                          (or (= dom "all") (= (some-> (:domain ds) name) dom))
                          (or (= mod-f "all")
                              (= (some-> (:modality ds) name) mod-f))
-                         (or (str/blank? q)
-                             (str/includes? (dataset-search-blob ds) q)))))
+                         (query-matches? ds q))))
           datasets)))
 
 (defn- sort-val-num
@@ -303,3 +353,65 @@
           (filter #(pos? (count (examples-for-dataset examples-by-dataset
                                                       (:id %)))))
           base)))
+
+(defn filters-active?
+  "Returns true when any filter field differs from 'all' or query is non-blank."
+  [filters]
+  (let [{:keys [status domain modality query]} filters]
+    (boolean
+     (or (and status (not= (name status) "all"))
+         (and domain (not= (name domain) "all"))
+         (and modality (not= (name modality) "all"))
+         (not (str/blank? (or query "")))))))
+
+(defn status-counts
+  "Returns map of status key -> count including 'all' and 'needs-wrapper'."
+  [datasets]
+  (let [by-st (frequencies (keep #(some-> (:status %) name) datasets))
+        audio (get by-st "needs-wrapper-audio" 0)
+        video (get by-st "needs-wrapper-video" 0)]
+    (assoc by-st
+           "all" (count datasets)
+           "needs-wrapper" (+ audio video))))
+
+(defn status-options-with-counts
+  "Builds status <select> options with counts and audio/video sub-wrappers."
+  [datasets]
+  (let [cnts (status-counts datasets)
+        entries [["all" "All"]
+                 ["trained-embedded" "Trained"]
+                 ["benchmarked-external" "Benchmarked"]
+                 ["ready-image-text" "Ready I+T"]
+                 ["ready-image-only" "Image-Only"]
+                 ["needs-wrapper" "Needs Wrapper (All)"]
+                 ["needs-wrapper-audio" "Needs Wrapper · Audio"]
+                 ["needs-wrapper-video" "Needs Wrapper · Video"]
+                 ["excluded-trap" "Excluded"]]]
+    (mapv (fn [[k lbl]]
+            [k (str lbl " (" (get cnts k 0) ")")])
+          entries)))
+
+(defn prev-next-id
+  "Returns {:prev :next :index :total} for current-id within ordered ids."
+  [ids current-id]
+  (let [v (vec ids)
+        n (count v)
+        idx (if (some? current-id) (.indexOf v current-id) -1)]
+    (if (or (zero? n) (neg? idx))
+      {:prev nil :next nil :index nil :total n}
+      {:prev (when (pos? idx) (nth v (dec idx)))
+       :next (when (< idx (dec n)) (nth v (inc idx)))
+       :index idx
+       :total n})))
+
+(defn resolve-examples-shown
+  "Derives shown datasets from matching, preventing stale phantom cards."
+  [matching selected-id]
+  (let [matched-hit (when selected-id
+                      (some #(when (= (:id %) selected-id) %) matching))
+        stale? (and (some? selected-id) (nil? matched-hit))]
+    {:shown (if matched-hit [matched-hit] (vec matching))
+     :effective-id (when matched-hit selected-id)
+     :stale? stale?
+     :focused matched-hit}))
+

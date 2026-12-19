@@ -74,10 +74,14 @@
   [:section.panel-card {:aria-label "LOO Node Importance Ranking"}
    [:div.panel-header
     [:h2.panel-title "Node Importance & Counterfactual Flips (LOO)"]
-    [:div.header-meta
-     [:button.btn {:class (when (= audit-view :at25) "btn-active")
+    [:div.header-meta {:role "group" :aria-label "LOO audit view"}
+     [:button.btn {:type "button"
+                   :class (when (= audit-view :at25) "btn-active")
+                   :aria-pressed (= audit-view :at25)
                    :on-click #(on-set-view :at25)} "At 25+ Flips"]
-     [:button.btn {:class (when (= audit-view :final) "btn-active")
+     [:button.btn {:type "button"
+                   :class (when (= audit-view :final) "btn-active")
+                   :aria-pressed (= audit-view :final)
                    :on-click #(on-set-view :final)} "Final Policy"]]]
    [:div.table-container {:style {:max-height "430px"}}
     [:table.audit-table
