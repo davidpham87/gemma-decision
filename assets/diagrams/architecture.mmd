@@ -1,0 +1,28 @@
+flowchart LR
+    A["Raw Input<br/>(Text / Image / Multimodal)"]:::input
+    B{"SHA-256<br/>InputCache"}:::cache
+
+    subgraph S1["Stage 1: Embed & Cache (Once)"]
+        direction LR
+        C["Stage 1: MediaPipe<br/>EmbeddingGemma 2<br/>(270M / 440M / 740M)"]:::stage1
+        D["Store 768d fp32<br/>+ 256d int8 (11.8x smaller)"]:::stage1
+        C --> D
+    end
+
+    subgraph S2["Stage 2: Zero-MediaPipe Serving"]
+        direction LR
+        E["Stage 2a: CompiledSchema<br/>Single OpenBLAS SGEMM<br/>logits = (X @ W.T + b) / T"]:::stage2a
+        F["Atomic Sub-Question<br/>Probabilities [N, Q]"]:::stage2a
+        G["Stage 2b: ParameterizedCEL<br/>AST → Tuple IR → C99 .so<br/>(runtime op.* thresholds)"]:::stage2b
+        E --> F --> G
+    end
+
+    H["Operating Point Map op.*<br/>(Max-F1 / P≥0.95 / R≥0.90)"]:::opmap
+    I["Final Deterministic Label<br/>(0-diff vs. cel-python)"]:::output
+
+    A --> B
+    B -- "Cache Miss (once)" --> C
+    D --> B
+    B -- "Cache Hit (~µs)" --> E
+    H --> G
+    G --> I

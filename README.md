@@ -19,18 +19,13 @@
 
 Instead of asking a single vague question (*"Is this toxic?"* or *"Is this negative?"*) and re-running the transformer on every schema edit, `gemma-decision` separates **perception** (Stage 1: slow, cached once), **atomic scoring** (Stage 2a: 1–2 OpenBLAS `SGEMM` calls), and **deterministic decision policy** (Stage 2b: C99-compiled parameterized CEL over `op.*` operating thresholds):
 
-```mermaid
-flowchart LR
-    A["Raw Input<br/>(Text / Image / Multimodal)"] --> B{"SHA-256<br/>InputCache"}
-    B -- "Cache Miss (once)" --> C["Stage 1: MediaPipe<br/>EmbeddingGemma 2<br/>(270M / 440M / 740M)"]
-    C --> D["Store 768d fp32<br/>+ 256d int8 (11.8x smaller)"]
-    D --> B
-    B -- "Cache Hit (~µs)" --> E["Stage 2a: CompiledSchema<br/>Single OpenBLAS SGEMM<br/>logits = (X @ W.T + b) / T"]
-    E --> F["Atomic Sub-Question<br/>Probabilities [N, Q]"]
-    F --> G["Stage 2b: ParameterizedCEL<br/>AST → Tuple IR → C99 .so<br/>(runtime op.* thresholds)"]
-    H["Operating Point Map op.*<br/>(Max-F1 / P≥0.95 / R≥0.90)"] --> G
-    G --> I["Final Deterministic Label<br/>(0-diff vs. cel-python)"]
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/architecture_dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/diagrams/architecture_light.png" />
+    <img src="assets/diagrams/architecture_light.png" alt="gemma-decision two-stage architecture: SHA-256 InputCache, MediaPipe EmbeddingGemma 2 Stage 1, OpenBLAS CompiledSchema Stage 2a, and C99 ParameterizedCEL Stage 2b" width="880" />
+  </picture>
+</p>
 
 ### Why Atomic Sub-Questions + Parameterized CEL (`op.*`)?
 1. **No monolithic prompt collapse:** Zero-shot prompts on coarse labels collapse at high precision (`0.02` recall on Jigsaw `is_toxic` at `P ≥ 0.95`). Decomposing into atomic behavioral/sub-label questions + benign counter-signal vetoes yields interpretable, auditable decisions.
@@ -325,7 +320,9 @@ We audited `gemma_decision/` with two dedicated Rich Hickey review agents (**Sim
 │   │   └── cel.py                   # AST→IR→NumPy/C99 CEL compiler + op.* optimizer
 │   └── tests/test_gemma_decision.py # 6-part end-to-end test & throughput suite
 ├── skills/train-gemma-decision/     # Reusable agent skill (SKILL.md + recipes)
-├── assets/gifs/                     # Animated benchmark & architecture GIFs
+├── assets/
+│   ├── diagrams/                    # Mermaid source & light/dark rendered PNGs
+│   └── gifs/                        # Animated benchmark & architecture GIFs
 ├── scripts/                         # Full benchmark & GIF generation suite
 ├── results/                         # Verified JSON benchmark artifacts
 └── BENCHMARK_FINDINGS_AND_HANDOFF.md
