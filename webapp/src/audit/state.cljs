@@ -94,26 +94,28 @@
           (:schema iter-data))))
 
 (defn- path-step-entry
-  [by-id scores path-ids idx nid]
+  [by-id smap scores path-ids idx nid]
   (let [node (get by-id nid)
         next-id (get path-ids (inc idx))
         fname (:feature node)
         val (when fname (or (get scores (keyword fname)) (get scores fname)))
+        q (when fname (get-in smap [fname :policy_question]))
         branch (cond (nil? next-id) :leaf
                      (= next-id (:left_id node)) :left
                      (= next-id (:right_id node)) :right
                      :else :step)]
-    {:node node :score val :branch branch}))
+    {:node node :score val :branch branch :policy_question q}))
 
 (defn tree-path-trace
-  "Joins point tree_path_by_iter[r] with tree nodes and feature scores."
+  "Joins point tree_path_by_iter[r] with tree nodes, schema questions, scores."
   [iter-data pt iter-idx]
   (let [paths (:tree_path_by_iter pt)
         r (max 0 (min (dec (count paths)) (int (or iter-idx 0))))
         path-ids (vec (nth paths r []))
         by-id (into {} (map (juxt :id identity)) (get-in iter-data [:tree :nodes]))
+        smap (into {} (keep #(when-let [n (:name %)] [n %])) (:schema iter-data))
         scores (or (:feature_scores pt) {})]
-    (mapv #(path-step-entry by-id scores path-ids %1 %2)
+    (mapv #(path-step-entry by-id smap scores path-ids %1 %2)
           (range (count path-ids))
           path-ids)))
 

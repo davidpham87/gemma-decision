@@ -14,7 +14,8 @@
             [audit.router :as router]
             [audit.state :as st]
             [audit.theme :as theme]
-            [audit.three-tree :as three-tree]
+            [audit.tree-audit-panel :as tree-audit]
+            [audit.tree-audit-state :as tas]
             [reagent.core :as r]
             [reagent.dom.client :as rdom]))
 
@@ -41,7 +42,9 @@
            :selected-tree-node nil :datasets-catalog nil :datasets-examples nil
            :datasets-filters ds/default-datasets-filters :datasets-sort :status
            :examples-dataset-id nil :examples-filters ds/default-examples-filters
-           :expanded-dataset-ids #{} :comment-drafts {} :proj-mode :full}))
+           :expanded-dataset-ids #{} :comment-drafts {} :proj-mode :full
+           :tree-reviews (tree-audit/load-reviews!)
+           :tree-audit-slice :boundary :tree-audit-limit 6}))
 
 (defonce ^:private react-root (atom nil))
 (defonce ^:private listeners-bound? (atom false))
@@ -299,39 +302,19 @@
       [theme/theme-toggle-button]
       (when (= active-tab :audit) [audit-mode-buttons color-mode space-mode])]]))
 
-(defn- schema-question-for-node
-  [cur-iter node]
-  (when-let [feat (:feature node)]
-    (some #(when (= (:name %) feat) (:policy_question %)) (:schema cur-iter))))
-
-(defn- tree-stage-header
-  [selected-tree-node fs?]
-  [:div.panel-header
-   [:h2.panel-title "Three.js Radial Decision Tree"]
-   [:div.header-meta
-    (when selected-tree-node
-      [:span.badge (str "Node #" (:id selected-tree-node) " p="
-                        (.toFixed (double (:p_anger selected-tree-node 0)) 2))])
-    [:button.btn {:type "button"
-                  :on-click #(swap! app-state assoc :collapsed-ids #{})}
-     "Expand All"]
-    [:button.btn {:type "button" :class (when fs? "btn-active")
-                  :on-click #(toggle-fullscreen! :tree)}
-     (if fs? "Exit Fullscreen" "Fullscreen")]]])
-
-(defn- tree-stage-card
-  [cur-iter active-path collapsed-ids selected-tree-node fs-panel]
-  (let [fs? (= fs-panel :tree)
-        q (schema-question-for-node cur-iter selected-tree-node)]
-    [:section#panel-tree.panel-card {:class (when fs? "panel-fullscreen")
-                                     :aria-label "Three.js Radial Decision Tree"}
-     [tree-stage-header selected-tree-node fs?]
-     (when q [:div.node-question-banner (str "Split Question: " q)])
-     [three-tree/radial-tree-view
-      {:tree-data (:tree cur-iter) :active-path-ids active-path
-       :collapsed-ids collapsed-ids
-       :on-toggle-collapse #(toggle-set-item! :collapsed-ids %)
-       :on-select-node #(swap! app-state assoc :selected-tree-node %)}]]))
+(defn- save-tree-review! [rkey entry]
+  (let [nr (tas/set-review (:tree-reviews @app-state) rkey entry)]
+    (tree-audit/save-reviews! nr)
+    (swap! app-state assoc :tree-reviews nr)))
+(defn- clear-tree-review! [rkey]
+  (let [nr (tas/clear-review (:tree-reviews @app-state) rkey)]
+    (tree-audit/save-reviews! nr)
+    (swap! app-state assoc :tree-reviews nr)))
+(defn- clear-all-tree-reviews! []
+  (tree-audit/save-reviews! {})
+  (swap! app-state assoc :tree-reviews {}))
+(defn- select-tree-node! [node]
+  (swap! app-state assoc :selected-tree-node node :tree-audit-limit 6))
 
 (defn- cosmos-stage-card
   [{:keys [data color-mode selected-id space-mode cosmos-opts
@@ -365,23 +348,40 @@
      :on-query #(swap! app-state assoc :closs-query %)
      :on-select-point #(swap! app-state assoc :selected-id %)}]])
 
+(defn- tree-card-props
+  [s r cur-iter pt]
+  (let [paths (:tree_path_by_iter pt)
+        ap (if (seq paths) (nth paths r []) [])]
+    {:data (:data s) :iter-idx r :iter-data cur-iter :active-path ap
+     :collapsed-ids (:collapsed-ids s) :selected-node (:selected-tree-node s)
+     :active-point pt :fs? (= (:fullscreen-panel s) :tree)
+     :reviews (:tree-reviews s) :slice-key (:tree-audit-slice s)
+     :limit (:tree-audit-limit s) :on-select-node select-tree-node!
+     :on-toggle-collapse #(toggle-set-item! :collapsed-ids %)
+     :on-expand-all #(swap! app-state assoc :collapsed-ids #{})
+     :on-toggle-fs #(toggle-fullscreen! :tree)
+     :on-set-slice #(swap! app-state assoc :tree-audit-slice %
+                           :tree-audit-limit 6)
+     :on-set-limit #(swap! app-state assoc :tree-audit-limit %)
+     :on-set-review save-tree-review! :on-clear-review clear-tree-review!
+     :on-clear-all-reviews clear-all-tree-reviews!
+     :on-focus-point #(swap! app-state assoc :selected-id %)}))
+
 (defn- audit-main-view
-  [{:keys [data collapsed-ids selected-tree-node fullscreen-panel] :as st-val}
-   r cur-iter audit]
-  (let [paths (:tree_path_by_iter (:point audit))
-        active-path (if (seq paths) (nth paths r []) [])]
-    [:main
-     [panels/iteration-scrubber-panel
-      {:data data :iter-idx r
-       :on-change-iter #(swap! app-state assoc :iter-idx (st/clamp-iter data %)
-                               :selected-tree-node nil)}]
-     [:div.stage-grid
-      [cosmos-stage-card st-val r (:point audit)]
-      [tree-stage-card cur-iter active-path collapsed-ids
-       selected-tree-node fullscreen-panel]]
-     [:div.panels-grid
-      [panels/per-input-auditor-panel {:audit audit}]
-      [audit-side-panels st-val cur-iter]]]))
+  [st-val r cur-iter audit]
+  [:main
+   [panels/iteration-scrubber-panel
+    {:data (:data st-val) :iter-idx r
+     :on-change-iter #(swap! app-state assoc :iter-idx
+                             (st/clamp-iter (:data st-val) %)
+                             :selected-tree-node nil)}]
+   [:div.stage-grid
+    [cosmos-stage-card st-val r (:point audit)]
+    [tree-audit/tree-stage-card (tree-card-props st-val r cur-iter (:point audit))]]
+   [:div.panels-grid
+    [panels/per-input-auditor-panel
+     {:audit audit :on-select-tree-node select-tree-node!}]
+    [audit-side-panels st-val cur-iter]]])
 
 (defn- policy-tab-view
   [{:keys [replay-source prosocial-bundle replay-iter replay-playing?

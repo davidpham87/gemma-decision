@@ -118,20 +118,24 @@
      [:span.mono (fmt-num score 3)]]))
 
 (defn- tree-trace-row
-  [idx {:keys [node score branch]}]
-  (let [leaf? (:is_leaf node)]
+  [on-select-tree-node idx {:keys [node score branch policy_question]}]
+  (let [leaf? (:is_leaf node)
+        head (if leaf?
+               (str "Leaf #" (:id node) " (n=" (:n_samples node) ")")
+               (str "Node #" (:id node) " · "
+                    (or (:dimension node) (:feature node))
+                    " <= " (fmt-num (:threshold node) 3)))
+        tail (if leaf?
+               (str "p_anger=" (fmt-num (:p_anger node) 3))
+               (str "score=" (fmt-num score 3) " -> "
+                    (if (= branch :left) "LEFT" "RIGHT")))]
     ^{:key (str idx "-" (:id node))}
-    [:div.path-step
-     [:span
-      (if leaf?
-        (str "Leaf #" (:id node) " (n=" (:n_samples node) ")")
-        (str "Node #" (:id node) " · " (or (:dimension node) (:feature node))
-             " <= " (fmt-num (:threshold node) 3)))]
-     [:span
-      (if leaf?
-        (str "p_anger=" (fmt-num (:p_anger node) 3))
-        (str "score=" (fmt-num score 3) " -> "
-             (if (= branch :left) "LEFT" "RIGHT")))]]))
+    [:button.path-step.path-step-btn
+     {:type "button"
+      :on-click #(when on-select-tree-node (on-select-tree-node node))}
+     [:div.path-step-row [:span head] [:span tail]]
+     (when (and (not leaf?) policy_question)
+       [:div.ds-sub-text policy_question])]))
 
 (defn- auditor-header
   [point status flip]
@@ -143,7 +147,8 @@
     (when (:continuous_loss point) [:span.badge.badge-closs "Unflippable"])]])
 
 (defn- auditor-body
-  [{:keys [point status flip prob loss features tree-trace iter-idx]}]
+  [{:keys [point status flip prob loss features tree-trace iter-idx]}
+   on-select-tree-node]
   [:section.panel-card {:aria-label "Per-Input Decision Auditor"}
    [auditor-header point status flip]
    [:blockquote.input-quote (:text point)]
@@ -156,16 +161,17 @@
     [svg-sparkline "Loss Trajectory" (:losses_by_iter point) iter-idx "#fdd663"]]
    [:div.panel-title "Active Feature Scores"]
    (into [:div] (map feature-score-row features))
-   [:div.panel-title "Radial Tree Path Trace"]
-   (into [:div] (map-indexed tree-trace-row tree-trace))])
+   [:div.panel-title "Radial Tree Path Trace (click step to audit)"]
+   (into [:div.ancestor-chain-list]
+         (map-indexed #(tree-trace-row on-select-tree-node %1 %2) tree-trace))])
 
 (defn per-input-auditor-panel
   "Panel 2: Per-input Reddit text, prob/loss trajectory, scores & tree trace."
-  [{:keys [audit]}]
+  [{:keys [audit on-select-tree-node]}]
   (if-not audit
     [:section.panel-card [:h2.panel-title "Per-Input Decision Auditor"]
      [:p "Select a point in Cosmograph or Continuous-Loss Explorer."]]
-    [auditor-body audit]))
+    [auditor-body audit on-select-tree-node]))
 
 (defn- choice-list
   [prefix css-cls choices]
