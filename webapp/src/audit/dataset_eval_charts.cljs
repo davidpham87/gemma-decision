@@ -5,7 +5,7 @@
   (:require [audit.dataset-eval-state :as st]))
 
 (def model-palette
-  ["#22d3ee" "#a78bfa" "#10b981" "#f59e0b" "#f472b6" "#38bdf8"])
+  ["#8ab4f8" "#c58af9" "#81c995" "#fdd663" "#f28b82" "#78d9ec"])
 
 (defn model-color
   "Deterministic accent color for model index."

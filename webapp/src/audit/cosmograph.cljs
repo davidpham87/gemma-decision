@@ -9,15 +9,15 @@
   4096.0)
 
 (def status-hex-colors
-  "Semantic hex palette for GoEmotions audit point states."
-  {:tp "#10b981"
-   :tn "#64748b"
-   :fp "#f59e0b"
-   :fn "#f43f5e"
-   :flipped-gain "#22d3ee"
-   :flipped-loss "#fbbf24"
-   :continuous-loss "#e11d48"
-   :continuous-fn "#d946ef"})
+  "Semantic hex palette for GoEmotions audit point states (Google Material)."
+  {:tp "#81c995"
+   :tn "#9aa0a6"
+   :fp "#fdd663"
+   :fn "#f28b82"
+   :flipped-gain "#8ab4f8"
+   :flipped-loss "#fde293"
+   :continuous-loss "#ea4335"
+   :continuous-fn "#c58af9"})
 
 (defn clamp-num
   "Clamps numeric value v to [lo, hi]."
@@ -131,7 +131,7 @@
   [dim3? point-size-scale]
   (let [ps (clamp-num (or point-size-scale (if dim3? 2.1 1.4)) 0.4 5.0)]
     {:spaceDimensions (if dim3? 3 2)
-     :backgroundColor "#050814"
+     :backgroundColor "#0c0e13"
      :pointSizeScale ps
      :pointOpacity 0.92
      :pointGreyoutOpacity 0.15
@@ -139,8 +139,8 @@
      :pointDepthFade (if dim3? 0.35 0.0)
      :cameraFov 45.0
      :renderHoveredPointRing true
-     :hoveredPointRingColor "#f8fafc"
-     :focusedPointRingColor "#22d3ee"}))
+     :hoveredPointRingColor "#e2e2e9"
+     :focusedPointRingColor "#abc7ff"}))
 
 (defn- sim-and-link-config
   [{:keys [sim-running? render-links? curved-links? link-opacity

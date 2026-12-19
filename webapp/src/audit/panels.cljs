@@ -96,8 +96,8 @@
      [scrubber-bar r (count iters) on-change-iter]
      [iter-metrics-strip cur]
      [:div.sparkline-row
-      [svg-sparkline "Test ROC-AUC" aucs r "#22d3ee"]
-      [svg-sparkline "Test Log-Loss" losses r "#f43f5e"]]]))
+      [svg-sparkline "Test ROC-AUC" aucs r "#8ab4f8"]
+      [svg-sparkline "Test Log-Loss" losses r "#f28b82"]]]))
 
 (defn- status-badge-class
   [status]
@@ -152,8 +152,8 @@
                 " · emotions=" (apply str (interpose ", " (:emotions point)))
                 " · p=" (fmt-num prob 4) " · loss=" (fmt-num loss 4))]]
    [:div.sparkline-row
-    [svg-sparkline "Prob Trajectory" (:probs_by_iter point) iter-idx "#10b981"]
-    [svg-sparkline "Loss Trajectory" (:losses_by_iter point) iter-idx "#f59e0b"]]
+    [svg-sparkline "Prob Trajectory" (:probs_by_iter point) iter-idx "#81c995"]
+    [svg-sparkline "Loss Trajectory" (:losses_by_iter point) iter-idx "#fdd663"]]
    [:div.panel-title "Active Feature Scores"]
    (into [:div] (map feature-score-row features))
    [:div.panel-title "Radial Tree Path Trace"]

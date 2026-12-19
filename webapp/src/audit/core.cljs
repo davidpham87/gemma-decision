@@ -13,6 +13,7 @@
             [audit.policy-panel :as policy-panel]
             [audit.router :as router]
             [audit.state :as st]
+            [audit.theme :as theme]
             [audit.three-tree :as three-tree]
             [reagent.core :as r]
             [reagent.dom.client :as rdom]))
@@ -295,6 +296,7 @@
       [nav/primary-nav {:active-tab active-tab :eval-count (:eval-count sctx)
                         :catalog-count (:catalog-count sctx)
                         :on-select-tab select-primary-tab!}]
+      [theme/theme-toggle-button]
       (when (= active-tab :audit) [audit-mode-buttons color-mode space-mode])]]))
 
 (defn- schema-question-for-node
