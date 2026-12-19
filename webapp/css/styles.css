@@ -1301,4 +1301,54 @@
     color: var(--text-muted);
     overflow-wrap: anywhere;
   }
+
+  /* Adaptive Navigation & Choice Selects (> 5 options) */
+  .primary-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .choice-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-inline-size: 0;
+  }
+
+  .choice-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .filter-select {
+    max-inline-size: min(22rem, 80dvw);
+  }
+
+  .nav-select {
+    font-weight: 600;
+    min-inline-size: 13.5rem;
+    padding: 0.38rem 0.65rem;
+    border-color: var(--accent);
+    background: var(--surface-elevated);
+  }
+
+  .filter-select:focus-visible,
+  .nav-select:focus-visible,
+  .btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  @media (forced-colors: active) {
+    .nav-select,
+    .filter-select {
+      border: 1px solid ButtonText;
+    }
+  }
 }
