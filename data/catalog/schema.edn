@@ -1,0 +1,150 @@
+;; Pure EDN Malli schema for the gemma-decision dataset catalog.
+;; All maps are open (no :closed true) to support non-breaking accretion.
+
+[:map
+ {:description "Top-level gemma-decision dataset catalog"}
+ [:catalog/version :string]
+ [:catalog/updated-at :string]
+ [:catalog/model-id :string]
+ [:catalog/projection-baselines
+  [:map
+   [:cpu
+    [:map
+     [:short-text-ips [:and :number [:> 0]]]
+     [:medium-text-ips [:and :number [:> 0]]]
+     [:long-text-ips [:and :number [:> 0]]]
+     [:img-vt70-ips [:and :number [:> 0]]]
+     [:source :string]]]
+   [:t4
+    [:map
+     [:short-text-ips [:and :number [:> 0]]]
+     [:medium-text-ips [:and :number [:> 0]]]
+     [:long-text-ips [:and :number [:> 0]]]
+     [:img-vt70-ips [:and :number [:> 0]]]
+     [:img-diagram-vt70-ips [:and :number [:> 0]]]
+     [:source :string]]]
+   [:a100
+    [:map
+     [:speedup-low [:and :number [:> 0]]]
+     [:speedup-high [:and :number [:> 0]]]
+     [:source :string]]]
+   [:vt-scaling
+    [:vector
+     [:map
+      [:vt :int]
+      [:t4-img-ips [:and :number [:> 0]]]
+      [:mult [:and :number [:> 0]]]
+      [:measured-sec {:optional true} [:maybe :number]]
+      [:measured-n-images {:optional true} [:maybe :int]]]]]]]
+ [:catalog/comments
+  [:vector
+   [:map
+    [:comment/id :string]
+    [:comment/author :string]
+    [:comment/created-at :string]
+    [:comment/body :string]
+    [:comment/tags {:optional true} [:vector :keyword]]]]]
+ [:catalog/datasets
+  [:vector
+   [:map
+    [:dataset/id :string]
+    [:dataset/name :string]
+    [:dataset/aliases [:vector :string]]
+    [:dataset/status
+     [:enum
+      :trained-embedded
+      :benchmarked-external
+      :ready-image-text
+      :ready-image-only
+      :needs-wrapper-audio
+      :needs-wrapper-video
+      :excluded-trap]]
+    [:dataset/domain
+     [:enum
+      :trust-safety
+      :misinfo-fraud
+      :crisis
+      :general-mm
+      :text-baseline
+      :synthetic]]
+    [:dataset/modality
+     [:enum
+      :image+text
+      :image-only
+      :text-only
+      :video+audio+text
+      :audio+text
+      :audio-only
+      :video+audio
+      :url+html
+      :omni-modal]]
+    [:dataset/task-schema :string]
+    [:dataset/n-rows [:maybe :int]]
+    [:dataset/size-label :string]
+    [:dataset/text-length-tier [:enum :short :medium :long :none]]
+    [:dataset/n-images-per-row :number]
+    [:dataset/sources
+     [:vector
+      [:map
+       [:source/kind :keyword]
+       [:source/label :string]
+       [:source/url :string]]]]
+    [:dataset/access
+     [:enum
+      :local
+      :open-hf
+      :gated-auto
+      :gated-manual
+      :open-gh
+      :open-zenodo
+      :kaggle
+      :form-gated
+      :unavailable]]
+    [:dataset/license :string]
+    [:dataset/caveats [:vector :string]]
+    [:dataset/embeddings
+     [:vector
+      [:map
+       [:emb/path :string]
+       [:emb/kind :string]
+       [:emb/dim :int]
+       [:emb/quant :string]
+       [:emb/bytes :int]
+       [:emb/gpu :string]
+       [:emb/measured-sec [:maybe :number]]
+       [:emb/measured-ips [:maybe :number]]
+       [:emb/notes :string]]]]
+    [:dataset/linked-artifacts
+     [:vector
+      [:map
+       [:artifact/kind :string]
+       [:artifact/path :string]]]]
+    [:dataset/projections
+     [:map
+      [:full
+       [:map
+        [:n-rows [:maybe :int]]
+        [:cpu-sec [:maybe :number]]
+        [:t4-sec [:maybe :number]]
+        [:a100-5x-sec [:maybe :number]]
+        [:a100-8x-sec [:maybe :number]]
+        [:basis [:enum :measured :projected]]
+        [:notes :string]]]
+      [:sample-10k
+       [:map
+        [:n-rows [:maybe :int]]
+        [:cpu-sec [:maybe :number]]
+        [:t4-sec [:maybe :number]]
+        [:a100-5x-sec [:maybe :number]]
+        [:a100-8x-sec [:maybe :number]]
+        [:basis [:enum :measured :projected]]
+        [:notes :string]]]]]
+    [:dataset/comments
+     [:vector
+      [:map
+       [:comment/id :string]
+       [:comment/author :string]
+       [:comment/created-at :string]
+       [:comment/body :string]
+       [:comment/tags {:optional true} [:vector :keyword]]]]]
+    [:dataset/example-count :int]]]]]

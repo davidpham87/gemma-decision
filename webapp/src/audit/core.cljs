@@ -3,6 +3,8 @@
   (:require [audit.cosmos-view :as cosmos-view]
             [audit.dataset-eval-panel :as ds-panel]
             [audit.dataset-eval-state :as ds-st]
+            [audit.datasets-panel :as datasets-panel]
+            [audit.examples-panel :as examples-panel]
             [audit.fixture :as fixture]
             [audit.ga-diagnostics-panel :as ga-panel]
             [audit.panels :as panels]
@@ -63,7 +65,17 @@
            :show-schema-choices? true
            :closs-kind :all
            :closs-query ""
-           :selected-tree-node nil}))
+           :selected-tree-node nil
+           :datasets-catalog nil
+           :datasets-examples nil
+           :datasets-filters {:status "all" :domain "all"
+                              :modality "all" :query ""}
+           :datasets-sort :status
+           :examples-dataset-id nil
+           :examples-filters {:status "all" :modality "all" :query ""}
+           :expanded-dataset-ids #{}
+           :comment-drafts {}
+           :proj-mode :full}))
 
 (defonce ^:private react-root (atom nil))
 (defonce ^:private esc-bound? (atom false))
@@ -188,6 +200,13 @@
     (:replay-bundle s)
     (or (:prosocial-bundle s) (:replay-bundle s))))
 
+(defn- fetch-catalog-data!
+  []
+  (fetch-json! "./data/datasets_catalog.json"
+               (fn [c] (swap! app-state assoc :datasets-catalog c)))
+  (fetch-json! "./data/dataset_examples.json"
+               (fn [e] (swap! app-state assoc :datasets-examples e))))
+
 (defn- fetch-all-data!
   []
   (fetch-json! "./data/goemotions_audit.json"
@@ -203,7 +222,8 @@
   (fetch-json! "./data/goemotions_ga_continuation.json"
                (fn [g] (swap! app-state assoc :ga-data g)))
   (fetch-json! "./data/goemotions_orth_overfit_50iter.json"
-               (fn [o] (swap! app-state assoc :orth-data o))))
+               (fn [o] (swap! app-state assoc :orth-data o)))
+  (fetch-catalog-data!))
 
 (defn- stop-replay-timer!
   []
@@ -258,15 +278,15 @@
    [:button.btn {:class (when (= active-tab :datasets) "btn-active")
                  :aria-pressed (= active-tab :datasets)
                  :on-click open-datasets-tab!} "Dataset Evaluator (6)"]
-   [:button.btn {:class (when (= active-tab :audit) "btn-active")
-                 :aria-pressed (= active-tab :audit)
-                 :on-click #(swap! app-state assoc :active-tab :audit)} "WebGL Audit"]
-   [:button.btn {:class (when (= active-tab :policy) "btn-active")
-                 :aria-pressed (= active-tab :policy)
-                 :on-click #(swap! app-state assoc :active-tab :policy)} "Policy & 50-Iter Replay"]
-   [:button.btn {:class (when (= active-tab :ga) "btn-active")
-                 :aria-pressed (= active-tab :ga)
-                 :on-click #(swap! app-state assoc :active-tab :ga)} "GA & Node Diagnostics"]
+   (for [[tab lbl] [[:audit "WebGL Audit"]
+                    [:policy "Policy & 50-Iter Replay"]
+                    [:ga "GA & Node Diagnostics"]
+                    [:catalog "Datasets & Embeddings"]
+                    [:examples "Dataset Examples"]]]
+     ^{:key tab}
+     [:button.btn {:class (when (= active-tab tab) "btn-active")
+                   :aria-pressed (= active-tab tab)
+                   :on-click #(swap! app-state assoc :active-tab tab)} lbl])
    (when (= active-tab :audit)
      [audit-mode-buttons color-mode space-mode])])
 
@@ -413,6 +433,39 @@
              :on-toggle-mute toggle-dataset-mute!
              :on-reset-muted #(swap! app-state assoc-in [:datasets-eval :muted-ids] #{}))]]))
 
+(defn- toggle-dataset-expand!
+  [ds-id]
+  (swap! app-state update :expanded-dataset-ids
+         #(if (contains? % ds-id) (disj % ds-id) (conj % ds-id))))
+
+(defn- catalog-tab-view
+  [{:keys [datasets-catalog datasets-filters datasets-sort proj-mode
+           expanded-dataset-ids comment-drafts]}]
+  [:main
+   [datasets-panel/datasets-studio
+    {:catalog datasets-catalog :filters datasets-filters
+     :sort-key datasets-sort :proj-mode proj-mode
+     :expanded-ids expanded-dataset-ids :comment-drafts comment-drafts
+     :on-update-filter #(swap! app-state assoc-in [:datasets-filters %1] %2)
+     :on-set-sort #(swap! app-state assoc :datasets-sort %)
+     :on-set-proj-mode #(swap! app-state assoc :proj-mode %)
+     :on-toggle-expand toggle-dataset-expand!
+     :on-update-draft #(swap! app-state assoc-in [:comment-drafts %1 %2] %3)
+     :on-jump-examples #(swap! app-state assoc :active-tab :examples
+                               :examples-dataset-id %)}]])
+
+(defn- examples-tab-view
+  [{:keys [datasets-catalog datasets-examples examples-filters
+           examples-dataset-id]}]
+  [:main
+   [examples-panel/examples-studio
+    {:catalog datasets-catalog :examples-data datasets-examples
+     :filters examples-filters :selected-id examples-dataset-id
+     :on-update-filter #(swap! app-state assoc-in [:examples-filters %1] %2)
+     :on-select-dataset #(swap! app-state assoc :examples-dataset-id %)
+     :on-view-catalog #(swap! app-state assoc :active-tab :catalog
+                              :expanded-dataset-ids #{%})}]])
+
 (defn- app-root
   []
   (let [{:keys [data iter-idx selected-id active-tab] :as st-val} @app-state
@@ -423,8 +476,10 @@
      [header-bar st-val]
      (case active-tab
        :datasets [datasets-tab-view st-val]
-       :policy [policy-tab-view st-val]
-       :ga [ga-tab-view st-val]
+       :policy   [policy-tab-view st-val]
+       :ga       [ga-tab-view st-val]
+       :catalog  [catalog-tab-view st-val]
+       :examples [examples-tab-view st-val]
        [audit-main-view st-val r cur-iter audit])]))
 
 (defn ^:dev/after-load mount-root

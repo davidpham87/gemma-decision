@@ -6,7 +6,9 @@ models/
 *.xnnpack_cache
 
 # Downloaded datasets, images, and cached embeddings
-data/
+/data/*
+!/data/catalog/
+!webapp/public/data/
 heads/
 heads_440m/
 *.npz
