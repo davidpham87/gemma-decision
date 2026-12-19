@@ -2,6 +2,7 @@
   "Tab 5: Dataset Examples gallery with provenance badges, safe text previews,
    and redacted/lazy-loading image handling."
   (:require [audit.datasets-state :as ds]
+            [audit.nav-select :as nav]
             [reagent.core :as r]))
 
 (defonce ^:private failed-img-urls (r/atom #{}))
@@ -84,50 +85,58 @@
      [:div.example-grid
       (map example-card (take 4 examples))]]))
 
-(defn- picker-pills
+(defn- dataset-picker-control
   [matching examples-by-ds selected-id on-select-dataset]
-  [:div.picker-pill-row
-   [:button.btn {:class (when (nil? selected-id) "btn-active")
-                 :on-click #(on-select-dataset nil)}
-    (str "All Matching (" (count matching) ")")]
-   (for [item matching
-         :let [cnt (count (ds/examples-for-dataset examples-by-ds (:id item)))
-               sel? (= selected-id (:id item))]]
-     ^{:key (:id item)}
-     [:button.btn.picker-pill {:class (when sel? "btn-active")
-                               :on-click #(on-select-dataset
-                                           (if sel? nil (:id item)))}
-      (str (:name item) " (" cnt ")")])])
+  (let [opts (into [[nil (str "All Matching (" (count matching) ")")]]
+                   (map (fn [item]
+                          (let [cnt (count (ds/examples-for-dataset
+                                            examples-by-ds (:id item)))]
+                            [(:id item) (str (:name item) " (" cnt ")")]))
+                        matching))]
+    [nav/adaptive-choice
+     {:id "examples-dataset-select"
+      :label "Dataset"
+      :aria-label "Choose dataset examples to view"
+      :options opts
+      :value selected-id
+      :on-change on-select-dataset}]))
 
-(defn- examples-controls-row
-  [datasets filters selected-id on-update-filter on-select-dataset]
+(defn- modality-select
+  [datasets active-mod on-change]
   (let [mods (into [["all" "All Modalities"]]
                    (map #(vector % (ds/human-label %))
                         (ds/unique-field-values datasets :modality)))]
-    [:div.filter-controls-row
-     [:select.filter-select
-      {:aria-label "Modality" :value (:modality filters)
-       :on-change #(on-update-filter :modality (.. % -target -value))}
-      (for [[v lbl] mods] ^{:key v} [:option {:value v} lbl])]
-     [:input.filter-input
-      {:type "search" :placeholder "Search datasets..."
-       :value (:query filters)
-       :on-change #(on-update-filter :query (.. % -target -value))}]
-     (when selected-id
-       [:button.btn {:on-click #(on-select-dataset nil)} "Clear focus"])]))
+    [:select.filter-select
+     {:aria-label "Modality" :value active-mod
+      :on-change #(on-change (.. % -target -value))}
+     (for [[v lbl] mods] ^{:key v} [:option {:value v} lbl])]))
+
+(defn- examples-controls-row
+  [datasets matching examples-by-ds filters selected-id
+   on-update-filter on-select-dataset]
+  [:div.filter-controls-row
+   [nav/adaptive-choice
+    {:id "examples-status-filter" :label "Status"
+     :aria-label "Filter example datasets by status"
+     :options ds/status-filter-chips :value (:status filters)
+     :on-change #(on-update-filter :status %)}]
+   [modality-select datasets (:modality filters)
+    #(on-update-filter :modality %)]
+   [dataset-picker-control matching examples-by-ds selected-id
+    on-select-dataset]
+   [:input.filter-input
+    {:type "search" :placeholder "Search datasets..."
+     :value (:query filters)
+     :on-change #(on-update-filter :query (.. % -target -value))}]
+   (when selected-id
+     [:button.btn {:on-click #(on-select-dataset nil)} "Clear focus"])])
 
 (defn- examples-filter-bar
   [datasets matching examples-by-ds filters selected-id
    on-update-filter on-select-dataset]
   [:section.panel-card {:aria-label "Examples Filters"}
-   [:div.filter-chip-row
-    (for [[k lbl] ds/status-filter-chips]
-      ^{:key k}
-      [:button.btn {:class (when (= (:status filters) k) "btn-active")
-                    :on-click #(on-update-filter :status k)} lbl])]
-   [examples-controls-row datasets filters selected-id
-    on-update-filter on-select-dataset]
-   [picker-pills matching examples-by-ds selected-id on-select-dataset]])
+   [examples-controls-row datasets matching examples-by-ds filters selected-id
+    on-update-filter on-select-dataset]])
 
 (defn- examples-sections
   [shown ex-map on-view-catalog]

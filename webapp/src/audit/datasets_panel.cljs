@@ -2,6 +2,7 @@
   "Tab 4: Datasets & Embeddings catalog browser, empirical runtime projections,
    linked artifacts inspector, and EDN comment snippet generator."
   (:require [audit.datasets-state :as ds]
+            [audit.nav-select :as nav]
             [reagent.core :as r]))
 
 (defonce ^:private copied-id (r/atom nil))
@@ -105,13 +106,15 @@
    (for [[v lbl] options]
      ^{:key v} [:option {:value v} lbl])])
 
-(defn- status-chips-row
+(defn- status-select-control
   [active-status on-select]
-  [:div.filter-chip-row
-   (for [[k lbl] ds/status-filter-chips]
-     ^{:key k}
-     [:button.btn {:class (when (= active-status k) "btn-active")
-                   :on-click #(on-select k)} lbl])])
+  [nav/adaptive-choice
+   {:id "catalog-status-filter"
+    :label "Status"
+    :aria-label "Filter datasets by status"
+    :options ds/status-filter-chips
+    :value active-status
+    :on-change on-select}])
 
 (defn- filter-selects-row
   [datasets filters sort-key shown-count on-update-filter on-set-sort]
@@ -123,6 +126,7 @@
                         (ds/unique-field-values datasets :modality)))
         sorts (map (fn [[k l]] [(name k) (str "Sort: " l)]) ds/sort-options)]
     [:div.filter-controls-row
+     [status-select-control (:status filters) #(on-update-filter :status %)]
      [select-control "Domain" (:domain filters) doms
       #(on-update-filter :domain %)]
      [select-control "Modality" (:modality filters) mods
@@ -137,7 +141,6 @@
 (defn- filter-bar
   [datasets filters sort-key shown-count on-update-filter on-set-sort]
   [:section.panel-card {:aria-label "Dataset Filters"}
-   [status-chips-row (:status filters) #(on-update-filter :status %)]
    [filter-selects-row datasets filters sort-key shown-count
     on-update-filter on-set-sort]])
 

@@ -6,7 +6,8 @@
    4. Per-Input Evaluator, 2D Embedding Scatter & Filterable Examples Table
    5. Interactive What-If Judgment Ablation Evaluator."
   (:require [audit.dataset-eval-charts :as charts]
-            [audit.dataset-eval-state :as st]))
+            [audit.dataset-eval-state :as st]
+            [audit.nav-select :as nav]))
 
 (defn- fmt
   [v digits]
@@ -212,22 +213,23 @@
 
 (defn- slice-filter-bar
   [slice-key query n-shown n-total on-set-slice on-set-query]
-  [:div.panel-header
-   [:div.header-meta
-    (for [[sk lbl] [[:all "All"] [:disagreements "Disagreements"]
-                    [:hard-fp "Hard FP"] [:hard-fn "Hard FN"]
-                    [:tp "TP"] [:tn "TN"]]]
-      ^{:key sk}
-      [:button.btn {:type "button"
-                    :class (when (= slice-key sk) "btn-active")
-                    :aria-pressed (= slice-key sk)
-                    :on-click #(on-set-slice sk)} lbl])]
-   [:div.header-meta
-    [:input.filter-input
-     {:type "search" :placeholder "Filter text / label..." :value (or query "")
-      :aria-label "Search audited examples"
-      :on-change #(on-set-query (.. % -target -value))}]
-    [:span.badge.mono (str n-shown "/" n-total)]]])
+  (let [slices [[:all "All"] [:disagreements "Disagreements"]
+                [:hard-fp "Hard FP"] [:hard-fn "Hard FN"]
+                [:tp "TP"] [:tn "TN"]]]
+    [:div.panel-header
+     [nav/adaptive-choice
+      {:id "eval-slice-select"
+       :label "Slice"
+       :aria-label "Filter audited examples by slice"
+       :options slices
+       :value slice-key
+       :on-change on-set-slice}]
+     [:div.header-meta
+      [:input.filter-input
+       {:type "search" :placeholder "Filter text / label..." :value (or query "")
+        :aria-label "Search audited examples"
+        :on-change #(on-set-query (.. % -target -value))}]
+      [:span.badge.mono (str n-shown "/" n-total)]]]))
 
 (defn- examples-explorer-card
   [{:keys [samples filtered active-model model-order tau slice-key query

@@ -7,6 +7,7 @@
             [audit.examples-panel :as examples-panel]
             [audit.fixture :as fixture]
             [audit.ga-diagnostics-panel :as ga-panel]
+            [audit.nav-select :as nav]
             [audit.panels :as panels]
             [audit.policy-panel :as policy-panel]
             [audit.state :as st]
@@ -272,21 +273,17 @@
   (swap! app-state assoc :active-tab :datasets)
   (load-datasets-manifest!))
 
+(defn- select-primary-tab!
+  [tab]
+  (if (= tab :datasets)
+    (open-datasets-tab!)
+    (swap! app-state assoc :active-tab tab)))
+
 (defn- header-controls
   [active-tab color-mode space-mode]
   [:div.header-meta
-   [:button.btn {:class (when (= active-tab :datasets) "btn-active")
-                 :aria-pressed (= active-tab :datasets)
-                 :on-click open-datasets-tab!} "Dataset Evaluator (6)"]
-   (for [[tab lbl] [[:audit "WebGL Audit"]
-                    [:policy "Policy & 50-Iter Replay"]
-                    [:ga "GA & Node Diagnostics"]
-                    [:catalog "Datasets & Embeddings"]
-                    [:examples "Dataset Examples"]]]
-     ^{:key tab}
-     [:button.btn {:class (when (= active-tab tab) "btn-active")
-                   :aria-pressed (= active-tab tab)
-                   :on-click #(swap! app-state assoc :active-tab tab)} lbl])
+   [nav/primary-nav {:active-tab active-tab
+                     :on-select-tab select-primary-tab!}]
    (when (= active-tab :audit)
      [audit-mode-buttons color-mode space-mode])])
 

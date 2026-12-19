@@ -1,7 +1,8 @@
 (ns audit.cluster-panel
   "Interactive 10-Iteration FN/FP Topic Cluster Snapshots & Semantic Audit Slices
    (Swear-Intensifier Polarity + Societally Favored vs Antisocial Intent)."
-  (:require [audit.policy-replay :as pr]))
+  (:require [audit.nav-select :as nav]
+            [audit.policy-replay :as pr]))
 
 (defn- fmt
   [v digits]
@@ -49,10 +50,13 @@
 (defn- snapshot-controls
   [iters cur-iter cur-split on-set-iter on-set-split]
   [:div.header-meta
-   (for [k iters]
-     ^{:key k}
-     [:button.btn {:class (when (= k cur-iter) "btn-active")
-                   :on-click #(on-set-iter k)} (str "iter " k)])
+   [nav/adaptive-choice
+    {:id "cluster-iter-select"
+     :label "Snapshot"
+     :aria-label "Select cluster snapshot iteration"
+     :options (mapv (fn [k] [k (str "iter " k)]) iters)
+     :value cur-iter
+     :on-change on-set-iter}]
    [:button.btn {:class (when (= cur-split :test) "btn-active")
                  :on-click #(on-set-split :test)} "Test Audit"]
    [:button.btn {:class (when (= cur-split :train) "btn-active")

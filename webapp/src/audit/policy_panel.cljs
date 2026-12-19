@@ -4,6 +4,7 @@
    aggregators, confidence-gated decision modes), version diffs, SoA cache speed
    benchmarks, and the Orthogonal Overfit vs Val-Gated comparison."
   (:require [audit.cluster-panel :as cluster-panel]
+            [audit.nav-select :as nav]
             [audit.policy-replay :as pr]))
 
 (defn- fmt
@@ -49,12 +50,13 @@
       :aria-label "Replay policy version"
       :on-change #(on-set-idx (js/parseInt (.. % -target -value) 10))}]
     [:button.btn {:disabled (>= idx (dec n)) :on-click #(on-set-idx (inc idx))} "Next"]]
-   [:div.header-meta
-    [:span.metric-label "Jump accepted:"]
-    (for [a accepted-iters]
-      ^{:key a}
-      [:button.btn {:class (when (= a idx) "btn-active") :on-click #(on-set-idx a)}
-       (str "v" a)])]])
+   [nav/adaptive-choice
+    {:id "policy-jump-accepted"
+     :label "Jump accepted"
+     :aria-label "Jump to accepted policy version"
+     :options (mapv (fn [a] [a (str "v" a)]) accepted-iters)
+     :value idx
+     :on-change on-set-idx}]])
 
 (defn- speed-and-metrics-strip
   [bundle rec]
