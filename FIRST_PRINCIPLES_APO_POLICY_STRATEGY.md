@@ -162,6 +162,44 @@ Every mode reports both **overall** and **accepted-slice** metrics:
 
 ---
 
+## 4.1 Reviewer-Ready Explainability Contract
+
+The multi-dataset APO strategy fail-closes on interpretability artifacts. A run
+is marked `reviewer_ready: true` only when every requirement below is verified:
+
+1. **Explicit questions:** every judgment has a complete, human-readable
+   question ending in `?`. Questions never contain their node ID, truncation
+   markers, or opaque iteration/cluster prompts. Positive-description questions
+   contain the full positive and negative choices.
+2. **Semantic learned heads:** contrastive heads have explicit positive,
+   negative, and semantic labels. Error-cluster heads also retain representative
+   training-row references and supporting text.
+3. **Complete fitted stack:** `decision_stack.json` contains the initial policy,
+   logistic coefficients and intercept, prompt/head parameters, every residual
+   tree, leaf delta, learning rate, quantile edge, train-median reference,
+   modified column definition, and structural policy diff. The same stack is
+   embedded in `checkpoint.json` for crash resume.
+4. **Per-comment evidence:** `reviewer_bundle.json` contains deterministic
+   available locked-test FP/FN/TP/TN examples, original comment text, the complete base
+   and residual decision paths, additive logit contributions, fixed-model
+   train-median judgment ablations, and supporting criterion text.
+
+Base and residual-step contributions are additive in logit space. Judgment
+ablations hold the fitted stack fixed and replace a judgment with its
+train-median value at every occurrence; they are counterfactual sensitivities,
+not Shapley values or causal effects. Replay must reproduce saved probabilities
+within `5e-5`, and all sampled comments must have text and supporting evidence.
+
+The CLI enforces this gate by default with `--require-reviewer-ready`. Use
+`--reviewer-samples-per-category N` to change the number of examples per error
+or success category. `--no-require-reviewer-ready` is available for legacy or
+offline runs without a hard gate; such runs still write `reviewer_ready: false` with
+specific errors rather than claiming interpretability.
+
+Raw comments are read from an aligned `texts.jsonl` sidecar (`row_idx` and
+`text` fields) or `texts.json`. If absent, strict mode loads the canonical
+source dataset and verifies row count and labels before attaching evidence.
+
 ## 5. Computational Efficiency: SoA Evaluation & Pure Memoization
 
 During a 50-iteration APO search, naive AoS evaluation recomputes every
