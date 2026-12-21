@@ -10,7 +10,7 @@ import gc
 import json
 from pathlib import Path
 import time
-from typing import Any, Sequence
+from typing import Any, Mapping, Sequence
 
 import numpy as np
 from sklearn.metrics import accuracy_score, f1_score
@@ -35,6 +35,7 @@ from scripts._mmsd2_tree_cel import (
 
 GOEMOTIONS_NEG7_INDICES: tuple[int, ...] = (2, 3, 9, 10, 11, 14, 25)
 GOEMOTIONS_ANGER_IDX: int = 2
+JIGSAW_COLS = ("toxic", "severe_toxic", "obscene", "threat", "insult", "identity_hate")
 
 
 def carve_train_val(
@@ -98,7 +99,89 @@ def _load_emb_npz(path: Path) -> dict[str, Any]:
         for k in ("labels", "labels_6", "labels_28", "splits"):
             if k in z.files:
                 out[k] = z[k].astype(np.int64)
+        if "texts" in z.files:
+            out["texts"] = [str(value) for value in z["texts"]]
     return out
+
+
+def _read_text_sidecar(directory: Path) -> list[str] | None:
+    jsonl = directory / "texts.jsonl"
+    json_file = directory / "texts.json"
+    if jsonl.exists():
+        rows = [json.loads(line) for line in jsonl.read_text(encoding="utf-8").splitlines() if line.strip()]
+    elif json_file.exists():
+        rows = json.loads(json_file.read_text(encoding="utf-8"))
+    else:
+        return None
+    texts = []
+    for index, row in enumerate(rows):
+        if isinstance(row, str):
+            texts.append(row)
+            continue
+        if int(row.get("row_idx", index)) != index:
+            raise ValueError(f"Text sidecar row_idx mismatch at row {index}")
+        texts.append(str(row["text"]))
+    return texts
+
+
+def _validate_review_texts(bundle: Mapping[str, Any], texts: Sequence[str], labels: Mapping[str, Any]) -> list[str]:
+    if len(texts) != len(bundle["txt"]):
+        raise ValueError(f"Text count {len(texts)} does not match embedding count {len(bundle['txt'])}")
+    for key, expected in labels.items():
+        if key in bundle and not np.array_equal(np.asarray(expected), np.asarray(bundle[key])):
+            raise ValueError(f"Text sidecar labels do not align with embeddings for {key}")
+    return list(texts)
+
+
+def load_review_texts(dataset_id: str, bundle: Mapping[str, Any]) -> list[str]:
+    from datasets import load_dataset
+
+    texts: list[str] = []
+    labels: dict[str, Any] = {}
+    if dataset_id == "jigsaw":
+        split = load_dataset("thesofakillers/jigsaw-toxic-comment-classification-challenge", split="train")
+        texts = [str(value) for value in split["comment_text"]]
+        matrix = np.column_stack([np.asarray(split[col], dtype=np.int8) for col in JIGSAW_COLS])
+        labels = {"labels_6": matrix, "labels": matrix.max(axis=1)}
+    elif dataset_id in {"ag_news", "banking77", "sst2"}:
+        specs = {
+            "ag_news": ("fancyzhx/ag_news", None, (("train", "text"), ("test", "text")), "label"),
+            "banking77": ("mteb/banking77", None, (("train", "text"), ("test", "text")), "label"),
+            "sst2": ("stanfordnlp/sst2", None, (("train", "sentence"), ("validation", "sentence")), "label"),
+        }
+        name, config, splits, label_key = specs[dataset_id]
+        dataset = load_dataset(name, config) if config else load_dataset(name)
+        values = []
+        for split_name, text_key in splits:
+            texts.extend(str(value) for value in dataset[split_name][text_key])
+            values.extend(int(value) for value in dataset[split_name][label_key])
+        labels["labels"] = np.asarray(values, dtype=np.int64)
+    elif dataset_id == "goemotions":
+        dataset = load_dataset("google-research-datasets/go_emotions", "simplified")
+        rows = []
+        for split_name in ("train", "validation", "test"):
+            split = dataset[split_name]
+            texts.extend(str(value) for value in split["text"])
+            for label_ids in split["labels"]:
+                row = np.zeros(28, dtype=np.int8)
+                if label_ids:
+                    row[list(label_ids)] = 1
+                rows.append(row)
+        labels["labels_28"] = np.vstack(rows)
+    elif dataset_id == "scienceqa_mm":
+        dataset = load_dataset("derek-thomas/ScienceQA")
+        subject = {"natural science": 0, "social science": 1, "language science": 2}
+        values = []
+        for split_name in ("train", "validation", "test"):
+            for row in dataset[split_name]:
+                if row["image"] is None:
+                    continue
+                texts.append(f"{row['question']} {row['hint']}".strip())
+                values.append(subject.get(str(row["subject"]), 0))
+        labels["labels"] = np.asarray(values, dtype=np.int64)
+    else:
+        raise ValueError(f"No reviewer text loader for {dataset_id}; provide texts.jsonl")
+    return _validate_review_texts(bundle, texts, labels)
 
 
 def load_dataset_bundle(dataset_id: str, data_root: Path) -> dict[str, Any]:
@@ -106,6 +189,11 @@ def load_dataset_bundle(dataset_id: str, data_root: Path) -> dict[str, Any]:
     ddir = data_root / dataset_id
     meta = json.loads((ddir / "metadata.json").read_text("utf-8"))
     bundle = _load_emb_npz(ddir / "embeddings_256d_int8.npz")
+    sidecar_texts = _read_text_sidecar(ddir)
+    if sidecar_texts is not None:
+        bundle["texts"] = _validate_review_texts(bundle, sidecar_texts, {})
+    elif bundle.get("texts") is not None:
+        bundle["texts"] = _validate_review_texts(bundle, bundle["texts"], {})
     with np.load(ddir / "prompt_embs_256d_int8.npz", allow_pickle=False) as p:
         bundle["prompts"] = build_prompt_lookup(p["keys"], p["embs_f32"])
     img_p = ddir / "image_subq_embs_256d_int8.npz"

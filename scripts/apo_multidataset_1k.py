@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import copy
+import json
 import os
 from pathlib import Path
 import sys
@@ -25,10 +26,14 @@ for _p in (str(_ROOT), str(_ROOT / "gemma_decision")):
         sys.path.insert(0, _p)
 
 from gemma_decision import normalize_l2
-from gemma_decision.policy import aggregate_matrix, evaluate_policy_soa, validate_policy
-from scripts._all6_apo_helpers import banking77_top10_binary, carve_train_val, carve_train_val_test, goemotions_targets, load_dataset_bundle, verify_split_disjointness
+from gemma_decision.policy import aggregate_matrix, diff_policies, evaluate_policy_soa, validate_policy
+from scripts._all6_apo_helpers import banking77_top10_binary, carve_train_val, carve_train_val_test, goemotions_targets, load_dataset_bundle, load_review_texts, verify_split_disjointness
 from scripts._all_datasets_policy import get_policy
 from scripts._apo_goemotions_helpers import compute_flips
+from scripts._apo_reviewer import (
+    clean_text, learned_head_question, make_initial_stack,
+    reviewer_question, serialize_tree, validate_reviewer_policy,
+)
 from scripts._apo_v2_engine import check_positive_choice_lint
 from scripts._ga_policy_engine import apply_genome_to_policy, propose_generation_population, random_genome
 from scripts._orth_residual_apo import _logit, _sigmoid, compute_stability_metrics, mine_orthogonal_prompt_pairs, orthogonal_residual_direction, orthonormal_basis
@@ -85,9 +90,11 @@ def _resolve_split_target(ds: str, b: Mapping[str, Any]) -> tuple[np.ndarray, np
     return (b["labels"] > 0).astype(np.int64), carve_train_val(b["splits"], b["labels"], 0.10, 42, 1), "positive"
 
 
-def load_canonical_dataset(ds: str, data_root: Path) -> dict[str, Any]:
+def load_canonical_dataset(ds: str, data_root: Path, load_texts: bool = False) -> dict[str, Any]:
     """Load dataset, enforce disjoint splits, and lint-filter domain prompts."""
     b = load_dataset_bundle(ds, data_root)
+    if load_texts and not b.get("texts"):
+        b["texts"] = load_review_texts(ds, b)
     y, sp, target_name = _resolve_split_target(ds, b)
     splits = verify_split_disjointness(sp)
     mods = {"mm": b["mm"], "txt": b["txt"], "img": b["img"]} if ds == "scienceqa_mm" else {"txt": b["txt"]}
@@ -98,12 +105,16 @@ def load_canonical_dataset(ds: str, data_root: Path) -> dict[str, Any]:
         "dataset": ds, "target_name": target_name, "X": mods[dm], "y": y, "sp": sp,
         "splits": splits, "modalities": mods, "default_mod": dm, "prompts": b["prompts"],
         "dom_keys": dom_keys, "dom_mat": dom_mat, "heads": {}, "memo": {},
+        "texts": b.get("texts"),
     }
 
 
 def _eval_policy_columns(pol: Mapping[str, Any], ctx: Mapping[str, Any]) -> tuple[dict[str, np.ndarray], int, int]:
     val = validate_policy(pol)
     assert val["ok"], f"Invalid policy: {val['errors']}"
+    if not ctx.get("allow_legacy_reviewer"):
+        review = validate_reviewer_policy(pol)
+        assert review["ok"], f"Policy is not reviewer-ready: {review['errors']}"
     by_mod: dict[str, dict[str, Any]] = {}
     for nid, node in pol["judgments"].items():
         if node["kind"] != "rubric":
@@ -124,9 +135,23 @@ def _eval_policy_columns(pol: Mapping[str, Any], ctx: Mapping[str, Any]) -> tupl
 
 
 def _prompt_node(nid: str, pos: str, neg: str, mod: str) -> dict[str, Any]:
-    return {"kind": "positive_description", "dimension": nid, "modality": mod,
-            "question": f"{nid}: {pos[:60]}?", "pos": [pos], "neg": [neg],
-            "temperature": 0.05, "chunk_agg": {"op": "max", "params": {}}}
+    return {
+        "kind": "positive_description", "dimension": nid, "modality": mod,
+        "question": reviewer_question(pos, neg), "semantic_label": clean_text(pos),
+        "pos": [pos], "neg": [neg], "temperature": 0.05,
+        "chunk_agg": {"op": "max", "params": {}},
+    }
+
+
+def _base_head_node(nid: str, target_name: str, mod: str) -> dict[str, Any]:
+    target = clean_text(target_name.replace("_", " "))
+    return {
+        "kind": "contrastive_head", "dimension": nid, "modality": mod,
+        "question": f"Does the comment match the learned general {target} pattern rather than the general non-{target} pattern?",
+        "semantic_label": f"General {target} versus non-{target} embedding head",
+        "pos_label": f"{target} pattern", "neg_label": f"Non-{target} pattern",
+        "chunk_agg": {"op": "max", "params": {}},
+    }
 
 
 def _add_clean_subq(name: str, entry: Mapping[str, Any], ctx: Mapping[str, Any], judg: dict[str, Any], feats: list[str]) -> None:
@@ -137,7 +162,12 @@ def _add_clean_subq(name: str, entry: Mapping[str, Any], ctx: Mapping[str, Any],
             cids = [f"{name}_lvl{i}" for i in range(1, len(clean))]
             for cid, txt in zip(cids, clean[1:]):
                 judg[cid] = _prompt_node(cid, txt, clean[0], dm)
-            judg[name] = {"kind": "rubric", "dimension": name, "question": f"Rubric {name}?", "children": cids, "child_agg": {"op": "mean", "params": {}}}
+            label = clean_text(name.replace("_", " "))
+            judg[name] = {
+                "kind": "rubric", "dimension": name, "semantic_label": f"Overall {label} judgment",
+                "question": f"How should the child judgments be combined into the overall {label} score?",
+                "children": cids, "child_agg": {"op": "mean", "params": {}},
+            }
             feats.extend(cids + [name])
         return
     p, n = entry["positive"], entry["negative"]
@@ -161,7 +191,7 @@ def _build_v0_and_baselines(ctx: dict[str, Any]) -> tuple[dict[str, Any], dict[s
         w = clf.coef_[0].astype(np.float32)
         hid = f"ch_base_{mod}"
         ctx["heads"][hid] = {"w": w, "b": float(clf.intercept_[0]), "modality": mod}
-        judg[hid] = {"kind": "contrastive_head", "dimension": hid, "modality": mod, "question": f"Base head ({mod})?", "pos_label": ctx["target_name"], "neg_label": "other", "chunk_agg": {"op": "max", "params": {}}}
+        judg[hid] = _base_head_node(hid, ctx["target_name"], mod)
         feats.append(hid)
     if len(ctx["modalities"]) > 1:
         Xc = np.hstack([ctx["modalities"][k] for k in ("txt", "img", "mm")])
@@ -207,23 +237,46 @@ def _build_initial_catalog(pol: Mapping[str, Any], p0: np.ndarray, ctx: Mapping[
     return cat
 
 
-def _register_16bin(store: dict[str, dict[str, np.ndarray]], key: str, col: np.ndarray, tr: np.ndarray, va: np.ndarray) -> None:
+def _register_16bin(store: dict[str, dict[str, Any]], key: str, col: np.ndarray, tr: np.ndarray, va: np.ndarray) -> None:
     if key in store["col"]:
         return
     edges = np.quantile(col[tr], np.linspace(0.0, 1.0, N_BINS + 1)[1:-1]).astype(np.float32)
     q_all = np.searchsorted(edges, col).astype(np.float32)
     store["col"][key], store["qtr"][key] = col, np.ascontiguousarray(q_all[tr])
     store["qva"][key], store["qall"][key] = np.ascontiguousarray(q_all[va]), np.ascontiguousarray(q_all)
+    store["edges"][key] = edges
+    store["references"][key] = float(np.median(col[tr]))
 
 
 def _prewarm_store(pol: Mapping[str, Any], cat: Mapping[str, Mapping[str, Any]], ctx: Mapping[str, Any]) -> tuple[dict[str, dict[str, np.ndarray]], int, int]:
     safe = {k: v for k, v in cat.items() if v["kind"] not in ("tune_temp", "tune_agg") or v["target"] in pol["judgments"]}
     cols, hits, misses = _eval_policy_columns(_build_prewarm_probe(pol, safe), ctx)
-    store: dict[str, dict[str, np.ndarray]] = {"col": {}, "qtr": {}, "qva": {}, "qall": {}}
+    store: dict[str, dict[str, Any]] = {"col": {}, "qtr": {}, "qva": {}, "qall": {}, "edges": {}, "references": {}}
     tr, va = ctx["sp"] == 0, ctx["sp"] == 1
     for key, arr in cols.items():
         _register_16bin(store, key, arr, tr, va)
     return store, hits, misses
+
+
+def _learned_head_node(hid: str, kind: str, cid: int, c_rows: np.ndarray, cen: np.ndarray, X_tr: np.ndarray, ctx: Mapping[str, Any]) -> dict[str, Any]:
+    error_kind = "false_positive" if kind == "fp" else "false_negative"
+    train_rows = np.flatnonzero(ctx["sp"] == 0)
+    nearest = c_rows[np.argsort(-(X_tr[c_rows] @ cen))[:3]]
+    evidence_rows = [int(train_rows[i]) for i in nearest]
+    texts = ctx.get("texts")
+    evidence_texts = [clean_text(texts[i]) for i in evidence_rows] if texts is not None else []
+    return {
+        "kind": "contrastive_head", "dimension": hid, "modality": ctx["default_mod"],
+        "question": learned_head_question(kind, cid),
+        "semantic_label": f"Learned {error_kind.replace('_', ' ')} cluster {cid} toxic-versus-clean pattern",
+        "pos_label": "Toxic pattern" if kind == "fp" else "Missed-toxic pattern",
+        "neg_label": "Clean pattern near the error cluster" if kind == "fp" else "Clean comment pattern",
+        "training_evidence": {
+            "error_kind": error_kind, "cluster_id": int(cid),
+            "row_indices": evidence_rows, "texts": evidence_texts,
+        },
+        "chunk_agg": {"op": "max", "params": {}},
+    }
 
 
 def _cluster_heads_for(it: int, kind: str, err_idx: np.ndarray, X_tr: np.ndarray, y_tr: np.ndarray, basis: np.ndarray, ctx: Mapping[str, Any]) -> list[tuple[str, dict[str, Any], dict[str, Any]]]:
@@ -242,7 +295,8 @@ def _cluster_heads_for(it: int, kind: str, err_idx: np.ndarray, X_tr: np.ndarray
         if int(np.sum(pm)) >= 5 and int(np.sum(nm)) >= 5:
             hd, _ = _fit_cluster_contrast_vec(X_tr, pm, nm, basis)
             hid = f"ch_cl_i{it}_{kind}{cid}"
-            out.append((hid, {**hd, "modality": mod}, {"kind": "contrastive_head", "dimension": hid, "modality": mod, "question": f"Iter {it} {kind} cl{cid}?", "pos_label": ctx["target_name"], "neg_label": f"{kind}_cl{cid}", "chunk_agg": {"op": "max", "params": {}}}))
+            node = _learned_head_node(hid, kind, cid, c_rows, cen, X_tr, ctx)
+            out.append((hid, {**hd, "modality": mod}, node))
     return out
 
 
@@ -309,6 +363,7 @@ def _eval_one_genome(g: Mapping[str, Any], env: Mapping[str, Any]) -> dict[str, 
     p_va = _sigmoid(env["logit_va"] + float(g["eta"]) * deltas[tree.apply(fq_va)])
     res = _score_val_only(g, env["p_va"], p_va, env["va_m"], env["tau"], env["y_va"], env["rot_m"], len(keys))
     res["_tree"], res["_deltas"], res["_keys"] = tree, deltas, keys
+    res["_feature_ids"] = feats
     return res
 
 
@@ -332,9 +387,40 @@ def _reduce_winner(winner: Mapping[str, Any], env: Mapping[str, Any], pool: Thre
     return cur, pruned
 
 
-def _apply_accepted(st: dict[str, Any], rev: Mapping[str, Any], cat: dict[str, dict[str, Any]], store: dict[str, dict[str, np.ndarray]], ctx: Mapping[str, Any], it: int) -> tuple[int, float]:
-    nxt = apply_genome_to_policy(st["pol"], rev["genome"], cat)
-    nxt["parent_version"], nxt["version"] = int(st["pol"]["version"]), it
+def _column_overrides(policy: Mapping[str, Any], cat: Mapping[str, Mapping[str, Any]], feature_ids: Sequence[str], keys: Sequence[str]) -> dict[str, Any]:
+    overrides = {}
+    for feature_id, key in zip(feature_ids, keys):
+        if feature_id == key:
+            continue
+        edits = [edit for edit in cat.values() if edit.get("col_key") == key]
+        if len(edits) != 1:
+            raise ValueError(f"Cannot identify the fitted column definition for {key}")
+        edit = edits[0]
+        node = copy.deepcopy(policy["judgments"][feature_id])
+        field = "temperature" if edit["kind"] == "tune_temp" else "child_agg"
+        node[field] = copy.deepcopy(edit["value"])
+        overrides[key] = node
+    return overrides
+
+
+def _accepted_step_record(previous: Mapping[str, Any], nxt: Mapping[str, Any], rev: Mapping[str, Any], cat: Mapping[str, Mapping[str, Any]], store: Mapping[str, Mapping[str, Any]], ctx: Mapping[str, Any], it: int) -> dict[str, Any]:
+    feature_ids, keys = list(rev["_feature_ids"]), list(rev["_keys"])
+    edges = [np.asarray(store["edges"][key], dtype=np.float32).tolist() for key in keys]
+    references = [float(store["references"][key]) for key in keys]
+    return {
+        "iteration": int(it), "eta": float(rev["genome"]["eta"]), "tau": float(rev["tau"]),
+        "edits": list(rev["genome"]["edits"]), "feature_ids": feature_ids, "store_keys": keys,
+        "bin_edges": edges, "reference_values": references,
+        "column_overrides": _column_overrides(nxt, cat, feature_ids, keys),
+        "tree": serialize_tree(rev["_tree"], rev["_deltas"]),
+        "policy_diff": diff_policies(previous, nxt),
+    }
+
+
+def _apply_accepted(st: dict[str, Any], rev: Mapping[str, Any], cat: dict[str, dict[str, Any]], store: dict[str, dict[str, Any]], ctx: Mapping[str, Any], it: int) -> tuple[int, float]:
+    previous = st["pol"]
+    nxt = apply_genome_to_policy(previous, rev["genome"], cat)
+    nxt["parent_version"], nxt["version"] = int(previous["version"]), it
     nxt["decisions"]["modes"]["balanced"]["threshold"] = float(rev["tau"])
     fq_all = np.column_stack([store["qall"][k] for k in rev["_keys"]])
     p_new = _sigmoid(_logit(st["p"]) + float(rev["genome"]["eta"]) * rev["_deltas"][rev["_tree"].apply(fq_all)])
@@ -343,14 +429,19 @@ def _apply_accepted(st: dict[str, Any], rev: Mapping[str, Any], cat: dict[str, d
     fl = compute_flips(ctx["y"][te], pr0, pr1)
     pres = float(compute_stability_metrics(ctx["y"][te], pr0, pr1, st["p"][te], p_new[te])["correct_preserved_rate"])
     nfl = int(fl["fp_to_tn"] + fl["fn_to_tp"] + fl["tp_to_fn"] + fl["tn_to_fp"])
+    step_record = _accepted_step_record(previous, nxt, rev, cat, store, ctx, it)
     for eid in rev["genome"]["edits"]:
         ed = cat.get(eid)
         if ed and ed["kind"] in ("tune_temp", "tune_agg") and ed["col_key"] in store["col"]:
-            for bkt in ("col", "qtr", "qva", "qall"):
+            for bkt in ("col", "qtr", "qva", "qall", "edges", "references"):
                 store[bkt][ed["target"]] = store[bkt][ed["col_key"]]
         if len(cat) > 14:
             cat.pop(eid, None)
-    st.update(make_run_state(nxt, p_new, float(rev["tau"]), _split_metrics_all(p_new, float(rev["tau"]), ctx), [], st["steps"] + [{k: rev["genome"][k] for k in ("max_depth", "min_leaf", "eta")}], st["flips"] + nfl, st["soa_hits"], st["soa_misses"], st["pruned_total"]))
+    st.update(make_run_state(
+        nxt, p_new, float(rev["tau"]), _split_metrics_all(p_new, float(rev["tau"]), ctx), [],
+        st["steps"] + [step_record], st["flips"] + nfl, st["soa_hits"], st["soa_misses"],
+        st["pruned_total"], decision_stack=st.get("decision_stack"),
+    ))
     return nfl, pres
 
 
@@ -408,11 +499,14 @@ def _init_fresh_run(ctx: dict[str, Any], ckpt_dir: Path, seed: int, pop_size: in
     cols0, _, _ = _eval_policy_columns(pol0, ctx)
     F0 = np.column_stack([cols0[f] for f in pol0["decisions"]["features"]])
     tr, va = ctx["sp"] == 0, ctx["sp"] == 1
-    p0 = LogisticRegression(alpha=1.0, max_iter=300, random_state=42).fit(F0[tr], ctx["y"][tr]).predict_proba(F0)[:, 1].astype(np.float32)
+    base_classifier = LogisticRegression(alpha=1.0, max_iter=300, random_state=42).fit(F0[tr], ctx["y"][tr])
+    p0 = base_classifier.predict_proba(F0)[:, 1].astype(np.float32)
+    references = np.median(F0[tr], axis=0)
+    decision_stack = make_initial_stack(pol0, base_classifier, pol0["decisions"]["features"], references)
     tau0, used_pairs = tune_smooth_f1_wide(ctx["y"][va], p0[va]), set()
     cat = _build_initial_catalog(pol0, p0, ctx, used_pairs)
     store, hits, misses = _prewarm_store(pol0, cat, ctx)
-    st = make_run_state(pol0, p0, tau0, _split_metrics_all(p0, tau0, ctx), [], [], 0, hits, misses, 0)
+    st = make_run_state(pol0, p0, tau0, _split_metrics_all(p0, tau0, ctx), [], [], 0, hits, misses, 0, decision_stack=decision_stack)
     rot_m = make_rotating_val_masks(int(np.sum(va)), 4, seed)
     run = make_run_envelope(time.perf_counter(), 0.0, ctx, cat, store, st, rot_m, used_pairs, {}, baselines)
     rng = np.random.default_rng(seed)
@@ -443,14 +537,25 @@ def _run_iter_loop(start_it: int, target_iters: int, ckpt_every: int, pop_size: 
     return "completed", target_iters
 
 
-def run_dataset_1k(ds: str, out_dir: Path, data_root: Path, target_iters: int = 1000, checkpoint_every: int = 25, resume: bool = True, pop_size: int = 4, seed: int = 2026) -> dict[str, Any]:
+def _reviewer_bundle_ready(ckpt_dir: Path) -> bool:
+    path = ckpt_dir / "reviewer_bundle.json"
+    if not path.exists():
+        return False
+    try:
+        return bool(json.loads(path.read_text(encoding="utf-8")).get("reviewer_ready"))
+    except (OSError, ValueError, TypeError):
+        return False
+
+
+def run_dataset_1k(ds: str, out_dir: Path, data_root: Path, target_iters: int = 1000, checkpoint_every: int = 25, resume: bool = True, pop_size: int = 4, seed: int = 2026, require_reviewer_ready: bool = True, reviewer_samples_per_category: int = 1) -> dict[str, Any]:
     """Run or resume crash-resilient 1k-iter APO for one canonical dataset."""
     ckpt_dir = dataset_ckpt_dir(out_dir, ds)
     loaded = load_checkpoint(ckpt_dir) if resume else None
-    if loaded is not None and should_skip_completed(loaded[0], target_iters):
+    completed = loaded is not None and should_skip_completed(loaded[0], target_iters)
+    if completed and (not require_reviewer_ready or _reviewer_bundle_ready(ckpt_dir)):
         update_summary_atomic(out_dir)
         return {"dataset": ds, "status": "completed", "skipped": True}
-    ctx = load_canonical_dataset(ds, data_root)
+    ctx = load_canonical_dataset(ds, data_root, load_texts=require_reviewer_ready)
     rot_m = make_rotating_val_masks(int(np.sum(ctx["sp"] == 1)), 4, seed)
     run, rng, start_it = (
         restore_run_from_ckpt(loaded[0], loaded[1], loaded[2], ctx, ckpt_dir, seed, _prewarm_store, _split_metrics_all, rot_m, time.perf_counter())
@@ -462,7 +567,14 @@ def run_dataset_1k(ds: str, out_dir: Path, data_root: Path, target_iters: int = 
     el = run["elapsed_base"] + (time.perf_counter() - run["t0"])
     save_run_ckpt(ckpt_dir, target_iters, "completed", run, rng, seed, pop_size, el)
     assert validate_policy(run["state"]["pol"])["ok"]
-    return finalize_dataset_report(ckpt_dir, out_dir, run, target_iters, pop_size, el)
+    if run["state"].get("decision_stack") and not ctx.get("allow_legacy_reviewer"):
+        review = validate_reviewer_policy(run["state"]["pol"])
+        assert review["ok"], f"Final policy is not reviewer-ready: {review['errors']}"
+    return finalize_dataset_report(
+        ckpt_dir, out_dir, run, target_iters, pop_size, el,
+        require_reviewer_ready=require_reviewer_ready,
+        reviewer_samples_per_category=reviewer_samples_per_category,
+    )
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
@@ -476,6 +588,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p.add_argument("--data-root", default=str(_ROOT / "data/full_256d_int8"))
     p.add_argument("--pop-size", type=int, default=4)
     p.add_argument("--seed", type=int, default=2026)
+    p.add_argument("--require-reviewer-ready", action=argparse.BooleanOptionalAction, default=True)
+    p.add_argument("--reviewer-samples-per-category", type=int, default=1)
     return p.parse_args(argv)
 
 
@@ -487,6 +601,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         res = run_dataset_1k(
             ds, Path(args.out_dir), Path(args.data_root), args.iters,
             args.checkpoint_every, args.resume, args.pop_size, args.seed,
+            require_reviewer_ready=args.require_reviewer_ready,
+            reviewer_samples_per_category=args.reviewer_samples_per_category,
         )
         if res.get("status") == "interrupted":
             print(f"[{ds}] Interrupted cleanly at iter {res['iteration']}", flush=True)

@@ -171,6 +171,7 @@ def _run_interrupted_at_iter(
     res = run_dataset_1k(
         "banking77", out_dir, DATA_ROOT, target_iters=target_iters,
         checkpoint_every=5, resume=False, pop_size=4, seed=2026,
+        require_reviewer_ready=False,
     )
     monkeypatch.setattr(apo_mod, "append_jsonl_record", append_jsonl_record)
     return res
@@ -183,6 +184,7 @@ def _assert_bit_identical(
     c_res = load_checkpoint(d_res / "banking77")
     assert c_full is not None and c_res is not None
     assert np.array_equal(c_full[1], c_res[1])
+    assert c_full[0]["decision_stack"] == c_res[0]["decision_stack"]
     assert rep_full["final_policy"] == rep_res["final_policy"]
     assert rep_full["final_residual_metrics"] == rep_res["final_residual_metrics"]
     recs_f = load_jsonl_dedup(d_full / "banking77" / ITER_JSONL_NAME)
@@ -199,6 +201,7 @@ def test_crash_and_resume_bit_for_bit_identical(
     rep_full = run_dataset_1k(
         "banking77", d_full, DATA_ROOT, target_iters=20,
         checkpoint_every=10, resume=False, pop_size=4, seed=2026,
+        require_reviewer_ready=False,
     )
     mid = _run_interrupted_at_iter(monkeypatch, d_res, stop_it=10, target_iters=20)
     assert mid["status"] == "interrupted" and mid["iteration"] == 10
@@ -209,6 +212,7 @@ def test_crash_and_resume_bit_for_bit_identical(
     rep_res = run_dataset_1k(
         "banking77", d_res, DATA_ROOT, target_iters=20,
         checkpoint_every=10, resume=True, pop_size=4, seed=2026,
+        require_reviewer_ready=False,
     )
     _assert_bit_identical(d_full, d_res, rep_full, rep_res)
 
@@ -225,7 +229,7 @@ def _wait_for_jsonl_lines(jpath: Path, min_lines: int, timeout_s: float) -> int:
 
 
 def _run_cli(args: list[str]) -> subprocess.CompletedProcess[str]:
-    cmd = [sys.executable, str(CLI_SCRIPT), *args]
+    cmd = [sys.executable, str(CLI_SCRIPT), *args, "--no-require-reviewer-ready"]
     return subprocess.run(
         cmd, env=_subproc_env(), capture_output=True, text=True, check=False,
     )
@@ -236,6 +240,7 @@ def _spawn_and_sigterm(out_dir: Path) -> int:
         sys.executable, str(CLI_SCRIPT), "--datasets", "banking77",
         "--iters", "40", "--checkpoint-every", "100",
         "--out-dir", str(out_dir), "--pop-size", "4", "--seed", "2026",
+        "--no-require-reviewer-ready",
     ]
     proc = subprocess.Popen(
         cmd, env=_subproc_env(), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -287,6 +292,7 @@ def test_scienceqa_multimodal_policy_valid(tmp_path: Path) -> None:
     rep = run_dataset_1k(
         "scienceqa_mm", tmp_path, DATA_ROOT, target_iters=6,
         checkpoint_every=3, resume=False, pop_size=4, seed=2026,
+        require_reviewer_ready=False,
     )
     assert validate_policy(rep["final_policy"])["ok"]
     assert "fitted_head_single_256d" in rep
