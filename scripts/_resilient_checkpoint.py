@@ -8,6 +8,7 @@ SIGTERM graceful shutdown guards. All functions <= 20 lines.
 from __future__ import annotations
 
 from contextlib import contextmanager
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -16,9 +17,15 @@ from typing import Any, Iterator, Mapping, Sequence
 
 import numpy as np
 
+from scripts._apo_reviewer import build_reviewer_bundle, make_stack_payload
+
 CKPT_JSON_NAME = "checkpoint.json"
 ARRAYS_NPZ_NAME = "state_arrays.npz"
 ITER_JSONL_NAME = "iterations.jsonl"
+
+
+class ReviewerArtifactError(RuntimeError):
+    pass
 
 
 def _json_default(obj: Any) -> Any:
@@ -270,6 +277,7 @@ def _summarize_report(rep: Mapping[str, Any]) -> dict[str, Any]:
         "n_judgments": rep["meta"]["n_final_judgments"],
         "cum_flips": rep["meta"]["cumulative_test_flips"],
         "elapsed_s": rep["meta"]["total_wall_seconds"],
+        "reviewer_ready": bool(rep.get("reviewer_ready", False)),
         "fitted_256d_test": fit_te,
         "residual_test": res_te,
         "xgb_exact_test": xgb_te,
@@ -301,7 +309,7 @@ def build_ckpt_payload(
 ) -> dict[str, Any]:
     """Purely assemble JSON-serializable checkpoint payload dict."""
     st, ctx = run["state"], run["ctx"]
-    return {
+    payload = {
         "dataset": ctx["dataset"], "target_name": ctx["target_name"],
         "iteration": int(it), "status": status, "seed": int(seed),
         "pop_size": int(pop_size), "tau_cur": float(st["tau"]),
@@ -315,6 +323,10 @@ def build_ckpt_payload(
         "soa_misses": int(st["soa_misses"]), "elapsed_s": round(elapsed_s, 2),
         "milestones": run["milestones"], "baselines": run["baselines"],
     }
+    stack = make_stack_payload(st, ctx)
+    if stack is not None:
+        payload["decision_stack"] = stack
+    return payload
 
 
 def save_run_ckpt(
@@ -361,24 +373,47 @@ def _build_report_meta(
     }
 
 
+def _write_reviewer_artifacts(ckpt_dir: Path, st: Mapping[str, Any], ctx: Mapping[str, Any], samples_per_category: int) -> dict[str, Any]:
+    stack = make_stack_payload(st, ctx)
+    stack_path = ckpt_dir / "decision_stack.json"
+    if stack is not None:
+        write_json_atomic(stack_path, stack)
+    try:
+        bundle = build_reviewer_bundle(stack, ctx, st["p"], samples_per_category)
+    except (IndexError, KeyError, TypeError, ValueError) as exc:
+        bundle = {"format_version": 1, "reviewer_ready": False, "errors": [f"reviewer replay failed: {exc}"], "explanations": []}
+    if stack is not None:
+        bundle["decision_stack_file"] = stack_path.name
+        bundle["decision_stack_sha256"] = hashlib.sha256(stack_path.read_bytes()).hexdigest()
+    write_json_atomic(ckpt_dir / "reviewer_bundle.json", bundle)
+    return bundle
+
+
 def finalize_dataset_report(
     ckpt_dir: Path, out_dir: Path, run: Mapping[str, Any],
     target_iters: int, pop_size: int, elapsed_s: float,
+    require_reviewer_ready: bool = False, reviewer_samples_per_category: int = 1,
 ) -> dict[str, Any]:
-    """Write atomic final_report.json and flock-update summary.json."""
+    """Write final metrics and fail closed on incomplete reviewer artifacts."""
     st, ctx = run["state"], run["ctx"]
     recs = load_jsonl_dedup(ckpt_dir / ITER_JSONL_NAME, max_iter=target_iters)
     last_ms = run["milestones"][f"v{target_iters}"]
     meta = _build_report_meta(recs, st, target_iters, pop_size, elapsed_s)
     xgb = {"val": last_ms["xgb_exact_val"], "test": last_ms["xgb_exact_test"]}
+    reviewer = _write_reviewer_artifacts(ckpt_dir, st, ctx, reviewer_samples_per_category)
     report = {
         "dataset": ctx["dataset"], "target_name": ctx["target_name"],
         "splits": ctx["splits"], **run["baselines"], "meta": meta,
         "milestones": run["milestones"], "final_residual_metrics": st["m"],
         "final_xgb_exact_metrics": xgb, "final_policy": st["pol"],
+        "reviewer_ready": bool(reviewer["reviewer_ready"]),
+        "reviewer_errors": list(reviewer["errors"]),
+        "reviewer_artifact": "reviewer_bundle.json",
     }
     write_json_atomic(ckpt_dir / "final_report.json", report)
     update_summary_atomic(out_dir)
+    if require_reviewer_ready and not reviewer["reviewer_ready"]:
+        raise ReviewerArtifactError(f"Reviewer artifacts are incomplete: {reviewer['errors']}")
     return report
 
 
@@ -393,7 +428,7 @@ def compact_jsonl_to_iter(ckpt_dir: Path, max_iter: int) -> list[dict[str, Any]]
 def make_run_state(
     pol: dict[str, Any], p: np.ndarray, tau: float, metrics: dict[str, Any],
     elites: list[dict[str, Any]], steps: list[dict[str, Any]], flips: int,
-    hits: int, misses: int, pruned: int,
+    hits: int, misses: int, pruned: int, decision_stack: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Purely assemble mutable per-dataset run state dict."""
     uch = frozenset(
@@ -405,7 +440,7 @@ def make_run_state(
         "steps": steps, "flips": int(flips), "used_ch": uch,
         "col_map": {f: f for f in pol["decisions"]["features"]},
         "soa_hits": int(hits), "soa_misses": int(misses),
-        "pruned_total": int(pruned),
+        "pruned_total": int(pruned), "decision_stack": decision_stack,
     }
 
 
@@ -431,6 +466,8 @@ def restore_run_from_ckpt(
 ) -> tuple[dict[str, Any], np.random.Generator, int]:
     """Rehydrate full run envelope and exact RNG state from atomic ckpt."""
     ctx["heads"] = heads
+    if not ckpt.get("decision_stack"):
+        ctx["allow_legacy_reviewer"] = True
     pol, cat, it = ckpt["policy"], ckpt["catalog"], int(ckpt["iteration"])
     store, _, _ = prewarm_fn(pol, cat, ctx)
     elites = [{**g, "edits": tuple(g["edits"])} for g in ckpt.get("elites", [])]
@@ -440,6 +477,12 @@ def restore_run_from_ckpt(
         int(ckpt["cum_flips"]), int(ckpt.get("soa_hits", 0)),
         int(ckpt.get("soa_misses", 0)), int(ckpt.get("pruned_total", 0)),
     )
+    stack = ckpt.get("decision_stack")
+    if stack:
+        st["decision_stack"] = {
+            key: value for key, value in stack.items()
+            if key not in {"steps", "final_policy", "threshold", "heads", "prompts"}
+        }
     compact_jsonl_to_iter(ckpt_dir, it)
     run = make_run_envelope(t0, ckpt.get("elapsed_s", 0.0), ctx, cat, store, st, rot_masks, {(a, b) for a, b in ckpt["used_pairs"]}, dict(ckpt["milestones"]), dict(ckpt["baselines"]))
     return run, restore_rng_from_state(seed, ckpt["rng_bit_generator_state"]), it
