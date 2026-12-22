@@ -200,6 +200,44 @@ Raw comments are read from an aligned `texts.jsonl` sidecar (`row_idx` and
 `text` fields) or `texts.json`. If absent, strict mode loads the canonical
 source dataset and verifies row count and labels before attaching evidence.
 
+## 4.2 Aggregate-Criteria Trees & Decision-to-CEL Auditability
+
+Every deployed or accepted APO policy must satisfy two hard structural
+restrictions:
+
+1. **The tree must answer the policy's aggregate questions/criteria:**
+   The Stage-2 decision tree (or residual tree stack) must explicitly branch on
+   and resolve the policy's named aggregate questions and composite rubric
+   criteria — not bypass them with disconnected raw proxies or opaque shortcuts
+   that leave the declared policy criteria unanswered.
+2. **End-to-end decision-to-CEL auditability:**
+   For every prediction, an auditor must be able to trace **how the aggregate
+   conclusion was reached** step-by-step from the underlying decisions and the
+   compiled CEL expression:
+
+```text
+  Leaf Judgments (scores + choice labels + prompts/heads)
+        |
+        v  chunk_agg (per-chunk -> doc) & child_agg (children -> rubric)
+  Aggregate Questions / Criteria (named rubric scores + formula/op)
+        |
+        v  explicit tree path (branch conditions, leaf delta, depth)
+  Compiled CEL Expression (exact op.* threshold & branch that fired)
+        |
+        v  threshold tau + confidence gate c_min
+  Final Conclusion (ACCEPT_POS | ACCEPT_NEG | ABSTAIN / ESCALATE)
+```
+
+To enforce this contract, audit artifacts must record:
+- Each **leaf decision** (question text, score, pole/choice, and supporting
+  text/evidence) and its **aggregator rule** (`chunk_agg` / `child_agg`, params)
+  producing every aggregate criterion value.
+- The **decision tree path** showing which aggregate criteria were tested, the
+  threshold at each split, and the resulting leaf score/delta.
+- The **exact CEL expression and `op.*` map** evaluated for the sample, showing
+  which sub-clauses evaluated `true`/`false` and verifying 0-diff parity against
+  `cel-python`.
+
 ## 5. Computational Efficiency: SoA Evaluation & Pure Memoization
 
 During a 50-iteration APO search, naive AoS evaluation recomputes every
@@ -322,8 +360,9 @@ cycle:
    (log-likelihood loss + ROC-AUC).
 4. **Accept or record rejected attempt:**
    - If the best candidate improves validation log-likelihood loss (or ties loss
-     within tolerance while improving val ROC-AUC), accept `v_t` and record
-     `diff_policies(v_{t-1}, v_t)`.
+     within tolerance while improving val ROC-AUC) **and** preserves
+     aggregate-criteria tree coverage plus end-to-end decision-to-CEL
+     auditability (§4.2), accept `v_t` and record `diff_policies(v_{t-1}, v_t)`.
    - Track exact **flips** (`FP->TN`, `FN->TP`, `TP->FN`, `TN->FP`) AND
      **unflipped / continuous-loss examples** (samples targeted by the mutation
      that still failed to flip, ranked by mean log-loss).
