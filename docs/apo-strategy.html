@@ -1143,7 +1143,7 @@ NEGATION_RE = re.compile(
       <!-- ================================================================ -->
       <section id="sec-tldr" class="blog-section">
         <div class="tldr-box">
-          <h2>Strategy Summary in Four Lines</h2>
+          <h2>Strategy Summary in Five Lines</h2>
           <p>
             <strong>1. Zero Negation:</strong> Every sub-question uses affirmative multi-choice options vetted by <code>check_positive_choice_lint</code>.
           </p>
@@ -1155,6 +1155,9 @@ NEGATION_RE = re.compile(
           </p>
           <p>
             <strong>4. Wave 4 Atomic Facts:</strong> Drop direct target proxies and sub-sub-questions. Compile linear rules and 100%-coverage single trees (XGBoost &amp; Linear-Leaf) to 0-diff C99 CEL.
+          </p>
+          <p>
+            <strong>5. Aggregate-Criteria Trees &amp; CEL Auditability:</strong> The decision tree must answer the policy&rsquo;s aggregate questions/criteria, and every aggregate conclusion must be auditable from leaf decisions, aggregation rules, tree path, and the evaluated CEL expression (<code>op.*</code>).
           </p>
         </div>
       </section>

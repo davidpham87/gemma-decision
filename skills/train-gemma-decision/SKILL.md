@@ -79,6 +79,9 @@ Raw Text / Image ──► Stage 1: GemmaEmbedder (embed ONCE; persist 256d int8
 
 ### Step 5: Author Parameterized CEL (`op.*`), Compile C99 & Tune Operating Points
 - Keep hand-authored CEL degrees of freedom low (`2–4` shared `op.*` params). When using `>=5` per-head params, use `optimize_thresholds_cv` with grouped `ParamBound(..., group=...)`.
+- **Mandatory policy-tree & CEL auditability restrictions:**
+  - The decision tree must explicitly answer the policy's named **aggregate questions/criteria** (do not bypass composite rubrics with disconnected raw proxies).
+  - Every aggregate conclusion must be **auditable end-to-end** from leaf judgment decisions, aggregation rules (`chunk_agg` / `child_agg`), the decision-tree path, and the exact evaluated CEL expression + `op.*` thresholds.
 - For tree-based Stage-2 combiners on imbalanced targets, **never** use `class_weight="balanced"` on decision-tree leaves; fit un-reweighted shallow XGBoost (`tree_method="exact"`) -> `xgboost_to_cel` and tune `op.t_score` on `val`.
 - **Always call `cel.compile_c(use_openmp=False)` before threshold optimization** (~10× faster tuning), then verify `0`-diff parity against `cel-python` on locked `test` via [`scripts/bundle_and_verify_cel.py`](scripts/bundle_and_verify_cel.py).
 
@@ -96,4 +99,5 @@ Raw Text / Image ──► Stage 1: GemmaEmbedder (embed ONCE; persist 256d int8
 - [ ] **No anti-patterns**: No `2:1` zero-shot hard-negative pooling on sibling heads; no `class_weight="balanced"` on rare `tree_cel`; no premature APO early cutoff.
 - [ ] **Geometry & runtime match**: Heads fit on the exact deployment dimension/quantization (`256d int8→fp32` or `768d fp32`) and embedding runtime.
 - [ ] **Single Stage-1 prompt mode where possible**: `ContrastQuestion` + `FittedLinearHead` stay in `cls` mode (1× embed instead of 2×).
+- [ ] **Aggregate-criteria tree & decision-to-CEL audit**: Decision tree answers the policy's named aggregate questions/criteria, and every aggregate conclusion traces cleanly through leaf decisions, `chunk_agg`/`child_agg`, tree path, and evaluated CEL/`op.*` clauses.
 - [ ] **C99 compiled & bit-exact verified**: `cel.verify_exact(test_scores, op_params)` passed with `0` mismatches against `cel-python`.

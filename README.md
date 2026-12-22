@@ -283,6 +283,27 @@ Flipping batch evaluation from row-major **Array of Maps** (`list[dict]`) to col
 
 ---
 
+### 4.6 Finished Embedded Datasets, Status & Licenses
+
+All **7** full `google/embeddinggemma-2` **`256d int8`** dataset caches committed in this repository (`457,691` total rows, `99.84 MB` of embedding `.npz` payloads; source of truth: [`webapp/public/data/datasets_catalog.json`](webapp/public/data/datasets_catalog.json) & `data/*/metadata.json`):
+
+| Dataset | Modality | Rows | Cache Size (`embeddings_256d_int8.npz`) | T4 Embed Time | Status (APO / Eval) | License |
+| :--- | :---: | :---: | :---: | :---: | :--- | :--- |
+| **`jigsaw`** ([HF](https://huggingface.co/datasets/thesofakillers/jigsaw-toxic-comment-classification-challenge)) | `text-only` | `159,571` | `30.76 MB` | `2,098.7 s` (`35.0 m`) | `trained-embedded` — 1,000-iter APO done (`toxic` Test F1 `0.782` / AUC `0.976`) | `CC0 / Kaggle` |
+| **`ag_news`** ([HF](https://huggingface.co/datasets/fancyzhx/ag_news)) | `text-only` | `127,600` | `24.37 MB` | `921.9 s` (`15.4 m`) | `trained-embedded` — 1,000-iter APO done (`sci_tech` Test F1 `0.883` / AUC `0.978`) | `Unknown` *(non-commercial research archive)* |
+| **`sst2`** ([HF](https://huggingface.co/datasets/stanfordnlp/sst2)) | `text-only` | `68,221` *(train+val)* | `12.78 MB` | `171.9 s` (`2.9 m`) | `trained-embedded` — 1,000-iter APO done (`positive` Test F1 `0.867` / AUC `0.935`) | `Unknown` *(GLUE academic benchmark)* |
+| **`goemotions`** ([HF](https://huggingface.co/datasets/google-research-datasets/go_emotions)) | `text-only` | `54,263` | `10.31 MB` | `124.8 s` (`2.1 m`) | `trained-embedded` — 1,000-iter APO (`anger` Test F1 `0.384` / AUC `0.909`) + GA/audit done | `Apache-2.0` |
+| **`mmsd2`** ([HF](https://huggingface.co/datasets/coderchen01/MMSD2.0)) | `image+text` | `24,635` *(19,816/2,410/2,409)* | `14.09 MB` | `1,329.4 s` (`22.2 m`, `vt=70`) | `trained-embedded` — Full APO + `vt=70..1120` sweep (`sarcasm` Test Acc `0.760` / F1 `0.756` / AUC `0.848`); not in `multidataset_1k` | `MIT` *(code)* / Twitter research data *(HF tag: `unknown`)* |
+| **`banking77`** ([HF](https://huggingface.co/datasets/mteb/banking77)) | `text-only` | `13,069` | `2.55 MB` | `41.0 s` | `trained-embedded` — 1,000-iter APO done (`top10_intents` Test F1 `0.915` / AUC `0.992`) | `CC-BY-4.0` |
+| **`scienceqa_mm`** ([HF](https://huggingface.co/datasets/derek-thomas/ScienceQA)) | `image+text` | `10,332` *(image subset)* | `4.97 MB` | `577.0 s` (`9.6 m`, `vt=70`) | `trained-embedded` — 1,000-iter APO done (`natural_science` Test F1 `0.993` / AUC `0.999`) | `CC-BY-NC-SA-4.0` |
+
+> **Notes:**
+> * Sidecar prompt/image-subquestion caches (`prompt_embs_256d_int8.npz`, `loss_apo_prompts_256d_int8.npz`, `image_subq_embs_256d_int8.npz`) live alongside each dataset under `data/full_256d_int8/<id>/` and `data/mmsd2_full_256d_int8/`.
+> * The catalog also tracks `6` smaller `benchmarked-external` subsets (not full committed embeds): `the_cauldron` (`Mixed upstream`), `food101` (`Unknown`), `flickr8k` (`Unknown`), `squad_v2` (`CC-BY-SA-4.0`), `synthetic_age` (`MIT`), and `synthetic_tickets` (`MIT`).
+> * For commercial redistribution, only **`goemotions`** (`Apache-2.0`), **`banking77`** (`CC-BY-4.0`), and **`jigsaw`** (`CC0 / Kaggle`) carry clear permissive licenses; **`scienceqa_mm`** is non-commercial (`CC-BY-NC-SA-4.0`), and **`ag_news`**, **`sst2`**, and **`mmsd2`** data terms are `unknown` / research-oriented upstream.
+
+---
+
 ## 5. Agent Skill: Training Decision Models with `gemma-decision`
 
 This repository includes a ready-to-use agent skill in [`skills/train-gemma-decision/`](skills/train-gemma-decision/):
