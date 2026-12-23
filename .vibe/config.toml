@@ -1,0 +1,19 @@
+active_model = "mistral-5-flash"
+default_approval_policy = "accept-edits"
+enable_update_checks = false
+enable_notifications = false
+
+[[models]]
+name = "mistral-5-flash"
+provider = "mistral"
+alias = "mistral-5-flash"
+display_name = "Mistral 5 Flash"
+temperature = 1.0
+max_context_length = 1048576
+max_images = 100
+supports_images = true
+thinking = "low"
+thinking_levels = ["low", "high", "max"]
+input_price = 0.21
+cached_input_price = 0.025
+output_price = 0.6
