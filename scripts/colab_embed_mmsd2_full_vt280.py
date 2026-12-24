@@ -95,28 +95,35 @@ def _encode_oom_safe(
 def _build_chunk_plan(ds: Any, chunk_n: int) -> list[dict[str, Any]]:
     """Build deterministic ordered list of chunks across train/val/test."""
     plan: list[dict[str, Any]] = []
-    idx = 0
+    idx, g_off = 0, 0
     for sp_name, sp_id in SPLITS_ORDER:
         n_sp = len(ds[sp_name])
         for start in range(0, n_sp, chunk_n):
             end = min(start + chunk_n, n_sp)
             plan.append({
                 "chunk_id": idx, "split": sp_name, "split_id": sp_id,
-                "start": start, "end": end,
+                "start": start, "end": end, "global_start": g_off + start,
             })
             idx += 1
+        g_off += n_sp
     return plan
 
 
 def _save_chunk(
-    path: Path, imgs: list[Any], labels: np.ndarray, split_id: int,
+    path: Path, imgs: list[Any], labels: np.ndarray, item: dict[str, Any],
     embs: np.ndarray, seq: np.ndarray,
 ) -> None:
-    """Quantize and save one chunk NPZ."""
+    """Quantize and save one chunk NPZ with explicit native_ids."""
     img_i8, img_sc, _ = quantize_256d_int8(embs)
+    sidxs = np.arange(item["start"], item["end"], dtype=np.int64)
+    gidxs = np.arange(item["global_start"], item["global_start"] + len(imgs), dtype=np.int64)
+    nids = np.asarray([f"{DATASET_CFG}:{item['split']}:{int(i)}" for i in sidxs])
     np.savez_compressed(
         path, img_i8=img_i8, img_scale=img_sc, labels=labels,
-        splits=np.full(len(imgs), split_id, dtype=np.int8),
+        splits=np.full(len(imgs), item["split_id"], dtype=np.int8),
+        configs=np.asarray([DATASET_CFG] * len(imgs)),
+        native_ids=nids, split_idxs=sidxs, global_idxs=gidxs,
+        source_keys=np.asarray(["positional"] * len(imgs)),
         img_widths=np.asarray([im.size[0] for im in imgs], dtype=np.int32),
         img_heights=np.asarray([im.size[1] for im in imgs], dtype=np.int32),
         seq_lens=seq,
@@ -136,7 +143,7 @@ def _run_chunk(
     sub = ds[item["split"]].select(list(range(item["start"], item["end"])))
     imgs = list(sub["image"])
     embs, seq, bs = _encode_oom_safe(proc, model, imgs, bs)
-    _save_chunk(p, imgs, np.asarray(sub["label"], dtype=np.int64), item["split_id"], embs, seq)
+    _save_chunk(p, imgs, np.asarray(sub["label"], dtype=np.int64), item, embs, seq)
     dt = time.perf_counter() - t0
     vram_gb = torch.cuda.max_memory_allocated() / 1e9
     print(f"[done] {p.name} n={n_rows} {n_rows/dt:.2f} img/s dt={dt:.1f}s "
@@ -146,7 +153,11 @@ def _run_chunk(
 
 def _merge_shard(paths: list[Path], out_npz: Path) -> dict[str, Any]:
     """Merge this shard's chunk NPZs into a single compressed NPZ."""
-    keys = ("img_i8", "img_scale", "labels", "splits", "img_widths", "img_heights", "seq_lens")
+    keys = (
+        "img_i8", "img_scale", "labels", "splits", "configs", "native_ids",
+        "split_idxs", "global_idxs", "source_keys", "img_widths",
+        "img_heights", "seq_lens",
+    )
     acc: dict[str, list[np.ndarray]] = {k: [] for k in keys}
     for p in paths:
         with np.load(p) as z:

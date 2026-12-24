@@ -50,6 +50,15 @@ from .policy import (
     update_hard_sample_weights,
     validate_policy,
 )
+from .row_index import (
+    DEFAULT_ROW_KEYS_NAME,
+    RowKeyError,
+    RowKeyMap,
+    ensure_unique_native_ids,
+    extract_native_id,
+    hash_row_content,
+    load_embeddings_with_keys,
+)
 from .schema import BatchDecisionResult, CompiledSchema, ContrastQuestion
 from .schema_compile import BinaryExamplesQuestion, ChoiceExamplesQuestion
 from .sqlite_cache import (
@@ -113,4 +122,11 @@ __all__ = [
     "compress_mrl",
     "dequantize_int8",
     "normalize_l2",
+    "DEFAULT_ROW_KEYS_NAME",
+    "RowKeyError",
+    "RowKeyMap",
+    "ensure_unique_native_ids",
+    "extract_native_id",
+    "hash_row_content",
+    "load_embeddings_with_keys",
 ]

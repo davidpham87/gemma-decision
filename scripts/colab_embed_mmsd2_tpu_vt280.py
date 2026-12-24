@@ -206,14 +206,21 @@ def run_bench2k(
 
 
 def _save_split_chunk(
-    p: Path, imgs: list[Any], labels: np.ndarray, split_id: int,
+    p: Path, imgs: list[Any], labels: np.ndarray, split_name: str,
+    split_id: int, start: int, global_start: int,
     embs: np.ndarray, seq: np.ndarray,
 ) -> None:
-    """Quantize and write one split checkpoint NPZ."""
+    """Quantize and write one split checkpoint NPZ with explicit native_ids."""
     img_i8, img_sc, _ = quantize_256d_int8(embs)
+    sidxs = np.arange(start, start + len(imgs), dtype=np.int64)
+    gidxs = np.arange(global_start, global_start + len(imgs), dtype=np.int64)
+    nids = np.asarray([f"{DATASET_CFG}:{split_name}:{int(i)}" for i in sidxs])
     np.savez_compressed(
         p, img_i8=img_i8, img_scale=img_sc, labels=labels,
         splits=np.full(len(imgs), split_id, dtype=np.int8),
+        configs=np.asarray([DATASET_CFG] * len(imgs)),
+        native_ids=nids, split_idxs=sidxs, global_idxs=gidxs,
+        source_keys=np.asarray(["positional"] * len(imgs)),
         img_widths=np.asarray([im.size[0] for im in imgs], dtype=np.int32),
         img_heights=np.asarray([im.size[1] for im in imgs], dtype=np.int32),
         seq_lens=seq,
@@ -225,26 +232,27 @@ def _embed_split_chunks(
     split_id: int, bs: int, chunk_n: int, ckpt_dir: Path,
 ) -> list[Path]:
     """Embed one dataset split in resumable chunks of chunk_n images."""
-    sp = ds[split_name]
-    paths: list[Path] = []
+    sp, paths = ds[split_name], []
+    g_off = sum(len(ds[sn]) for sn, sid in SPLITS_ORDER if sid < split_id)
     for start in range(0, len(sp), chunk_n):
         end = min(start + chunk_n, len(sp))
         p = ckpt_dir / f"ckpt_{split_name}_{start:05d}_{end:05d}.npz"
         paths.append(p)
         if p.exists():
             continue
-        t0 = time.perf_counter()
-        sub = sp.select(list(range(start, end)))
+        t0, sub = time.perf_counter(), sp.select(list(range(start, end)))
         imgs = list(sub["image"])
         embs, seq, _, _ = _encode_image_list(proc, model, dev, sync, imgs, bs)
-        _save_split_chunk(p, imgs, np.asarray(sub["label"], dtype=np.int64), split_id, embs, seq)
+        lbls = np.asarray(sub["label"], dtype=np.int64)
+        _save_split_chunk(p, imgs, lbls, split_name, split_id, start, g_off + start, embs, seq)
         print(f"[{split_name}] {end}/{len(sp)} ({len(imgs)/(time.perf_counter()-t0):.2f} img/s)", flush=True)
     return paths
 
 
 def _merge_full_chunks(paths: list[Path], out_dir: Path, wall_s: float, bs: int) -> None:
     """Merge all split checkpoint NPZs into final 24,635-row vt=280 NPZ."""
-    keys = ("img_i8", "img_scale", "labels", "splits", "img_widths", "img_heights", "seq_lens")
+    keys = ("img_i8", "img_scale", "labels", "splits", "configs", "native_ids",
+            "split_idxs", "global_idxs", "source_keys", "img_widths", "img_heights", "seq_lens")
     acc: dict[str, list[np.ndarray]] = {k: [] for k in keys}
     for p in paths:
         with np.load(p) as z:
@@ -253,15 +261,12 @@ def _merge_full_chunks(paths: list[Path], out_dir: Path, wall_s: float, bs: int)
     merged = {k: np.concatenate(acc[k], axis=0) for k in keys}
     n_nan = int((~np.isfinite(merged["img_scale"])).sum())
     np.savez_compressed(out_dir / "img_vt280_256d_int8.npz", **merged)
-    meta = {
-        "mode": "full24k", "vt": VT_BUDGET, "batch_size": bs,
-        "n_images": int(len(merged["labels"])), "n_nan_rows": n_nan,
-        "total_wall_sec": round(wall_s, 2),
-        "throughput_img_per_sec": round(len(merged["labels"]) / max(wall_s, 1e-6), 3),
-    }
+    n_img = int(len(merged["labels"]))
+    meta = {"mode": "full24k", "vt": VT_BUDGET, "batch_size": bs, "n_images": n_img,
+            "n_nan_rows": n_nan, "total_wall_sec": round(wall_s, 2),
+            "throughput_img_per_sec": round(n_img / max(wall_s, 1e-6), 3)}
     (out_dir / "metadata_full_vt280.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
-    print(f"[full24k] merged N={meta['n_images']} wall={wall_s:.1f}s "
-          f"({meta['throughput_img_per_sec']:.2f} img/s) nans={n_nan}", flush=True)
+    print(f"[full24k] merged N={n_img} wall={wall_s:.1f}s ({meta['throughput_img_per_sec']:.2f} img/s)", flush=True)
 
 
 def run_full24k(

@@ -249,19 +249,63 @@ def build_image_subquestions(
     }
 
 
-def _collect_rows() -> tuple[Any, list[str], np.ndarray, np.ndarray]:
+ID_COLS = (
+    "id", "doc_id", "item_id", "image_id", "tweet_id", "uuid",
+)
+
+
+def _extract_split_keys(sp: Any, sn: str) -> tuple[list[str], list[int], list[str]]:
+    cols = set(getattr(sp, "column_names", ()) or ())
+    hit = next((c for c in ID_COLS if c in cols), None)
+    vals = sp[hit] if hit else None
+    rids, sidxs, skeys = [], [], []
+    for i in range(len(sp)):
+        if vals is not None and vals[i] is not None and str(vals[i]).strip():
+            rids.append(str(vals[i]).strip())
+            skeys.append(hit)
+        else:
+            rids.append(f"{DATASET_CFG}:{sn}:{i}")
+            skeys.append("positional")
+        sidxs.append(i)
+    return rids, sidxs, skeys
+
+
+def _build_row_keys(
+    rids: list[str], sps: list[str], sidxs: list[int], skeys: list[str],
+) -> dict[str, np.ndarray]:
+    seen: dict[str, int] = {}
+    for k in rids:
+        seen[k] = seen.get(k, 0) + 1
+    dups = {k for k, c in seen.items() if c > 1}
+    nids = [f"{DATASET_CFG}:{s}:{r}" if r in dups else r for r, s in zip(rids, sps)]
+    return {
+        "native_ids": np.asarray(nids),
+        "configs": np.asarray([DATASET_CFG] * len(nids)),
+        "splits": np.asarray(sps),
+        "split_idxs": np.asarray(sidxs, dtype=np.int64),
+        "global_idxs": np.arange(len(nids), dtype=np.int64),
+        "source_keys": np.asarray(skeys),
+        "content_hashes": np.asarray([""] * len(nids)),
+    }
+
+
+def _collect_rows() -> tuple[Any, list[str], np.ndarray, np.ndarray, dict[str, np.ndarray]]:
     """Load MMSD2.0 train/validation/test metadata without decoding images."""
     ds = load_dataset(DATASET_ID, DATASET_CFG)
     texts, labels, splits = [], [], []
+    rids, sps, sidxs, skeys = [], [], [], []
     for sname, sid in (("train", 0), ("validation", 1), ("test", 2)):
         sp = ds[sname]
         texts.extend(str(t) for t in sp["text"])
         labels.extend(int(y) for y in sp["label"])
         splits.extend([sid] * len(sp))
-    return (
-        ds, texts, np.asarray(labels, dtype=np.int8),
-        np.asarray(splits, dtype=np.int8),
-    )
+        sr, si, sk = _extract_split_keys(sp, sname)
+        rids.extend(sr)
+        sps.extend([sname] * len(sp))
+        sidxs.extend(si)
+        skeys.extend(sk)
+    rk = _build_row_keys(rids, sps, sidxs, skeys)
+    return ds, texts, np.asarray(labels, dtype=np.int8), np.asarray(splits, dtype=np.int8), rk
 
 
 def _save_prompts(proc: Any, model: Any) -> tuple[dict[str, np.ndarray], float]:
@@ -283,7 +327,7 @@ def _write_meta(
 ) -> None:
     """Write metadata.json with throughput, GPU, and file sizes."""
     names = ["embeddings_256d_int8.npz", "prompt_embs_256d_int8.npz",
-             "image_subq_embs_256d_int8.npz"]
+             "image_subq_embs_256d_int8.npz", "row_keys.npz"]
     meta = {
         "dataset": DATASET_ID, "config": DATASET_CFG, "model_id": MODEL_ID,
         "soft_tokens": SOFT_TOKENS, "mrl_dim": MRL_DIM,
@@ -305,29 +349,33 @@ def _save_embeddings(
     img_pack: tuple[np.ndarray, np.ndarray, np.ndarray],
     labels: np.ndarray,
     splits: np.ndarray,
+    row_keys: dict[str, np.ndarray],
 ) -> None:
-    """Fuse multimodal embeddings and write embeddings_256d_int8.npz."""
+    """Fuse multimodal embeddings and write embeddings + row_keys.npz."""
     mm_i8, mm_sc, _ = quantize_256d_int8(0.5 * (txt_pack[2] + img_pack[2]))
+    inline_keys = {k: v for k, v in row_keys.items() if k != "splits"}
     np.savez_compressed(
         OUT_DIR / "embeddings_256d_int8.npz",
         txt_i8=txt_pack[0], txt_scale=txt_pack[1],
         img_i8=img_pack[0], img_scale=img_pack[1],
         mm_i8=mm_i8, mm_scale=mm_sc, labels=labels, splits=splits,
+        **inline_keys,
     )
+    np.savez_compressed(OUT_DIR / "row_keys.npz", **row_keys)
 
 
 def main() -> None:
     """Run full MMSD2.0 embedding, prompt embedding, and prototype export."""
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     t_start, (proc, model) = time.perf_counter(), load_eg2_model()
-    ds, texts, labels, splits = _collect_rows()
+    ds, texts, labels, splits, row_keys = _collect_rows()
     pmap, t_pr = _save_prompts(proc, model)
     t0 = time.perf_counter()
     txt_pack = encode_texts(proc, model, texts, batch_size=64)
     t_txt, t0 = time.perf_counter() - t0, time.perf_counter()
     img_pack = encode_images(proc, model, ds, batch_size=48)
     t_img = time.perf_counter() - t0
-    _save_embeddings(txt_pack, img_pack, labels, splits)
+    _save_embeddings(txt_pack, img_pack, labels, splits, row_keys)
     subq = build_image_subquestions(img_pack[2], labels, splits, pmap)
     np.savez_compressed(OUT_DIR / "image_subq_embs_256d_int8.npz", **subq)
     _write_meta(splits, len(pmap), {

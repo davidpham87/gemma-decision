@@ -134,60 +134,145 @@ def _save_npz_safe(
     return sizes
 
 
+SPLIT_NAMES = {0: "train", 1: "validation", 2: "test"}
+ID_COLS = (
+    "id", "doc_id", "item_id", "image_id", "comment_id", "qid", "uuid",
+)
+
+
+def _extract_id(row: Any, cfg: str, sp: str, sidx: int) -> tuple[str, str]:
+    for col in ID_COLS:
+        val = row.get(col) if hasattr(row, "get") else None
+        if val is not None and str(val).strip():
+            return str(val).strip(), col
+    return f"{cfg}:{sp}:{sidx}", "positional"
+
+
+def _row_key_arrays(
+    raw_ids: list[str], cfgs: list[str], sps: list[str],
+    sidxs: list[int], skeys: list[str],
+) -> dict[str, np.ndarray]:
+    seen: dict[str, int] = {}
+    for k in raw_ids:
+        seen[k] = seen.get(k, 0) + 1
+    dups = {k for k, c in seen.items() if c > 1}
+    nids = [f"{c}:{s}:{r}" if r in dups else r for r, c, s in zip(raw_ids, cfgs, sps)]
+    return {
+        "native_ids": np.asarray(nids), "configs": np.asarray(cfgs),
+        "splits_str": np.asarray(sps),
+        "split_idxs": np.asarray(sidxs, dtype=np.int64),
+        "global_idxs": np.arange(len(nids), dtype=np.int64),
+        "source_keys": np.asarray(skeys),
+        "content_hashes": np.asarray([""] * len(nids)),
+    }
+
+
+def _collect_split_keys(
+    sp_ds: Any, cfg: str, sn: str,
+) -> tuple[list[str], list[str], list[str], list[int], list[str]]:
+    rids, cfgs, sps, sidxs, skeys = [], [], [], [], []
+    cols = set(getattr(sp_ds, "column_names", ()) or ())
+    hit = next((c for c in ID_COLS if c in cols), None)
+    vals = sp_ds[hit] if hit else None
+    for i in range(len(sp_ds)):
+        if vals is not None and vals[i] is not None and str(vals[i]).strip():
+            rids.append(str(vals[i]).strip())
+            skeys.append(hit)
+        else:
+            rids.append(f"{cfg}:{sn}:{i}")
+            skeys.append("positional")
+        cfgs.append(cfg)
+        sps.append(sn)
+        sidxs.append(i)
+    return rids, cfgs, sps, sidxs, skeys
+
+
+def _save_row_keys(out_dir: Path, rkeys: dict[str, np.ndarray]) -> int:
+    sidecar = {
+        "native_ids": rkeys["native_ids"],
+        "configs": rkeys["configs"],
+        "splits": rkeys["splits_str"],
+        "split_idxs": rkeys["split_idxs"],
+        "global_idxs": rkeys["global_idxs"],
+        "source_keys": rkeys["source_keys"],
+        "content_hashes": rkeys["content_hashes"],
+    }
+    p = out_dir / "row_keys.npz"
+    np.savez_compressed(p, **sidecar)
+    return p.stat().st_size
+
+
+def _append_split_keys(acc: list[list[Any]], part: tuple[Any, ...]) -> None:
+    for dst, src in zip(acc, part):
+        dst.extend(src)
+
+
 def _load_banking77() -> dict[str, Any]:
     """Load full mteb/banking77 train and test splits."""
     ds = load_dataset("mteb/banking77")
     texts, labels, splits = [], [], []
+    acc: list[list[Any]] = [[], [], [], [], []]
     for sn, sid in (("train", 0), ("test", 2)):
         sp = ds[sn]
         texts.extend(str(t) for t in sp["text"])
         labels.extend(int(y) for y in sp["label"])
         splits.extend([sid] * len(sp))
+        _append_split_keys(acc, _collect_split_keys(sp, "default", sn))
     return {"texts": texts, "labels": np.asarray(labels, dtype=np.int16),
-            "splits": np.asarray(splits, dtype=np.int8)}
+            "splits": np.asarray(splits, dtype=np.int8),
+            "row_keys": _row_key_arrays(*acc)}
 
 
 def _load_goemotions() -> dict[str, Any]:
     """Load full google-research-datasets/go_emotions simplified."""
     ds = load_dataset("google-research-datasets/go_emotions", "simplified")
     texts, splits, rows_y = [], [], []
+    acc: list[list[Any]] = [[], [], [], [], []]
     for sn, sid in (("train", 0), ("validation", 1), ("test", 2)):
         sp = ds[sn]
         texts.extend(str(t) for t in sp["text"])
         splits.extend([sid] * len(sp))
+        _append_split_keys(acc, _collect_split_keys(sp, "simplified", sn))
         for ys in sp["labels"]:
             vec = np.zeros(28, dtype=np.int8)
             for idx in ys:
                 vec[int(idx)] = 1
             rows_y.append(vec)
     return {"texts": texts, "labels_28": np.vstack(rows_y),
-            "splits": np.asarray(splits, dtype=np.int8)}
+            "splits": np.asarray(splits, dtype=np.int8),
+            "row_keys": _row_key_arrays(*acc)}
 
 
 def _load_sst2() -> dict[str, Any]:
     """Load stanfordnlp/sst2 train and validation splits."""
     ds = load_dataset("stanfordnlp/sst2")
     texts, labels, splits = [], [], []
+    acc: list[list[Any]] = [[], [], [], [], []]
     for sn, sid in (("train", 0), ("validation", 1)):
         sp = ds[sn]
         texts.extend(str(t) for t in sp["sentence"])
         labels.extend(int(y) for y in sp["label"])
         splits.extend([sid] * len(sp))
+        _append_split_keys(acc, _collect_split_keys(sp, "default", sn))
     return {"texts": texts, "labels": np.asarray(labels, dtype=np.int8),
-            "splits": np.asarray(splits, dtype=np.int8)}
+            "splits": np.asarray(splits, dtype=np.int8),
+            "row_keys": _row_key_arrays(*acc)}
 
 
 def _load_ag_news() -> dict[str, Any]:
     """Load full fancyzhx/ag_news train and test splits."""
     ds = load_dataset("fancyzhx/ag_news")
     texts, labels, splits = [], [], []
+    acc: list[list[Any]] = [[], [], [], [], []]
     for sn, sid in (("train", 0), ("test", 2)):
         sp = ds[sn]
         texts.extend(str(t) for t in sp["text"])
         labels.extend(int(y) for y in sp["label"])
         splits.extend([sid] * len(sp))
+        _append_split_keys(acc, _collect_split_keys(sp, "default", sn))
     return {"texts": texts, "labels": np.asarray(labels, dtype=np.int8),
-            "splits": np.asarray(splits, dtype=np.int8)}
+            "splits": np.asarray(splits, dtype=np.int8),
+            "row_keys": _row_key_arrays(*acc)}
 
 
 def _load_jigsaw() -> dict[str, Any]:
@@ -199,11 +284,13 @@ def _load_jigsaw() -> dict[str, Any]:
     texts = [str(t) for t in sp["comment_text"]]
     cols = [np.asarray(sp[c], dtype=np.int8) for c in JIGSAW_COLS]
     mat = np.column_stack(cols)
+    rkeys = _row_key_arrays(*_collect_split_keys(sp, "default", "train"))
     return {
         "texts": texts,
         "labels_6": mat,
         "labels": mat.max(axis=1).astype(np.int8),
         "splits": np.zeros(len(texts), dtype=np.int8),
+        "row_keys": rkeys,
     }
 
 
@@ -211,17 +298,21 @@ def _load_scienceqa_mm() -> dict[str, Any]:
     """Load derek-thomas/ScienceQA refs for rows that have images."""
     ds = load_dataset("derek-thomas/ScienceQA")
     texts, refs, labels, splits = [], [], [], []
+    acc: list[list[Any]] = [[], [], [], [], []]
     for sn, sid in (("train", 0), ("validation", 1), ("test", 2)):
         for idx, row in enumerate(ds[sn]):
             if row["image"] is None:
                 continue
+            nid, skey = _extract_id(row, "default", sn, idx)
             texts.append(f"{row['question']} {row['hint']}".strip())
             refs.append((sn, idx))
             labels.append(SUBJ_MAP.get(str(row["subject"]), 0))
             splits.append(sid)
+            _append_split_keys(acc, ([nid], ["default"], [sn], [idx], [skey]))
     return {"texts": texts, "ds": ds, "refs": refs,
             "labels": np.asarray(labels, dtype=np.int8),
-            "splits": np.asarray(splits, dtype=np.int8)}
+            "splits": np.asarray(splits, dtype=np.int8),
+            "row_keys": _row_key_arrays(*acc)}
 
 
 def _build_sqa_subq(
@@ -244,6 +335,10 @@ def _build_sqa_subq(
     }
 
 
+def _inline_key_fields(rkeys: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
+    return {k: v for k, v in rkeys.items() if k != "splits_str"}
+
+
 def _run_text_dataset(
     did: str, out_dir: Path, proc: Any, model: Any, data: dict[str, Any]
 ) -> dict[str, Any]:
@@ -255,7 +350,9 @@ def _run_text_dataset(
     for key in ("labels", "labels_6", "labels_28"):
         if key in data:
             arrays[key] = data[key]
+    arrays.update(_inline_key_fields(data["row_keys"]))
     fbytes = _save_npz_safe(out_dir, "embeddings_256d_int8", arrays)
+    fbytes["row_keys.npz"] = _save_row_keys(out_dir, data["row_keys"])
     return {"text_sec": round(t_txt, 3), "file_bytes": fbytes,
             "n_rows": len(data["texts"])}
 
@@ -270,11 +367,11 @@ def _run_sqa_dataset(
     i_i8, i_sc, i_f32 = encode_images_list(proc, model, d["ds"], d["refs"])
     t_img = time.perf_counter() - t0
     mm_i8, mm_sc, _ = quantize_256d_int8(0.5 * (t_f32 + i_f32))
-    fb = _save_npz_safe(out_dir, "embeddings_256d_int8", {
-        "txt_i8": t_i8, "txt_scale": t_sc, "img_i8": i_i8, "img_scale": i_sc,
-        "mm_i8": mm_i8, "mm_scale": mm_sc, "labels": d["labels"],
-        "splits": d["splits"],
-    })
+    pl = {"txt_i8": t_i8, "txt_scale": t_sc, "img_i8": i_i8, "img_scale": i_sc,
+          "mm_i8": mm_i8, "mm_scale": mm_sc, "labels": d["labels"],
+          "splits": d["splits"], **_inline_key_fields(d["row_keys"])}
+    fb = _save_npz_safe(out_dir, "embeddings_256d_int8", pl)
+    fb["row_keys.npz"] = _save_row_keys(out_dir, d["row_keys"])
     sp = out_dir / "image_subq_embs_256d_int8.npz"
     np.savez_compressed(sp, **_build_sqa_subq(i_f32, d["labels"], d["splits"]))
     fb[sp.name] = sp.stat().st_size

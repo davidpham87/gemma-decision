@@ -55,3 +55,22 @@ or Auditor), offload tightly scoped checks and bounded work to `vibe -p`:
   benchmark artifacts.
 - Respect Python AST/readability limits (`<=20L/fn`, `<=500L/file`, no dense
   one-liners) and use `hypothesis` for non-trivial transformations.
+
+## 4. Embedding Provenance (`native_id <-> vector` Bijection)
+
+- Every persisted dataset embedding `.npz` (single file or chunk) MUST preserve
+  a verified, bijective `native_id <-> row_idx <-> vector` mapping using
+  `gemma_decision.row_index.RowKeyMap` (inline arrays or sibling
+  `row_keys.npz` saved with `allow_pickle=False`).
+- Required canonical fields: `native_ids`, `configs`, `splits`, `split_idxs`,
+  `global_idxs`, `source_keys`, and `content_hashes`.
+- Prefer upstream native ID columns (`id`, `doc_id`, `item_id`, `image_id`,
+  `comment_id`, `qid`, `uuid`, etc.); if absent, use deterministic positional
+  keys `<config>:<split>:<split_idx>` with `source_keys="positional"`. Never
+  drop filtered row coordinates (e.g., skipped rows where `image is None`).
+- Never store raw text, URLs, or image bytes in `row_keys.npz` (safe for
+  `REDACTED_IDS`); use optional SHA-256 prefixes in `content_hashes` instead.
+- Load embeddings via `load_embeddings_with_keys(...)` and validate existing
+  or legacy files with `scripts/build_row_keys.py --verify` (or `--from-hf` to
+  assert 100% label parity before writing a sidecar).
+

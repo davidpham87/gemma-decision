@@ -53,6 +53,7 @@ Raw Text / Image ──► Stage 1: GemmaEmbedder (embed ONCE; persist 256d int8
   - **`eval`**: iterate APO questionnaires, select `Q` and L2 `C`, and tune `op.*` operating-point thresholds.
   - **`test`**: locked holdout — evaluate once at the end with `cel.verify_exact(...)`.
 - Embed inputs once into `SqliteAssetCache` or `InputCache` (`256d int8` is the compact default — `11.8×` smaller than `768d fp32`). Keep text chunks below LiteRT-LM bucket edges (`235` or `480` tokens) and decouple long text (`>200` tokens) from images. See [`references/cel_and_serving.md`](references/cel_and_serving.md).
+- **Preserve `native_id <-> vector` provenance**: Every exported `.npz` embedding file or chunk must carry canonical `RowKeyMap` arrays (`native_ids`, `configs`, `splits`, `split_idxs`, `global_idxs`, `source_keys`, `content_hashes`) inline or in a redacted-safe sibling `row_keys.npz` (`allow_pickle=False`). Load with `load_embeddings_with_keys(...)` and backfill/verify via `scripts/build_row_keys.py`.
 
 ### Step 2: Decompose into Strictly Positive-Terms Atomic Sub-Questions
 - **Never ask the composite label directly** — monolithic prompts collapse at strict operating points (`P >= 0.95`).
@@ -98,6 +99,7 @@ Raw Text / Image ──► Stage 1: GemmaEmbedder (embed ONCE; persist 256d int8
 - [ ] **Strictly positive-terms prompts (`0` negations)**: `scripts/lint_positive_prompts.py` passed with `ok: true`.
 - [ ] **No anti-patterns**: No `2:1` zero-shot hard-negative pooling on sibling heads; no `class_weight="balanced"` on rare `tree_cel`; no premature APO early cutoff.
 - [ ] **Geometry & runtime match**: Heads fit on the exact deployment dimension/quantization (`256d int8→fp32` or `768d fp32`) and embedding runtime.
+- [ ] **Bijective `native_id <-> vector` provenance**: Embedding `.npz` files carry inline `RowKeyMap` fields or a verified redacted-safe `row_keys.npz` sidecar (`scripts/build_row_keys.py --verify` passes).
 - [ ] **Single Stage-1 prompt mode where possible**: `ContrastQuestion` + `FittedLinearHead` stay in `cls` mode (1× embed instead of 2×).
 - [ ] **Aggregate-criteria tree & decision-to-CEL audit**: Decision tree answers the policy's named aggregate questions/criteria, and every aggregate conclusion traces cleanly through leaf decisions, `chunk_agg`/`child_agg`, tree path, and evaluated CEL/`op.*` clauses.
 - [ ] **C99 compiled & bit-exact verified**: `cel.verify_exact(test_scores, op_params)` passed with `0` mismatches against `cel-python`.

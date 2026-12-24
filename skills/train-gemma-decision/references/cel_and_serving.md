@@ -12,6 +12,7 @@ Dataset-agnostic reference for Stage-1 embedding hygiene, `ParameterizedCEL` rul
 4. **Decouple long text from images**: Fuse `MultimodalInput(text=..., image_bytes=...)` only for short captions/titles. When text is long (`>200` tokens), embed image and text chunks separately to avoid latency spikes and signal dilution.
 5. **Vision-token budgets & `fp16` precision caution**: Higher visual-token budgets (`280–560`) capture finer detail than `70`, but very large budgets (`1120`) can overflow `fp16` on older GPUs (e.g., Turing T4) — accumulate mean-pooling in `float32` and prefer `bf16` (L4/A100/TPU) or `fp32` at maximum visual token counts.
 6. **Multi-process Stage-1 scaling**: Scale MediaPipe Stage-1 encoding with separate **processes** (1 process per 2–4 CPU cores), not threads.
+7. **Bijective `native_id <-> vector` provenance**: Never rely on implicit row order alone. Persist `RowKeyMap` fields (`native_ids`, `configs`, `splits`, `split_idxs`, `global_idxs`, `source_keys`, `content_hashes`) inline or as a redacted-safe sibling `row_keys.npz` (`allow_pickle=False`), never dropping filtered coordinates (e.g., rows with missing images). Verify with `load_embeddings_with_keys(...)` or `scripts/build_row_keys.py --verify`.
 
 ---
 
