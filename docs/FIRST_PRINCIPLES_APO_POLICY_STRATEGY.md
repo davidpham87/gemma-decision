@@ -238,6 +238,61 @@ To enforce this contract, audit artifacts must record:
   which sub-clauses evaluated `true`/`false` and verifying 0-diff parity against
   `cel-python`.
 
+## 4.3 Web Auditor Inspection Contract (Mandatory Visual Audit Gate)
+
+Every APO stage **must** be exported to and audited with web tools before it is
+accepted or reported as complete. Static summary tables alone are insufficient:
+a human reviewer must be able to inspect the complete policy artifact directly
+in the browser.
+
+```text
++----------------------------------------------------------------------------+
+|                        WEB AUDITOR INSPECTION GATE                         |
++----------------------------------------------------------------------------+
+|  1. Policy & Diffs    -> full v0..v_t JSON, rubric DAG, provenance, splits |
+|  2. Node Computation  -> exact formula, modality, T/alpha/tau/weights, agg |
+|  3. Question Impact   -> per-sample signed contributions & LOO ablations   |
+|  4. Path & CEL Trace  -> active tree branches, leaf delta, fired CEL rules |
++----------------------------------------------------------------------------+
+```
+
+Each exported web audit bundle must expose:
+
+1. **Readable Policies & Evolution Diffs:** Complete policy specification
+   (`policy_id`, version history `v0..v_t`, structural diffs, split sizes,
+   modality/dimension provenance, license, and redaction flags) plus dataset
+   label distributions and locked-test metrics (`ROC-AUC`, `PR-AUC`, `Log-Loss`,
+   `F1`, stability/preserved rate, and operating-point modes).
+2. **Rubrics & How Every Node Is Computed:**
+   - **Leaf `positive_description`:** full `pos`/`neg` choice texts, input
+     channel (`img`, `txt`, or `mm`), exact formula
+     (`softmax((x · v_pos - x · v_neg) / T)` or centered cosine), `T`, and
+     `chunk_agg`.
+   - **Leaf `contrastive_head`:** `pos_label`, `neg_label`, semantic rationale,
+     input channel, linear scoring formula (`w · x + b` or `σ(w · x + b)`),
+     training-only fit scope, regularization, and orthogonality metrics.
+   - **Composite `rubric`:** explicit `children` links, `child_agg` operator
+     (`mean`, `max`, `min`, `noisy_or`, `top_k_mean`, `logsumexp`, `linear`),
+     and exact formula + parameters (`alpha`, `k`, `tau`, `weights`, `bias`).
+   - **Decision Tree, Residual Steps & CEL:** root-to-leaf branch conditions,
+     thresholds, empirical unweighted `n_pos / n_samples`, damped Newton leaf
+     delta (`η · δ`), and compiled CEL expression with `op.*` values.
+3. **Per-Decision Question Contribution Explanations:** For sampled locked-test
+   `TP`, `TN`, `FP`, `FN`, and abstained rows (metrics-only with zero raw text
+   for `REDACTED_IDS`), show:
+   - Exact verdict (`ACCEPT_POS | ACCEPT_NEG | ABSTAIN/ESCALATE`), calibrated
+     probability `p`, threshold `tau`, margin confidence `c`, and ground truth.
+   - **Which questions contributed** to the decision, ranked by signed logit
+     contribution (`coef_j * (score_j - train_median_j)`), residual tree path
+     deltas, and fixed-model train-median ablation (`Δp`, `Δlogit`) indicating
+     which questions pushed toward positive vs. negative.
+   - Full active judgment values, rubric roll-ups, tree path, and fired CEL
+     clauses.
+4. **Live Web-Tool Verification:** Before completing a stage, serve or render
+   the audit UI and verify with browser tools that policies, nested rubrics,
+   node computation formulas, and per-decision question contributions load and
+   render cleanly with zero console or runtime errors.
+
 ## 5. Computational Efficiency: SoA Evaluation & Pure Memoization
 
 During a 50-iteration APO search, naive AoS evaluation recomputes every
