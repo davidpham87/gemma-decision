@@ -1,0 +1,507 @@
+{
+  "policy_id": "shopify_product_catalogue_apo_policy",
+  "version": 6,
+  "parent_version": 5,
+  "description": "Decomplected multimodal policy DAG for Shopify/product-catalogue (secondhand_listing).",
+  "judgments": {
+    "h_img_primary": {
+      "kind": "contrastive_head",
+      "modality": "img",
+      "source": "linear_head",
+      "dimension": "visual_condition_cue",
+      "question": "Does the product photo display visual cues typical of secondhand or pre-owned items?",
+      "semantic_label": "Image-only secondhand condition signal",
+      "pos_label": "Pre-owned item patina, wear, or home-taken photo",
+      "neg_label": "Pristine factory-fresh item on crisp studio backdrop",
+      "formula": "sigmoid(scale * (w \u00b7 x + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "h_txt_primary": {
+      "kind": "contrastive_head",
+      "modality": "txt",
+      "source": "linear_head",
+      "dimension": "listing_text_condition",
+      "question": "Does the product title and description describe used, vintage, refurbished, or pre-owned status?",
+      "semantic_label": "Text-only secondhand listing cue",
+      "pos_label": "Pre-owned, vintage, or refurbished listing copy",
+      "neg_label": "Brand-new factory-sealed retail listing copy",
+      "formula": "sigmoid(scale * (w \u00b7 x + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "h_mm_primary": {
+      "kind": "contrastive_head",
+      "modality": "mm",
+      "source": "linear_head",
+      "dimension": "joint_secondhand_signal",
+      "question": "Does the combined product photo and description indicate a secondhand item?",
+      "semantic_label": "Joint multimodal secondhand score",
+      "pos_label": "Jointly secondhand, vintage, or pre-owned listing",
+      "neg_label": "Jointly brand-new retail catalog listing",
+      "formula": "sigmoid(scale * (w \u00b7 x + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "h_img_txt_delta": {
+      "kind": "contrastive_head",
+      "modality": "img_minus_txt",
+      "source": "linear_head",
+      "dimension": "modality_gap_condition",
+      "question": "Does the contrast between listing photo and copy signal an implicit or visible pre-owned item?",
+      "semantic_label": "Image-minus-text condition discrepancy head",
+      "pos_label": "Photo showing visible wear beyond listing copy",
+      "neg_label": "Consistent brand-new studio photo and retail copy",
+      "formula": "sigmoid(scale * (w \u00b7 norm(x_img - x_txt) + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "q_cross_modal_cos": {
+      "kind": "contrastive_head",
+      "modality": "img+txt",
+      "source": "cross_modal_cos",
+      "dimension": "cross_modal_alignment",
+      "question": "How strongly does the product image align with the listing title and description text?",
+      "semantic_label": "Normalized cosine agreement between image and text embeddings",
+      "pos_label": "Semantically aligned image and text",
+      "neg_label": "Semantically divergent image and text",
+      "formula": "(cos(x_img, x_txt) + 1) / 2",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "h_cat_0_home_garden": {
+      "kind": "contrastive_head",
+      "modality": "mm",
+      "source": "linear_head",
+      "dimension": "category_home_garden",
+      "question": "Does this listing belong to the Home & Garden product taxonomy branch?",
+      "semantic_label": "Top-level category sibling head: Home & Garden",
+      "pos_label": "Product belonging to Home & Garden catalog branch",
+      "neg_label": "Product belonging to peer catalog branches",
+      "formula": "sigmoid(scale * (w \u00b7 x + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "h_cat_1_sporting_goo": {
+      "kind": "contrastive_head",
+      "modality": "mm",
+      "source": "linear_head",
+      "dimension": "category_sporting_goods",
+      "question": "Does this listing belong to the Sporting Goods product taxonomy branch?",
+      "semantic_label": "Top-level category sibling head: Sporting Goods",
+      "pos_label": "Product belonging to Sporting Goods catalog branch",
+      "neg_label": "Product belonging to peer catalog branches",
+      "formula": "sigmoid(scale * (w \u00b7 x + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "h_cat_2_arts_enterta": {
+      "kind": "contrastive_head",
+      "modality": "mm",
+      "source": "linear_head",
+      "dimension": "category_arts_entertainme",
+      "question": "Does this listing belong to the Arts & Entertainment product taxonomy branch?",
+      "semantic_label": "Top-level category sibling head: Arts & Entertainment",
+      "pos_label": "Product belonging to Arts & Entertainment catalog branch",
+      "neg_label": "Product belonging to peer catalog branches",
+      "formula": "sigmoid(scale * (w \u00b7 x + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "h_cat_3_hardware": {
+      "kind": "contrastive_head",
+      "modality": "mm",
+      "source": "linear_head",
+      "dimension": "category_hardware",
+      "question": "Does this listing belong to the Hardware product taxonomy branch?",
+      "semantic_label": "Top-level category sibling head: Hardware",
+      "pos_label": "Product belonging to Hardware catalog branch",
+      "neg_label": "Product belonging to peer catalog branches",
+      "formula": "sigmoid(scale * (w \u00b7 x + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "h_cat_4_vehicles_par": {
+      "kind": "contrastive_head",
+      "modality": "mm",
+      "source": "linear_head",
+      "dimension": "category_vehicles_parts",
+      "question": "Does this listing belong to the Vehicles & Parts product taxonomy branch?",
+      "semantic_label": "Top-level category sibling head: Vehicles & Parts",
+      "pos_label": "Product belonging to Vehicles & Parts catalog branch",
+      "neg_label": "Product belonging to peer catalog branches",
+      "formula": "sigmoid(scale * (w \u00b7 x + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_shp_surface_wear": {
+      "kind": "positive_description",
+      "modality": "img",
+      "source": "positive_description_prompt",
+      "dimension": "visible_surface_wear",
+      "group": "atomic_facet",
+      "pos": [
+        "Product photo showing visible scuffs, scratches, fabric pilling, faded edges, or creasing from prior ownership"
+      ],
+      "neg": [
+        "Crisp studio photograph of a pristine factory-fresh item with flawless smooth surfaces"
+      ],
+      "temperature": 0.05,
+      "question": "Which description better matches this marketplace product listing: \"Product photo showing visible scuffs, scratches, fabric pilling, faded edges, or creasing from prior ownership\" or \"Crisp studio photograph of a pristine factory-fresh item with flawless smooth surfaces\"?",
+      "semantic_label": "Product photo showing scuffs, scratches, or fabric wear",
+      "formula": "softmax([mean(x \u00b7 v_pos), mean(x \u00b7 v_neg)] / 0.05)[0]",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_shp_preowned_copy": {
+      "kind": "positive_description",
+      "modality": "txt",
+      "source": "positive_description_prompt",
+      "dimension": "preowned_listing_copy",
+      "group": "atomic_facet",
+      "pos": [
+        "Listing title and description explicitly stating pre-owned, gently worn, estate find, thrift, or secondhand condition"
+      ],
+      "neg": [
+        "Retail product copy highlighting brand-new factory-sealed stock, full manufacturer warranty, and direct retail fulfillment"
+      ],
+      "temperature": 0.05,
+      "question": "Which description better matches this marketplace product listing: \"Listing title and description explicitly stating pre-owned, gently worn, estate find, thrift, or secondhand condition\" or \"Retail product copy highlighting brand-new factory-sealed stock, full manufacturer warranty, and direct retail fulfillment\"?",
+      "semantic_label": "Listing copy describing pre-owned, thrift, or estate status",
+      "formula": "softmax([mean(x \u00b7 v_pos), mean(x \u00b7 v_neg)] / 0.05)[0]",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_shp_refurb_openbox": {
+      "kind": "positive_description",
+      "modality": "txt",
+      "source": "positive_description_prompt",
+      "dimension": "refurbished_openbox_copy",
+      "group": "atomic_facet",
+      "pos": [
+        "Electronics or appliance listing specifying refurbished, renewed, recertified, open-box, or tested pre-owned unit"
+      ],
+      "neg": [
+        "Authorized retail listing advertising sealed retail box, original accessories, and fresh factory packaging"
+      ],
+      "temperature": 0.05,
+      "question": "Which description better matches this marketplace product listing: \"Electronics or appliance listing specifying refurbished, renewed, recertified, open-box, or tested pre-owned unit\" or \"Authorized retail listing advertising sealed retail box, original accessories, and fresh factory packaging\"?",
+      "semantic_label": "Listing specifying refurbished, renewed, or open-box unit",
+      "formula": "softmax([mean(x \u00b7 v_pos), mean(x \u00b7 v_neg)] / 0.05)[0]",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_shp_amateur_bg": {
+      "kind": "positive_description",
+      "modality": "img",
+      "source": "positive_description_prompt",
+      "dimension": "amateur_home_background",
+      "group": "atomic_facet",
+      "pos": [
+        "Casual home-taken photograph on a carpet, wooden table, bed, or cluttered room shelf with ambient indoor lighting"
+      ],
+      "neg": [
+        "Professional e-commerce studio shot on a clean pure-white seamless backdrop with even lighting"
+      ],
+      "temperature": 0.05,
+      "question": "Which description better matches this marketplace product listing: \"Casual home-taken photograph on a carpet, wooden table, bed, or cluttered room shelf with ambient indoor lighting\" or \"Professional e-commerce studio shot on a clean pure-white seamless backdrop with even lighting\"?",
+      "semantic_label": "Casual home-taken photo on carpet, wood table, or shelf",
+      "formula": "softmax([mean(x \u00b7 v_pos), mean(x \u00b7 v_neg)] / 0.05)[0]",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_shp_retro_collectible": {
+      "kind": "positive_description",
+      "modality": "mm",
+      "source": "positive_description_prompt",
+      "dimension": "retro_collectible_era",
+      "group": "atomic_facet",
+      "pos": [
+        "Out-of-print retro media, classic vinyl record, antique book, or mid-century decor item from a bygone era"
+      ],
+      "neg": [
+        "Current-season retail release in shrink-wrapped packaging with modern barcode labeling"
+      ],
+      "temperature": 0.05,
+      "question": "Which description better matches this marketplace product listing: \"Out-of-print retro media, classic vinyl record, antique book, or mid-century decor item from a bygone era\" or \"Current-season retail release in shrink-wrapped packaging with modern barcode labeling\"?",
+      "semantic_label": "Out-of-print retro media, antique book, or classic vinyl",
+      "formula": "softmax([mean(x \u00b7 v_pos), mean(x \u00b7 v_neg)] / 0.05)[0]",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "h_vibe_mm_it1": {
+      "kind": "contrastive_head",
+      "modality": "mm",
+      "dimension": "vibe_err_mm_it1",
+      "semantic_label": "Authentically worn consignment piece displaying individual wear patterns and condition notes",
+      "question": "Does the listing display authentic wear patterns and individual condition notes from prior use?",
+      "pos_label": "Listing displays genuine wear, patina, and individual condition notes from prior ownership",
+      "neg_label": "Listing displays retail-ready condition with styled aesthetic marketing",
+      "formula": "sigmoid(scale * (w_vibe_mm \u00b7 x_mm + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "source": "vibe_fp_fn_head"
+    },
+    "pd_shp_retro_repro": {
+      "kind": "positive_description",
+      "modality": "mm",
+      "dimension": "period_antique_vs_repro",
+      "pos": [
+        "Genuine period antique or vintage original showing natural age marks and historic maker stamps"
+      ],
+      "neg": [
+        "Brand-new retro-style reproduction item manufactured fresh in modern retail packaging"
+      ],
+      "temperature": 0.05,
+      "question": "Which description better matches this marketplace product listing: \"Genuine period antique or vintage original showing natural age marks and historic maker stamps\" or \"Brand-new retro-style reproduction item manufactured fresh in modern retail packaging\"?",
+      "semantic_label": "Genuine period antique versus modern retro-style reproduction",
+      "formula": "softmax([mean(x_mm \u00b7 v_pos), mean(x_mm \u00b7 v_neg)] / 0.05)[0]",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_shp_refurb_parts": {
+      "kind": "positive_description",
+      "modality": "txt",
+      "dimension": "salvaged_part_vs_oem_new",
+      "pos": [
+        "Salvaged replacement part or tested used component pulled from prior equipment"
+      ],
+      "neg": [
+        "Brand-new OEM replacement part sealed in original factory blister pack or retail carton"
+      ],
+      "temperature": 0.05,
+      "question": "Which description better matches this marketplace product listing: \"Salvaged replacement part or tested used component pulled from prior equipment\" or \"Brand-new OEM replacement part sealed in original factory blister pack or retail carton\"?",
+      "semantic_label": "Salvaged tested component versus factory-sealed OEM part",
+      "formula": "softmax([mean(x_txt \u00b7 v_pos), mean(x_txt \u00b7 v_neg)] / 0.05)[0]",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "h_vibe_mm_it4": {
+      "kind": "contrastive_head",
+      "modality": "mm",
+      "dimension": "vibe_err_mm_it4",
+      "semantic_label": "Authentically worn consignment piece with individual wear patterns compared to new retail item with distressed vintage styling",
+      "question": "Does the listing show an authentically worn pre-owned item with individual wear characteristics or a new retail product with vintage-inspired distressed aesthetics?",
+      "pos_label": "Authentically worn consignment piece with individual wear patterns",
+      "neg_label": "New retail item with distressed vintage-inspired styling",
+      "formula": "sigmoid(scale * (w_vibe_mm \u00b7 x_mm + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "source": "vibe_fp_fn_head"
+    },
+    "pd_shp_distressed_new": {
+      "kind": "positive_description",
+      "modality": "mm",
+      "dimension": "worn_vintage_vs_distressed_new",
+      "pos": [
+        "Authentically worn secondhand garment with lived-in fading, softened seams, and consignment grading"
+      ],
+      "neg": [
+        "Brand-new retail fashion piece with intentional distressed wash, crisp store tags, and full size run"
+      ],
+      "temperature": 0.05,
+      "question": "Which description better matches this marketplace product listing: \"Authentically worn secondhand garment with lived-in fading, softened seams, and consignment grading\" or \"Brand-new retail fashion piece with intentional distressed wash, crisp store tags, and full size run\"?",
+      "semantic_label": "Authentically worn consignment piece versus distressed retail",
+      "formula": "softmax([mean(x_mm \u00b7 v_pos), mean(x_mm \u00b7 v_neg)] / 0.05)[0]",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_shp_copy_register": {
+      "kind": "positive_description",
+      "modality": "txt",
+      "dimension": "reseller_notes_vs_spec_sheet",
+      "pos": [
+        "Personal reseller description noting exact cosmetic flaws, prior ownership history, and individual item grading"
+      ],
+      "neg": [
+        "Standardized retail manufacturer specification sheet with marketing bullet points and SKU details"
+      ],
+      "temperature": 0.05,
+      "question": "Which description better matches this marketplace product listing: \"Personal reseller description noting exact cosmetic flaws, prior ownership history, and individual item grading\" or \"Standardized retail manufacturer specification sheet with marketing bullet points and SKU details\"?",
+      "semantic_label": "Personal reseller grading notes versus retail spec sheet",
+      "formula": "softmax([mean(x_txt \u00b7 v_pos), mean(x_txt \u00b7 v_neg)] / 0.05)[0]",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "rubric_prompt_signals": {
+      "kind": "rubric",
+      "dimension": "prompt_condition_signals",
+      "question": "Do the explicit wear, staging, and listing-copy prompts indicate pre-owned merchandise?",
+      "semantic_label": "Aggregated positive-description secondhand cues",
+      "children": [
+        "pd_shp_surface_wear",
+        "pd_shp_preowned_copy",
+        "pd_shp_refurb_openbox",
+        "pd_shp_amateur_bg",
+        "pd_shp_retro_collectible",
+        "pd_shp_retro_repro",
+        "pd_shp_refurb_parts",
+        "h_vibe_mm_it4",
+        "pd_shp_distressed_new",
+        "pd_shp_copy_register"
+      ],
+      "child_agg": {
+        "op": "logsumexp",
+        "params": {
+          "tau": 0.25
+        }
+      },
+      "formula": "tau * log(mean(exp(child / tau))), tau=0.25"
+    },
+    "rubric_condition_evidence": {
+      "kind": "rubric",
+      "dimension": "condition_evidence",
+      "question": "Is there combined visual, textual, or joint evidence that the item is secondhand?",
+      "semantic_label": "Aggregated listing condition risk",
+      "children": [
+        "h_img_primary",
+        "h_txt_primary",
+        "h_mm_primary",
+        "pd_shp_surface_wear",
+        "pd_shp_preowned_copy",
+        "h_vibe_mm_it1"
+      ],
+      "child_agg": {
+        "op": "logsumexp",
+        "params": {
+          "tau": 0.25
+        }
+      },
+      "formula": "tau * log(mean(exp(child / tau))), tau=0.25"
+    },
+    "rubric_category_context": {
+      "kind": "rubric",
+      "dimension": "category_context",
+      "question": "Which major product taxonomy branches match this listing to contextualize secondhand priors?",
+      "semantic_label": "Nested product category sibling context rubric",
+      "children": [
+        "h_cat_0_home_garden",
+        "h_cat_1_sporting_goo",
+        "h_cat_2_arts_enterta",
+        "h_cat_3_hardware",
+        "h_cat_4_vehicles_par"
+      ],
+      "child_agg": {
+        "op": "max",
+        "params": {}
+      },
+      "formula": "max(children)"
+    },
+    "rubric_secondhand_policy": {
+      "kind": "rubric",
+      "dimension": "secondhand_policy",
+      "question": "Overall, should this marketplace listing be flagged under the secondhand-item policy?",
+      "semantic_label": "Top-level secondhand classification rubric",
+      "children": [
+        "rubric_condition_evidence",
+        "rubric_prompt_signals",
+        "h_img_txt_delta",
+        "q_cross_modal_cos"
+      ],
+      "child_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "formula": "mean(children)"
+    }
+  },
+  "decisions": {
+    "features": [
+      "h_img_primary",
+      "h_txt_primary",
+      "h_mm_primary",
+      "h_img_txt_delta",
+      "q_cross_modal_cos",
+      "h_cat_0_home_garden",
+      "h_cat_1_sporting_goo",
+      "h_cat_2_arts_enterta",
+      "h_cat_3_hardware",
+      "h_cat_4_vehicles_par",
+      "pd_shp_surface_wear",
+      "pd_shp_preowned_copy",
+      "pd_shp_refurb_openbox",
+      "pd_shp_amateur_bg",
+      "pd_shp_retro_collectible",
+      "rubric_prompt_signals",
+      "rubric_condition_evidence",
+      "rubric_category_context",
+      "rubric_secondhand_policy",
+      "h_vibe_mm_it1",
+      "pd_shp_retro_repro",
+      "pd_shp_refurb_parts",
+      "h_vibe_mm_it4",
+      "pd_shp_distressed_new",
+      "pd_shp_copy_register"
+    ],
+    "aggregate_rubrics": [
+      "rubric_prompt_signals",
+      "rubric_condition_evidence",
+      "rubric_category_context",
+      "rubric_secondhand_policy"
+    ],
+    "tree": {
+      "max_depth": 3,
+      "min_samples_leaf": 30,
+      "nodes": []
+    },
+    "modes": {
+      "balanced": {
+        "threshold": 0.5,
+        "confidence_threshold": 0.15,
+        "on_low_confidence": "abstain"
+      },
+      "high_precision": {
+        "threshold": 0.75,
+        "confidence_threshold": 0.25,
+        "on_low_confidence": "escalate"
+      },
+      "high_recall": {
+        "threshold": 0.25,
+        "confidence_threshold": 0.1,
+        "on_low_confidence": "escalate"
+      }
+    }
+  }
+}

@@ -1,0 +1,566 @@
+{
+  "policy_id": "thruvislies_covid19_apo_policy",
+  "version": 7,
+  "parent_version": 6,
+  "description": "Decomplected multimodal policy DAG for ThruVisLies-COVID19 (misleading_chart).",
+  "judgments": {
+    "h_img_primary": {
+      "kind": "contrastive_head",
+      "modality": "img",
+      "source": "linear_head",
+      "dimension": "visual_chart_distortion",
+      "question": "Does the chart image exhibit visual distortion cues associated with misleading COVID-19 plots?",
+      "semantic_label": "Image-only misleading chart evidence",
+      "pos_label": "Distorted or misleading chart visual cues",
+      "neg_label": "Proportional trustworthy chart visual layout",
+      "formula": "sigmoid(scale * (w \u00b7 x + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "h_txt_primary": {
+      "kind": "contrastive_head",
+      "modality": "txt",
+      "source": "linear_head",
+      "dimension": "caption_claim_risk",
+      "question": "Does the post text framing suggest an exaggerated or misleading claim about the chart?",
+      "semantic_label": "Text-only misleading claim framing",
+      "pos_label": "Exaggerated or misleading chart caption claim",
+      "neg_label": "Measured factual statistical caption summary",
+      "formula": "sigmoid(scale * (w \u00b7 x + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "h_mm_primary": {
+      "kind": "contrastive_head",
+      "modality": "mm",
+      "source": "linear_head",
+      "dimension": "joint_chart_misleading",
+      "question": "Does the combined chart image and caption jointly signal a misleading visualization?",
+      "semantic_label": "Joint multimodal misleading chart score",
+      "pos_label": "Jointly misleading chart image and caption",
+      "neg_label": "Jointly transparent chart image and factual caption",
+      "formula": "sigmoid(scale * (w \u00b7 x + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "h_img_txt_delta": {
+      "kind": "contrastive_head",
+      "modality": "img_minus_txt",
+      "source": "linear_head",
+      "dimension": "modality_gap_signal",
+      "question": "Does the directional gap between chart image and caption point toward a misleading plot?",
+      "semantic_label": "Image-minus-text discrepancy head",
+      "pos_label": "Divergent chart visual versus caption claim",
+      "neg_label": "Consistent chart visual and factual caption",
+      "formula": "sigmoid(scale * (w \u00b7 norm(x_img - x_txt) + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "q_cross_modal_cos": {
+      "kind": "contrastive_head",
+      "modality": "img+txt",
+      "source": "cross_modal_cos",
+      "dimension": "cross_modal_alignment",
+      "question": "How strongly do the chart image embedding and its caption text embedding align semantically?",
+      "semantic_label": "Normalized cosine agreement between image and text embeddings",
+      "pos_label": "Semantically aligned image and text",
+      "neg_label": "Semantically divergent image and text",
+      "formula": "(cos(x_img, x_txt) + 1) / 2",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_tvl_truncated_axis": {
+      "kind": "positive_description",
+      "modality": "img",
+      "source": "positive_description_prompt",
+      "dimension": "truncated_y_axis",
+      "group": "atomic_facet",
+      "pos": [
+        "Chart with a truncated vertical axis starting well above baseline to magnify tiny numerical shifts"
+      ],
+      "neg": [
+        "Chart with an origin-anchored proportional vertical axis showing full scale from baseline"
+      ],
+      "temperature": 0.05,
+      "question": "Which description better matches this COVID-19 chart post: \"Chart with a truncated vertical axis starting well above baseline to magnify tiny numerical shifts\" or \"Chart with an origin-anchored proportional vertical axis showing full scale from baseline\"?",
+      "semantic_label": "Truncated vertical axis exaggerating minor chart shifts",
+      "formula": "softmax([mean(x \u00b7 v_pos), mean(x \u00b7 v_neg)] / 0.05)[0]",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_tvl_area_3d": {
+      "kind": "positive_description",
+      "modality": "img",
+      "source": "positive_description_prompt",
+      "dimension": "area_3d_distortion",
+      "group": "atomic_facet",
+      "pos": [
+        "Perspective 3D chart or oversized bubble area inflating foreground bars relative to true counts"
+      ],
+      "neg": [
+        "Flat two-dimensional bar or line plot mapping height and area strictly to data values"
+      ],
+      "temperature": 0.05,
+      "question": "Which description better matches this COVID-19 chart post: \"Perspective 3D chart or oversized bubble area inflating foreground bars relative to true counts\" or \"Flat two-dimensional bar or line plot mapping height and area strictly to data values\"?",
+      "semantic_label": "Perspective 3D bars or oversized bubbles inflating counts",
+      "formula": "softmax([mean(x \u00b7 v_pos), mean(x \u00b7 v_neg)] / 0.05)[0]",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_tvl_cherry_window": {
+      "kind": "positive_description",
+      "modality": "mm",
+      "source": "positive_description_prompt",
+      "dimension": "selective_time_window",
+      "group": "atomic_facet",
+      "pos": [
+        "Narrowly cropped date window highlighting a brief short-term spike as an overall trend"
+      ],
+      "neg": [
+        "Complete multi-month timeline displaying full pandemic context and seasonal waves"
+      ],
+      "temperature": 0.05,
+      "question": "Which description better matches this COVID-19 chart post: \"Narrowly cropped date window highlighting a brief short-term spike as an overall trend\" or \"Complete multi-month timeline displaying full pandemic context and seasonal waves\"?",
+      "semantic_label": "Narrowly cropped timeline spotlighting a brief short-term spike",
+      "formula": "softmax([mean(x \u00b7 v_pos), mean(x \u00b7 v_neg)] / 0.05)[0]",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_tvl_alarmist_caption": {
+      "kind": "positive_description",
+      "modality": "txt",
+      "source": "positive_description_prompt",
+      "dimension": "alarmist_caption_framing",
+      "group": "atomic_facet",
+      "pos": [
+        "Sensationalist social post caption claiming dramatic collapse or hidden cover-up from a chart"
+      ],
+      "neg": [
+        "Measured factual statistical summary stating exact rates, dates, and official data sources"
+      ],
+      "temperature": 0.05,
+      "question": "Which description better matches this COVID-19 chart post: \"Sensationalist social post caption claiming dramatic collapse or hidden cover-up from a chart\" or \"Measured factual statistical summary stating exact rates, dates, and official data sources\"?",
+      "semantic_label": "Sensationalist caption claiming dramatic collapse from a chart",
+      "formula": "softmax([mean(x \u00b7 v_pos), mean(x \u00b7 v_neg)] / 0.05)[0]",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "h_sub_causal_inference": {
+      "kind": "contrastive_head",
+      "dimension": "causal_inference_error",
+      "modality": "mm",
+      "question": "Does the chart post assert a causal link from purely observational data?",
+      "semantic_label": "Atomic sub-label head: causal inference error",
+      "pos_label": "Causal claim stretched beyond observational chart data",
+      "neg_label": "Observational correlation framed within descriptive limits",
+      "formula": "sigmoid(scale * (w \u00b7 x_mm + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "source": "sidecar_sublabel_head"
+    },
+    "h_sub_cherry_picking": {
+      "kind": "contrastive_head",
+      "dimension": "cherry_picking_error",
+      "modality": "mm",
+      "question": "Does the chart post select a narrow time slice or subset to skew the trend?",
+      "semantic_label": "Atomic sub-label head: cherry-picking error",
+      "pos_label": "Selectively trimmed time window or cohort skewing trend",
+      "neg_label": "Representative full time span and complete cohort coverage",
+      "formula": "sigmoid(scale * (w \u00b7 x_mm + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "source": "sidecar_sublabel_head"
+    },
+    "h_sub_area_volume": {
+      "kind": "contrastive_head",
+      "dimension": "area_volume_distortion",
+      "modality": "img",
+      "question": "Does the chart map linear numbers onto inflated circle area or 3D volume?",
+      "semantic_label": "Atomic sub-label head: value as area or volume",
+      "pos_label": "Linear metric encoded via exaggerated area or 3D volume",
+      "neg_label": "Linear metric encoded via proportional bar length or height",
+      "formula": "sigmoid(scale * (w \u00b7 x_img + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "source": "sidecar_sublabel_head"
+    },
+    "h_sub_arbitrary_thresh": {
+      "kind": "contrastive_head",
+      "dimension": "arbitrary_threshold_error",
+      "modality": "mm",
+      "question": "Does the chart post impose an arbitrary cutoff threshold to exaggerate groups?",
+      "semantic_label": "Atomic sub-label head: arbitrary threshold error",
+      "pos_label": "Arbitrary cutoff threshold distorting risk categories",
+      "neg_label": "Established clinical threshold matching epidemiological norms",
+      "formula": "sigmoid(scale * (w \u00b7 x_mm + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "source": "sidecar_sublabel_head"
+    },
+    "h_sub_dual_axis": {
+      "kind": "contrastive_head",
+      "dimension": "dual_axis_distortion",
+      "modality": "img",
+      "question": "Does the chart overlay dual y-axes with mismatched scales to fabricate alignment?",
+      "semantic_label": "Atomic sub-label head: dual-axis scale mismatch",
+      "pos_label": "Dual vertical axes with mismatched scales fabricating trends",
+      "neg_label": "Single consistent vertical scale shared across series",
+      "formula": "sigmoid(scale * (w \u00b7 x_img + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "source": "sidecar_sublabel_head"
+    },
+    "h_sub_stat_nuance": {
+      "kind": "contrastive_head",
+      "dimension": "statistical_nuance_omission",
+      "modality": "mm",
+      "question": "Does the chart post present raw counts while omitting rate, lag, or population context?",
+      "semantic_label": "Atomic sub-label head: omitted statistical nuance",
+      "pos_label": "Raw totals presented while omitting per-capita or lag context",
+      "neg_label": "Normalized rates with clear denominator and lag context",
+      "formula": "sigmoid(scale * (w \u00b7 x_mm + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "source": "sidecar_sublabel_head"
+    },
+    "h_sub_data_validity": {
+      "kind": "contrastive_head",
+      "dimension": "data_validity_issue",
+      "modality": "mm",
+      "question": "Does the chart post rely on dubious, mismatched, or questionable source figures?",
+      "semantic_label": "Atomic sub-label head: data validity concern",
+      "pos_label": "Questionable or mismatched source figures in chart",
+      "neg_label": "Verified official epidemiological figures with clear provenance",
+      "formula": "sigmoid(scale * (w \u00b7 x_mm + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "source": "sidecar_sublabel_head"
+    },
+    "h_sub_truncated_axis": {
+      "kind": "contrastive_head",
+      "dimension": "truncated_axis_distortion",
+      "modality": "img",
+      "question": "Does the chart truncate its vertical baseline to exaggerate modest visual slopes?",
+      "semantic_label": "Atomic sub-label head: truncated y-axis",
+      "pos_label": "Truncated baseline amplifying small numeric shifts",
+      "neg_label": "Full baseline axis preserving true visual proportions",
+      "formula": "sigmoid(scale * (w \u00b7 x_img + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "source": "sidecar_sublabel_head"
+    },
+    "h_sub_inverted_axis": {
+      "kind": "contrastive_head",
+      "dimension": "inverted_axis_distortion",
+      "modality": "img",
+      "question": "Does the chart flip its axis orientation so rising figures appear to decline?",
+      "semantic_label": "Atomic sub-label head: inverted axis",
+      "pos_label": "Inverted axis orientation reversing intuitive trend direction",
+      "neg_label": "Standard ascending axis orientation matching visual intuition",
+      "formula": "sigmoid(scale * (w \u00b7 x_img + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "source": "sidecar_sublabel_head"
+    },
+    "h_sub_unclear_encoding": {
+      "kind": "contrastive_head",
+      "dimension": "ambiguous_visual_encoding",
+      "modality": "img",
+      "question": "Does the chart use ambiguous legends, colors, or labels that obscure meaning?",
+      "semantic_label": "Atomic sub-label head: ambiguous chart encoding",
+      "pos_label": "Ambiguous visual legend or color mapping obscuring data",
+      "neg_label": "Explicit legible legend and direct visual encoding",
+      "formula": "sigmoid(scale * (w \u00b7 x_img + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "source": "sidecar_sublabel_head"
+    },
+    "h_vibe_img_it1": {
+      "kind": "contrastive_head",
+      "modality": "img",
+      "dimension": "vibe_err_img_it1",
+      "semantic_label": "Inverted vertical axis presentation",
+      "question": "Does the chart display a vertical axis with reversed direction where values increase downward?",
+      "pos_label": "The vertical axis runs inverted with values increasing toward the bottom",
+      "neg_label": "The vertical axis follows standard orientation with values increasing toward the top",
+      "formula": "sigmoid(scale * (w_vibe_img \u00b7 x_img + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "source": "vibe_fp_fn_head"
+    },
+    "pd_tvl_inverted_axis": {
+      "kind": "positive_description",
+      "modality": "img",
+      "dimension": "inverted_y_axis",
+      "pos": [
+        "Graph with an inverted vertical axis plotting higher counts downward to reverse the visual trend"
+      ],
+      "neg": [
+        "Graph with a standard ascending vertical axis plotting higher counts upward in direct proportion"
+      ],
+      "temperature": 0.05,
+      "question": "Which description better matches this COVID-19 chart post: \"Graph with an inverted vertical axis plotting higher counts downward to reverse the visual trend\" or \"Graph with a standard ascending vertical axis plotting higher counts upward in direct proportion\"?",
+      "semantic_label": "Inverted vertical axis reversing the visual data trend",
+      "formula": "softmax([mean(x_img \u00b7 v_pos), mean(x_img \u00b7 v_neg)] / 0.05)[0]",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_tvl_irregular_scale": {
+      "kind": "positive_description",
+      "modality": "img",
+      "dimension": "irregular_axis_intervals",
+      "pos": [
+        "Compressed irregular axis intervals with omitted tick marks obscuring steep exponential jumps"
+      ],
+      "neg": [
+        "Clearly annotated logarithmic or linear axis ticks with explicit gridlines and units"
+      ],
+      "temperature": 0.05,
+      "question": "Which description better matches this COVID-19 chart post: \"Compressed irregular axis intervals with omitted tick marks obscuring steep exponential jumps\" or \"Clearly annotated logarithmic or linear axis ticks with explicit gridlines and units\"?",
+      "semantic_label": "Compressed irregular axis intervals obscuring exponential jumps",
+      "formula": "softmax([mean(x_img \u00b7 v_pos), mean(x_img \u00b7 v_neg)] / 0.05)[0]",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "h_vibe_img_it4": {
+      "kind": "contrastive_head",
+      "modality": "img",
+      "dimension": "vibe_err_img_it4",
+      "semantic_label": "Dual-axis chart with mismatched scales creating a false crossover impression",
+      "question": "Does the chart pair two data series on separate y-axes with mismatched scales that produce a visually misleading crossover or divergence impression?",
+      "pos_label": "The chart uses dual axes with mismatched scales that create a false visual crossover or exaggerated divergence between the two series",
+      "neg_label": "The chart uses a single shared axis or dual axes with aligned scales that accurately represent the relative magnitudes of both series",
+      "formula": "sigmoid(scale * (w_vibe_img \u00b7 x_img + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "source": "vibe_fp_fn_head"
+    },
+    "pd_tvl_skewed_choropleth": {
+      "kind": "positive_description",
+      "modality": "img",
+      "dimension": "skewed_color_map",
+      "pos": [
+        "Skewed color-bin map assigning dark crimson to low counts to exaggerate regional severity"
+      ],
+      "neg": [
+        "Evenly spaced quantitative color ramp with a transparent numerical legend"
+      ],
+      "temperature": 0.05,
+      "question": "Which description better matches this COVID-19 chart post: \"Skewed color-bin map assigning dark crimson to low counts to exaggerate regional severity\" or \"Evenly spaced quantitative color ramp with a transparent numerical legend\"?",
+      "semantic_label": "Skewed color-bin map exaggerating mild regional rates",
+      "formula": "softmax([mean(x_img \u00b7 v_pos), mean(x_img \u00b7 v_neg)] / 0.05)[0]",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "rubric_prompt_signals": {
+      "kind": "rubric",
+      "dimension": "prompt_distortion_signals",
+      "question": "Do the explicit visual and caption distortion prompts flag misleading chart cues?",
+      "semantic_label": "Aggregated positive-description chart distortion cues",
+      "children": [
+        "pd_tvl_truncated_axis",
+        "pd_tvl_area_3d",
+        "pd_tvl_cherry_window",
+        "pd_tvl_alarmist_caption"
+      ],
+      "child_agg": {
+        "op": "logsumexp",
+        "params": {
+          "tau": 0.25
+        }
+      },
+      "formula": "tau * log(mean(exp(child / tau))), tau=0.25"
+    },
+    "rubric_visual_evidence": {
+      "kind": "rubric",
+      "dimension": "visual_evidence",
+      "question": "Is there strong visual or joint evidence of a misleading chart design?",
+      "semantic_label": "Aggregated visual and multimodal distortion risk",
+      "children": [
+        "h_img_primary",
+        "h_mm_primary",
+        "pd_tvl_truncated_axis",
+        "pd_tvl_area_3d",
+        "h_vibe_img_it1",
+        "pd_tvl_inverted_axis",
+        "pd_tvl_irregular_scale",
+        "h_vibe_img_it4",
+        "pd_tvl_skewed_choropleth"
+      ],
+      "child_agg": {
+        "op": "logsumexp",
+        "params": {
+          "tau": 0.25
+        }
+      },
+      "formula": "tau * log(mean(exp(child / tau))), tau=0.25"
+    },
+    "rubric_caption_and_gap": {
+      "kind": "rubric",
+      "dimension": "caption_and_gap",
+      "question": "Do the caption framing and image-caption divergence indicate misleading presentation?",
+      "semantic_label": "Aggregated text framing and cross-modal gap",
+      "children": [
+        "h_txt_primary",
+        "h_img_txt_delta",
+        "q_cross_modal_cos",
+        "pd_tvl_alarmist_caption"
+      ],
+      "child_agg": {
+        "op": "max",
+        "params": {}
+      },
+      "formula": "max(children)"
+    },
+    "rubric_atomic_sublabels": {
+      "kind": "rubric",
+      "dimension": "atomic_sublabel_evidence",
+      "question": "Do any of the atomic chart-distortion or reasoning-error sub-labels trigger on this post?",
+      "semantic_label": "Aggregated train-only atomic chart-error sub-label heads",
+      "children": [
+        "h_sub_causal_inference",
+        "h_sub_cherry_picking",
+        "h_sub_area_volume",
+        "h_sub_arbitrary_thresh",
+        "h_sub_dual_axis",
+        "h_sub_stat_nuance",
+        "h_sub_data_validity",
+        "h_sub_truncated_axis",
+        "h_sub_inverted_axis",
+        "h_sub_unclear_encoding"
+      ],
+      "child_agg": {
+        "op": "max",
+        "params": {}
+      },
+      "formula": "max(children)"
+    },
+    "rubric_misleading_policy": {
+      "kind": "rubric",
+      "dimension": "misleading_policy",
+      "question": "Overall, does the post meet the misleading-visualization policy threshold?",
+      "semantic_label": "Top-level misleading chart policy rubric",
+      "children": [
+        "rubric_visual_evidence",
+        "rubric_caption_and_gap",
+        "rubric_prompt_signals",
+        "rubric_atomic_sublabels"
+      ],
+      "child_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "formula": "mean(children)"
+    }
+  },
+  "decisions": {
+    "features": [
+      "h_img_primary",
+      "h_txt_primary",
+      "h_mm_primary",
+      "h_img_txt_delta",
+      "q_cross_modal_cos",
+      "pd_tvl_truncated_axis",
+      "pd_tvl_area_3d",
+      "pd_tvl_cherry_window",
+      "pd_tvl_alarmist_caption",
+      "rubric_prompt_signals",
+      "rubric_visual_evidence",
+      "rubric_caption_and_gap",
+      "h_sub_causal_inference",
+      "h_sub_cherry_picking",
+      "h_sub_area_volume",
+      "h_sub_arbitrary_thresh",
+      "h_sub_dual_axis",
+      "h_sub_stat_nuance",
+      "h_sub_data_validity",
+      "h_sub_truncated_axis",
+      "h_sub_inverted_axis",
+      "h_sub_unclear_encoding",
+      "rubric_atomic_sublabels",
+      "rubric_misleading_policy",
+      "h_vibe_img_it1",
+      "pd_tvl_inverted_axis",
+      "pd_tvl_irregular_scale",
+      "h_vibe_img_it4",
+      "pd_tvl_skewed_choropleth"
+    ],
+    "aggregate_rubrics": [
+      "rubric_prompt_signals",
+      "rubric_visual_evidence",
+      "rubric_caption_and_gap",
+      "rubric_atomic_sublabels",
+      "rubric_misleading_policy"
+    ],
+    "tree": {
+      "max_depth": 3,
+      "min_samples_leaf": 30,
+      "nodes": []
+    },
+    "modes": {
+      "balanced": {
+        "threshold": 0.5,
+        "confidence_threshold": 0.15,
+        "on_low_confidence": "abstain"
+      },
+      "high_precision": {
+        "threshold": 0.75,
+        "confidence_threshold": 0.25,
+        "on_low_confidence": "escalate"
+      },
+      "high_recall": {
+        "threshold": 0.25,
+        "confidence_threshold": 0.1,
+        "on_low_confidence": "escalate"
+      }
+    }
+  }
+}
