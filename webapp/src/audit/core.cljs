@@ -5,6 +5,7 @@
             [audit.dataset-eval-state :as ds-st]
             [audit.datasets-panel :as datasets-panel]
             [audit.datasets-state :as ds]
+            [audit.diag-panel :as diag-panel]
             [audit.examples-panel :as examples-panel]
             [audit.fixture :as fixture]
             [audit.ga-diagnostics-panel :as ga-panel]
@@ -43,8 +44,8 @@
            :datasets-filters ds/default-datasets-filters :datasets-sort :status
            :examples-dataset-id nil :examples-filters ds/default-examples-filters
            :expanded-dataset-ids #{} :comment-drafts {} :proj-mode :full
-           :tree-reviews (tree-audit/load-reviews!)
-           :tree-audit-slice :boundary :tree-audit-limit 6}))
+           :tree-reviews (tree-audit/load-reviews!) :tree-audit-slice :boundary
+           :tree-audit-limit 6 :diag-bundles {} :diag-model-id nil :diag-state {}}))
 
 (defonce ^:private react-root (atom nil))
 (defonce ^:private listeners-bound? (atom false))
@@ -168,6 +169,7 @@
                      :examples-dataset-id ds)
     :catalog  (swap! app-state assoc :active-tab :catalog
                      :expanded-dataset-ids (if ds #{ds} #{}))
+    :diag     (swap! app-state assoc :active-tab :diag :diag-model-id ds)
     (swap! app-state assoc :active-tab (or tab :audit)))
   (sync-route-meta! push?))
 
@@ -299,6 +301,8 @@
       [nav/primary-nav {:active-tab active-tab :eval-count (:eval-count sctx)
                         :catalog-count (:catalog-count sctx)
                         :on-select-tab select-primary-tab!}]
+      [:button.btn {:type "button" :class (when (= active-tab :diag) "btn-active")
+                    :on-click #(select-primary-tab! :diag)} "Diagnostics"]
       [theme/theme-toggle-button]
       (when (= active-tab :audit) [audit-mode-buttons color-mode space-mode])]]))
 
@@ -478,6 +482,7 @@
        :ga       [ga-tab-view st-val]
        :catalog  [catalog-tab-view st-val]
        :examples [examples-tab-view st-val]
+       :diag     [diag-panel/diag-tab-view app-state sync-route-meta!]
        [audit-main-view st-val r cur-iter audit])]))
 
 (defn ^:dev/after-load mount-root
@@ -486,7 +491,6 @@
   (when-let [el (.getElementById js/document "root")]
     (let [root (or @react-root (reset! react-root (rdom/create-root el)))]
       (rdom/render root [app-root]))))
-
 (defn init!
   "Application entrypoint."
   []
