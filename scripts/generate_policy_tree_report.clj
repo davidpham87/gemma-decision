@@ -1,186 +1,27 @@
 #!/usr/bin/env bb
 (ns generate-policy-tree-report
   "Babashka generator for the Policy, Decision Tree & Rubric Answer HTML report.
-   Enriches every active tree-path node and every rubric child score with its
-   full question and criteria (+ / - choices, pos/neg labels, child_agg, formula)."
-  (:require [babashka.fs :as fs]
+   Delegates core enrichment, diffing, and diagnostics to audit.diag-core."
+  (:require [audit.diag-core :as dc]
+            [babashka.fs :as fs]
             [cheshire.core :as json]
             [clojure.string :as str]))
 
 (def default-datasets
   ["thruvislies_covid19" "crisismmd" "shopify_product_catalogue"])
 
-(defn topo-rubrics
-  "Returns rubric node IDs in bottom-up topological order."
-  [judgments]
-  (let [seen (atom #{})
-        order (atom [])]
-    (letfn [(visit [nid]
-              (when (and (contains? judgments nid) (not (@seen nid)))
-                (swap! seen conj nid)
-                (doseq [cid (get-in judgments [nid :children])]
-                  (visit cid))
-                (when (= "rubric" (get-in judgments [nid :kind]))
-                  (swap! order conj nid))))]
-      (doseq [nid (sort (keys judgments))]
-        (visit nid))
-      @order)))
-
-(defn node-criteria
-  "Extracts full human-readable question and criteria map for any policy node."
-  [nid node]
-  (let [kind (or (:kind node) "leaf")
-        agg (:child_agg node)]
-    {:node_id nid
-     :kind kind
-     :modality (or (:modality node) "dag")
-     :question (or (:question node) nid)
-     :semantic_label (or (:semantic_label node) "")
-     :formula (or (:formula node) (some-> agg :op (str "(children)")) "—")
-     :temperature (:temperature node)
-     :pos (vec (:pos node))
-     :neg (vec (:neg node))
-     :pos_label (:pos_label node)
-     :neg_label (:neg_label node)
-     :children (vec (:children node))
-     :child_agg agg
-     :training_evidence (:training_evidence node)}))
-
-(defn winning-pole
-  "Resolves {:side \"pos\"|\"neg\" :text ...} for a node given score & median."
-  [node score train-med]
-  (let [side (if (>= (double score) (double train-med)) "pos" "neg")
-        kind (:kind node)]
-    {:side side
-     :text (cond
-             (= kind "positive_description")
-             (or (first (get node (keyword side))) side)
-             (= kind "contrastive_head")
-             (or (get node (if (= side "pos") :pos_label :neg_label)) side)
-             :else
-             (format "Rubric %.4f (%s median %.4f)"
-                     (double score)
-                     (if (= side "pos") "above" "below")
-                     (double train-med)))}))
-
-(defn format-plugged-formula
-  "Formats a rubric's aggregation formula with exact numeric child scores."
-  [op params child-scores out-score]
-  (let [vals-str (str/join ", " (map #(format "%.4f" (double %)) child-scores))]
-    (case op
-      "top_k_mean"
-      (let [k (int (or (:k params) 2))
-            top-v (->> child-scores (sort >) (take k)
-                       (map #(format "%.4f" (double %)))
-                       (str/join ", "))]
-        (format "top_k_mean(k=%d; [%s]) = mean(%s) = %.4f"
-                k vals-str top-v (double out-score)))
-      "logsumexp"
-      (format "logsumexp(tau=%s; [%s]) = %.4f"
-              (or (:tau params) 0.25) vals-str (double out-score))
-      "noisy_or"
-      (format "noisy_or(alpha=%s; [%s]) = %.4f"
-              (or (:alpha params) 1.0) vals-str (double out-score))
-      (format "%s(%s) = %.4f" (or op "mean") vals-str (double out-score)))))
-
-(defn enrich-rubric-child
-  "Enriches one child score inside a rubric with its full question & criteria."
-  [cid judgments by-id]
-  (let [nd (get judgments cid {})
-        row (get by-id cid {})
-        sc (double (or (:score row) 0.0))
-        med (double (or (:train_median row) 0.5))
-        pole (winning-pole nd sc med)]
-    (merge (node-criteria cid nd)
-           {:score (Double/parseDouble (format "%.4f" sc))
-            :train_median (Double/parseDouble (format "%.4f" med))
-            :pole_side (:side pole)
-            :winning_pole (:text pole)
-            :ablation_delta_logit (:ablation_delta_logit row)})))
-
-(defn build-rubric-answer
-  "Builds a complete rubric answer entry with child criteria & plugged math."
-  [rid top? judgments by-id cel-by-feat]
-  (let [nd (get judgments rid {})
-        agg (or (:child_agg nd) {:op "mean" :params {}})
-        op (or (:op agg) "mean")
-        kids (mapv #(enrich-rubric-child % judgments by-id) (:children nd))
-        r-row (get by-id rid {})
-        r-sc (double (or (:score r-row) 0.0))
-        r-med (double (or (:train_median r-row) 0.5))]
-    {:node_id rid :is_top top? :question (or (:question nd) rid)
-     :agg_op op :agg_params (or (:params agg) {})
-     :score (Double/parseDouble (format "%.4f" r-sc))
-     :train_median (Double/parseDouble (format "%.4f" r-med))
-     :above_median (>= r-sc r-med)
-     :cel_clause (get cel-by-feat rid)
-     :plugged_formula (format-plugged-formula op (:params agg) (map :score kids) r-sc)
-     :children kids}))
-
-(defn enrich-path-step
-  "Attaches full node question & criteria to an active decision-tree path step."
-  [step judgments by-id]
-  (let [fid (:feature step)
-        nd (get judgments fid {})
-        row (get by-id fid {})
-        sc (double (or (:score step) (:score row) 0.0))
-        med (double (or (:train_median row) 0.5))
-        pole (winning-pole nd sc med)]
-    (merge step
-           (node-criteria fid nd)
-           {:train_median (Double/parseDouble (format "%.4f" med))
-            :pole_side (:side pole)
-            :winning_pole (:text pole)})))
-
-(defn enrich-tree-trace
-  "Enriches every split step in a residual tree trace with questions & criteria."
-  [trace judgments by-id]
-  (update trace :path #(mapv (fn [st] (enrich-path-step st judgments by-id)) %)))
-
-(defn eval-cel-boolean
-  "Evaluates aggregate-criteria CEL boolean from serialized cel_trace."
-  [cel-trace]
-  (let [by-role (into {} (map (juxt :role #(boolean (:fired %)))) cel-trace)]
-    (if (contains? by-role "OR_top")
-      (boolean (or (get by-role "OR_top")
-                   (and (get by-role "AND_sub_0") (get by-role "AND_sub_1"))))
-      (boolean (some :fired cel-trace)))))
-
-(defn enrich-sample
-  "Enriches one locked-test sample with rubric answers and active-path criteria."
-  [ex judgments rubric-order]
-  (let [by-id (into {} (map (juxt :node_id identity)) (:contributions ex))
-        cel-by-feat (into {} (map (juxt :feature identity)) (:cel_trace ex))
-        top-rid (last rubric-order)
-        tree-sum (reduce + 0.0 (map #(double (or (:logit_delta %) 0.0))
-                                    (:tree_traces ex)))]
-    (assoc ex
-           :tree_logit_sum (Double/parseDouble (format "%.4f" tree-sum))
-           :base_logit (Double/parseDouble
-                        (format "%.4f" (- (double (or (:logit ex) 0.0)) tree-sum)))
-           :cel_decision (eval-cel-boolean (:cel_trace ex))
-           :tree_traces (mapv #(enrich-tree-trace % judgments by-id)
-                              (:tree_traces ex))
-           :rubric_answers (mapv #(build-rubric-answer % (= % top-rid)
-                                                       judgments by-id cel-by-feat)
-                                 rubric-order))))
-
-(defn build-dataset-view
-  "Transforms a raw audit bundle map into the report view payload."
-  [bundle]
-  (let [pol (:final_policy bundle)
-        judgments (into {} (map (fn [[k v]] [(name k) v])) (:judgments pol))
-        r-order (topo-rubrics judgments)
-        it-fin (get-in (last (:iterations bundle)) [:metrics :test])]
-    {:meta (assoc (:meta bundle)
-                  :test_auc (:roc_auc it-fin)
-                  :test_pr_auc (:pr_auc it-fin)
-                  :cel_diff (get-in bundle [:cel :verify_exact_diff]))
-     :final_policy pol
-     :residual_trees (vec (:residual_trees bundle))
-     :cel (:cel bundle)
-     :samples (mapv #(enrich-sample % judgments r-order)
-                    (:sample_explanations bundle))}))
+;; Re-export core functions from audit.diag-core for backwards compatibility.
+(def topo-rubrics dc/topo-rubrics)
+(def node-criteria dc/node-criteria)
+(def winning-pole dc/winning-pole)
+(def format-plugged-formula dc/format-plugged-formula)
+(def enrich-rubric-child dc/enrich-rubric-child)
+(def build-rubric-answer dc/build-rubric-answer)
+(def enrich-path-step dc/enrich-path-step)
+(def enrich-tree-trace dc/enrich-tree-trace)
+(def eval-cel-boolean dc/eval-cel-boolean)
+(def enrich-sample dc/enrich-sample)
+(def build-dataset-view dc/build-dataset-view)
 
 (def report-css
   (str
@@ -232,18 +73,24 @@
    ".svg-wrap{background:var(--bg);border:1px solid var(--border);border-radius:12px;"
    "overflow:auto;padding:10px}.pol-grid{display:grid;"
    "grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px}"
+   ".q-grid{display:grid;grid-template-columns:repeat(2,minmax(220px,1fr));gap:8px}"
+   ".click{cursor:pointer}.drawer{border:1px solid var(--pri);background:var(--surf2);"
+   "border-radius:12px;padding:12px 14px;margin-top:10px}"
+   "table{width:100%;border-collapse:collapse;font-size:.8rem}th,td{padding:6px 8px;"
+   "border-bottom:1px solid var(--border);text-align:left}tr.sel{background:var(--pri-c)}"
    "details pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;"
    "padding:10px;overflow:auto;max-height:300px;font-family:var(--mono);font-size:.74rem}"))
 
 (def report-js
   "const DATA=__DATA_JSON__;
 const DS=Object.keys(DATA);
-const S={ds:DS[0],filter:'ALL',sampleIdx:0,treeIdx:0};
+const S={ds:DS[0],filter:'ALL',sampleIdx:0,treeIdx:0,polTab:'final',diagNode:null,vibeIdx:0};
 const esc=s=>String(s??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));
 const fmt=(v,d=4)=>(typeof v==='number'&&!Number.isNaN(v))?v.toFixed(d):'—';
 const bCls=s=>({TP:'b-ok',TN:'b-info',FP:'b-bad',FN:'b-warn',ACCEPT_POS:'b-ok',ACCEPT_NEG:'b-info',ABSTAIN_ESCALATE:'b-warn'}[s]||'');
 const kCls=k=>k==='rubric'?'b-ok':(k==='positive_description'?'b-warn':'b-purp');
-function selectDs(id){S.ds=id;S.filter='ALL';S.sampleIdx=0;S.treeIdx=0;render();}
+function selectDs(id){S.ds=id;S.filter='ALL';S.sampleIdx=0;S.treeIdx=0;S.diagNode=null;S.vibeIdx=0;render();}
+function inspectNode(nid){S.diagNode=(S.diagNode===nid?null:nid);render();}
 function toggleTheme(){const c=document.documentElement.getAttribute('data-theme')||'dark';document.documentElement.setAttribute('data-theme',c==='dark'?'light':'dark');}
 function renderCriteria(nd,winSide){
   let h=`<div class='formula'>Formula: ${esc(nd.formula||'—')}</div>`;
@@ -280,19 +127,71 @@ function renderTreeSvg(tree,trace,judgments){
       e+=`<text x='${(cx(p.x)+cx(q.x))/2}' y='${(cy(p.y)+cy(q.y))/2-2}' fill='${ea?'#81c995':'#9aa0a6'}' font-size='11' font-family='monospace' text-anchor='middle'>${lb}</text>`;
     }}
     const leaf=L[i]<0,x0=cx(p.x)-bw/2,y0=cy(p.y)-bh/2,dv=tree.eta*tree.deltas[i];
-    const fill=leaf?(dv>=0?'#1b3d28':'#5c1916'):(isA?'#1f3760':'#1d2024');
-    const st=isA?'#81c995':(leaf?(dv>=0?'#81c995':'#f28b82'):'#5f6368');
-    const fn=tree.feature_names[i]||'';
+    const fn=tree.feature_names[i]||'',isSel=!leaf&&S.diagNode===fn;
+    const fill=leaf?(dv>=0?'#1b3d28':'#5c1916'):(isSel?'#294777':(isA?'#1f3760':'#1d2024'));
+    const st=isSel?'#abc7ff':(isA?'#81c995':(leaf?(dv>=0?'#81c995':'#f28b82'):'#5f6368'));
     const l1=leaf?`Leaf #${i} (n=${tree.n_samples_node[i]})`:fn.slice(0,18);
     const l2=leaf?`Δlg ${dv>=0?'+':''}${fmt(dv,4)}`:`≤ ${fmt(tree.threshold[i],4)}`;
     const l3=(!leaf&&sc[i]!==undefined)?`s=${fmt(sc[i],3)}`:(leaf&&isA?'ACTIVE':'');
-    nd+=`<g><title>${esc(leaf?l2:(judgments[fn]?.question||fn))}</title><rect x='${x0}' y='${y0}' width='${bw}' height='${bh}' rx='8' fill='${fill}' stroke='${st}' stroke-width='${isA?2.5:1.2}'/>`;
+    nd+=`<g class='${leaf?'':'click'}' ${leaf?'':`onclick=\"inspectNode('${esc(fn)}')\"`}><title>${esc(leaf?l2:(judgments[fn]?.question||fn))}</title><rect x='${x0}' y='${y0}' width='${bw}' height='${bh}' rx='8' fill='${fill}' stroke='${st}' stroke-width='${(isA||isSel)?2.5:1.2}'/>`;
     nd+=`<text x='${cx(p.x)}' y='${y0+17}' fill='#e2e2e9' font-size='11' font-family='monospace' font-weight='600' text-anchor='middle'>${esc(l1)}</text>`;
     nd+=`<text x='${cx(p.x)}' y='${y0+32}' fill='#c4c6d0' font-size='10.5' font-family='monospace' text-anchor='middle'>${esc(l2)}</text>`;
     if(l3)nd+=`<text x='${cx(p.x)}' y='${y0+46}' fill='#81c995' font-size='10' font-family='monospace' font-weight='700' text-anchor='middle'>${esc(l3)}</text>`;
     nd+='</g>';
   }
   return `<svg width='${W}' height='${H}' viewBox='0 0 ${W} ${H}' style='display:block;margin:0 auto'>${e}${nd}</svg>`;
+}
+function renderNodeDrawer(b){
+  const loo=b.loo_audit||[],n2x2=b.node_2x2||[];
+  const nid=S.diagNode||(loo[0]?.node_id)||null;
+  const nd=nid?(b.final_policy.judgments[nid]||{}):null;
+  const qRow=n2x2.find(x=>x.node_id===nid),lRow=loo.find(x=>x.node_id===nid);
+  const qMap=qRow?.quadrants||{};
+  const qBox=(lbl,k,cls)=>{const q=qMap[k]||{};return `<div class='child-card'><div class='card-h' style='margin-bottom:4px'><span class='badge ${cls}'>${lbl}</span><span class='badge mono'>n=${q.count??'—'} (${fmt(q.share_pct,1)}%)</span></div><div class='muted mono'>pos_rate=${fmt(q.gold_pos_rate,3)} · FP=${q.fp??0} · FN=${q.fn??0}</div></div>`;};
+  return `<section class='card'>
+    <div class='card-h'><h2>3. Per-Node 2x2 Confidence &amp; LOO Counterfactual Diagnostics Drawer</h2><span class='badge b-info'>${loo.length} nodes ranked (click any row or tree node)</span></div>
+    <div style='max-height:220px;overflow:auto'><table><thead><tr><th>Rank</th><th>Node ID</th><th>Kind</th><th>ΔAUC</th><th>ΔF1</th><th>ΔLogLoss</th><th>Flips (+Resc/-Hurt)</th></tr></thead><tbody>
+    ${loo.slice(0,25).map(r=>`<tr class='click ${r.node_id===nid?'sel':''}' onclick=\"inspectNode('${esc(r.node_id)}')\"><td class='mono'>#${r.rank}</td><td class='mono'>${esc(r.node_id)}</td><td><span class='badge ${kCls(r.kind)}'>${esc(r.kind)}</span></td><td class='mono'>${fmt(r.delta_test_roc_auc,5)}</td><td class='mono'>${fmt(r.delta_test_f1,4)}</td><td class='mono'>${fmt(r.delta_test_log_loss,5)}</td><td class='mono'>${r.n_flips_test} (+${r.rescued}/-${r.hurt})</td></tr>`).join('')}
+    </tbody></table></div>
+    ${nid?`<div class='drawer'><div class='card-h'><div><span class='mono'><strong>${esc(nid)}</strong></span> <span class='badge ${kCls(nd?.kind)}'>${esc(nd?.kind||'—')}</span></div><div class='row'>${lRow?`<span class='badge b-ok'>LOO Rank #${lRow.rank} · Net ${lRow.net_impact>=0?'+':''}${lRow.net_impact}</span>`:''}<button class='btn' onclick='S.diagNode=null;render()'>Close</button></div></div>
+    <div style='font-weight:600;margin-bottom:6px'>${esc(nd?.question||nid)}</div>${nd?renderCriteria(nd,null):''}
+    ${qRow?`<div class='q-grid' style='margin-top:8px'>${qBox('Pos High Conf','pos_high_conf','b-ok')}${qBox('Pos Low Conf','pos_low_conf','b-warn')}${qBox('Neg High Conf','neg_high_conf','b-info')}${qBox('Neg Low Conf','neg_low_conf','b-bad')}</div>`:''}
+    ${(lRow?.counterfactual_examples?.length)?`<div style='margin-top:8px'><div class='muted'>Counterfactual LOO Flips:</div><div class='row' style='margin-top:4px'>${lRow.counterfactual_examples.map(c=>`<span class='badge ${c.rescued?'b-ok':'b-bad'}'>row ${c.row_idx} (y=${c.y_true}): ${fmt(c.p_with,3)} vs w/o ${fmt(c.p_without,3)}</span>`).join('')}</div></div>`:''}</div>`:''}
+  </section>`;
+}
+function renderVibeTimeline(b){
+  const tl=b.fp_fn_timeline||[];
+  if(!tl.length)return '';
+  if(S.vibeIdx>=tl.length)S.vibeIdx=0;
+  const it=tl[S.vibeIdx],vd=it.vibe_diagnosis||{};
+  const sCard=(s,kind)=>`<div class='child-card'><div class='card-h' style='margin-bottom:4px'><span class='badge ${kind==='FP'?'b-bad':'b-warn'}'>${kind} Row ${s.row_idx}</span><span class='badge mono'>id=${esc(s.native_id||'—')} · p=${fmt(s.prob,3)} vs τ=${fmt(s.tau,3)}</span></div><div>${esc(s.sample_text||'(redacted)')}</div>${(s.top_drivers?.length)?`<div class='muted mono' style='margin-top:4px'>Drivers: ${esc(s.top_drivers.slice(0,3).map(d=>typeof d==='string'?d:`${d.node_id||d.feature}=${fmt(d.score,2)}`).join(', '))}</div>`:''}</div>`;
+  return `<section class='card'>
+    <div class='card-h'><h2>4. Per-Iteration FP/FN Original-Datapoint Analysis &amp; Vibe Refinement Timeline</h2>
+    <div class='row'>${tl.map((x,i)=>`<button class='btn ${i===S.vibeIdx?'active':''}' onclick='S.vibeIdx=${i};render()'>Iter ${x.iteration} (${x.accepted?'✓':'✗'})</button>`).join('')}</div></div>
+    <div class='box'><div class='card-h'><div><span class='badge b-info'>Iter ${it.iteration} · v${it.version}</span> <span class='mono'><strong>${esc(it.op)}</strong> → ${esc(it.target)}</span></div><div class='row'><span class='badge b-bad'>Train FP: ${it.n_fp_train??0}</span><span class='badge b-warn'>Train FN: ${it.n_fn_train??0}</span><span class='badge b-purp'>Judge: ${esc(it.judge_model||'vibe')}</span></div></div>
+    <div class='formula'>Refinement Rationale: ${esc(vd.refinement_rationale||'—')}</div>
+    ${vd.fp_root_causes?`<div class='muted'><strong>FP Root Causes:</strong> ${esc(Array.isArray(vd.fp_root_causes)?vd.fp_root_causes.join(' · '):vd.fp_root_causes)}</div>`:''}
+    ${vd.fn_root_causes?`<div class='muted' style='margin-top:3px'><strong>FN Root Causes:</strong> ${esc(Array.isArray(vd.fn_root_causes)?vd.fn_root_causes.join(' · '):vd.fn_root_causes)}</div>`:''}
+    ${vd.proposed_refinement?`<div class='choice-pos' style='margin-top:6px'>Proposed Refinement: ${esc(typeof vd.proposed_refinement==='string'?vd.proposed_refinement:JSON.stringify(vd.proposed_refinement))}</div>`:''}
+    <div class='pol-grid' style='margin-top:8px'><div><strong>FP Train Samples</strong>${(it.fp_samples||[]).map(s=>sCard(s,'FP')).join('')||'<div class=\"muted\">None</div>'}</div><div><strong>FN Train Samples</strong>${(it.fn_samples||[]).map(s=>sCard(s,'FN')).join('')||'<div class=\"muted\">None</div>'}</div></div></div>
+  </section>`;
+}
+function renderPolicySection(b){
+  const v0=b.v0_policy||{judgments:{}},fin=b.final_policy||{judgments:{}},df=b.policy_diff||{added:[],removed:[],modified:[]};
+  const card=(id,nd,tag)=>`<div class='box click' style='margin:0' onclick=\"inspectNode('${esc(id)}')\"><div class='card-h' style='margin-bottom:4px'><span class='mono'><strong>${esc(id)}</strong></span><div class='row'>${tag||''}<span class='badge ${kCls(nd.kind)}'>${esc(nd.kind)}</span></div></div><div style='font-weight:500'>${esc(nd.question)}</div>${renderCriteria(nd,null)}</div>`;
+  let body='';
+  if(S.polTab==='diff'){
+    body=`<div class='row' style='margin-bottom:8px'><span class='badge b-ok'>+${df.added.length} Added</span><span class='badge b-warn'>~${df.modified.length} Modified</span><span class='badge b-bad'>-${df.removed.length} Removed</span><span class='badge'>${df.unchanged_count??0} Unchanged</span></div>
+    <div class='pol-grid'>${df.added.map(n=>card(n.node_id,n,\"<span class='badge b-ok'>ADDED</span>\")).join('')}${df.modified.map(m=>card(m.node_id,m.after,`<span class='badge b-warn'>MOD: ${esc(m.changed_fields.join(','))}</span>`)).join('')}${df.removed.map(n=>card(n.node_id,n,\"<span class='badge b-bad'>REMOVED</span>\")).join('')}</div>`;
+  } else {
+    const pol=S.polTab==='original'?v0:fin;
+    body=`<div class='pol-grid'>${Object.entries(pol.judgments||{}).map(([id,nd])=>card(id,nd,'')).join('')}</div>`;
+  }
+  return `<section class='card'>
+    <div class='card-h'><h2>5. Human-Readable Policy: Original (v0, ${Object.keys(v0.judgments||{}).length}) vs Final (${Object.keys(fin.judgments||{}).length})</h2>
+    <div class='row'>${[['final','Final Policy'],['original','Original (v0)'],['diff','Policy Diff']].map(([k,l])=>`<button class='btn ${S.polTab===k?'active':''}' onclick=\"S.polTab='${k}';render()\">${l}</button>`).join('')}</div></div>
+    ${body}<details style='margin-top:10px'><summary class='btn' style='display:inline-block'>Inspect Raw Final Policy JSON</summary><pre>${esc(JSON.stringify(fin,null,2))}</pre></details>
+  </section>`;
 }
 function render(){
   const b=DATA[S.ds],m=b.meta;
@@ -303,8 +202,8 @@ function render(){
   const tree=trees[S.treeIdx],trace=ex?.tree_traces?.[S.treeIdx]||null;
   document.getElementById('app').innerHTML=`
     <header>
-      <div><h1>Policy, Decision Tree &amp; Rubric Answer Report (Babashka Clojure)</h1>
-      <div class='sub'>${esc(m.title)} · ${esc(m.domain)} · ${m.n_iters} iters · Test AUC <strong>${fmt(m.test_auc,4)}</strong> · PR-AUC <strong>${fmt(m.test_pr_auc,4)}</strong> · CEL Diff <strong>${m.cel_diff}</strong></div></div>
+      <div><h1>Policy, Decision Tree &amp; Rubric Answer Report (CLJC + Babashka)</h1>
+      <div class='sub'>${esc(m.title)} · ${esc(m.domain)} · ${m.n_iters} iters · Test AUC <strong>${fmt(m.v0_test_auc,4)} → ${fmt(m.test_auc,4)}</strong> · PR-AUC <strong>${fmt(m.test_pr_auc,4)}</strong> · CEL Diff <strong>${m.cel_diff}</strong></div></div>
       <div class='row'>${DS.map(id=>`<button class='btn ${S.ds===id?'active':''}' onclick=\"selectDs('${id}')\">${esc(DATA[id].meta.title)}</button>`).join('')}<button class='btn' onclick='toggleTheme()'>Light / Dark</button></div>
     </header>
     <section class='card'>
@@ -321,20 +220,10 @@ function render(){
     ${ex?`<section class='card'>
       <div class='card-h'><h2>1. How Each Policy Rubric Is Answered (With Questions &amp; Criteria for Every Child Score)</h2><span class='badge b-ok'>${ex.rubric_answers.length} rubrics</span></div>
       ${ex.rubric_answers.map(r=>`<div class='box ${r.is_top?'top':''}'>
-        <div class='card-h' style='margin-bottom:4px'>
-          <div><span class='mono'><strong>${esc(r.node_id)}</strong></span> ${r.is_top?'<span class=\"badge b-ok\">TOP POLICY RUBRIC</span>':'<span class=\"badge b-info\">SUB-RUBRIC</span>'} <span class='badge'>agg: ${esc(r.agg_op)}</span></div>
-          <div class='row'><span class='badge ${r.above_median?'b-ok':'b-info'}'>Answer = ${fmt(r.score,4)} (med ${fmt(r.train_median,4)})</span>${r.cel_clause?`<span class='badge ${r.cel_clause.fired?'b-ok':'b-bad'}'>CEL ${r.cel_clause.fired?'TRUE':'FALSE'} (≥ ${fmt(r.cel_clause.threshold,4)})</span>`:''}</div>
-        </div>
-        <div style='font-weight:600;margin-bottom:4px'>${esc(r.question)}</div>
-        <div class='formula'>Computed: ${esc(r.plugged_formula)}</div>
-        ${r.children.map(c=>`<div class='child-card'>
-          <div class='card-h' style='margin-bottom:4px'>
-            <div><span class='mono'><strong>${esc(c.node_id)}</strong></span> <span class='badge ${kCls(c.kind)}'>${esc(c.kind)}</span> <span class='badge b-info'>${esc(c.modality)}</span></div>
-            <div class='row'><span class='badge ${c.pole_side==='pos'?'b-ok':'b-bad'}'>score=${fmt(c.score,4)} (med ${fmt(c.train_median,4)})</span></div>
-          </div>
-          <div style='font-weight:500'>${esc(c.question)}</div>
-          ${renderCriteria(c,c.pole_side)}
-        </div>`).join('')}
+        <div class='card-h' style='margin-bottom:4px'><div><span class='mono'><strong>${esc(r.node_id)}</strong></span> ${r.is_top?'<span class=\"badge b-ok\">TOP POLICY RUBRIC</span>':'<span class=\"badge b-info\">SUB-RUBRIC</span>'} <span class='badge'>agg: ${esc(r.agg_op)}</span></div>
+        <div class='row'><span class='badge ${r.above_median?'b-ok':'b-info'}'>Answer = ${fmt(r.score,4)} (med ${fmt(r.train_median,4)})</span>${r.cel_clause?`<span class='badge ${r.cel_clause.fired?'b-ok':'b-bad'}'>CEL ${r.cel_clause.fired?'TRUE':'FALSE'} (≥ ${fmt(r.cel_clause.threshold,4)})</span>`:''}</div></div>
+        <div style='font-weight:600;margin-bottom:4px'>${esc(r.question)}</div><div class='formula'>Computed: ${esc(r.plugged_formula)}</div>
+        ${r.children.map(c=>`<div class='child-card click' onclick=\"inspectNode('${esc(c.node_id)}')\"><div class='card-h' style='margin-bottom:4px'><div><span class='mono'><strong>${esc(c.node_id)}</strong></span> <span class='badge ${kCls(c.kind)}'>${esc(c.kind)}</span> <span class='badge b-info'>${esc(c.modality)}</span></div><span class='badge ${c.pole_side==='pos'?'b-ok':'b-bad'}'>score=${fmt(c.score,4)} (med ${fmt(c.train_median,4)})</span></div><div style='font-weight:500'>${esc(c.question)}</div>${renderCriteria(c,c.pole_side)}</div>`).join('')}
       </div>`).join('')}
       <div class='formula'>CEL Rule: <strong>${esc(b.cel.expression)}</strong> → ${ex.cel_trace.map(c=>`[${esc(c.feature)} ${fmt(c.score,3)} ≥ ${fmt(c.threshold,3)} = <strong>${c.fired?'TRUE':'FALSE'}</strong>]`).join(' · ')}</div>
     </section>`:''}
@@ -343,20 +232,11 @@ function render(){
       <div class='row'>${trees.map((t,i)=>{const td=ex?.tree_traces?.[i]?.logit_delta;return `<button class='btn ${S.treeIdx===i?'active':''}' onclick='S.treeIdx=${i};render()'>Tree #${i+1}${td!==undefined?` (${td>=0?'+':''}${fmt(td,3)})`:''}</button>`;}).join('')}</div></div>
       ${tree?`<div class='svg-wrap'>${renderTreeSvg(tree,trace,b.final_policy.judgments)}</div>`:''}
       ${trace?`<div style='margin-top:10px'><div class='card-h'><h2>Active Root-to-Leaf Path Breakdown (Tree #${S.treeIdx+1} → Leaf #${trace.leaf_id}, Δlogit ${trace.logit_delta>=0?'+':''}${fmt(trace.logit_delta,4)})</h2></div>
-        ${trace.path.map((st,idx)=>`<div class='step-card'>
-          <div class='card-h' style='margin-bottom:4px'>
-            <div><span class='badge b-info'>Step ${idx+1} · Node #${st.node}</span> <span class='mono'><strong>${esc(st.feature)}</strong></span> <span class='badge ${kCls(st.kind)}'>${esc(st.kind)}</span> <span class='badge'>${esc(st.modality)}</span></div>
-            <div class='row'><span class='badge b-ok'>score=${fmt(st.score,4)} ${esc(st.direction)} τ=${fmt(st.threshold,4)}</span></div>
-          </div>
-          <div style='font-weight:600'>${esc(st.question)}</div>
-          ${renderCriteria(st,st.pole_side)}
-        </div>`).join('')}</div>`:''}
+        ${trace.path.map((st,idx)=>`<div class='step-card click' onclick=\"inspectNode('${esc(st.feature)}')\"><div class='card-h' style='margin-bottom:4px'><div><span class='badge b-info'>Step ${idx+1} · Node #${st.node}</span> <span class='mono'><strong>${esc(st.feature)}</strong></span> <span class='badge ${kCls(st.kind)}'>${esc(st.kind)}</span> <span class='badge'>${esc(st.modality)}</span></div><span class='badge b-ok'>score=${fmt(st.score,4)} ${esc(st.direction)} τ=${fmt(st.threshold,4)}</span></div><div style='font-weight:600'>${esc(st.question)}</div>${renderCriteria(st,st.pole_side)}</div>`).join('')}</div>`:''}
     </section>
-    <section class='card'>
-      <div class='card-h'><h2>3. Full Policy Specification (${Object.keys(b.final_policy.judgments).length} Nodes)</h2><span class='badge b-ok'>Zero-negation verified</span></div>
-      <div class='pol-grid'>${Object.entries(b.final_policy.judgments).map(([id,nd])=>`<div class='box' style='margin:0'><div class='card-h' style='margin-bottom:4px'><span class='mono'><strong>${esc(id)}</strong></span><span class='badge ${kCls(nd.kind)}'>${esc(nd.kind)}</span></div><div style='font-weight:500'>${esc(nd.question)}</div>${renderCriteria(nd,null)}</div>`).join('')}</div>
-      <details style='margin-top:10px'><summary class='btn' style='display:inline-block'>Inspect Raw Final Policy JSON</summary><pre>${esc(JSON.stringify(b.final_policy,null,2))}</pre></details>
-    </section>`;
+    ${renderNodeDrawer(b)}
+    ${renderVibeTimeline(b)}
+    ${renderPolicySection(b)}`;
 }
 selectDs(DS[0]);")
 
@@ -373,30 +253,39 @@ selectDs(DS[0]);")
          "<style>" report-css "</style></head><body><div class='shell' id='app'></div>"
          "<script>" js "</script></body></html>\n")))
 
-(defn generate-report!
-  "Reads audit bundles, enriches rubrics & active paths, and writes HTML."
-  [{:keys [bundle-dir datasets output copy-to]}]
+(defn write-bundles-html!
+  "Builds dataset views from `{ds-id bundle}` map and writes HTML to `output`."
+  [bundles-by-id output copy-to]
   (let [payload (into (sorted-map)
+                      (map (fn [[k b]] [k (dc/build-dataset-view b)]))
+                      bundles-by-id)
+        html (wrap-html (json/generate-string payload))]
+    (when-let [p (fs/parent output)] (fs/create-dirs p))
+    (spit output html)
+    (when copy-to
+      (when-let [p (fs/parent copy-to)] (fs/create-dirs p))
+      (spit copy-to html))
+    {:output output :bytes (count html) :datasets (count payload)}))
+
+(defn generate-report!
+  "Reads audit bundles from disk, enriches via diag-core, and writes HTML."
+  [{:keys [bundle-dir datasets output copy-to]}]
+  (let [bundles (into (sorted-map)
                       (for [ds datasets
                             :let [p (str (fs/path bundle-dir (str ds "_audit_bundle.json")))]]
-                        [ds (build-dataset-view (json/parse-string (slurp p) true))]))
-        html (wrap-html (json/generate-string payload))]
-    (fs/create-dirs (fs/parent output))
-    (spit output html)
-    (println (format "Wrote %s (%d bytes, %d datasets)" output (count html) (count payload)))
+                        [ds (json/parse-string (slurp p) true)]))
+        res (write-bundles-html! bundles output copy-to)]
+    (println (format "Wrote %s (%d bytes, %d datasets)"
+                     (:output res) (:bytes res) (:datasets res)))
     (when copy-to
-      (fs/create-dirs (fs/parent copy-to))
-      (spit copy-to html)
-      (println (format "Copied to %s (%d bytes)" copy-to (count html))))))
+      (println (format "Copied to %s (%d bytes)" copy-to (:bytes res))))))
 
 (defn parse-args
   "Parses CLI flags (--bundle-dir, --output, --copy-to, --datasets)."
   [args]
   (loop [xs args
-         opts {:bundle-dir "results/apo_3ds"
-               :datasets default-datasets
-               :output "docs/apo-policy-tree-report.html"
-               :copy-to nil}]
+         opts {:bundle-dir "results/apo_3ds" :datasets default-datasets
+               :output "docs/apo-policy-tree-report.html" :copy-to nil}]
     (if (empty? xs)
       opts
       (let [[k v & more] xs]

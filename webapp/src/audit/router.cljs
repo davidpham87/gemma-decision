@@ -41,9 +41,15 @@
               :group "Multimodal Catalog"
               :nav-label "Dataset Examples (65)"
               :title "Multimodal Catalog · Dataset Examples"
-              :doc-title "Dataset Examples · gemma-decision Auditor"}})
+              :doc-title "Dataset Examples · gemma-decision Auditor"}
+   :diag     {:tab :diag
+              :slug "diag"
+              :group "Evaluators & Benchmarks"
+              :nav-label "Model Diagnostics"
+              :title "gemma-decision · Decision Model Diagnostics"
+              :doc-title "Model Diagnostics · gemma-decision Auditor"}})
 
-(def route-order [:datasets :audit :policy :ga :catalog :examples])
+(def route-order [:datasets :audit :policy :ga :catalog :examples :diag])
 
 (def ^:private slug->tab
   (into {} (map (fn [[k m]] [(:slug m) k]) route-table)))
@@ -105,6 +111,7 @@
                    " datasets · runtime projections & embeddings")
     :examples (str "Multimodal Catalog · " (or catalog-count 0)
                    " datasets · " (or examples-count 0) " previews")
+    :diag     "Decision Models · Original vs Final Policy, Trees, 2x2/LOO & Vibe FP/FN"
     (str (or model-id "model") " · " (or mrl-dim 256) "d · "
          (or audit-count 0) " audited test points · "
          (if (= source :json) "Live JSON" "Embedded Fixture"))))
@@ -164,6 +171,7 @@
     :datasets (get-in s [:datasets-eval :active-id])
     :examples (:examples-dataset-id s)
     :catalog  (first (:expanded-dataset-ids s))
+    :diag     (:diag-model-id s)
     nil))
 
 (defn subtitle-ctx
