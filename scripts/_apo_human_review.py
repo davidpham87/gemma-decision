@@ -32,10 +32,13 @@ from scripts._apo_3ds_specs import DATASET_META
 from scripts._apo_v2_engine import _NEG_WORD_RE, _NON_PFX_RE, check_positive_choice_lint
 from scripts._apo_vibe_cache import (
     DEFAULT_CACHE_DIR, build_cache_key, compute_prefix_hash,
-    empty_usage_telemetry, extract_usage_telemetry, read_export_json,
-    read_local_cache, write_local_cache, write_static_prompt_file,
+    empty_usage_telemetry, read_local_cache, write_local_cache,
 )
-from scripts._apo_vibe_judge import assert_train_only, parse_vibe_json
+from scripts._apo_vibe_judge import assert_train_only
+from scripts._reviewer_backend import (
+    default_reviewer_spec, reviewer_available, reviewer_cache_namespace,
+    reviewer_label, run_reviewer_cmd,
+)
 
 HUMAN_ACTIONS = (
     "add_prompt_question", "tune_question_temperature",
@@ -192,23 +195,23 @@ def build_human_review_prompt(
 
 def prepare_human_review_job(
     ds_id: str, it: int, pol: Mapping[str, Any], packet: Mapping[str, Any],
-    unused_prompts: Sequence[Mapping[str, Any]],
-    prompt_bank: Sequence[Mapping[str, Any]] | None = None,
+    unused_prompts: Sequence[Mapping[str, Any]], prompt_bank: Sequence[Mapping[str, Any]] | None = None,
     thinking: str | None = None, model: str = "mistral-5-flash",
+    reviewer_spec: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Purely assemble cacheable system/user prompts, SHA-256 key, and prefix hash."""
+    """Purely assemble cacheable prompts, SHA-256 key, prefix hash, and `ReviewerSpec`."""
     eff_think = thinking or os.environ.get("VIBE_THINKING", "low")
+    spec = dict(reviewer_spec) if reviewer_spec is not None else default_reviewer_spec("vibe", {"model": model, "thinking": eff_think})
+    eff_model, eff_think = str(spec.get("model") or model), str(spec.get("thinking") if reviewer_spec is not None else eff_think)
     unused_ids = sorted(str(p["id"]) for p in unused_prompts)
-    bank = prompt_bank if prompt_bank is not None else unused_prompts
-    sys_prompt = build_static_review_system_prompt(ds_id, bank)
-    pol_block = build_canonical_policy_block(pol)
+    sys_prompt = build_static_review_system_prompt(ds_id, prompt_bank if prompt_bank is not None else unused_prompts)
     user_prompt = build_cacheable_user_prompt(pol, packet, unused_ids)
     return {
-        "ds_id": ds_id, "it": int(it), "model": model, "thinking": eff_think,
+        "ds_id": ds_id, "it": int(it), "model": eff_model, "thinking": eff_think,
         "unused_ids": unused_ids, "sys_prompt": sys_prompt, "user_prompt": user_prompt,
-        "cache_key": build_cache_key(model, eff_think, sys_prompt, user_prompt),
-        "prefix_hash": compute_prefix_hash(sys_prompt, pol_block),
-        "packet": packet, "pol_snapshot": pol,
+        "cache_key": build_cache_key(reviewer_cache_namespace(spec), eff_think, sys_prompt, user_prompt),
+        "prefix_hash": compute_prefix_hash(sys_prompt, build_canonical_policy_block(pol)),
+        "packet": packet, "pol_snapshot": pol, "reviewer_spec": spec,
     }
 
 
@@ -273,21 +276,9 @@ def run_vibe_cached_cmd(
     sys_prompt: str, user_prompt: str, thinking: str, time_limit: int,
     cache_dir: Path = DEFAULT_CACHE_DIR,
 ) -> tuple[dict[str, Any] | None, str, dict[str, Any]]:
-    """Invoke Vibe with stable `--system-prompt-file`, `--prompt-file`, and `--output-dir`."""
-    sys_file = write_static_prompt_file(cache_dir, sys_prompt)
-    with tempfile.TemporaryDirectory(prefix="vibe_rev_") as tmp_dir:
-        usr_file, out_dir = Path(tmp_dir) / "prompt.txt", Path(tmp_dir) / "out"
-        usr_file.write_text(user_prompt, encoding="utf-8")
-        out_dir.mkdir()
-        cmd = ["vibe", "--system-prompt-file", str(sys_file), "--prompt-file", str(usr_file),
-               "--thinking", thinking, "--enabled-tools", "read_file", "--max-turns", "4",
-               "--time-limit", str(time_limit), "--output", "text", "--output-dir", str(out_dir), "--trust"]
-        try:
-            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=time_limit + 15, check=False)
-            usage = extract_usage_telemetry(read_export_json(out_dir))
-            return (parse_vibe_json(proc.stdout), "malformed_json", usage) if proc.returncode == 0 else (None, f"vibe_exit_{proc.returncode}", usage)
-        except (OSError, subprocess.TimeoutExpired) as exc:
-            return None, str(exc)[:60], empty_usage_telemetry()
+    """Backward-compatible Vibe wrapper delegating to `run_reviewer_cmd`."""
+    spec = default_reviewer_spec("vibe", {"thinking": thinking})
+    return run_reviewer_cmd(spec, sys_prompt, user_prompt, time_limit, cache_dir)
 
 
 def _pack_vibe_diag(raw: Mapping[str, Any], pol: Mapping[str, Any], unused_ids: Sequence[str], it: int) -> dict[str, Any]:
@@ -303,23 +294,22 @@ def _pack_vibe_diag(raw: Mapping[str, Any], pol: Mapping[str, Any], unused_ids: 
 
 def finalize_human_review_result(
     job: Mapping[str, Any], raw: dict[str, Any] | None, reason: str,
-    usage: Mapping[str, Any], cache_source: str, local_hit: bool,
-    dedup_hit: bool, elapsed_sec: float,
+    usage: Mapping[str, Any], cache_source: str, local_hit: bool, dedup_hit: bool, elapsed_sec: float,
 ) -> dict[str, Any]:
     """Purely assemble diagnosis + cache/KV telemetry payload from a completed job."""
-    pol, unused_ids, it = job["pol_snapshot"], job["unused_ids"], job["it"]
-    pkt, thinking = job["packet"], job["thinking"]
+    pol, unused_ids, it, pkt = job["pol_snapshot"], job["unused_ids"], job["it"], job["packet"]
+    spec = job.get("reviewer_spec") or default_reviewer_spec("vibe", {"thinking": job["thinking"]})
     fb_used = not (isinstance(raw, Mapping) and isinstance(raw.get("proposed_refinement"), Mapping))
     diag = _fallback_human_review(pol, unused_ids, it, reason) if fb_used else _pack_vibe_diag(raw, pol, unused_ids, it)
     tel = {**dict(usage), "cache_key": job["cache_key"], "prefix_hash": job["prefix_hash"],
-           "cache_source": cache_source, "local_cache_hit": local_hit, "dedup_hit": dedup_hit}
+           "cache_source": cache_source, "local_cache_hit": local_hit, "dedup_hit": dedup_hit,
+           "reviewer_name": str(spec.get("name") or "custom")}
     tag = " [cache]" if local_hit else (" [fallback]" if fb_used else "")
     return {
-        "judge_model": f"mistral-5-flash (vibe --thinking {thinking}){tag}",
-        "fallback_used": fb_used, "vibe_elapsed_sec": round(elapsed_sec, 2),
-        "n_fp_train": pkt["n_fp_train"], "n_fn_train": pkt["n_fn_train"],
-        "fp_samples": pkt["fp_samples"], "fn_samples": pkt["fn_samples"],
-        "vibe_diagnosis": diag, "vibe_telemetry": tel,
+        "judge_model": f"{reviewer_label(spec)}{tag}", "fallback_used": fb_used,
+        "vibe_elapsed_sec": round(elapsed_sec, 2), "n_fp_train": pkt["n_fp_train"],
+        "n_fn_train": pkt["n_fn_train"], "fp_samples": pkt["fp_samples"],
+        "fn_samples": pkt["fn_samples"], "vibe_diagnosis": diag, "vibe_telemetry": tel,
     }
 
 
@@ -327,19 +317,19 @@ def invoke_human_policy_reviewer(
     ds_id: str, it: int, pol: Mapping[str, Any], packet: Mapping[str, Any],
     unused_prompts: Sequence[Mapping[str, Any]], use_vibe: bool = True, time_limit: int = 90,
     prompt_bank: Sequence[Mapping[str, Any]] | None = None,
-    cache_dir: Path = DEFAULT_CACHE_DIR,
+    cache_dir: Path = DEFAULT_CACHE_DIR, reviewer_spec: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Invoke Vibe with Layer 1 prefix caching + Layer 2 exact local disk cache."""
+    """Invoke any headless `ReviewerSpec` backend with Layer 1 + Layer 2 caching."""
     t0 = time.perf_counter()
-    job = prepare_human_review_job(ds_id, it, pol, packet, unused_prompts, prompt_bank=prompt_bank)
-    can_vibe = use_vibe and not os.environ.get("VIBE_SESSION") and bool(shutil.which("vibe"))
-    if not can_vibe:
-        return finalize_human_review_result(job, None, "vibe_disabled", empty_usage_telemetry(), "disabled", False, False, time.perf_counter() - t0)
+    job = prepare_human_review_job(ds_id, it, pol, packet, unused_prompts, prompt_bank=prompt_bank, reviewer_spec=reviewer_spec)
+    ok, avail_reason = reviewer_available(job["reviewer_spec"]) if use_vibe else (False, "reviewer_disabled")
+    if not ok:
+        return finalize_human_review_result(job, None, avail_reason, empty_usage_telemetry(), "disabled", False, False, time.perf_counter() - t0)
     cached = read_local_cache(cache_dir, job["cache_key"])
     if cached is not None:
         return finalize_human_review_result(job, cached.get("raw"), "local_cache_hit", empty_usage_telemetry(), "local_exact", True, False, time.perf_counter() - t0)
-    raw, reason, usage = run_vibe_cached_cmd(job["sys_prompt"], job["user_prompt"], job["thinking"], time_limit, cache_dir)
-    if isinstance(raw, Mapping) and isinstance(raw.get("proposed_refinement"), Mapping):
+    raw, reason, usage = run_reviewer_cmd(job["reviewer_spec"], job["sys_prompt"], job["user_prompt"], time_limit, cache_dir)
+    valid = isinstance(raw, Mapping) and isinstance(raw.get("proposed_refinement"), Mapping)
+    if valid:
         write_local_cache(cache_dir, job["cache_key"], {"raw": dict(raw), "usage": usage, "prefix_hash": job["prefix_hash"]})
-        return finalize_human_review_result(job, raw, reason, usage, "live_vibe", False, False, time.perf_counter() - t0)
-    return finalize_human_review_result(job, raw, reason, usage, "fallback", False, False, time.perf_counter() - t0)
+    return finalize_human_review_result(job, raw, reason, usage, "live_vibe" if valid else "fallback", False, False, time.perf_counter() - t0)
