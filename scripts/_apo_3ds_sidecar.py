@@ -320,3 +320,57 @@ def ground_error_cluster_node(
         "chunk_agg": {"op": "mean", "params": {}}, "source": "row_indexed_error_cluster",
         "training_evidence": _pack_training_evidence(ds, kind, cid, mem_gidxs, subs, cues),
     }
+
+
+def _canonical_row_text(ds_id: str, row: Mapping[str, Any]) -> str:
+    """Reconstruct canonical text string hashed into row_keys.npz."""
+    if ds_id == "thruvislies_covid19":
+        return str(row.get("text") or "")
+    if ds_id == "crisismmd":
+        return str(row.get("tweet_text") or row.get("text") or "")
+    title = str(row.get("product_title") or row.get("title") or "").strip()
+    desc = str(row.get("product_description") or row.get("description") or "").strip()
+    return f"{title} {desc}".strip()
+
+
+def _resolve_one_record(
+    ds_id: str, rk: Any, side: Sequence[Mapping[str, Any]],
+    meta: Mapping[str, Any], verify_hash: bool,
+) -> dict[str, Any]:
+    idx = int(meta["row_idx"])
+    row = side[idx] if 0 <= idx < len(side) else None
+    ev = extract_sample_evidence(ds_id, row)
+    hash_ok = bool(
+        verify_hash and row is not None
+        and rk.verify_content_hash(idx, text=_canonical_row_text(ds_id, row))
+    )
+    return {
+        "row_idx": idx, "native_id": meta["native_id"],
+        "source_key": meta["source_key"], "content_hash": meta["content_hash"],
+        "split": meta["split"], "sample_text": ev["sample_text"],
+        "sublabels": ev["sublabels"], "hash_verified": hash_ok,
+    }
+
+
+def retrieve_original_records(
+    ds: Mapping[str, Any],
+    row_indices: Sequence[int] | np.ndarray,
+    *,
+    train_only: bool = True,
+    verify_hash: bool = True,
+) -> list[dict[str, Any]]:
+    """Resolve embedding row_idx -> RowKeyMap -> verified sidecar records."""
+    rk = ds.get("row_keys")
+    if rk is None:
+        raise ValueError("Dataset dict missing required 'row_keys' RowKeyMap.")
+    ds_id, side, sp = str(ds["dataset_id"]), ds.get("sidecar") or [], ds["sp"]
+    out: list[dict[str, Any]] = []
+    for raw_idx in row_indices:
+        meta = rk.record_meta(int(raw_idx))
+        idx = meta["row_idx"]
+        if train_only and int(sp[idx]) != 0:
+            raise AssertionError(f"Leakage guard: row {idx} has sp={int(sp[idx])}")
+        out.append(_resolve_one_record(ds_id, rk, side, meta, verify_hash))
+    return out
+
+

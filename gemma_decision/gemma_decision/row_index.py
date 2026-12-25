@@ -419,6 +419,33 @@ class RowKeyMap:
         """Return plain metadata dict for one native_id."""
         return self.record_for_row(self.row_for_id(native_id))
 
+    def record_meta(self, row_idx: int) -> dict[str, Any]:
+        """Return canonical metadata dict for one embedding row index."""
+        return self.record_for_row(row_idx)
+
+    def verify_content_hash(
+        self,
+        row_idx: int,
+        *,
+        text: str | None = None,
+        image_bytes: bytes | None = None,
+    ) -> bool:
+        """Verify text/image content against stored content_hash for row_idx."""
+        idx = _validate_index_bounds(row_idx, len(self))
+        expected = str(self.content_hashes[idx]).strip()
+        if not expected:
+            return False
+        actual = hash_row_content(
+            text=text, image_bytes=image_bytes, prefix_len=len(expected)
+        )
+        return bool(actual) and actual == expected
+
+    def resolve_batch(
+        self, row_indices: Sequence[int] | np.ndarray
+    ) -> list[dict[str, Any]]:
+        """Resolve a batch of embedding row indices to metadata dicts."""
+        return [self.record_meta(int(i)) for i in row_indices]
+
     def verify_against_embeddings(
         self, arrays: Mapping[str, np.ndarray]
     ) -> dict[str, Any]:
