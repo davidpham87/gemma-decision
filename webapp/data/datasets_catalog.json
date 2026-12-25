@@ -3356,7 +3356,7 @@
       "text_length_tier": "short",
       "n_images_per_row": 1,
       "access": "open-gh",
-      "license": "No SPDX license (academic-only)",
+      "license": "CC-BY-NC-SA-4.0 (HF card; GH README: academic research only)",
       "aliases": [
         "fraudbench",
         "Tristan0318/FraudBench",
@@ -3446,7 +3446,7 @@
       "text_length_tier": "short",
       "n_images_per_row": 1,
       "access": "open-gh",
-      "license": "Verify repo license",
+      "license": "CC-BY-NC-ND-4.0",
       "aliases": [
         "toxicn_mm",
         "DUT-lujunyu/ToxiCN_MM"
@@ -3459,7 +3459,7 @@
         }
       ],
       "caveats": [
-        "Chinese-language meme harm; check upstream terms."
+        "Chinese-language meme harm; images require Google Form."
       ],
       "embeddings": [],
       "linked_artifacts": [],
@@ -3582,7 +3582,7 @@
       "text_length_tier": "short",
       "n_images_per_row": 1,
       "access": "open-gh",
-      "license": "Verify repo license",
+      "license": "unspecified (check paper/repo)",
       "aliases": [
         "multibully",
         "Jhaprince/MultiBully"
@@ -3666,7 +3666,7 @@
       "text_length_tier": "medium",
       "n_images_per_row": 1,
       "access": "open-hf",
-      "license": "Verify repo license",
+      "license": "unspecified (arXiv:2505.17978; paper cites CC-BY-NC-4.0)",
       "aliases": [
         "averimatec",
         "Rui4416/AVerImaTeC"
@@ -3750,7 +3750,7 @@
       "text_length_tier": "short",
       "n_images_per_row": 1,
       "access": "open-zenodo",
-      "license": "Apache-2.0",
+      "license": "CC-BY-4.0 (Zenodo restricted access)",
       "aliases": [
         "multicaption",
         "rfrade/multicaption",
@@ -4414,20 +4414,20 @@
       ],
       "embeddings": [
         {
-          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/medic/embeddings_vt140_256d_int8.npz",
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/medic/chunks/chunk_00000.npz..chunk_00048.npz",
           "kind": "doc_embeddings_vt140",
           "dim": 256,
           "quant": "int8_vt140",
-          "bytes": 8255200,
+          "bytes": 46789782,
           "gpu": "GCP-L4-Spot,T4",
           "measured_sec": 7711.222,
           "measured_ips": 9.23,
-          "notes": "Drive vt=140 merged NPZ (49 chunks, inline row_indices+splits)",
+          "notes": "Drive vt=140 chunked NPZs (49 chunks, inline row_indices+splits)",
           "storage": "gdrive",
           "status": "completed",
           "n_chunks": 49,
           "drive_folder_id": "1im6W5Ee41fbDLtq0_a__255lf-8cAl1g",
-          "drive_file_id": "1cwgawNFKHOSmior95aQMfiQZHfgUOG-M",
+          "drive_file_id": null,
           "row_keys": {
             "path": "inline:row_indices+splits",
             "bytes": 0,
@@ -4777,7 +4777,18 @@
           "notes": "Rate-projected 10,000-row sample from baselines"
         }
       },
-      "comments": [],
+      "comments": [
+        {
+          "id": "scaledf-legacy",
+          "author": "catalog-curator",
+          "created_at": "2026-12-19",
+          "body": "Legacy Drive chunk_00000.npz.legacy_20261219 (532,020 B) moved to _legacy_20261219/; active chunks/ is empty.",
+          "tags": [
+            "legacy",
+            "gdrive"
+          ]
+        }
+      ],
       "example_count": 3
     },
     {
