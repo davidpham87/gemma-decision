@@ -4,6 +4,7 @@
   (:require [audit.diag-core :as dc]
             [audit.diag-inputs :as di]
             [audit.diag-schema :as ds]
+            [audit.evidential-view :as ev]
             [audit.nav-select :as nav]
             [clojure.string :as str]))
 
@@ -59,8 +60,7 @@
   [:div.badge.diag-choice-pill {:class cls}
    (str prefix txt (when win? " (WINNER)"))])
 
-(defn- criteria-view
-  [nd win-side]
+(defn- criteria-view [nd win-side]
   [:div.diag-criteria
    [:div.mono.diag-formula
     (str "Formula: " (or (:formula nd) "—")
@@ -76,10 +76,10 @@
    (when (and (empty? (:pos nd)) (:pos_label nd))
      [:div
       [choice-pill "badge-tp" "+ " (:pos_label nd) (= win-side "pos")]
-      [choice-pill "badge-fp" "- " (:neg_label nd) (= win-side "neg")]])])
+      [choice-pill "badge-fp" "- " (:neg_label nd) (= win-side "neg")]])
+   [ev/irrel-criteria-pills nd]])
 
-(defn- bundle-upload-btn
-  [on-upload]
+(defn- bundle-upload-btn [on-upload]
   [:label.btn.diag-upload-btn "Load Bundle JSON"
    [:input.sr-only {:type "file" :accept ".json,application/json"
                     :aria-label "Load decision bundle JSON file"
@@ -211,7 +211,8 @@
           [:div.header-meta [:span.badge (:modality c)]
            (when (number? (:score c))
              [:span.badge.mono (str (dc/fmt-num (:score c) 3) " / med "
-                                    (dc/fmt-num (:train_median c) 3))])]]
+                                    (dc/fmt-num (:train_median c) 3))])
+           [ev/relevance-badge c]]]
          [:div.diag-q (:question c)]
          [criteria-view c (:pole_side c)]])]]))
 
@@ -272,6 +273,7 @@
     [:div.diag-inspector
      [inspector-header-badges spec]
      (when (:question spec) [:div.diag-q (:question spec)])
+     (when (number? (:score spec)) [ev/evidential-bar spec])
      [criteria-view spec (:pole_side spec)]
      [inspector-loo-and-splits spec]
      [branch-inputs-view (:branch_inputs spec) on-select]
@@ -318,7 +320,8 @@
             (for [c (di/sorted-contributions contribs 12)]
               ^{:key (:node_id c)}
               [:tr (clickable-attrs #(on-select (:node_id c)))
-               [:td.mono (:node_id c)] [:td.mono (dc/fmt-num (:score c) 3)]
+               [:td.mono (:node_id c) " " [ev/relevance-badge c]]
+               [:td.mono (dc/fmt-num (:score c) 3)]
                [:td.mono (dc/fmt-num (:train_median c) 3)]
                [:td.mono (dc/fmt-num (:linear_logit_contrib c) 3)]
                [:td.mono (dc/fmt-num (:ablation_delta_logit c) 3)]

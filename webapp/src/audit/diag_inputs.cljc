@@ -33,11 +33,41 @@
      :temperature (:temperature node)
      :pos (vec (:pos node))
      :neg (vec (:neg node))
+     :irrel (vec (:irrel node))
+     :relevance_node (:relevance_node node)
      :pos_label (:pos_label node)
      :neg_label (:neg_label node)
      :children (vec (:children node))
      :child_agg agg
      :training_evidence (:training_evidence node)}))
+
+(defn- clamp01
+  [x]
+  (-> (double x) (max 0.0) (min 1.0)))
+
+(defn evidential-triplet
+  "Computes evidential {:p :r :u :b :d} and long-key aliases from a row map,
+   preserving b + d + u = 1 and r = 1 - u."
+  [row]
+  (when-let [raw-p (or (:score row) (:p row))]
+    (when (number? raw-p)
+      (let [p (clamp01 raw-p)
+            raw-u (or (:uncertainty row) (:u row))
+            r (clamp01 (or (:relevance row) (:r row)
+                           (when (number? raw-u) (- 1.0 (double raw-u)))
+                           1.0))
+            u (- 1.0 r)
+            b (if (number? (:belief row)) (clamp01 (:belief row)) (* r p))
+            d (if (number? (:disbelief row))
+                (clamp01 (:disbelief row))
+                (* r (- 1.0 p)))]
+        {:p p :r r :u u :b b :d d
+         :relevance r :uncertainty u :belief b :disbelief d}))))
+
+(defn- row-evidential-fields
+  [row]
+  (select-keys (evidential-triplet row)
+               [:relevance :uncertainty :belief :disbelief]))
 
 (defn- resolve-pole
   [node score med]
@@ -59,15 +89,13 @@
           (let [cnd (get judgments cid {})
                 row (get sample-by-id cid)
                 sc (:score row)
-                med (or (:train_median row) 0.5)
-                pole (resolve-pole cnd sc med)]
+                pole (resolve-pole cnd sc (or (:train_median row) 0.5))]
             (merge (node-base-criteria cid cnd)
-                   {:score sc
-                    :train_median (:train_median row)
-                    :pole_side (:side pole)
-                    :winning_pole (:text pole)
+                   {:score sc :train_median (:train_median row)
+                    :pole_side (:side pole) :winning_pole (:text pole)
                     :linear_logit_contrib (:linear_logit_contrib row)
-                    :ablation_delta_logit (:ablation_delta_logit row)})))
+                    :ablation_delta_logit (:ablation_delta_logit row)}
+                   (row-evidential-fields row))))
         (:children node)))
 
 (defn tree-node-path
@@ -137,7 +165,8 @@
             :upstream_children (upstream-child-inputs nd j1 sample-by-id)
             :split_usages (split-usages-for-node (:residual_trees bundle) node-id)
             :node_2x2 (get (index-by-node-id (:node_2x2 bundle)) node-id)
-            :loo_audit (get (index-by-node-id (:loo_audit bundle)) node-id)})))
+            :loo_audit (get (index-by-node-id (:loo_audit bundle)) node-id)}
+           (row-evidential-fields row))))
 
 (defn- tree-target-input-spec
   [bundle {:keys [tree_idx tree_node_id leaf? feature threshold n_samples delta]}
