@@ -1,12 +1,8 @@
-"""Run Evidential (p_j, r_j, u_j) FP/FN Policy-Review APO across 3 datasets.
+"""Run Evidential (p_j, r_j, u_j) FP/FN Policy-Review APO with per-iter benchmarking.
 
-Exercises the merged evidential stack end-to-end:
-- 3-way Subjective Logic (b_j, d_j, u_j) <-> (p_j, r_j, u_j) scoring using
-  cached out-of-domain google/embeddinggemma-2 `irrel` anchors.
-- Relevance-weighted rubric aggregators (`rel_mean`, `rel_noisy_or`) wired into
-  SoA evaluation and APO mutations.
-- Hash-verified train-only 20 FP + 20 FN review packets via Mistral Vibe.
-- Malli-valid audit bundles written to `results/apo_evidential/`.
+Supports both cached cross-domain and Colab-embedded in-domain `irrel` anchors,
+resumable chunked 50-iteration execution with live Mistral Vibe reviews
+(`20` FP + `20` FN per iter), and fine-grained per-iteration timing breakdowns.
 """
 
 from __future__ import annotations
@@ -34,8 +30,7 @@ from scripts._apo_3ds_audit import (
 )
 from scripts._apo_3ds_common import (
     _make_prompt_cand, compute_metrics, compute_stability,
-    fit_newton_residual_step, load_cached_dataset, load_prompt_lookup,
-    tune_f1_threshold,
+    fit_newton_residual_step, load_cached_dataset, tune_f1_threshold,
 )
 from scripts._apo_3ds_evolve import (
     _prior_preserving_subset, is_better_ll_auc, newton_step_cfg, val_ll_auc,
@@ -46,7 +41,9 @@ from scripts._apo_evidential import (
     EVIDENTIAL_AGG_OPS, attach_evidential_to_policy,
     enrich_explanations_evidential, eval_evidential_columns,
     eval_evidential_newton_step, evidential_node_formula,
-    irrel_anchors_for_dataset, summarize_evidential_stats,
+    irrel_anchors_for_dataset, irrel_provenance_tag,
+    load_evidential_prompt_lookup, summarize_evidential_stats,
+    summarize_speed_benchmark,
 )
 from scripts._apo_human_review import (
     collect_human_fp_fn_packet, invoke_human_policy_reviewer,
@@ -60,10 +57,10 @@ from scripts.run_apo_human_review import (
     _apply_prune_node, _apply_rewire_rubric, _pack_iter_rec,
 )
 
-OUT_DIR = _ROOT / "results" / "apo_evidential"
+DEFAULT_OUT_DIR = _ROOT / "results" / "apo_evidential_50iter"
 POL_DIR = _ROOT / "policies"
 DATASETS = ("thruvislies_covid19", "crisismmd", "shopify_product_catalogue")
-MAX_TREES = 6
+MAX_TREES = 10
 
 
 def _apply_evid_temp_edit(pol: Mapping[str, Any], nid: str, temp: float) -> dict[str, Any]:
@@ -77,12 +74,12 @@ def _apply_evid_temp_edit(pol: Mapping[str, Any], nid: str, temp: float) -> dict
 
 def _attach_evid_prompt(
     pol: Mapping[str, Any], spec: Mapping[str, Any], it: int,
-    tr: str, ds_id: str, q_override: str | None = None,
+    tr: str, ds_id: str, irrel_mode: str, q_override: str | None = None,
 ) -> tuple[str, dict[str, Any]]:
     cand = _make_prompt_cand(spec, 1.0, it)
     nd = cand["node"]
-    nd["irrel"] = irrel_anchors_for_dataset(ds_id)
-    nd["irrel_provenance"] = "cross_domain_cached_eg2"
+    nd["irrel"] = irrel_anchors_for_dataset(ds_id, irrel_mode)
+    nd["irrel_provenance"] = irrel_provenance_tag(irrel_mode)
     nd["source"] = "vibe_evidential_prompt"
     if q_override:
         nd["question"] = q_override
@@ -134,11 +131,11 @@ def _fast_evid_val_score(
 
 def _primary_evid_prop(
     it: int, ref: Mapping[str, Any], pol: Mapping[str, Any],
-    by_id: Mapping[str, Any], ds_id: str,
+    by_id: Mapping[str, Any], ds_id: str, irrel_mode: str,
 ) -> tuple[str, str, dict[str, Any]] | None:
     act, tr, tn = ref["action"], ref["target_rubric"], ref["target_node"]
     if act == "add_prompt_question" and ref["prompt_pair_id"] in by_id:
-        cid, cp = _attach_evid_prompt(pol, by_id[ref["prompt_pair_id"]], it, tr, ds_id, ref.get("refined_question"))
+        cid, cp = _attach_evid_prompt(pol, by_id[ref["prompt_pair_id"]], it, tr, ds_id, irrel_mode, ref.get("refined_question"))
         return ("evid_add_prompt", cid, cp)
     if act == "tune_question_temperature" and pol["judgments"].get(tn, {}).get("kind") == "positive_description":
         return ("evid_tune_temp", f"{tn}@T={ref['temperature']}", _apply_evid_temp_edit(pol, tn, ref["temperature"]))
@@ -156,13 +153,13 @@ def _primary_evid_prop(
 
 def _build_evid_proposals(
     it: int, ref: Mapping[str, Any], pol: Mapping[str, Any],
-    unused: Sequence[Mapping[str, Any]], ds_id: str,
+    unused: Sequence[Mapping[str, Any]], ds_id: str, irrel_mode: str,
 ) -> list[tuple[str, str, dict[str, Any]]]:
-    p0 = _primary_evid_prop(it, ref, pol, {str(p["id"]): p for p in unused}, ds_id)
+    p0 = _primary_evid_prop(it, ref, pol, {str(p["id"]): p for p in unused}, ds_id, irrel_mode)
     props = [p0] if p0 is not None else []
     tr = ref["target_rubric"]
     if not props and unused:
-        cid, cp = _attach_evid_prompt(pol, unused[0], it, tr, ds_id)
+        cid, cp = _attach_evid_prompt(pol, unused[0], it, tr, ds_id, irrel_mode)
         props.append(("evid_add_prompt", cid, cp))
     if tr in pol["judgments"] and pol["judgments"][tr].get("kind") == "rubric":
         ev_op = ("rel_mean", "rel_noisy_or")[it % 2]
@@ -174,7 +171,7 @@ def _maybe_evid_tree_step(
     it: int, pol: Mapping[str, Any], step_cfgs: list[dict[str, Any]],
     ev_cur: dict[str, Any], ds: Mapping[str, Any],
 ) -> tuple[list[dict[str, Any]], dict[str, Any], bool]:
-    if it % 2 != 0 or len(step_cfgs) >= MAX_TREES:
+    if it % 4 != 0 or len(step_cfgs) >= MAX_TREES:
         return step_cfgs, ev_cur, False
     cfg = newton_step_cfg(len(step_cfgs), it)
     cfg["max_depth"] = min(int(cfg["max_depth"]), 3)
@@ -184,85 +181,106 @@ def _maybe_evid_tree_step(
     return step_cfgs, ev_cur, False
 
 
-def _log_iter(ds_id: str, it: int, op: str, tgt: str, acc: bool, fb: bool, ev: Mapping[str, Any], n_trees: int) -> None:
+def _log_iter(ds_id: str, it: int, op: str, tgt: str, acc: bool, fb: bool, ev: Mapping[str, Any], tm: Mapping[str, float], n_trees: int) -> None:
     print(
-        f"  [{ds_id}] iter {it:02d} | op={op} tgt={tgt} acc={acc} fb={fb} "
-        f"| val_ll={ev['m_va']['log_loss']:.5f} test_auc={ev['m_te']['roc_auc']:.5f} "
-        f"test_f1={ev['m_te']['f1']:.5f} trees={n_trees}", flush=True,
+        f"  [{ds_id}] it={it:02d} op={op} tgt={tgt} acc={acc} fb={fb} "
+        f"| ll={ev['m_va']['log_loss']:.5f} auc={ev['m_te']['roc_auc']:.5f} f1={ev['m_te']['f1']:.5f} t={n_trees} "
+        f"| ms(pkt={tm['packet_ms']:.0f} vibe={tm['vibe_ms']:.0f} scr={tm['screen_ms']:.0f} tot={tm['total_ms']:.0f})",
+        flush=True,
     )
+
+
+def _screen_props(
+    props: Sequence[tuple[str, str, dict[str, Any]]], heads: Mapping[str, Any],
+    step_cfgs: Sequence[Mapping[str, Any]], ctx: Mapping[str, Any],
+) -> tuple[tuple[float, float], str, str, dict[str, Any], float]:
+    t0 = time.perf_counter()
+    best = min(
+        ((_fast_evid_val_score(c, heads, step_cfgs, ctx["ds"], ctx["memo"], ctx["prompt_embs"]), o, t, c) for o, t, c in props),
+        key=lambda x: x[0][0],
+    )
+    return (*best, round((time.perf_counter() - t0) * 1000.0, 2))
+
+
+def _collect_and_review(
+    it: int, pol: Mapping[str, Any], ev_cur: Mapping[str, Any],
+    unused: Sequence[Mapping[str, Any]], ctx: Mapping[str, Any],
+) -> tuple[dict[str, Any], float, float]:
+    ds = ctx["ds"]
+    t0 = time.perf_counter()
+    pkt = collect_human_fp_fn_packet(ds, pol, ev_cur["cols"], ev_cur["p"], ev_cur["tau"], ctx["k_each"])
+    pkt_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+    t1 = time.perf_counter()
+    analysis = invoke_human_policy_reviewer(ds["dataset_id"], it, pol, pkt, unused, ctx["use_vibe"], ctx["vibe_timeout"])
+    return analysis, pkt_ms, round((time.perf_counter() - t1) * 1000.0, 2)
 
 
 def _step_evidential(
     it: int, pol: dict[str, Any], heads: dict[str, Any], step_cfgs: list[dict[str, Any]],
     ev_cur: dict[str, Any], ctx: dict[str, Any],
 ) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any], dict[str, Any]]:
-    ds = ctx["ds"]
+    t_all, ds = time.perf_counter(), ctx["ds"]
     unused = [p for p in ctx["prompt_pool"] if p["id"] not in pol["judgments"]]
-    pkt = collect_human_fp_fn_packet(ds, pol, ev_cur["cols"], ev_cur["p"], ev_cur["tau"], ctx["k_each"])
-    analysis = invoke_human_policy_reviewer(ds["dataset_id"], it, pol, pkt, unused, ctx["use_vibe"])
-    props = _build_evid_proposals(it, analysis["vibe_diagnosis"]["proposed_refinement"], pol, unused, ds["dataset_id"])
-    (ll, auc), op, tgt, cp = min(
-        ((_fast_evid_val_score(c, heads, step_cfgs, ds, ctx["memo"], ctx["prompt_embs"]), o, t, c) for o, t, c in props),
-        key=lambda x: x[0][0],
-    )
+    analysis, pkt_ms, vibe_ms = _collect_and_review(it, pol, ev_cur, unused, ctx)
+    props = _build_evid_proposals(it, analysis["vibe_diagnosis"]["proposed_refinement"], pol, unused, ds["dataset_id"], ctx["irrel_mode"])
+    (ll, auc), op, tgt, cp, scr_ms = _screen_props(props, heads, step_cfgs, ctx)
     acc, prev_p, prev_tau, pol_prev = is_better_ll_auc(ll, auc, ev_cur["m_va"]), ev_cur["p"], ev_cur["tau"], pol
+    t2 = time.perf_counter()
     if acc:
         pol, ev_cur = cp, _eval_evid_candidate(cp, heads, step_cfgs, ds, ctx["memo"], ctx["prompt_embs"], prev_p, prev_tau)
+    eval_ms, t3 = (round((time.perf_counter() - t2) * 1000.0, 2) if acc else 0.0), time.perf_counter()
     step_cfgs, ev_cur, tree_acc = _maybe_evid_tree_step(it, pol, step_cfgs, ev_cur, ds)
-    rec = _pack_iter_rec(it, op, tgt, acc or tree_acc, pol_prev, cp, ev_cur, prev_p, prev_tau, ds, analysis, tree_acc)
-    _log_iter(ds["dataset_id"], it, op, tgt, acc or tree_acc, analysis["fallback_used"], ev_cur, len(step_cfgs))
+    tm = {"packet_ms": pkt_ms, "vibe_ms": vibe_ms, "screen_ms": scr_ms, "eval_ms": eval_ms,
+          "tree_ms": round((time.perf_counter() - t3) * 1000.0, 2), "total_ms": round((time.perf_counter() - t_all) * 1000.0, 2)}
+    rec = {**_pack_iter_rec(it, op, tgt, acc or tree_acc, pol_prev, cp, ev_cur, prev_p, prev_tau, ds, analysis, tree_acc), "iter_timing_ms": tm}
+    _log_iter(ds["dataset_id"], it, op, tgt, acc or tree_acc, analysis["fallback_used"], ev_cur, tm, len(step_cfgs))
     return pol, step_cfgs, ev_cur, rec
 
 
-def _build_evid_meta(
-    ds_id: str, ds: Mapping[str, Any], iters: Sequence[Mapping[str, Any]],
-    max_diff: float, lint_n: int, n_iters: int, elapsed: float, evid_stats: Mapping[str, Any],
-) -> dict[str, Any]:
-    te = ds["te"]
+def _save_ckpt(out_dir: Path, ds_id: str, v0_pol: dict[str, Any], pol: dict[str, Any], step_cfgs: list[dict[str, Any]], iters: list[dict[str, Any]], hits: int, misses: int, elapsed: float) -> None:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    ckpt = {"v0_policy": v0_pol, "pol": pol, "step_cfgs": step_cfgs, "iters": iters, "hits": hits, "misses": misses, "elapsed": round(elapsed, 2)}
+    (out_dir / f"{ds_id}_ckpt.json").write_text(json.dumps(ckpt))
+
+
+def _load_or_init(out_dir: Path, ds_id: str, ds: Mapping[str, Any], heads: Mapping[str, Any], memo: dict[str, Any], prompt_embs: Mapping[str, np.ndarray], irrel_mode: str, resume: bool) -> tuple[Any, ...]:
+    ckpt_p = out_dir / f"{ds_id}_ckpt.json"
+    if resume and ckpt_p.exists():
+        ck = json.loads(ckpt_p.read_text())
+        ev_cur = _eval_evid_candidate(ck["pol"], heads, ck["step_cfgs"], ds, memo, prompt_embs)
+        return ck["v0_policy"], ck["pol"], ck["step_cfgs"], ev_cur, ck["iters"], int(ck["hits"]), int(ck["misses"]), float(ck["elapsed"])
+    pol = attach_evidential_to_policy(build_v0_bundle(ds)[0], ds_id, irrel_mode)
+    ev_cur = _eval_evid_candidate(pol, heads, [], ds, memo, prompt_embs)
+    iters = [_pack_iter_rec(0, "init_v0_evid", pol["policy_id"], True, pol, pol, ev_cur, ev_cur["p"], ev_cur["tau"], ds)]
+    return copy.deepcopy(pol), pol, [], ev_cur, iters, ev_cur["stats"]["hits"], ev_cur["stats"]["misses"], 0.0
+
+
+def _build_evid_meta(ds_id: str, ds: Mapping[str, Any], iters: Sequence[Mapping[str, Any]], max_diff: float, lint_n: int, n_iters: int, elapsed: float, evid_stats: Mapping[str, Any], irrel_mode: str) -> dict[str, Any]:
+    te, tag = ds["te"], "in-domain" if irrel_mode == "in_domain" else "cross-domain"
     return {
         **DATASET_META[ds_id], "dataset_id": ds_id, "elapsed_sec": round(elapsed, 2),
-        "title": f"{DATASET_META[ds_id]['title']} (Evidential p/r/u {n_iters}-iter)",
-        "n_iters": int(n_iters), "n_total": len(ds["y"]),
-        "n_train": len(ds["tr"]), "n_val": len(ds["va"]), "n_test": len(te),
-        "n_pos_train": int(ds["y"][ds["tr"]].sum()), "n_pos_val": int(ds["y"][ds["va"]].sum()),
-        "n_pos_test": int(ds["y"][te].sum()), "pos_rate_test": round(float(ds["y"][te].mean()), 4),
-        "embedding_model": "google/embeddinggemma-2 (vt=140, 256d int8)",
-        "modalities": ["img", "txt", "mm"], "replay_max_diff": max_diff,
-        "lint_violations": lint_n, "reviewer_ready": bool(max_diff < 5e-5 and lint_n == 0),
-        "n_accepted_iters": sum(1 for r in iters[1:] if r["accepted"]),
-        "policy_mode": "evidential_pru_rel_agg",
-        "irrel_provenance": "cross_domain_cached_eg2", "evidential_summary": evid_stats,
+        "title": f"{DATASET_META[ds_id]['title']} (Evidential {tag} {n_iters}-iter)",
+        "n_iters": int(n_iters), "n_total": len(ds["y"]), "n_train": len(ds["tr"]), "n_val": len(ds["va"]), "n_test": len(te),
+        "n_pos_train": int(ds["y"][ds["tr"]].sum()), "n_pos_val": int(ds["y"][ds["va"]].sum()), "n_pos_test": int(ds["y"][te].sum()),
+        "pos_rate_test": round(float(ds["y"][te].mean()), 4), "embedding_model": "google/embeddinggemma-2 (vt=140, 256d int8)",
+        "modalities": ["img", "txt", "mm"], "replay_max_diff": max_diff, "lint_violations": lint_n,
+        "reviewer_ready": bool(max_diff < 5e-5 and lint_n == 0), "n_accepted_iters": sum(1 for r in iters[1:] if r["accepted"]),
+        "policy_mode": f"evidential_pru_{irrel_mode}", "irrel_provenance": irrel_provenance_tag(irrel_mode),
+        "evidential_summary": evid_stats, "speed_benchmark": summarize_speed_benchmark(iters),
     }
 
 
-def _write_evid_outputs(ds_id: str, bundle: Mapping[str, Any], pol: Mapping[str, Any]) -> None:
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    POL_DIR.mkdir(parents=True, exist_ok=True)
-    (OUT_DIR / f"{ds_id}_audit_bundle.json").write_text(json.dumps(bundle, indent=2))
-    (POL_DIR / f"{ds_id}_apo_evidential.json").write_text(json.dumps(pol, indent=2))
-
-
-def _pack_evid_bundle(
-    meta: Mapping[str, Any], v0_pol: dict[str, Any], pol: dict[str, Any],
-    ev: dict[str, Any], cel_info: dict[str, Any], iters: list[dict[str, Any]],
-    step_cfgs: list[dict[str, Any]], ds: Mapping[str, Any], explanations: list[dict[str, Any]],
-    hits: int, misses: int,
-) -> dict[str, Any]:
+def _pack_evid_bundle(meta: Mapping[str, Any], v0_pol: dict[str, Any], pol: dict[str, Any], ev: dict[str, Any], cel_info: dict[str, Any], iters: list[dict[str, Any]], step_cfgs: list[dict[str, Any]], ds: Mapping[str, Any], explanations: list[dict[str, Any]], hits: int, misses: int) -> dict[str, Any]:
     return {
-        "meta": meta, "v0_policy": v0_pol, "final_policy": pol, "base_model": ev["base"],
-        "residual_trees": ev["trees"], "cel": cel_info, "modes_test": _eval_modes_test(pol, ev, ds),
-        "iterations": iters, "cluster_snapshots": [], "orth_log": [],
+        "meta": meta, "v0_policy": v0_pol, "final_policy": pol, "base_model": ev["base"], "residual_trees": ev["trees"],
+        "cel": cel_info, "modes_test": _eval_modes_test(pol, ev, ds), "iterations": iters, "cluster_snapshots": [], "orth_log": [],
         "cache_summary": {"hits": hits, "misses": misses, "hit_rate": round(hits / max(hits + misses, 1), 4)},
-        "node_2x2": compute_node_2x2_diagnostics(pol, ev["cols"], ds),
-        "loo_audit": run_loo_audit(pol, ev["cols"], step_cfgs, ds), "sample_explanations": explanations,
+        "node_2x2": compute_node_2x2_diagnostics(pol, ev["cols"], ds), "loo_audit": run_loo_audit(pol, ev["cols"], step_cfgs, ds),
+        "sample_explanations": explanations,
     }
 
 
-def _finalize_evid_bundle(
-    ds_id: str, ds: Mapping[str, Any], v0_pol: dict[str, Any], pol: dict[str, Any],
-    step_cfgs: list[dict[str, Any]], ev: dict[str, Any], iters: list[dict[str, Any]],
-    hits: int, misses: int, n_iters: int, elapsed: float,
-) -> dict[str, Any]:
+def _finalize_evid_bundle(out_dir: Path, ds_id: str, ds: Mapping[str, Any], v0_pol: dict[str, Any], pol: dict[str, Any], step_cfgs: list[dict[str, Any]], ev: dict[str, Any], iters: list[dict[str, Any]], hits: int, misses: int, n_iters: int, elapsed: float, irrel_mode: str) -> dict[str, Any]:
     assert validate_policy(pol)["ok"], f"Invalid policy for {ds_id}"
     lint_res = audit_policy_lint(pol)
     assert lint_res["ok"], f"Lint violations in {ds_id}: {lint_res['violations'][:3]}"
@@ -270,50 +288,52 @@ def _finalize_evid_bundle(
     explanations, max_diff = build_sample_explanations(pol, ev["cols"], ds, ev["base"], ev["trees"], ev["tau"], 0.15, cel_info)
     enrich_explanations_evidential(explanations, pol, ev["cols"], ev["rels"], ds)
     evid_stats = summarize_evidential_stats(pol, ev["rels"], ds["te"])
-    meta = _build_evid_meta(ds_id, ds, iters, max_diff, lint_res["n_violations"], n_iters, elapsed, evid_stats)
-    bundle = _pack_evid_bundle(meta, v0_pol, pol, ev, cel_info, iters, step_cfgs, ds, explanations, hits, misses)
-    _write_evid_outputs(ds_id, bundle, pol)
-    return {
-        "dataset_id": ds_id, "v0_test": iters[0]["metrics"]["test"], "final_test": iters[-1]["metrics"]["test"],
-        "accepted": meta["n_accepted_iters"], "trees": len(ev["trees"]), "cel_diff": cel_info["verify_exact_diff"],
-        "lint": lint_res["n_violations"], "elapsed_sec": meta["elapsed_sec"], "evidential_summary": evid_stats,
-    }
+    meta = _build_evid_meta(ds_id, ds, iters, max_diff, lint_res["n_violations"], n_iters, elapsed, evid_stats, irrel_mode)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    POL_DIR.mkdir(parents=True, exist_ok=True)
+    (out_dir / f"{ds_id}_audit_bundle.json").write_text(json.dumps(_pack_evid_bundle(meta, v0_pol, pol, ev, cel_info, iters, step_cfgs, ds, explanations, hits, misses), indent=2))
+    (POL_DIR / f"{ds_id}_apo_evidential_{irrel_mode}_{n_iters}.json").write_text(json.dumps(pol, indent=2))
+    return {"dataset_id": ds_id, "v0_test": iters[0]["metrics"]["test"], "final_test": iters[-1]["metrics"]["test"], "accepted": meta["n_accepted_iters"], "trees": len(ev["trees"]), "cel_diff": cel_info["verify_exact_diff"], "lint": lint_res["n_violations"], "elapsed_sec": meta["elapsed_sec"], "speed_benchmark": meta["speed_benchmark"]}
 
 
-def run_dataset(ds_id: str, n_iters: int = 15, use_vibe: bool = True, k_each: int = 20) -> dict[str, Any]:
-    """Run Evidential (p_j, r_j, u_j) APO for one dataset."""
-    t0, prompt_embs, ds = time.perf_counter(), load_prompt_lookup(), load_cached_dataset(ds_id)
-    base_pol, heads = build_v0_bundle(ds)
-    pol = attach_evidential_to_policy(base_pol, ds_id)
-    v0_pol, memo, step_cfgs = copy.deepcopy(pol), {}, []
-    ev_cur = _eval_evid_candidate(pol, heads, step_cfgs, ds, memo, prompt_embs)
-    iters = [_pack_iter_rec(0, "init_v0_evid", pol["policy_id"], True, pol, pol, ev_cur, ev_cur["p"], ev_cur["tau"], ds)]
-    ctx = {"ds": ds, "memo": memo, "prompt_embs": prompt_embs, "use_vibe": use_vibe,
-           "k_each": k_each, "prompt_pool": list(get_prompt_bank(ds_id))}
-    hits, misses = ev_cur["stats"]["hits"], ev_cur["stats"]["misses"]
-    for it in range(1, n_iters + 1):
+def run_dataset(ds_id: str, n_iters: int, use_vibe: bool, k_each: int, irrel_mode: str, out_dir: Path, resume: bool, chunk_iters: int, vibe_timeout: int) -> dict[str, Any]:
+    """Run resumable Evidential APO for one dataset with per-iter speed benchmark."""
+    t0, prompt_embs, ds = time.perf_counter(), load_evidential_prompt_lookup(irrel_mode), load_cached_dataset(ds_id)
+    _, heads = build_v0_bundle(ds)
+    memo: dict[str, tuple[np.ndarray, np.ndarray]] = {}
+    v0_pol, pol, step_cfgs, ev_cur, iters, hits, misses, prev_el = _load_or_init(out_dir, ds_id, ds, heads, memo, prompt_embs, irrel_mode, resume)
+    start_it = len(iters)
+    end_it = min(n_iters, start_it + chunk_iters - 1) if chunk_iters > 0 else n_iters
+    ctx = {"ds": ds, "memo": memo, "prompt_embs": prompt_embs, "use_vibe": use_vibe, "k_each": k_each, "irrel_mode": irrel_mode, "vibe_timeout": vibe_timeout, "prompt_pool": list(get_prompt_bank(ds_id))}
+    for it in range(start_it, end_it + 1):
         pol, step_cfgs, ev_cur, rec = _step_evidential(it, pol, heads, step_cfgs, ev_cur, ctx)
         hits, misses = hits + rec["cache"]["hits"], misses + rec["cache"]["misses"]
         iters.append(rec)
-    return _finalize_evid_bundle(ds_id, ds, v0_pol, pol, step_cfgs, ev_cur, iters, hits, misses, n_iters, time.perf_counter() - t0)
+        _save_ckpt(out_dir, ds_id, v0_pol, pol, step_cfgs, iters, hits, misses, prev_el + (time.perf_counter() - t0))
+    if end_it < n_iters:
+        return {"dataset_id": ds_id, "partial": True, "done_iters": end_it, "n_iters": n_iters}
+    return _finalize_evid_bundle(out_dir, ds_id, ds, v0_pol, pol, step_cfgs, ev_cur, iters, hits, misses, n_iters, prev_el + (time.perf_counter() - t0), irrel_mode)
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Run Evidential (p/r/u) APO.")
-    ap.add_argument("--n-iters", type=int, default=15)
+    ap = argparse.ArgumentParser(description="Run Evidential (p/r/u) APO with speed benchmarks.")
+    ap.add_argument("--n-iters", type=int, default=50)
     ap.add_argument("--k-each", type=int, default=20)
+    ap.add_argument("--irrel-mode", choices=("in_domain", "cross_domain"), default="in_domain")
+    ap.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
+    ap.add_argument("--chunk-iters", type=int, default=0, help="Max iters to execute in this invocation (0=all)")
+    ap.add_argument("--vibe-timeout", type=int, default=60)
+    ap.add_argument("--resume", action="store_true")
     ap.add_argument("--datasets", nargs="*", default=list(DATASETS))
     ap.add_argument("--no-vibe", action="store_true")
     args = ap.parse_args()
-    rows = [run_dataset(d, n_iters=args.n_iters, use_vibe=not args.no_vibe, k_each=args.k_each) for d in args.datasets]
-    for r in rows:
-        print(
-            f"[OK] {r['dataset_id']}: AUC {r['v0_test']['roc_auc']}->{r['final_test']['roc_auc']} "
-            f"| F1 {r['v0_test']['f1']}->{r['final_test']['f1']} "
-            f"| LL {r['v0_test']['log_loss']}->{r['final_test']['log_loss']} "
-            f"| acc={r['accepted']}/{args.n_iters} | trees={r['trees']} "
-            f"| CEL={r['cel_diff']} | lint={r['lint']} | t={r['elapsed_sec']}s"
-        )
+    for d in args.datasets:
+        r = run_dataset(d, args.n_iters, not args.no_vibe, args.k_each, args.irrel_mode, args.out_dir, args.resume, args.chunk_iters, args.vibe_timeout)
+        if r.get("partial"):
+            print(f"[PARTIAL] {d}: saved {r['done_iters']}/{r['n_iters']} iters", flush=True)
+        else:
+            sb = r["speed_benchmark"]
+            print(f"[OK] {d}: AUC {r['v0_test']['roc_auc']}->{r['final_test']['roc_auc']} | F1 {r['v0_test']['f1']}->{r['final_test']['f1']} | LL {r['v0_test']['log_loss']}->{r['final_test']['log_loss']} | acc={r['accepted']}/{args.n_iters} | trees={r['trees']} | CEL={r['cel_diff']} | p50={sb.get('phases',{}).get('total_ms',{}).get('p50_ms')}ms | {sb.get('iters_per_min')} it/min", flush=True)
 
 
 if __name__ == "__main__":

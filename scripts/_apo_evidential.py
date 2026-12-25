@@ -1,9 +1,8 @@
-"""Pure helpers for Evidential (p_j, r_j, u_j) APO evaluation & enrichment.
+"""Pure helpers for Evidential (p_j, r_j, u_j) APO evaluation & benchmarking.
 
-Uses cached out-of-domain google/embeddinggemma-2 prompt vectors as `irrel`
-anchors (zero synthetic embeddings) so every `positive_description` node emits
-Subjective Logic triples (b, d, u) <-> (p, r, u) and rubric nodes aggregate via
-`rel_mean` / `rel_noisy_or`.
+Supports both cached cross-domain `irrel` anchors and Colab-embedded in-domain
+`irrel` anchors (google/embeddinggemma-2 256d int8, zero synthetic vectors),
+plus fine-grained per-iteration speed benchmarking summaries.
 """
 
 from __future__ import annotations
@@ -11,6 +10,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 import numpy as np
@@ -22,29 +22,58 @@ from gemma_decision.evidential import (
 from gemma_decision.policy import aggregate_evidential
 from scripts._apo_3ds_audit import serialize_tree_dict
 from scripts._apo_3ds_common import (
+    DATA_DIR,
     _topo_order,
     compute_metrics,
     compute_stability,
     fit_newton_residual_step,
+    load_prompt_lookup,
     score_head,
     tune_f1_threshold,
 )
 from scripts._apo_3ds_prompts import get_prompt_bank
+from scripts._apo_evidential_prompts import get_in_domain_irrel
 
 EVIDENTIAL_AGG_OPS = (
     "rel_mean", "rel_noisy_or", "mean", "max", "logsumexp", "top_k_mean",
     "noisy_or",
 )
 _ALL_DS = ("thruvislies_covid19", "crisismmd", "shopify_product_catalogue")
+IRREL_NPZ_PATH = DATA_DIR / "apo_3ds_irrel_prompts_256d_int8.npz"
 
 
-def irrel_anchors_for_dataset(ds_id: str) -> list[str]:
-    """Return 2 cached out-of-domain google/embeddinggemma-2 `irrel` anchors."""
+def _in_domain_centroid_key(ds_id: str) -> str:
+    return f"In-domain neutral anchor (balanced centroid): {get_in_domain_irrel(ds_id)[0]}"
+
+
+def irrel_anchors_for_dataset(ds_id: str, mode: str = "in_domain") -> list[str]:
+    """Return `irrel` prompt strings for `mode` ('in_domain' or 'cross_domain')."""
+    if mode == "in_domain":
+        return [_in_domain_centroid_key(ds_id)]
     return [
         str(get_prompt_bank(other)[0]["pos"][0])
         for other in _ALL_DS
         if other != ds_id
     ]
+
+
+def irrel_provenance_tag(mode: str) -> str:
+    """Return canonical provenance label for the active `irrel` prompt mode."""
+    return "in_domain_eg2_colab_cpu_balanced_centroid" if mode == "in_domain" else "cross_domain_cached_eg2"
+
+
+def load_evidential_prompt_lookup(mode: str = "in_domain") -> dict[str, np.ndarray]:
+    """Load base prompt embeddings merged with balanced in-domain `irrel` centroids."""
+    lookup = load_prompt_lookup()
+    if mode == "in_domain" and Path(IRREL_NPZ_PATH).exists():
+        raw_ir = load_prompt_lookup(IRREL_NPZ_PATH)
+        lookup.update(raw_ir)
+        for ds_id in _ALL_DS:
+            vecs = [raw_ir[p] for p in get_in_domain_irrel(ds_id) if p in raw_ir]
+            if vecs:
+                c = np.mean(np.stack(vecs, axis=0), axis=0)
+                lookup[_in_domain_centroid_key(ds_id)] = (c / max(float(np.linalg.norm(c)), 1e-8)).astype(np.float32)
+    return lookup
 
 
 def evidential_node_formula(mod: str, temp: float) -> str:
@@ -55,10 +84,12 @@ def evidential_node_formula(mod: str, temp: float) -> str:
     )
 
 
-def _upgrade_node_evid(nd: dict[str, Any], anchors: list[str], r_idx: int) -> int:
+def _upgrade_node_evid(
+    nd: dict[str, Any], anchors: list[str], prov: str, r_idx: int,
+) -> int:
     if nd.get("kind") == "positive_description":
         nd["irrel"] = list(anchors)
-        nd["irrel_provenance"] = "cross_domain_cached_eg2"
+        nd["irrel_provenance"] = prov
         temp = float(nd.get("temperature", 0.05))
         nd["formula"] = evidential_node_formula(str(nd.get("modality", "mm")), temp)
         return r_idx
@@ -70,12 +101,14 @@ def _upgrade_node_evid(nd: dict[str, Any], anchors: list[str], r_idx: int) -> in
     return r_idx
 
 
-def attach_evidential_to_policy(pol: Mapping[str, Any], ds_id: str) -> dict[str, Any]:
+def attach_evidential_to_policy(
+    pol: Mapping[str, Any], ds_id: str, mode: str = "in_domain",
+) -> dict[str, Any]:
     """Upgrade v0 policy nodes with 3-way `irrel` anchors & `rel_*` rubrics."""
     nxt = copy.deepcopy(dict(pol))
-    anchors, r_idx = irrel_anchors_for_dataset(ds_id), 0
+    anchors, prov, r_idx = irrel_anchors_for_dataset(ds_id, mode), irrel_provenance_tag(mode), 0
     for nd in nxt["judgments"].values():
-        r_idx = _upgrade_node_evid(nd, anchors, r_idx)
+        r_idx = _upgrade_node_evid(nd, anchors, prov, r_idx)
     return nxt
 
 
@@ -172,10 +205,8 @@ def _node_evid_fields(p_val: float, r_val: float) -> dict[str, float]:
         np.array([p_val], np.float32), np.array([r_val], np.float32),
     )
     return {
-        "relevance": round(float(r_val), 4),
-        "uncertainty": round(float(simp["u"][0]), 4),
-        "belief": round(float(simp["b"][0]), 4),
-        "disbelief": round(float(simp["d"][0]), 4),
+        "relevance": round(float(r_val), 4), "uncertainty": round(float(simp["u"][0]), 4),
+        "belief": round(float(simp["b"][0]), 4), "disbelief": round(float(simp["d"][0]), 4),
     }
 
 
@@ -220,3 +251,29 @@ def summarize_evidential_stats(
                 "frac_low_rel": round(float(np.mean(u >= 0.5)), 4),
             }
     return per_node
+
+
+def _phase_stats(vals: Sequence[float]) -> dict[str, float]:
+    arr = np.asarray(vals, dtype=np.float64)
+    return {
+        "mean_ms": round(float(np.mean(arr)), 2), "p50_ms": round(float(np.median(arr)), 2),
+        "p95_ms": round(float(np.percentile(arr, 95)), 2), "min_ms": round(float(np.min(arr)), 2),
+        "max_ms": round(float(np.max(arr)), 2), "total_s": round(float(np.sum(arr) / 1000.0), 2),
+    }
+
+
+def summarize_speed_benchmark(iters: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """Aggregate per-iteration speed breakdowns across all APO iterations > 0."""
+    timed = [r["iter_timing_ms"] for r in iters[1:] if r.get("iter_timing_ms")]
+    if not timed:
+        return {}
+    phases = ("packet_ms", "vibe_ms", "screen_ms", "eval_ms", "tree_ms", "total_ms")
+    by_phase = {k: _phase_stats([t.get(k, 0.0) for t in timed]) for k in phases}
+    tot_s = max(by_phase["total_ms"]["total_s"], 1e-6)
+    vibe_s = by_phase["vibe_ms"]["total_s"]
+    return {
+        "n_timed_iters": len(timed), "phases": by_phase,
+        "iters_per_min": round(float(len(timed) * 60.0 / tot_s), 2),
+        "vibe_share_pct": round(float(100.0 * vibe_s / tot_s), 2),
+        "compute_share_pct": round(float(100.0 * max(tot_s - vibe_s, 0.0) / tot_s), 2),
+    }
