@@ -1,7 +1,9 @@
 (ns audit.diag-core-test
-  "CLJS unit and property-style tests verifying audit.diag-core works identically
-   in ClojureScript as in Babashka/Clojure."
+  "CLJS unit and property-style tests verifying audit.diag-core and
+   audit.diag-inputs work identically in ClojureScript as in Babashka/Clojure."
   (:require [audit.diag-core :as dc]
+            [audit.diag-inputs :as di]
+            [audit.router :as router]
             [cljs.test :refer [deftest is testing]]
             [clojure.string :as str]))
 
@@ -115,3 +117,37 @@
       (is (= 1 (count (:samples view))))
       (is (str/includes? md "demo_ds"))
       (is (str/includes? md "0.7500 -> 0.8200")))))
+
+(deftest node-input-spec-rubric-and-tree-test
+  (testing "node-input-spec resolves rubric children, split nodes, and leaf paths"
+    (let [ex (first (:sample_explanations sample-bundle))
+          r-spec (dc/node-input-spec sample-bundle "r_top" ex)
+          split-spec (dc/node-input-spec sample-bundle
+                                         {:tree_idx 0 :tree_node_id 0 :leaf? false
+                                          :feature "pd_a" :threshold 0.5
+                                          :n_samples 100 :delta 0.0} ex)
+          leaf-spec (dc/node-input-spec sample-bundle
+                                        {:tree_idx 0 :tree_node_id 2 :leaf? true
+                                         :n_samples 40 :delta 0.06} ex)]
+      (is (= :judgment (:target_type r-spec)))
+      (is (= ["pd_a" "h_b"] (mapv :node_id (:upstream_children r-spec))))
+      (is (= 0.8 (:score (first (:upstream_children r-spec)))))
+      (is (= :tree_split (:target_type split-spec)))
+      (is (= "img" (:modality split-spec)))
+      (is (= :tree_leaf (:target_type leaf-spec)))
+      (is (= "RIGHT (>)" (get-in leaf-spec [:branch_inputs 0 :direction]))))))
+
+(deftest filter-samples-and-outline-test
+  (testing "filter-samples, policy-outline, and ?panel=diag search routing"
+    (let [samples (:sample_explanations sample-bundle)
+          out (di/policy-outline sample-final)]
+      (is (= 1 (count (di/filter-samples samples "FP" ""))))
+      (is (= 0 (count (di/filter-samples samples "FN" ""))))
+      (is (= 1 (count (di/filter-samples samples "ALL" "n10"))))
+      (is (= 1 (count (:rubrics out))))
+      (is (= 1 (count (:prompts out))))
+      (is (= 1 (count (:heads out))))
+      (is (= {:tab :diag :ds "crisismmd"}
+             (router/parse-search-route "?panel=diag&ds=crisismmd")))
+      (is (nil? (router/parse-search-route "?panel=unknown"))))))
+

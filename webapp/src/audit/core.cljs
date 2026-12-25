@@ -226,6 +226,7 @@
 
 (defn- fetch-all-data!
   []
+  (diag-panel/load-diag-manifest! app-state)
   (fetch-json! "./data/goemotions_audit.json"
                #(swap! app-state assoc :data % :source :json
                        :iter-idx (max 0 (dec (count (:iterations %))))
@@ -484,7 +485,6 @@
        :examples [examples-tab-view st-val]
        :diag     [diag-panel/diag-tab-view app-state sync-route-meta!]
        [audit-main-view st-val r cur-iter audit])]))
-
 (defn ^:dev/after-load mount-root
   "Mounts or hot-reloads the Reagent application root."
   []

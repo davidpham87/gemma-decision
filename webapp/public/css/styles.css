@@ -1994,4 +1994,78 @@
   .panel-fullscreen#panel-tree .tree-audit-drawer {
     flex: 1 0 auto;
   }
+
+  /* Diagnostic APO Studio — Node Input Inspector & Example Reader */
+  .diag-mt { margin-top: 0.65rem; }
+  .diag-mb { margin-bottom: 0.65rem; }
+  .diag-clickable { cursor: pointer; transition: border-color 0.14s var(--md-sys-motion-ease); }
+  .diag-clickable:hover { border-color: var(--md-sys-color-primary); }
+  .diag-upload-btn { cursor: pointer; display: inline-flex; align-items: center; }
+  .diag-choice-pill { display: block; margin-top: 3px; white-space: normal; }
+  .diag-criteria { margin-top: 0.35rem; }
+  .diag-formula { font-size: 0.75rem; color: var(--md-sys-color-on-surface-variant); overflow-wrap: anywhere; }
+  .diag-muted { font-size: 0.78rem; color: var(--md-sys-color-on-surface-variant); }
+  .diag-q { font-weight: 500; margin-top: 0.3rem; color: var(--md-sys-color-on-surface); }
+  .diag-node-title { font-weight: 600; font-size: 0.9rem; color: var(--md-sys-color-primary); }
+  .diag-subblock { margin-top: 0.75rem; }
+  .diag-subhead { font-size: 0.82rem; font-weight: 600; margin: 0 0 0.45rem; color: var(--md-sys-color-on-surface-variant); }
+
+  .diag-inspector {
+    background: var(--md-sys-color-surface-container);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: var(--md-sys-shape-md);
+    padding: 0.85rem 1rem;
+  }
+
+  .diag-branch-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .diag-branch-step {
+    background: var(--md-sys-color-surface-container-low);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: var(--md-sys-shape-sm);
+    padding: 0.45rem 0.65rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .diag-example-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .diag-sample-text {
+    margin: 0;
+    padding: 0.7rem 0.9rem;
+    background: var(--md-sys-color-surface-container);
+    border-left: 3px solid var(--md-sys-color-primary);
+    border-radius: var(--md-sys-shape-sm);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .diag-sample-snippet {
+    margin-top: 0.35rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 0.82rem;
+  }
+
+  .diag-pre {
+    margin: 0;
+    padding: 0.6rem;
+    background: var(--md-sys-color-surface-container-lowest);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: var(--md-sys-shape-sm);
+    font-size: 0.74rem;
+    overflow-x: auto;
+  }
 }
+

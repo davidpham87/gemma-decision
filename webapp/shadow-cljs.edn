@@ -1,6 +1,7 @@
 {:source-paths ["src" "test"]
  :dependencies [[reagent "1.2.0"]
-                [applied-science/js-interop "0.4.2"]]
+                [applied-science/js-interop "0.4.2"]
+                [metosin/malli "0.16.4"]]
  :builds {:app {:target :browser
                 :output-dir "public/js"
                 :asset-path "js"
