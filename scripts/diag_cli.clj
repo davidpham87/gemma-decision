@@ -80,6 +80,28 @@
             {:id ds-id :path p :bundle b}))
         files))
 
+(defn- ensure-malli!
+  []
+  (try
+    (require '[malli.core])
+    (catch Exception _
+      (require '[babashka.deps :as deps])
+      ((resolve 'babashka.deps/add-deps)
+       '{:mvn/repos {"central"
+                     {:url "https://maven.aliyun.com/repository/central"}}
+         :deps {metosin/malli {:mvn/version "0.16.4"}}}))))
+
+(defn- eval-validate-cmd
+  [id bundle]
+  (ensure-malli!)
+  (let [validate-fn (requiring-resolve 'audit.diag-schema/validate-bundle)
+        res (validate-fn bundle)]
+    {:dataset_id id
+     :ok? (:ok? res)
+     :error_count (:error-count res)
+     :errors (:errors res)
+     :schema_version (:schema-version res)}))
+
 (defn- eval-policy-cmd
   [{:keys [which]} bundle]
   (case which
@@ -90,30 +112,42 @@
 (defn- eval-one-model
   [{:keys [cmd cmd-args tree-idx iter kind] :as opts} {:keys [id bundle]}]
   (let [data (case cmd
-               "summary" (dc/bundle-summary bundle)
-               "policy"  (eval-policy-cmd opts bundle)
-               "tree"    (dc/tree-summary bundle tree-idx)
-               "node"    (let [nid (first cmd-args)]
-                           (when (str/blank? nid)
-                             (throw (ex-info "node subcommand requires <node-id>" {})))
-                           (dc/node-diagnostics bundle nid))
-               "errors"  (dc/iteration-errors bundle {:iter iter :kind kind})
-               "sample"  (dc/find-sample bundle
-                                         (when-let [r (first cmd-args)]
-                                           (parse-int-opt r "row-idx")))
+               "summary"  (dc/bundle-summary bundle)
+               "policy"   (eval-policy-cmd opts bundle)
+               "tree"     (dc/tree-summary bundle tree-idx)
+               "node"     (let [nid (first cmd-args)]
+                            (when (str/blank? nid)
+                              (throw (ex-info "node subcommand requires <node-id>" {})))
+                            (dc/node-diagnostics bundle nid))
+               "errors"   (dc/iteration-errors bundle {:iter iter :kind kind})
+               "sample"   (dc/find-sample bundle
+                                          (when-let [r (first cmd-args)]
+                                            (parse-int-opt r "row-idx")))
+               "validate" (eval-validate-cmd id bundle)
                (throw (ex-info (str "Unknown subcommand: " cmd) {:cmd cmd})))]
     {:id id :data data}))
+
+(defn- format-validate-md
+  [{:keys [dataset_id ok? error_count schema_version errors]}]
+  (str "## Schema Validation (" dataset_id ")\n"
+       "- ok?: `" ok? "` · error_count: " error_count
+       " · schema_version: `" schema_version "`"
+       (when (seq errors)
+         (str "\n" (str/join "\n"
+                             (map #(str "- `" (:path %) "`: " (:message %))
+                                  (take 10 errors)))))))
 
 (defn- format-md-entry
   [{:keys [cmd which]} {:keys [id data]}]
   (let [hdr (str "# " id "\n\n")]
     (str hdr
          (case cmd
-           "policy" (dc/format-policy-md data which)
-           "tree"   (if data (dc/format-tree-md data) "_No tree at index._")
-           "node"   (dc/format-node-md data)
-           "errors" (dc/format-errors-md data)
-           "sample" (if data (dc/format-sample-md data) "_Sample not found._")
+           "policy"   (dc/format-policy-md data which)
+           "tree"     (if data (dc/format-tree-md data) "_No tree at index._")
+           "node"     (dc/format-node-md data)
+           "errors"   (dc/format-errors-md data)
+           "sample"   (if data (dc/format-sample-md data) "_Sample not found._")
+           "validate" (format-validate-md data)
            (pr-str data)))))
 
 (defn render-output
