@@ -2,8 +2,8 @@
   "Shared pure CLJC diagnostic engine for decision models (Babashka/CLJ & CLJS).
    Handles policy inspection, v0-vs-final diffs, decision tree layout, rubric
    enrichment, per-node 2x2 + LOO diagnostics, and optional fp_fn_analysis."
-  (:require [clojure.string :as str]))
-
+  (:require [audit.diag-inputs :as di]
+            [clojure.string :as str]))
 (defn round-n
   "Rounds a number to `digits` decimal places across CLJ and CLJS."
   [x digits]
@@ -311,7 +311,7 @@
        :node_2x2 (get by-2x2 node-id)
        :loo_audit (get by-loo node-id)
        :used_in_trees (trees-using-node (:residual_trees bundle) node-id)})))
-
+(def node-input-spec di/node-input-spec)
 (defn- filter-fp-fn-entry
   [it kind]
   (let [an (:fp_fn_analysis it)]

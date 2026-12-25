@@ -132,11 +132,30 @@
       (str "Viewing " lbl " — " ds-id)
       (str "Viewing " lbl))))
 
+(defn parse-search-route
+  "Parses URL query string (?panel=diag&ds=...) into {:tab kw :ds ...} or nil."
+  [search-str]
+  (let [cleaned (str/replace (or search-str "") #"^\?+" "")
+        pairs (when (seq cleaned)
+                (into {} (keep (fn [p]
+                                 (let [[k v] (str/split p #"=" 2)]
+                                   (when (and (seq k) (seq v))
+                                     [k (decode-param v)])))
+                               (str/split cleaned #"&"))))
+        panel (some-> (get pairs "panel") str/lower-case)
+        tab (get slug->tab panel)]
+    (when tab
+      {:tab tab :ds (get pairs "ds")})))
+
 (defn read-current-route
-  "Reads the active route from window.location.hash."
+  "Reads the active route from window.location.hash or ?panel= query param."
   []
   (if (exists? js/window)
-    (parse-hash (.. js/window -location -hash))
+    (let [h (.. js/window -location -hash)
+          s (.. js/window -location -search)]
+      (if (seq (str/replace (or h "") #"^#+" ""))
+        (parse-hash h)
+        (or (parse-search-route s) {:tab default-tab :ds nil})))
     {:tab default-tab :ds nil}))
 
 (defn sync-document-title!
