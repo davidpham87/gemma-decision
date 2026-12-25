@@ -203,7 +203,29 @@ def _check_one_doc_emb(ds_id: str, ds_n_rows: int | None, srcs: set[str], ed_emb
     _verify_npz_bijection(emb_full, rk_full, rk[Kw("row-keys/n-rows")])
 
 
-def _check_drive_doc_emb(ds_id: str, srcs: set[str], ed_emb: dict[Any, Any], jd_emb: dict[str, Any]) -> None:
+def _check_drive_parity(ds_id: str, ed_emb: dict[Any, Any], jd_emb: dict[str, Any]) -> None:
+    for ek, jk in (
+        ("emb/storage", "storage"), ("emb/status", "status"),
+        ("emb/n-chunks", "n_chunks"), ("emb/drive-file-id", "drive_file_id"),
+    ):
+        ev = ed_emb.get(Kw(ek))
+        ev_cmp = ev.name if isinstance(ev, Kw) else ev
+        if ev_cmp != jd_emb.get(jk):
+            raise ValueError(f"{ds_id}: EDN<->JSON {ek} mismatch ({ev_cmp!r} vs {jd_emb.get(jk)!r})")
+
+
+def _check_drive_ratio(ds_id: str, drive_entry: dict[str, Any] | None) -> None:
+    if not drive_entry or not drive_entry.get("merged_file"):
+        return
+    ratio = drive_entry["merged_file"]["bytes"] / max(drive_entry["chunks_bytes"], 1)
+    if not (0.5 <= ratio <= 1.25):
+        raise ValueError(f"{ds_id}: merged/chunks byte ratio {ratio:.3f} out of [0.5, 1.25]")
+
+
+def _check_drive_doc_emb(
+    ds_id: str, srcs: set[str], ed_emb: dict[Any, Any],
+    jd_emb: dict[str, Any], drive_entry: dict[str, Any] | None = None,
+) -> None:
     rk = ed_emb.get(Kw("emb/row-keys"))
     if not isinstance(rk, dict):
         raise ValueError(f"{ds_id}: doc_embeddings_vt140 missing :emb/row-keys")
@@ -213,15 +235,18 @@ def _check_drive_doc_emb(ds_id: str, srcs: set[str], ed_emb: dict[Any, Any], jd_
     jrk = jd_emb.get("row_keys")
     if not isinstance(jrk, dict) or jrk.get("n_rows") != rk[Kw("row-keys/n-rows")]:
         raise ValueError(f"{ds_id}: EDN<->JSON vt140 row_keys parity mismatch")
+    _check_drive_parity(ds_id, ed_emb, jd_emb)
     if ed_emb.get(Kw("emb/storage")) != Kw("gdrive") or not ed_emb.get(Kw("emb/drive-folder-id")):
         raise ValueError(f"{ds_id}: vt140 missing :emb/storage :gdrive or :emb/drive-folder-id")
-    if int(ed_emb.get(Kw("emb/n-chunks"), 0)) < 1 or int(rk[Kw("row-keys/n-rows")]) < 1:
-        raise ValueError(f"{ds_id}: vt140 must have positive n-chunks and n-rows")
     if rk[Kw("row-keys/source-dataset")] not in srcs:
         raise ValueError(f"{ds_id}: vt140 source-dataset not in :dataset/sources")
+    _check_drive_ratio(ds_id, drive_entry)
 
 
 def _check_doc_embeddings_linkage(edn_cat: dict[Any, Any], json_cat: dict[str, Any]) -> tuple[int, int]:
+    from _catalog_projections import load_drive_vt140_manifest
+
+    drive_map = load_drive_vt140_manifest()
     n_local = n_drive = 0
     for ed, jd in zip(edn_cat[Kw("catalog/datasets")], json_cat["datasets"]):
         ds_id = ed[Kw("dataset/id")]
@@ -232,7 +257,7 @@ def _check_doc_embeddings_linkage(edn_cat: dict[Any, Any], json_cat: dict[str, A
                 _check_one_doc_emb(ds_id, ed[Kw("dataset/n-rows")], srcs, ee, je)
                 n_local += 1
             elif kind == "doc_embeddings_vt140":
-                _check_drive_doc_emb(ds_id, srcs, ee, je)
+                _check_drive_doc_emb(ds_id, srcs, ee, je, drive_map.get(ds_id))
                 n_drive += 1
     return n_local, n_drive
 

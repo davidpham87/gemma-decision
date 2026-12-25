@@ -2632,7 +2632,7 @@
      :dataset/text-length-tier :short
      :dataset/n-images-per-row 1
      :dataset/access :open-gh
-     :dataset/license "No SPDX license (academic-only)"
+     :dataset/license "CC-BY-NC-SA-4.0 (HF card; GH README: academic research only)"
      :dataset/example-count 1
      :dataset/sources [
         {
@@ -2702,7 +2702,7 @@
      :dataset/text-length-tier :short
      :dataset/n-images-per-row 1
      :dataset/access :open-gh
-     :dataset/license "Verify repo license"
+     :dataset/license "CC-BY-NC-ND-4.0"
      :dataset/example-count 1
      :dataset/sources [
         {
@@ -2711,7 +2711,7 @@
          :source/url "https://github.com/DUT-lujunyu/ToxiCN_MM"}
       ]
      :dataset/caveats [
-        "Chinese-language meme harm; check upstream terms."
+        "Chinese-language meme harm; images require Google Form."
       ]
      :dataset/embeddings []
      :dataset/linked-artifacts []
@@ -2815,7 +2815,7 @@
      :dataset/text-length-tier :short
      :dataset/n-images-per-row 1
      :dataset/access :open-gh
-     :dataset/license "Verify repo license"
+     :dataset/license "unspecified (check paper/repo)"
      :dataset/example-count 1
      :dataset/sources [
         {
@@ -2884,7 +2884,7 @@
      :dataset/text-length-tier :medium
      :dataset/n-images-per-row 1
      :dataset/access :open-hf
-     :dataset/license "Verify repo license"
+     :dataset/license "unspecified (arXiv:2505.17978; paper cites CC-BY-NC-4.0)"
      :dataset/example-count 1
      :dataset/sources [
         {
@@ -2953,7 +2953,7 @@
      :dataset/text-length-tier :short
      :dataset/n-images-per-row 1
      :dataset/access :open-zenodo
-     :dataset/license "Apache-2.0"
+     :dataset/license "CC-BY-4.0 (Zenodo restricted access)"
      :dataset/example-count 1
      :dataset/sources [
         {:source/kind :zenodo :source/label "Zenodo 18230659" :source/url "https://zenodo.org/records/18230659"}
@@ -3489,20 +3489,19 @@
       ]
      :dataset/embeddings [
         {
-         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/medic/embeddings_vt140_256d_int8.npz"
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/medic/chunks/chunk_00000.npz..chunk_00048.npz"
          :emb/kind "doc_embeddings_vt140"
          :emb/dim 256
          :emb/quant "int8_vt140"
-         :emb/bytes 8255200
+         :emb/bytes 46789782
          :emb/gpu "GCP-L4-Spot,T4"
          :emb/measured-sec 7711.222
          :emb/measured-ips 9.23
-         :emb/notes "Drive vt=140 merged NPZ (49 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 chunked NPZs (49 chunks, inline row_indices+splits)"
          :emb/storage :gdrive
          :emb/status :completed
          :emb/n-chunks 49
          :emb/drive-folder-id "1im6W5Ee41fbDLtq0_a__255lf-8cAl1g"
-         :emb/drive-file-id "1cwgawNFKHOSmior95aQMfiQZHfgUOG-M"
          :emb/row-keys {
            :row-keys/path "inline:row_indices+splits"
            :row-keys/bytes 0
@@ -3781,7 +3780,14 @@
          :a100-8x-sec 63.2
          :basis :projected
          :notes "Rate-projected 10,000-row sample from baselines"}}
-     :dataset/comments []}
+     :dataset/comments [
+        {
+         :comment/id "scaledf-legacy"
+         :comment/author "catalog-curator"
+         :comment/created-at "2026-12-19"
+         :comment/body "Legacy Drive chunk_00000.npz.legacy_20261219 (532,020 B) moved to _legacy_20261219/; active chunks/ is empty."
+         :comment/tags [:legacy :gdrive]}
+      ]}
     {
      :dataset/id "aidui"
      :dataset/name "AidUI (dark-pattern screenshots)"

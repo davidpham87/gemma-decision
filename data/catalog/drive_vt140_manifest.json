@@ -332,11 +332,8 @@
       ],
       "redacted": false,
       "drive_folder_id": "1im6W5Ee41fbDLtq0_a__255lf-8cAl1g",
-      "merged_file": {
-        "id": "1cwgawNFKHOSmior95aQMfiQZHfgUOG-M",
-        "bytes": 8255200,
-        "modifiedTime": "2026-12-22T11:15:10.694Z"
-      },
+      "merged_file": null,
+      "merged_stale_warning": "Drive merged file 1cwgawNFKHOSmior95aQMfiQZHfgUOG-M has only 11,198 rows (8,255,200 B, ratio 0.176 vs 46,789,782 B across 49 chunks); use chunks/ until re-merged.",
       "first_chunk": "chunk_00000.npz",
       "last_chunk": "chunk_00048.npz"
     },

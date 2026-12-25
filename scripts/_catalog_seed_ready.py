@@ -256,7 +256,7 @@ _A1_GH_AND_OTHER: list[dict[str, Any]] = [
             n_images_per_row=1,
             sources=[src("gh", "Tristan0318/FraudBench", "https://github.com/Tristan0318/FraudBench"),
                      src("arxiv", "arXiv:2605.08820v2", "https://arxiv.org/abs/2605.08820v2")],
-            access="open-gh", license="No SPDX license (academic-only)",
+            access="open-gh", license="CC-BY-NC-SA-4.0 (HF card; GH README: academic research only)",
             caveats=["Strong claim-conditioned refund-scam eval; README says 6 editors, v2 uses 12."],
         ),
         make_entry(
@@ -267,8 +267,8 @@ _A1_GH_AND_OTHER: list[dict[str, Any]] = [
             n_rows=12000, size_label="~12,000 rows", text_length_tier="short",
             n_images_per_row=1,
             sources=[src("gh", "DUT-lujunyu/ToxiCN_MM", "https://github.com/DUT-lujunyu/ToxiCN_MM")],
-            access="open-gh", license="Verify repo license",
-            caveats=["Chinese-language meme harm; check upstream terms."],
+            access="open-gh", license="CC-BY-NC-ND-4.0",
+            caveats=["Chinese-language meme harm; images require Google Form."],
         ),
         make_entry(
             id="pridemm", name="PrideMM (MemeCLIP)",
@@ -289,7 +289,7 @@ _A1_GH_AND_OTHER: list[dict[str, Any]] = [
             n_rows=5850, size_label="~5,850 rows", text_length_tier="short",
             n_images_per_row=1,
             sources=[src("gh", "Jhaprince/MultiBully", "https://github.com/Jhaprince/MultiBully")],
-            access="open-gh", license="Verify repo license",
+            access="open-gh", license="unspecified (check paper/repo)",
             caveats=["Check repository license before redistribution."],
         ),
         make_entry(
@@ -300,7 +300,7 @@ _A1_GH_AND_OTHER: list[dict[str, Any]] = [
             n_rows=1300, size_label="~1,300 claims", text_length_tier="medium",
             n_images_per_row=1,
             sources=[src("hf", "Rui4416/AVerImaTeC", "https://huggingface.co/datasets/Rui4416/AVerImaTeC")],
-            access="open-hf", license="Verify repo license",
+            access="open-hf", license="unspecified (arXiv:2505.17978; paper cites CC-BY-NC-4.0)",
             caveats=["HF viewer fails (ERR_501 mixed formats); pull raw files directly."],
         ),
         make_entry(
@@ -312,7 +312,7 @@ _A1_GH_AND_OTHER: list[dict[str, Any]] = [
             n_images_per_row=1,
             sources=[src("zenodo", "Zenodo 18230659", "https://zenodo.org/records/18230659"),
                      src("arxiv", "arXiv:2601.11220", "https://arxiv.org/abs/2601.11220")],
-            access="open-zenodo", license="Apache-2.0",
+            access="open-zenodo", license="CC-BY-4.0 (Zenodo restricted access)",
             caveats=["Multilingual cross-modal contradiction benchmark."],
         ),
         make_entry(

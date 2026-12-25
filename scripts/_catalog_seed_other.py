@@ -66,6 +66,7 @@ _B_IMAGE_ONLY: list[dict[str, Any]] = [
             sources=[src("hf", "WenhaoWang/ScaleDF", "https://huggingface.co/datasets/WenhaoWang/ScaleDF")],
             access="open-hf", license="CC-BY-NC-SA-4.0",
             caveats=["Full paper claims 14.6M; HF default viewer exposes 295,829 rows."],
+            comments=[cmt("scaledf-legacy", "Legacy Drive chunk_00000.npz.legacy_20261219 (532,020 B) moved to _legacy_20261219/; active chunks/ is empty.", ["legacy", "gdrive"])],
             _example_spec={"hf": "WenhaoWang/ScaleDF", "config": "default", "split": "train", "redact": True},
         ),
         make_entry(
