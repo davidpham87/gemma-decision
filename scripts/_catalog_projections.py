@@ -238,20 +238,24 @@ def load_drive_vt140_manifest() -> dict[str, dict[str, Any]]:
     return dict(data.get("datasets", {}))
 
 
-def _drive_vt140_row_keys(
-    ds_id: str, raw: dict[str, Any], drv: dict[str, Any],
-) -> dict[str, Any]:
+def _drive_vt140_row_keys(ds_id: str, raw: dict[str, Any], drv: dict[str, Any]) -> dict[str, Any]:
     srcs = raw.get("sources") or []
     src_ds = srcs[0]["label"] if srcs else ds_id
-    cfg = "mmsd-v2" if ds_id == "mmsd2" else "default"
-    st = str(drv.get("status", "completed"))
-    filt = None if st == "completed" else f"partial ({drv['n_chunks']} chunks)"
+    filt = None if str(drv.get("status", "completed")) == "completed" else f"partial ({drv['n_chunks']} chunks)"
+    if (rk := drv.get("row_keys")):
+        return {
+            "path": f"gdrive://gemma-decision-npz/vt140_256d_int8/{ds_id}/row_keys.npz",
+            "bytes": int(rk["bytes"]), "n_rows": int(rk["n_rows"]),
+            "source_dataset": src_ds, "source_config": str(rk["source_config"]),
+            "splits": list(rk["splits"]), "source_keys": list(rk["source_keys"]),
+            "content_hashed": bool(rk["content_hashed"]), "filter": filt,
+            "drive_file_id": rk["file_id"], "source_mode": rk["source_mode"],
+        }
     return {
-        "path": "inline:row_indices+splits", "bytes": 0,
-        "n_rows": int(drv["rows_done"]), "source_dataset": src_ds,
-        "source_config": cfg, "splits": ["stream-ordered"],
-        "source_keys": ["inline_row_indices"], "content_hashed": False,
-        "filter": filt,
+        "path": "inline:row_indices+splits", "bytes": 0, "n_rows": int(drv["rows_done"]),
+        "source_dataset": src_ds, "source_config": "mmsd-v2" if ds_id == "mmsd2" else "default",
+        "splits": ["stream-ordered"], "source_keys": ["inline_row_indices"],
+        "content_hashed": False, "filter": filt,
     }
 
 

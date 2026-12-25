@@ -222,10 +222,7 @@ def _check_drive_ratio(ds_id: str, drive_entry: dict[str, Any] | None) -> None:
         raise ValueError(f"{ds_id}: merged/chunks byte ratio {ratio:.3f} out of [0.5, 1.25]")
 
 
-def _check_drive_doc_emb(
-    ds_id: str, srcs: set[str], ed_emb: dict[Any, Any],
-    jd_emb: dict[str, Any], drive_entry: dict[str, Any] | None = None,
-) -> None:
+def _check_drive_doc_emb(ds_id: str, srcs: set[str], ed_emb: dict[Any, Any], jd_emb: dict[str, Any], drive_entry: dict[str, Any] | None = None) -> None:
     rk = ed_emb.get(Kw("emb/row-keys"))
     if not isinstance(rk, dict):
         raise ValueError(f"{ds_id}: doc_embeddings_vt140 missing :emb/row-keys")
@@ -236,6 +233,8 @@ def _check_drive_doc_emb(
     if not isinstance(jrk, dict) or jrk.get("n_rows") != rk[Kw("row-keys/n-rows")]:
         raise ValueError(f"{ds_id}: EDN<->JSON vt140 row_keys parity mismatch")
     _check_drive_parity(ds_id, ed_emb, jd_emb)
+    if not rk.get(Kw("row-keys/drive-file-id")) or int(rk[Kw("row-keys/bytes")]) <= 0:
+        raise ValueError(f"{ds_id}: vt140 missing uploaded row_keys.npz drive-file-id or bytes")
     if ed_emb.get(Kw("emb/storage")) != Kw("gdrive") or not ed_emb.get(Kw("emb/drive-folder-id")):
         raise ValueError(f"{ds_id}: vt140 missing :emb/storage :gdrive or :emb/drive-folder-id")
     if rk[Kw("row-keys/source-dataset")] not in srcs:

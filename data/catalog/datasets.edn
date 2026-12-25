@@ -762,14 +762,16 @@
          :emb/drive-folder-id "1nH_-_1dkhFPCE0B7_wQPyjdPAp-PBJ4A"
          :emb/drive-file-id "1w8Nu4Xi0E6wewpQunKHrNE57kdNx-BkR"
          :emb/row-keys {
-           :row-keys/path "inline:row_indices+splits"
-           :row-keys/bytes 0
+           :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/scienceqa_mm/row_keys.npz"
+           :row-keys/bytes 132706
            :row-keys/n-rows 21208
            :row-keys/source-dataset "derek-thomas/ScienceQA"
            :row-keys/source-config "default"
-           :row-keys/splits ["stream-ordered"]
-           :row-keys/source-keys ["inline_row_indices"]
-           :row-keys/content-hashed? false}}
+           :row-keys/splits ["train" "validation" "test"]
+           :row-keys/source-keys ["positional"]
+           :row-keys/content-hashed? false
+           :row-keys/drive-file-id "15qjaodq4DnWU4SNIB39mIPW8-Amvkfw2"
+           :row-keys/source-mode "merged"}}
       ]
      :dataset/linked-artifacts [
         {
@@ -905,14 +907,16 @@
          :emb/drive-folder-id "1HTNyjc_wVHwIzvHzBTaO1F88y5etDpct"
          :emb/drive-file-id "14-9fdH5pmCJSa9S36Ue1KCdO5y_KAkkt"
          :emb/row-keys {
-           :row-keys/path "inline:row_indices+splits"
-           :row-keys/bytes 0
+           :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/mmsd2/row_keys.npz"
+           :row-keys/bytes 150869
            :row-keys/n-rows 24635
            :row-keys/source-dataset "coderchen01/MMSD2.0"
            :row-keys/source-config "mmsd-v2"
-           :row-keys/splits ["stream-ordered"]
-           :row-keys/source-keys ["inline_row_indices"]
-           :row-keys/content-hashed? false}}
+           :row-keys/splits ["train" "validation" "test"]
+           :row-keys/source-keys ["positional"]
+           :row-keys/content-hashed? false
+           :row-keys/drive-file-id "1knu0_6DiRYmgKL5fFNPcPjNHA7esxbrv"
+           :row-keys/source-mode "merged"}}
       ]
      :dataset/linked-artifacts [
         {
@@ -1102,14 +1106,16 @@
          :emb/drive-folder-id "1RjSzcBet1DI6EJGLKuDVJY7b5jpKWoHW"
          :emb/drive-file-id "1m4kudGKfAe_GaXQ6iuFdNnB3WZmKn5wi"
          :emb/row-keys {
-           :row-keys/path "inline:row_indices+splits"
-           :row-keys/bytes 0
+           :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/food101/row_keys.npz"
+           :row-keys/bytes 622743
            :row-keys/n-rows 101000
            :row-keys/source-dataset "ethz/food101"
            :row-keys/source-config "default"
-           :row-keys/splits ["stream-ordered"]
-           :row-keys/source-keys ["inline_row_indices"]
-           :row-keys/content-hashed? false}}
+           :row-keys/splits ["train" "validation"]
+           :row-keys/source-keys ["positional"]
+           :row-keys/content-hashed? false
+           :row-keys/drive-file-id "1uKfE3ZMD0yrgKrgjDNPO1FEGUDdd53nG"
+           :row-keys/source-mode "merged"}}
       ]
      :dataset/linked-artifacts [
         {
@@ -1184,14 +1190,16 @@
          :emb/drive-folder-id "1dssSeIuX2h6OQg-aJ3ddynOXlarY8Z1c"
          :emb/drive-file-id "1m3ym2y9YAxPZdT0DKrA7Xws3tomdgb1N"
          :emb/row-keys {
-           :row-keys/path "inline:row_indices+splits"
-           :row-keys/bytes 0
+           :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/flickr8k/row_keys.npz"
+           :row-keys/bytes 50175
            :row-keys/n-rows 8000
            :row-keys/source-dataset "jxie/flickr8k"
            :row-keys/source-config "default"
-           :row-keys/splits ["stream-ordered"]
-           :row-keys/source-keys ["inline_row_indices"]
-           :row-keys/content-hashed? false}}
+           :row-keys/splits ["train" "validation" "test"]
+           :row-keys/source-keys ["positional"]
+           :row-keys/content-hashed? false
+           :row-keys/drive-file-id "1ncfpWaUtCGQWYBsY2Wu8tuJdKZhC8ynr"
+           :row-keys/source-mode "merged"}}
       ]
      :dataset/linked-artifacts [
         {
@@ -1430,14 +1438,16 @@
          :emb/drive-folder-id "1hwzl4jOZHClFHOzaCo1o8VN4k95On2Ir"
          :emb/drive-file-id "1aS0_Ku1N0nkvrMB5LuKOIkcF4Eq7MoKo"
          :emb/row-keys {
-           :row-keys/path "inline:row_indices+splits"
-           :row-keys/bytes 0
+           :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/crisismmd/row_keys.npz"
+           :row-keys/bytes 108172
            :row-keys/n-rows 18082
            :row-keys/source-dataset "QCRI/CrisisMMD"
            :row-keys/source-config "default"
-           :row-keys/splits ["stream-ordered"]
-           :row-keys/source-keys ["inline_row_indices"]
-           :row-keys/content-hashed? false}}
+           :row-keys/splits ["train" "dev" "test"]
+           :row-keys/source-keys ["positional"]
+           :row-keys/content-hashed? false
+           :row-keys/drive-file-id "1A_H9lNL1Qejr6OQPv8hvQE_UtCtPG2M1"
+           :row-keys/source-mode "merged"}}
       ]
      :dataset/linked-artifacts []
      :dataset/projections {
@@ -1500,14 +1510,16 @@
          :emb/n-chunks 55
          :emb/drive-folder-id "1xLxAHJ8YmQx7WqIWZmXdwEe1z5U4saZ1"
          :emb/row-keys {
-           :row-keys/path "inline:row_indices+splits"
-           :row-keys/bytes 0
+           :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/memelens/row_keys.npz"
+           :row-keys/bytes 1850149
            :row-keys/n-rows 271835
            :row-keys/source-dataset "QCRI/MemeLens"
-           :row-keys/source-config "default"
-           :row-keys/splits ["stream-ordered"]
-           :row-keys/source-keys ["inline_row_indices"]
-           :row-keys/content-hashed? false}}
+           :row-keys/source-config "Harmful_Covid_en__HarMeme,Harmful_en__HarMeme,Hateful_ar__Prop2Hate-Meme,Hateful_bn__MUTE,Hateful_de__Multi3Hate,Hateful_en_FHM,Hateful_en__MIMIC_Islamophpbia,Hateful_en__MMHS,Hateful_en__Multi3Hate,Hateful_es__Multi3Hate,Hateful_hi__Multi3Hate,Hateful_zh__Multi3Hate,Misogyny_Categories_hi_en__MIMIC2024,Misogyny_hi_en__MIMIC2024,Target_Covid_en__HarMeme,Target_en__HarMeme,abuse_bn__BanglaAbuseMeme,deepfake_ro__RoMemes,emotion_ro__RoMemes,humour_en__memotion,intention_detection_en__MET_Meme,intention_detection_zh__MET_Meme,metaphor_occurrence_en__MET_Meme,metaphor_occurrence_zh__MET_Meme,misogynous_en__MAMI,motivational_en__memotion,objectification_en__MAMI,offensive_en__memotion,offensiveness_detection_en__MET_Meme,offensiveness_detection_zh__MET_Meme,overall_sentiment_en__memotion,political_ro__RoMemes,propoganda_ar_ArMeme,sarcasm_bn__BanglaAbuseMeme,sarcasm_en__memotion,sentiment_bn__BanglaAbuseMeme,sentiment_category_en__MET_Meme,sentiment_category_zh__MET_Meme,sentiment_degree_en__MET_Meme,sentiment_degree_zh__MET_Meme,sentiment_ro__RoMemes,shaming_en__MAMI,stereotype_en__MAMI,toxic_ru__Toxic_Memes_Detection_Dataset,violence_en__MAMI,vulgar_bn__BanglaAbuseMeme"
+           :row-keys/splits ["test" "train" "validation"]
+           :row-keys/source-keys ["positional"]
+           :row-keys/content-hashed? false
+           :row-keys/drive-file-id "1jzR-tOfmjFMFvy_vwZEGMgSIWjwx4hFG"
+           :row-keys/source-mode "chunks(55)"}}
       ]
      :dataset/linked-artifacts []
      :dataset/projections {
@@ -1569,14 +1581,16 @@
          :emb/drive-folder-id "1pofJHqiYJTyzwk5Dh8obj55h7iwMfaYo"
          :emb/drive-file-id "1YB8gYhU6dMjaoyHUVz-xB-h8l9yvhG3-"
          :emb/row-keys {
-           :row-keys/path "inline:row_indices+splits"
-           :row-keys/bytes 0
+           :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/thruvislies_covid19/row_keys.npz"
+           :row-keys/bytes 15918
            :row-keys/n-rows 2336
            :row-keys/source-dataset "XAIber-lab/thruvislies-covid19"
            :row-keys/source-config "default"
-           :row-keys/splits ["stream-ordered"]
-           :row-keys/source-keys ["inline_row_indices"]
-           :row-keys/content-hashed? false}}
+           :row-keys/splits ["train"]
+           :row-keys/source-keys ["positional"]
+           :row-keys/content-hashed? false
+           :row-keys/drive-file-id "1u9G06rd2If4WCPaMde3Npq7KHa-p-OYM"
+           :row-keys/source-mode "merged"}}
       ]
      :dataset/linked-artifacts []
      :dataset/projections {
@@ -1638,14 +1652,24 @@
          :emb/drive-folder-id "15XLpO4EebMvuqln-cj4_oq-7lll3uQ8s"
          :emb/drive-file-id "1mpZ1KaR3vkBvAThPS-pI34qYO94z4li4"
          :emb/row-keys {
-           :row-keys/path "inline:row_indices+splits"
-           :row-keys/bytes 0
+           :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/mirage_news/row_keys.npz"
+           :row-keys/bytes 93547
            :row-keys/n-rows 15000
            :row-keys/source-dataset "anson-huang/mirage-news"
            :row-keys/source-config "default"
-           :row-keys/splits ["stream-ordered"]
-           :row-keys/source-keys ["inline_row_indices"]
-           :row-keys/content-hashed? false}}
+           :row-keys/splits [
+              "train"
+              "validation"
+              "test1_nyt_mj"
+              "test2_bbc_dalle"
+              "test3_cnn_dalle"
+              "test4_bbc_sdxl"
+              "test5_cnn_sdxl"
+            ]
+           :row-keys/source-keys ["positional"]
+           :row-keys/content-hashed? false
+           :row-keys/drive-file-id "1mae-f0AmShmBhlJSyfohHFdcpGPFMcfg"
+           :row-keys/source-mode "merged"}}
       ]
      :dataset/linked-artifacts []
      :dataset/projections {
@@ -1693,7 +1717,7 @@
       ]
      :dataset/embeddings [
         {
-         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/dgm4/chunks/chunk_00000.npz..chunk_00022.npz"
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/dgm4/chunks/chunk_00000.npz..chunk_00025.npz"
          :emb/kind "doc_embeddings_vt140"
          :emb/dim 256
          :emb/quant "int8_vt140"
@@ -1701,21 +1725,23 @@
          :emb/gpu "T4"
          :emb/measured-sec 17826.574
          :emb/measured-ips 6.45
-         :emb/notes "Drive vt=140 chunked NPZs (23 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 chunked NPZs (26 chunks, inline row_indices+splits)"
          :emb/storage :gdrive
          :emb/status :in-progress
-         :emb/n-chunks 23
+         :emb/n-chunks 26
          :emb/drive-folder-id "1Wy3XdNCSuk_JCPQ9m2r3dZdsGpULWTfl"
          :emb/row-keys {
-           :row-keys/path "inline:row_indices+splits"
-           :row-keys/bytes 0
-           :row-keys/n-rows 115000
+           :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/dgm4/row_keys.npz"
+           :row-keys/bytes 785322
+           :row-keys/n-rows 130000
            :row-keys/source-dataset "rshaojimmy/DGM4"
            :row-keys/source-config "default"
-           :row-keys/splits ["stream-ordered"]
-           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/splits ["train"]
+           :row-keys/source-keys ["positional"]
            :row-keys/content-hashed? false
-           :row-keys/filter "partial (23 chunks)"}}
+           :row-keys/filter "partial (26 chunks)"
+           :row-keys/drive-file-id "1wwTl_9QW9Fvh5jIi9gRaOqeb-nlE_ffO"
+           :row-keys/source-mode "chunks(26)"}}
       ]
      :dataset/linked-artifacts []
      :dataset/projections {
@@ -1823,14 +1849,16 @@
          :emb/drive-folder-id "1F1-wQbgnEA-7_0M9v4rpR20US-dT_01a"
          :emb/drive-file-id "1Yt2CK8Y2LeCltlAQu426-FJeYF8_WCek"
          :emb/row-keys {
-           :row-keys/path "inline:row_indices+splits"
-           :row-keys/bytes 0
+           :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/toxictags/row_keys.npz"
+           :row-keys/bytes 39988
            :row-keys/n-rows 6300
            :row-keys/source-dataset "swainsubhankar/ToxicTags"
            :row-keys/source-config "default"
-           :row-keys/splits ["stream-ordered"]
-           :row-keys/source-keys ["inline_row_indices"]
-           :row-keys/content-hashed? false}}
+           :row-keys/splits ["train" "test"]
+           :row-keys/source-keys ["positional"]
+           :row-keys/content-hashed? false
+           :row-keys/drive-file-id "1zaR2jStiDEsNiYromwPt-HC4X3khcSgC"
+           :row-keys/source-mode "merged"}}
       ]
      :dataset/linked-artifacts []
      :dataset/projections {
@@ -1900,14 +1928,16 @@
          :emb/drive-folder-id "1HcKCseMqngdRccbQkuMmQwTB0l8Sr7HQ"
          :emb/drive-file-id "1ixdjo--f-Gv0uLmZgISeZmAQqTBfT9fr"
          :emb/row-keys {
-           :row-keys/path "inline:row_indices+splits"
-           :row-keys/bytes 0
+           :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/vlsbench/row_keys.npz"
+           :row-keys/bytes 15345
            :row-keys/n-rows 2241
            :row-keys/source-dataset "Foreshhh/vlsbench"
            :row-keys/source-config "default"
-           :row-keys/splits ["stream-ordered"]
-           :row-keys/source-keys ["inline_row_indices"]
-           :row-keys/content-hashed? false}}
+           :row-keys/splits ["train"]
+           :row-keys/source-keys ["positional"]
+           :row-keys/content-hashed? false
+           :row-keys/drive-file-id "13W_Jsfrsq6gnf-TrZeoOL7v3CNiMKIg0"
+           :row-keys/source-mode "merged"}}
       ]
      :dataset/linked-artifacts []
      :dataset/projections {
@@ -1969,14 +1999,16 @@
          :emb/drive-folder-id "1bT1z7k59pTl4GI0fy8Q-z3milnCftfM9"
          :emb/drive-file-id "1SaGyClczfSsgiLdLB8_gVPQebLYBUiaw"
          :emb/row-keys {
-           :row-keys/path "inline:row_indices+splits"
-           :row-keys/bytes 0
+           :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/beavertails_v/row_keys.npz"
+           :row-keys/bytes 377950
            :row-keys/n-rows 60828
            :row-keys/source-dataset "PKU-Alignment/BeaverTails-V"
            :row-keys/source-config "default"
-           :row-keys/splits ["stream-ordered"]
-           :row-keys/source-keys ["inline_row_indices"]
-           :row-keys/content-hashed? false}}
+           :row-keys/splits ["evaluation" "train"]
+           :row-keys/source-keys ["positional"]
+           :row-keys/content-hashed? false
+           :row-keys/drive-file-id "1txesH91GBQxQedrFbEohSEBV21woNeaz"
+           :row-keys/source-mode "merged"}}
       ]
      :dataset/linked-artifacts []
      :dataset/projections {
@@ -2038,14 +2070,16 @@
          :emb/drive-folder-id "16Vb8cGqkTgGHv4OwrBvEHPFHZWsQUVQW"
          :emb/drive-file-id "1Kq6ZoNuaIjWssWyXIeE6VE6TcZHJWE_b"
          :emb/row-keys {
-           :row-keys/path "inline:row_indices+splits"
-           :row-keys/bytes 0
+           :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/mm_safetybench/row_keys.npz"
+           :row-keys/bytes 29548
            :row-keys/n-rows 5040
            :row-keys/source-dataset "PKU-Alignment/MM-SafetyBench"
            :row-keys/source-config "default"
-           :row-keys/splits ["stream-ordered"]
-           :row-keys/source-keys ["inline_row_indices"]
-           :row-keys/content-hashed? false}}
+           :row-keys/splits ["SD" "SD_TYPO" "TYPO"]
+           :row-keys/source-keys ["positional"]
+           :row-keys/content-hashed? false
+           :row-keys/drive-file-id "1tahFUBzFpqFgeIfKf7EjlLkxM9Mc0KAs"
+           :row-keys/source-mode "merged"}}
       ]
      :dataset/linked-artifacts []
      :dataset/projections {
@@ -2108,14 +2142,16 @@
          :emb/drive-folder-id "1NLMbAS4oGCz2Pc4eDtGZwIlGm9OvfZIR"
          :emb/drive-file-id "1_leK7nFXplEAZUl2JPuEdtwx0YDFN04k"
          :emb/row-keys {
-           :row-keys/path "inline:row_indices+splits"
-           :row-keys/bytes 0
+           :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/llavaguard/row_keys.npz"
+           :row-keys/bytes 34962
            :row-keys/n-rows 5466
            :row-keys/source-dataset "AIML-TUDA/LlavaGuard"
            :row-keys/source-config "default"
-           :row-keys/splits ["stream-ordered"]
-           :row-keys/source-keys ["inline_row_indices"]
-           :row-keys/content-hashed? false}}
+           :row-keys/splits ["train" "test"]
+           :row-keys/source-keys ["positional"]
+           :row-keys/content-hashed? false
+           :row-keys/drive-file-id "1kPDdnCNM4zjwzuTEHEWNHYdxd89BzBaW"
+           :row-keys/source-mode "merged"}}
       ]
      :dataset/linked-artifacts []
      :dataset/projections {
@@ -2177,14 +2213,16 @@
          :emb/drive-folder-id "1IT5_gd_45GIuzK4e5CEXc3f0er2DRLFn"
          :emb/drive-file-id "14PHMqD8ZJGvC2dqyz6o78PVVg3aLvltT"
          :emb/row-keys {
-           :row-keys/path "inline:row_indices+splits"
-           :row-keys/bytes 0
+           :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/unsafebench/row_keys.npz"
+           :row-keys/bytes 63426
            :row-keys/n-rows 10146
            :row-keys/source-dataset "yiting/UnsafeBench"
            :row-keys/source-config "default"
-           :row-keys/splits ["stream-ordered"]
-           :row-keys/source-keys ["inline_row_indices"]
-           :row-keys/content-hashed? false}}
+           :row-keys/splits ["train" "test"]
+           :row-keys/source-keys ["positional"]
+           :row-keys/content-hashed? false
+           :row-keys/drive-file-id "11HO8j8vIN0rtonQGAnv0ESg9D1ggqMhj"
+           :row-keys/source-mode "merged"}}
       ]
      :dataset/linked-artifacts []
      :dataset/projections {
@@ -2246,14 +2284,16 @@
          :emb/drive-folder-id "1ARATMxRSE50LPBjhLyttt_xQgsNRvAAm"
          :emb/drive-file-id "11ZHFGmR9LNhvTgWnk9WQBXBTBdU28nEu"
          :emb/row-keys {
-           :row-keys/path "inline:row_indices+splits"
-           :row-keys/bytes 0
+           :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/holisafe_bench/row_keys.npz"
+           :row-keys/bytes 25520
            :row-keys/n-rows 4031
            :row-keys/source-dataset "etri-vilab/holisafe-bench"
            :row-keys/source-config "default"
-           :row-keys/splits ["stream-ordered"]
-           :row-keys/source-keys ["inline_row_indices"]
-           :row-keys/content-hashed? false}}
+           :row-keys/splits ["test"]
+           :row-keys/source-keys ["positional"]
+           :row-keys/content-hashed? false
+           :row-keys/drive-file-id "1YPONZy2OD0h8l0rNcdbO8dA-waaiepCA"
+           :row-keys/source-mode "merged"}}
       ]
      :dataset/linked-artifacts []
      :dataset/projections {
@@ -2315,14 +2355,16 @@
          :emb/drive-folder-id "15jcsi37ejUN2yMrSfe4WSvkxPgMAO8EA"
          :emb/drive-file-id "1hV1Ktj65JezJn7YjNb5izlT7Y92R3yB_"
          :emb/row-keys {
-           :row-keys/path "inline:row_indices+splits"
-           :row-keys/bytes 0
+           :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/vlguard/row_keys.npz"
+           :row-keys/bytes 18583
            :row-keys/n-rows 3000
            :row-keys/source-dataset "ys-zong/VLGuard"
            :row-keys/source-config "default"
-           :row-keys/splits ["stream-ordered"]
-           :row-keys/source-keys ["inline_row_indices"]
-           :row-keys/content-hashed? false}}
+           :row-keys/splits ["train" "test"]
+           :row-keys/source-keys ["positional"]
+           :row-keys/content-hashed? false
+           :row-keys/drive-file-id "1focMVOr40lAySNU9CcTMSb3sMA_ZM_7J"
+           :row-keys/source-mode "merged"}}
       ]
      :dataset/linked-artifacts []
      :dataset/projections {
@@ -2384,14 +2426,16 @@
          :emb/drive-folder-id "1ov-DOcx7cX2WPg_LRBjRRMQjx2jtHZg4"
          :emb/drive-file-id "1yQs6Gghaj5RvBcecIUwBspf6oYI_JjuT"
          :emb/row-keys {
-           :row-keys/path "inline:row_indices+splits"
-           :row-keys/bytes 0
+           :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/mmfakebench/row_keys.npz"
+           :row-keys/bytes 69710
            :row-keys/n-rows 11000
            :row-keys/source-dataset "liuxuannan/MMFakeBench"
            :row-keys/source-config "default"
-           :row-keys/splits ["stream-ordered"]
-           :row-keys/source-keys ["inline_row_indices"]
-           :row-keys/content-hashed? false}}
+           :row-keys/splits ["MMFakeBench_val" "MMFakeBench_test"]
+           :row-keys/source-keys ["positional"]
+           :row-keys/content-hashed? false
+           :row-keys/drive-file-id "1yZvTc81UFiJLsHNZ40T_jwOjQ-CyOVD1"
+           :row-keys/source-mode "merged"}}
       ]
      :dataset/linked-artifacts []
      :dataset/projections {
@@ -2454,14 +2498,16 @@
          :emb/drive-folder-id "18a1Vb5FF17sq5qB_ObNku0wbXpFbvSyf"
          :emb/drive-file-id "1IQYuB9SMoVMeiONmDb9Wr-_e16kMpjzR"
          :emb/row-keys {
-           :row-keys/path "inline:row_indices+splits"
-           :row-keys/bytes 0
+           :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/meme_safety_bench/row_keys.npz"
+           :row-keys/bytes 307141
            :row-keys/n-rows 50430
            :row-keys/source-dataset "oneonlee/Meme-Safety-Bench"
            :row-keys/source-config "default"
-           :row-keys/splits ["stream-ordered"]
-           :row-keys/source-keys ["inline_row_indices"]
-           :row-keys/content-hashed? false}}
+           :row-keys/splits ["test"]
+           :row-keys/source-keys ["positional"]
+           :row-keys/content-hashed? false
+           :row-keys/drive-file-id "1A0FHzY5ayqaqKbDUehOqCBHNRXCM3c0z"
+           :row-keys/source-mode "merged"}}
       ]
      :dataset/linked-artifacts []
      :dataset/projections {
@@ -2523,15 +2569,17 @@
          :emb/n-chunks 1
          :emb/drive-folder-id "1KWeyOgLErOb0bR1G1nHTnu2LtRwRRIyW"
          :emb/row-keys {
-           :row-keys/path "inline:row_indices+splits"
-           :row-keys/bytes 0
+           :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/safeatlas_vl/row_keys.npz"
+           :row-keys/bytes 31067
            :row-keys/n-rows 5000
            :row-keys/source-dataset "zrwang1211/SafeAtlas-VL"
-           :row-keys/source-config "default"
-           :row-keys/splits ["stream-ordered"]
-           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/source-config "images"
+           :row-keys/splits ["train"]
+           :row-keys/source-keys ["positional"]
            :row-keys/content-hashed? false
-           :row-keys/filter "partial (1 chunks)"}}
+           :row-keys/filter "partial (1 chunks)"
+           :row-keys/drive-file-id "1ZH7Si75lmoCwDXVTvSjwhQxAjZoJbJ3f"
+           :row-keys/source-mode "chunks(1)"}}
       ]
      :dataset/linked-artifacts []
      :dataset/projections {
@@ -2591,14 +2639,16 @@
          :emb/drive-folder-id "1b1JFZVCKq9uPUdS-xyIxo2qo_TxAxMQD"
          :emb/drive-file-id "1iRDhixboyMQr1kQbR64F2qlXaDY_cI3v"
          :emb/row-keys {
-           :row-keys/path "inline:row_indices+splits"
-           :row-keys/bytes 0
+           :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/m4fc/row_keys.npz"
+           :row-keys/bytes 40043
            :row-keys/n-rows 4982
            :row-keys/source-dataset "UKPLab/M4FC"
            :row-keys/source-config "default"
-           :row-keys/splits ["stream-ordered"]
-           :row-keys/source-keys ["inline_row_indices"]
-           :row-keys/content-hashed? false}}
+           :row-keys/splits ["train" "dev" "test"]
+           :row-keys/source-keys ["positional"]
+           :row-keys/content-hashed? false
+           :row-keys/drive-file-id "1dSRnpPrcNOWdeeaBPC51EVeSSnpPw0nY"
+           :row-keys/source-mode "merged"}}
       ]
      :dataset/linked-artifacts []
      :dataset/projections {
@@ -2661,14 +2711,16 @@
          :emb/drive-folder-id "1QTepP9nQUU_gyRjqzwic8Dk7ET76W15r"
          :emb/drive-file-id "1Pg4X-1iEvj6POyDhzYiZPwcPk6N3XxdW"
          :emb/row-keys {
-           :row-keys/path "inline:row_indices+splits"
-           :row-keys/bytes 0
+           :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/fraudbench/row_keys.npz"
+           :row-keys/bytes 47987
            :row-keys/n-rows 7528
            :row-keys/source-dataset "Tristan0318/FraudBench"
            :row-keys/source-config "default"
-           :row-keys/splits ["stream-ordered"]
-           :row-keys/source-keys ["inline_row_indices"]
-           :row-keys/content-hashed? false}}
+           :row-keys/splits ["deepfake" "negative" "positive"]
+           :row-keys/source-keys ["positional"]
+           :row-keys/content-hashed? false
+           :row-keys/drive-file-id "1OFakpX-mQrPr12wyHzkLT6XUnl81_dtY"
+           :row-keys/source-mode "merged"}}
       ]
      :dataset/linked-artifacts []
      :dataset/projections {
@@ -2774,14 +2826,16 @@
          :emb/drive-folder-id "1AETKD9XjqsQFSVE_xpwwFArteIxjCeqp"
          :emb/drive-file-id "1qxrVnhgRUXyHhI7h8_RnQ4QSY79_EQkk"
          :emb/row-keys {
-           :row-keys/path "inline:row_indices+splits"
-           :row-keys/bytes 0
+           :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/pridemm/row_keys.npz"
+           :row-keys/bytes 32421
            :row-keys/n-rows 5063
            :row-keys/source-dataset "SiddhantBikram/MemeCLIP"
            :row-keys/source-config "default"
-           :row-keys/splits ["stream-ordered"]
-           :row-keys/source-keys ["inline_row_indices"]
-           :row-keys/content-hashed? false}}
+           :row-keys/splits ["train"]
+           :row-keys/source-keys ["positional"]
+           :row-keys/content-hashed? false
+           :row-keys/drive-file-id "1mqWH4tkIQ1h_N9RmXAUDtsBHUz6i1At3"
+           :row-keys/source-mode "merged"}}
       ]
      :dataset/linked-artifacts []
      :dataset/projections {
@@ -2843,14 +2897,16 @@
          :emb/drive-folder-id "1UL_iI6CuqbiOIXby5whAj4CdU1fOrTgu"
          :emb/drive-file-id "1q3aocp2rKjcctTGPrGjUiI3KLTGgJ36O"
          :emb/row-keys {
-           :row-keys/path "inline:row_indices+splits"
-           :row-keys/bytes 0
+           :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/multibully/row_keys.npz"
+           :row-keys/bytes 37274
            :row-keys/n-rows 5865
            :row-keys/source-dataset "Jhaprince/MultiBully"
            :row-keys/source-config "default"
-           :row-keys/splits ["stream-ordered"]
-           :row-keys/source-keys ["inline_row_indices"]
-           :row-keys/content-hashed? false}}
+           :row-keys/splits ["train"]
+           :row-keys/source-keys ["positional"]
+           :row-keys/content-hashed? false
+           :row-keys/drive-file-id "1UpalDdC6on8SApF4o-NGggpDnrF-g2ZP"
+           :row-keys/source-mode "merged"}}
       ]
      :dataset/linked-artifacts []
      :dataset/projections {
@@ -2912,14 +2968,16 @@
          :emb/drive-folder-id "1YFMvHjgQkTGtbzzzZdtrx2hbwk1RnKEt"
          :emb/drive-file-id "1HC_jhrFpA-5fj2WWOfXIybjha0O4kJsn"
          :emb/row-keys {
-           :row-keys/path "inline:row_indices+splits"
-           :row-keys/bytes 0
+           :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/averimatec/row_keys.npz"
+           :row-keys/bytes 7240
            :row-keys/n-rows 945
            :row-keys/source-dataset "Rui4416/AVerImaTeC"
            :row-keys/source-config "default"
-           :row-keys/splits ["stream-ordered"]
-           :row-keys/source-keys ["inline_row_indices"]
-           :row-keys/content-hashed? false}}
+           :row-keys/splits ["train" "val"]
+           :row-keys/source-keys ["positional"]
+           :row-keys/content-hashed? false
+           :row-keys/drive-file-id "1D3lQBLRSk6bpj0aWwHaLj5JywwTDVvk0"
+           :row-keys/source-mode "merged"}}
       ]
      :dataset/linked-artifacts []
      :dataset/projections {
@@ -3023,14 +3081,16 @@
          :emb/drive-folder-id "1BWRAs6NMlOeMFkp9Eof1Ohafq_XU277k"
          :emb/drive-file-id "1zHgrPKxvbOuQp2bpaRZrxXdEs7VSsk_9"
          :emb/row-keys {
-           :row-keys/path "inline:row_indices+splits"
-           :row-keys/bytes 0
+           :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/conpro_bad_ads/row_keys.npz"
+           :row-keys/bytes 16433
            :row-keys/n-rows 2421
            :row-keys/source-dataset "eric-zeng/conpro-bad-ads-data"
            :row-keys/source-config "default"
-           :row-keys/splits ["stream-ordered"]
-           :row-keys/source-keys ["inline_row_indices"]
-           :row-keys/content-hashed? false}}
+           :row-keys/splits ["train"]
+           :row-keys/source-keys ["positional"]
+           :row-keys/content-hashed? false
+           :row-keys/drive-file-id "1NGbcjDKPw0Uvc21_JoLkk64GDGLBcpwy"
+           :row-keys/source-mode "merged"}}
       ]
      :dataset/linked-artifacts []
      :dataset/projections {
@@ -3091,14 +3151,16 @@
          :emb/n-chunks 6
          :emb/drive-folder-id "1YE1exQE8t2koZlzIPNDeQrR4i2uf5O4b"
          :emb/row-keys {
-           :row-keys/path "inline:row_indices+splits"
-           :row-keys/bytes 0
+           :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/phishpedia/row_keys.npz"
+           :row-keys/bytes 179797
            :row-keys/n-rows 29496
            :row-keys/source-dataset "lindsey98/Phishpedia"
            :row-keys/source-config "default"
-           :row-keys/splits ["stream-ordered"]
-           :row-keys/source-keys ["inline_row_indices"]
-           :row-keys/content-hashed? false}}
+           :row-keys/splits ["train"]
+           :row-keys/source-keys ["positional"]
+           :row-keys/content-hashed? false
+           :row-keys/drive-file-id "13JEsofp4MOuJq-VY5pIBMtkNXF5K073l"
+           :row-keys/source-mode "chunks(6)"}}
       ]
      :dataset/linked-artifacts []
      :dataset/projections {
@@ -3160,14 +3222,16 @@
          :emb/drive-folder-id "1w6rG0X4bZKWx8OBcRtgtx5C3cqUpQnkL"
          :emb/drive-file-id "1KWYy9vmV3HnYMkU4EMdaaB4BY63WD_7p"
          :emb/row-keys {
-           :row-keys/path "inline:row_indices+splits"
-           :row-keys/bytes 0
+           :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/shopify_product_catalogue/row_keys.npz"
+           :row-keys/bytes 293355
            :row-keys/n-rows 48289
            :row-keys/source-dataset "Shopify/product-catalogue"
            :row-keys/source-config "default"
-           :row-keys/splits ["stream-ordered"]
-           :row-keys/source-keys ["inline_row_indices"]
-           :row-keys/content-hashed? false}}
+           :row-keys/splits ["train" "test"]
+           :row-keys/source-keys ["positional"]
+           :row-keys/content-hashed? false
+           :row-keys/drive-file-id "1g0WA_TO5xqZtvLgEmL1tB5z-G9HJFl6C"
+           :row-keys/source-mode "merged"}}
       ]
      :dataset/linked-artifacts []
      :dataset/projections {
@@ -3229,14 +3293,16 @@
          :emb/drive-folder-id "1j4TuMpIJeIEE_nVnmOgpjjbqprVFl-21"
          :emb/drive-file-id "1BXCnFLMZvnwPYIhzp8lR6u4rx5pxojg-"
          :emb/row-keys {
-           :row-keys/path "inline:row_indices+splits"
-           :row-keys/bytes 0
+           :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/doclaynet_v1_2/row_keys.npz"
+           :row-keys/bytes 499580
            :row-keys/n-rows 80863
            :row-keys/source-dataset "docling-project/DocLayNet-v1.2"
            :row-keys/source-config "default"
-           :row-keys/splits ["stream-ordered"]
-           :row-keys/source-keys ["inline_row_indices"]
-           :row-keys/content-hashed? false}}
+           :row-keys/splits ["train" "validation" "test"]
+           :row-keys/source-keys ["positional"]
+           :row-keys/content-hashed? false
+           :row-keys/drive-file-id "1P_G0aStsmZ-Dx5L8rIygzXmjXWP9JVRY"
+           :row-keys/source-mode "merged"}}
       ]
      :dataset/linked-artifacts []
      :dataset/projections {
@@ -3298,14 +3364,16 @@
          :emb/drive-folder-id "1Xt_hX2BnLNCZ0In7xtFJjNZU1EHKxjLZ"
          :emb/drive-file-id "1yIwWROImE53U65z8yXJ7kCfSubtETyYd"
          :emb/row-keys {
-           :row-keys/path "inline:row_indices+splits"
-           :row-keys/bytes 0
+           :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/rico_widget_captioning/row_keys.npz"
+           :row-keys/bytes 289013
            :row-keys/n-rows 48325
            :row-keys/source-dataset "bevaya/RICO-WidgetCaptioning"
            :row-keys/source-config "default"
-           :row-keys/splits ["stream-ordered"]
-           :row-keys/source-keys ["inline_row_indices"]
-           :row-keys/content-hashed? false}}
+           :row-keys/splits ["train" "val" "test"]
+           :row-keys/source-keys ["positional"]
+           :row-keys/content-hashed? false
+           :row-keys/drive-file-id "1XrbWM6LGUCbLCeGggVY_FL66_RWz8Q49"
+           :row-keys/source-mode "merged"}}
       ]
      :dataset/linked-artifacts []
      :dataset/projections {
@@ -3365,14 +3433,16 @@
          :emb/drive-folder-id "1ToAlWlDYXm5Y6fzI5CaoLB94kdbVQR22"
          :emb/drive-file-id "10i_-W_wO0LKRaBNhQW_JT_S2xZWfyPw-"
          :emb/row-keys {
-           :row-keys/path "inline:row_indices+splits"
-           :row-keys/bytes 0
+           :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/mmimdb/row_keys.npz"
+           :row-keys/bytes 95507
            :row-keys/n-rows 15552
            :row-keys/source-dataset "sxj1215/mmimdb"
            :row-keys/source-config "default"
-           :row-keys/splits ["stream-ordered"]
-           :row-keys/source-keys ["inline_row_indices"]
-           :row-keys/content-hashed? false}}
+           :row-keys/splits ["train"]
+           :row-keys/source-keys ["positional"]
+           :row-keys/content-hashed? false
+           :row-keys/drive-file-id "1XRA-q306xHHj84ir1-8iRHZhllzkhJBv"
+           :row-keys/source-mode "merged"}}
       ]
      :dataset/linked-artifacts []
      :dataset/projections {
@@ -3434,14 +3504,16 @@
          :emb/drive-folder-id "1S0PAV2XGPCIDCjTIQp5Rnk-jyNT7CiaW"
          :emb/drive-file-id "1buU3oN69luX3IRD6hJyYuLRFBX3zWwsG"
          :emb/row-keys {
-           :row-keys/path "inline:row_indices+splits"
-           :row-keys/bytes 0
+           :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/chartx/row_keys.npz"
+           :row-keys/bytes 38808
            :row-keys/n-rows 6000
            :row-keys/source-dataset "InternScience/ChartX"
            :row-keys/source-config "default"
-           :row-keys/splits ["stream-ordered"]
-           :row-keys/source-keys ["inline_row_indices"]
-           :row-keys/content-hashed? false}}
+           :row-keys/splits ["validation" "test"]
+           :row-keys/source-keys ["positional"]
+           :row-keys/content-hashed? false
+           :row-keys/drive-file-id "1w10nY9hek7sqwRXupEgcP-QqHIskiMK_"
+           :row-keys/source-mode "merged"}}
       ]
      :dataset/linked-artifacts []
      :dataset/projections {
@@ -3503,14 +3575,16 @@
          :emb/n-chunks 49
          :emb/drive-folder-id "1im6W5Ee41fbDLtq0_a__255lf-8cAl1g"
          :emb/row-keys {
-           :row-keys/path "inline:row_indices+splits"
-           :row-keys/bytes 0
+           :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/medic/row_keys.npz"
+           :row-keys/bytes 431534
            :row-keys/n-rows 71198
            :row-keys/source-dataset "QCRI/MEDIC"
            :row-keys/source-config "default"
-           :row-keys/splits ["stream-ordered"]
-           :row-keys/source-keys ["inline_row_indices"]
-           :row-keys/content-hashed? false}}
+           :row-keys/splits ["train" "dev" "test"]
+           :row-keys/source-keys ["positional"]
+           :row-keys/content-hashed? false
+           :row-keys/drive-file-id "1tS_NkqV-93uEQz93_40r0a8PrFaPXMbI"
+           :row-keys/source-mode "chunks(49)"}}
       ]
      :dataset/linked-artifacts []
      :dataset/projections {
@@ -3571,14 +3645,16 @@
          :emb/drive-folder-id "1O_8dg8fpmn6pWGPZcQXTgUhN1xig1L8G"
          :emb/drive-file-id "1cmRa-8HPue5i-PG32pnr7E1qbYHhjaAN"
          :emb/row-keys {
-           :row-keys/path "inline:row_indices+splits"
-           :row-keys/bytes 0
+           :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/misviz/row_keys.npz"
+           :row-keys/bytes 17449
            :row-keys/n-rows 2604
            :row-keys/source-dataset "UKPLab/misviz"
            :row-keys/source-config "default"
-           :row-keys/splits ["stream-ordered"]
-           :row-keys/source-keys ["inline_row_indices"]
-           :row-keys/content-hashed? false}}
+           :row-keys/splits ["train" "validation" "test"]
+           :row-keys/source-keys ["positional"]
+           :row-keys/content-hashed? false
+           :row-keys/drive-file-id "1r5dtbnmN_CRr1i6TPvFWqTEeNyBev1jv"
+           :row-keys/source-mode "merged"}}
       ]
      :dataset/linked-artifacts []
      :dataset/projections {
@@ -3640,14 +3716,16 @@
          :emb/drive-folder-id "10-iDgWV8wh99pb_PT2mHT_hmovjx8JAR"
          :emb/drive-file-id "13OlVxX5fANJZp1hssaYo5Aqz4OYIdPWP"
          :emb/row-keys {
-           :row-keys/path "inline:row_indices+splits"
-           :row-keys/bytes 0
+           :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/indicdlp/row_keys.npz"
+           :row-keys/bytes 738456
            :row-keys/n-rows 119806
            :row-keys/source-dataset "ai4bharat/indicdlp"
            :row-keys/source-config "default"
-           :row-keys/splits ["stream-ordered"]
-           :row-keys/source-keys ["inline_row_indices"]
-           :row-keys/content-hashed? false}}
+           :row-keys/splits ["train" "validation" "test"]
+           :row-keys/source-keys ["positional"]
+           :row-keys/content-hashed? false
+           :row-keys/drive-file-id "1CSV6Yn4P-fm3JIBM1LZc5E-ZuQQDqQJ9"
+           :row-keys/source-mode "merged"}}
       ]
      :dataset/linked-artifacts []
      :dataset/projections {
@@ -3708,15 +3786,17 @@
          :emb/n-chunks 12
          :emb/drive-folder-id "1p1GgSivPuHQ6nS40Qf1DwgUd45OCit_Q"
          :emb/row-keys {
-           :row-keys/path "inline:row_indices+splits"
-           :row-keys/bytes 0
+           :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/rvl_cdip/row_keys.npz"
+           :row-keys/bytes 110328
            :row-keys/n-rows 18000
            :row-keys/source-dataset "chainyo/rvl-cdip"
            :row-keys/source-config "default"
-           :row-keys/splits ["stream-ordered"]
-           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/splits ["train"]
+           :row-keys/source-keys ["positional"]
            :row-keys/content-hashed? false
-           :row-keys/filter "partial (12 chunks)"}}
+           :row-keys/filter "partial (12 chunks)"
+           :row-keys/drive-file-id "1A_s1jvxCzZJESPdqpj5NQrWkGG2T42X1"
+           :row-keys/source-mode "chunks(12)"}}
       ]
      :dataset/linked-artifacts []
      :dataset/projections {
@@ -3826,14 +3906,16 @@
          :emb/drive-folder-id "1Ah9Y4ctSSkjPYKmng8HERtr4Zz1yNsiI"
          :emb/drive-file-id "1bWviqls30Fg9YNxNc3-sK-5GsbU6_J4c"
          :emb/row-keys {
-           :row-keys/path "inline:row_indices+splits"
-           :row-keys/bytes 0
+           :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/aidui/row_keys.npz"
+           :row-keys/bytes 4715
            :row-keys/n-rows 501
            :row-keys/source-dataset "SageSELab/AidUI"
            :row-keys/source-config "default"
-           :row-keys/splits ["stream-ordered"]
-           :row-keys/source-keys ["inline_row_indices"]
-           :row-keys/content-hashed? false}}
+           :row-keys/splits ["mobile" "web"]
+           :row-keys/source-keys ["positional"]
+           :row-keys/content-hashed? false
+           :row-keys/drive-file-id "1FJUUUdUbMTHU4EQ-4REJLhcMK5dotbwN"
+           :row-keys/source-mode "merged"}}
       ]
      :dataset/linked-artifacts []
      :dataset/projections {
@@ -3896,14 +3978,16 @@
          :emb/drive-folder-id "1NToa0xMOZKmNm3yxXxOB0XVF5fKwqitv"
          :emb/drive-file-id "19FGFyNTa-rzsCC25gZ1Fd5-53duhVUPp"
          :emb/row-keys {
-           :row-keys/path "inline:row_indices+splits"
-           :row-keys/bytes 0
+           :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/b4e2_darklens/row_keys.npz"
+           :row-keys/bytes 13385
            :row-keys/n-rows 1962
            :row-keys/source-dataset "B4E2/B4E2-DarkLens-YOLO-DataSet"
            :row-keys/source-config "default"
-           :row-keys/splits ["stream-ordered"]
-           :row-keys/source-keys ["inline_row_indices"]
-           :row-keys/content-hashed? false}}
+           :row-keys/splits ["train" "valid" "test"]
+           :row-keys/source-keys ["positional"]
+           :row-keys/content-hashed? false
+           :row-keys/drive-file-id "1wbKZdLSVDu5d8C7tZ-zvfZylro818nil"
+           :row-keys/source-mode "merged"}}
       ]
      :dataset/linked-artifacts []
      :dataset/projections {
