@@ -129,7 +129,9 @@
          [:row-keys/splits [:vector :string]]
          [:row-keys/source-keys [:vector :string]]
          [:row-keys/content-hashed? :boolean]
-         [:row-keys/filter {:optional true} [:maybe :string]]]]]]]
+         [:row-keys/filter {:optional true} [:maybe :string]]
+         [:row-keys/drive-file-id {:optional true} [:maybe :string]]
+         [:row-keys/source-mode {:optional true} [:maybe :string]]]]]]]
     [:dataset/linked-artifacts
      [:vector
       [:map

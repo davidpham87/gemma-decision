@@ -86,6 +86,10 @@ def _row_keys_to_edn(rk: dict[str, Any]) -> dict[Any, Any]:
     }
     if rk.get("filter") is not None:
         out[Kw("row-keys/filter")] = rk["filter"]
+    if rk.get("drive_file_id") is not None:
+        out[Kw("row-keys/drive-file-id")] = rk["drive_file_id"]
+    if rk.get("source_mode") is not None:
+        out[Kw("row-keys/source-mode")] = rk["source_mode"]
     return out
 
 

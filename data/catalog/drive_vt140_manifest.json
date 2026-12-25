@@ -21,7 +21,22 @@
         "modifiedTime": "2026-12-23T10:11:49.800Z"
       },
       "first_chunk": "chunk_00000.npz",
-      "last_chunk": "chunk_00000.npz"
+      "last_chunk": "chunk_00000.npz",
+      "row_keys": {
+        "file_id": "1FJUUUdUbMTHU4EQ-4REJLhcMK5dotbwN",
+        "bytes": 4715,
+        "n_rows": 501,
+        "source_config": "default",
+        "splits": [
+          "mobile",
+          "web"
+        ],
+        "source_keys": [
+          "positional"
+        ],
+        "content_hashed": false,
+        "source_mode": "merged"
+      }
     },
     "averimatec": {
       "status": "completed",
@@ -41,7 +56,22 @@
         "modifiedTime": "2026-12-23T00:31:43.071Z"
       },
       "first_chunk": "chunk_00000.npz",
-      "last_chunk": "chunk_00000.npz"
+      "last_chunk": "chunk_00000.npz",
+      "row_keys": {
+        "file_id": "1D3lQBLRSk6bpj0aWwHaLj5JywwTDVvk0",
+        "bytes": 7240,
+        "n_rows": 945,
+        "source_config": "default",
+        "splits": [
+          "train",
+          "val"
+        ],
+        "source_keys": [
+          "positional"
+        ],
+        "content_hashed": false,
+        "source_mode": "merged"
+      }
     },
     "b4e2_darklens": {
       "status": "completed",
@@ -61,7 +91,23 @@
         "modifiedTime": "2026-12-23T10:39:41.072Z"
       },
       "first_chunk": "chunk_00000.npz",
-      "last_chunk": "chunk_00001.npz"
+      "last_chunk": "chunk_00001.npz",
+      "row_keys": {
+        "file_id": "1wbKZdLSVDu5d8C7tZ-zvfZylro818nil",
+        "bytes": 13385,
+        "n_rows": 1962,
+        "source_config": "default",
+        "splits": [
+          "train",
+          "valid",
+          "test"
+        ],
+        "source_keys": [
+          "positional"
+        ],
+        "content_hashed": false,
+        "source_mode": "merged"
+      }
     },
     "beavertails_v": {
       "status": "completed",
@@ -81,7 +127,22 @@
         "modifiedTime": "2026-12-22T11:13:33.626Z"
       },
       "first_chunk": "chunk_00000.npz",
-      "last_chunk": "chunk_00013.npz"
+      "last_chunk": "chunk_00013.npz",
+      "row_keys": {
+        "file_id": "1txesH91GBQxQedrFbEohSEBV21woNeaz",
+        "bytes": 377950,
+        "n_rows": 60828,
+        "source_config": "default",
+        "splits": [
+          "evaluation",
+          "train"
+        ],
+        "source_keys": [
+          "positional"
+        ],
+        "content_hashed": false,
+        "source_mode": "merged"
+      }
     },
     "chartx": {
       "status": "completed",
@@ -101,7 +162,22 @@
         "modifiedTime": "2026-12-22T11:13:55.976Z"
       },
       "first_chunk": "chunk_00000.npz",
-      "last_chunk": "chunk_00002.npz"
+      "last_chunk": "chunk_00002.npz",
+      "row_keys": {
+        "file_id": "1w10nY9hek7sqwRXupEgcP-QqHIskiMK_",
+        "bytes": 38808,
+        "n_rows": 6000,
+        "source_config": "default",
+        "splits": [
+          "validation",
+          "test"
+        ],
+        "source_keys": [
+          "positional"
+        ],
+        "content_hashed": false,
+        "source_mode": "merged"
+      }
     },
     "conpro_bad_ads": {
       "status": "completed",
@@ -121,7 +197,21 @@
         "modifiedTime": "2026-12-23T11:28:01.688Z"
       },
       "first_chunk": "chunk_00000.npz",
-      "last_chunk": "chunk_00001.npz"
+      "last_chunk": "chunk_00001.npz",
+      "row_keys": {
+        "file_id": "1NGbcjDKPw0Uvc21_JoLkk64GDGLBcpwy",
+        "bytes": 16433,
+        "n_rows": 2421,
+        "source_config": "default",
+        "splits": [
+          "train"
+        ],
+        "source_keys": [
+          "positional"
+        ],
+        "content_hashed": false,
+        "source_mode": "merged"
+      }
     },
     "crisismmd": {
       "status": "completed",
@@ -141,12 +231,28 @@
         "modifiedTime": "2026-12-22T11:14:22.504Z"
       },
       "first_chunk": "chunk_00000.npz",
-      "last_chunk": "chunk_00003.npz"
+      "last_chunk": "chunk_00003.npz",
+      "row_keys": {
+        "file_id": "1A_H9lNL1Qejr6OQPv8hvQE_UtCtPG2M1",
+        "bytes": 108172,
+        "n_rows": 18082,
+        "source_config": "default",
+        "splits": [
+          "train",
+          "dev",
+          "test"
+        ],
+        "source_keys": [
+          "positional"
+        ],
+        "content_hashed": false,
+        "source_mode": "merged"
+      }
     },
     "dgm4": {
       "status": "in_progress",
-      "rows_done": 115000,
-      "n_chunks": 23,
+      "rows_done": 130000,
+      "n_chunks": 26,
       "chunks_bytes": 103597892,
       "elapsed_sec": 17826.574,
       "ips": 6.45,
@@ -157,7 +263,21 @@
       "drive_folder_id": "1Wy3XdNCSuk_JCPQ9m2r3dZdsGpULWTfl",
       "merged_file": null,
       "first_chunk": "chunk_00000.npz",
-      "last_chunk": "chunk_00022.npz"
+      "last_chunk": "chunk_00025.npz",
+      "row_keys": {
+        "file_id": "1wwTl_9QW9Fvh5jIi9gRaOqeb-nlE_ffO",
+        "bytes": 785322,
+        "n_rows": 130000,
+        "source_config": "default",
+        "splits": [
+          "train"
+        ],
+        "source_keys": [
+          "positional"
+        ],
+        "content_hashed": false,
+        "source_mode": "chunks(26)"
+      }
     },
     "doclaynet_v1_2": {
       "status": "completed",
@@ -177,7 +297,23 @@
         "modifiedTime": "2026-12-23T09:36:45.576Z"
       },
       "first_chunk": "chunk_00000.npz",
-      "last_chunk": "chunk_00016.npz"
+      "last_chunk": "chunk_00016.npz",
+      "row_keys": {
+        "file_id": "1P_G0aStsmZ-Dx5L8rIygzXmjXWP9JVRY",
+        "bytes": 499580,
+        "n_rows": 80863,
+        "source_config": "default",
+        "splits": [
+          "train",
+          "validation",
+          "test"
+        ],
+        "source_keys": [
+          "positional"
+        ],
+        "content_hashed": false,
+        "source_mode": "merged"
+      }
     },
     "flickr8k": {
       "status": "completed",
@@ -197,7 +333,23 @@
         "modifiedTime": "2026-12-19T20:57:01.356Z"
       },
       "first_chunk": "chunk_00000.npz",
-      "last_chunk": "chunk_00003.npz"
+      "last_chunk": "chunk_00003.npz",
+      "row_keys": {
+        "file_id": "1ncfpWaUtCGQWYBsY2Wu8tuJdKZhC8ynr",
+        "bytes": 50175,
+        "n_rows": 8000,
+        "source_config": "default",
+        "splits": [
+          "train",
+          "validation",
+          "test"
+        ],
+        "source_keys": [
+          "positional"
+        ],
+        "content_hashed": false,
+        "source_mode": "merged"
+      }
     },
     "food101": {
       "status": "completed",
@@ -217,7 +369,22 @@
         "modifiedTime": "2026-12-23T00:11:42.109Z"
       },
       "first_chunk": "chunk_00000.npz",
-      "last_chunk": "chunk_00067.npz"
+      "last_chunk": "chunk_00067.npz",
+      "row_keys": {
+        "file_id": "1uKfE3ZMD0yrgKrgjDNPO1FEGUDdd53nG",
+        "bytes": 622743,
+        "n_rows": 101000,
+        "source_config": "default",
+        "splits": [
+          "train",
+          "validation"
+        ],
+        "source_keys": [
+          "positional"
+        ],
+        "content_hashed": false,
+        "source_mode": "merged"
+      }
     },
     "fraudbench": {
       "status": "completed",
@@ -237,7 +404,23 @@
         "modifiedTime": "2026-12-23T11:00:26.141Z"
       },
       "first_chunk": "chunk_00000.npz",
-      "last_chunk": "chunk_00005.npz"
+      "last_chunk": "chunk_00005.npz",
+      "row_keys": {
+        "file_id": "1OFakpX-mQrPr12wyHzkLT6XUnl81_dtY",
+        "bytes": 47987,
+        "n_rows": 7528,
+        "source_config": "default",
+        "splits": [
+          "deepfake",
+          "negative",
+          "positive"
+        ],
+        "source_keys": [
+          "positional"
+        ],
+        "content_hashed": false,
+        "source_mode": "merged"
+      }
     },
     "holisafe_bench": {
       "status": "completed",
@@ -257,7 +440,21 @@
         "modifiedTime": "2026-12-23T17:45:01.081Z"
       },
       "first_chunk": "chunk_00000.npz",
-      "last_chunk": "chunk_00002.npz"
+      "last_chunk": "chunk_00002.npz",
+      "row_keys": {
+        "file_id": "1YPONZy2OD0h8l0rNcdbO8dA-waaiepCA",
+        "bytes": 25520,
+        "n_rows": 4031,
+        "source_config": "default",
+        "splits": [
+          "test"
+        ],
+        "source_keys": [
+          "positional"
+        ],
+        "content_hashed": false,
+        "source_mode": "merged"
+      }
     },
     "indicdlp": {
       "status": "completed",
@@ -277,7 +474,23 @@
         "modifiedTime": "2026-12-24T18:22:32.543Z"
       },
       "first_chunk": "chunk_00000.npz",
-      "last_chunk": "chunk_00023.npz"
+      "last_chunk": "chunk_00023.npz",
+      "row_keys": {
+        "file_id": "1CSV6Yn4P-fm3JIBM1LZc5E-ZuQQDqQJ9",
+        "bytes": 738456,
+        "n_rows": 119806,
+        "source_config": "default",
+        "splits": [
+          "train",
+          "validation",
+          "test"
+        ],
+        "source_keys": [
+          "positional"
+        ],
+        "content_hashed": false,
+        "source_mode": "merged"
+      }
     },
     "llavaguard": {
       "status": "completed",
@@ -297,7 +510,22 @@
         "modifiedTime": "2026-12-23T16:48:03.782Z"
       },
       "first_chunk": "chunk_00000.npz",
-      "last_chunk": "chunk_00003.npz"
+      "last_chunk": "chunk_00003.npz",
+      "row_keys": {
+        "file_id": "1kPDdnCNM4zjwzuTEHEWNHYdxd89BzBaW",
+        "bytes": 34962,
+        "n_rows": 5466,
+        "source_config": "default",
+        "splits": [
+          "train",
+          "test"
+        ],
+        "source_keys": [
+          "positional"
+        ],
+        "content_hashed": false,
+        "source_mode": "merged"
+      }
     },
     "m4fc": {
       "status": "completed",
@@ -317,7 +545,23 @@
         "modifiedTime": "2026-12-23T13:48:14.969Z"
       },
       "first_chunk": "chunk_00000.npz",
-      "last_chunk": "chunk_00003.npz"
+      "last_chunk": "chunk_00003.npz",
+      "row_keys": {
+        "file_id": "1dSRnpPrcNOWdeeaBPC51EVeSSnpPw0nY",
+        "bytes": 40043,
+        "n_rows": 4982,
+        "source_config": "default",
+        "splits": [
+          "train",
+          "dev",
+          "test"
+        ],
+        "source_keys": [
+          "positional"
+        ],
+        "content_hashed": false,
+        "source_mode": "merged"
+      }
     },
     "medic": {
       "status": "completed",
@@ -335,7 +579,23 @@
       "merged_file": null,
       "merged_stale_warning": "Drive merged file 1cwgawNFKHOSmior95aQMfiQZHfgUOG-M has only 11,198 rows (8,255,200 B, ratio 0.176 vs 46,789,782 B across 49 chunks); use chunks/ until re-merged.",
       "first_chunk": "chunk_00000.npz",
-      "last_chunk": "chunk_00048.npz"
+      "last_chunk": "chunk_00048.npz",
+      "row_keys": {
+        "file_id": "1tS_NkqV-93uEQz93_40r0a8PrFaPXMbI",
+        "bytes": 431534,
+        "n_rows": 71198,
+        "source_config": "default",
+        "splits": [
+          "train",
+          "dev",
+          "test"
+        ],
+        "source_keys": [
+          "positional"
+        ],
+        "content_hashed": false,
+        "source_mode": "chunks(49)"
+      }
     },
     "meme_safety_bench": {
       "status": "completed",
@@ -355,7 +615,21 @@
         "modifiedTime": "2026-12-24T08:50:42.224Z"
       },
       "first_chunk": "chunk_00000.npz",
-      "last_chunk": "chunk_00020.npz"
+      "last_chunk": "chunk_00020.npz",
+      "row_keys": {
+        "file_id": "1A0FHzY5ayqaqKbDUehOqCBHNRXCM3c0z",
+        "bytes": 307141,
+        "n_rows": 50430,
+        "source_config": "default",
+        "splits": [
+          "test"
+        ],
+        "source_keys": [
+          "positional"
+        ],
+        "content_hashed": false,
+        "source_mode": "merged"
+      }
     },
     "memelens": {
       "status": "completed",
@@ -372,7 +646,23 @@
       "drive_folder_id": "1xLxAHJ8YmQx7WqIWZmXdwEe1z5U4saZ1",
       "merged_file": null,
       "first_chunk": "chunk_00000.npz",
-      "last_chunk": "chunk_00054.npz"
+      "last_chunk": "chunk_00054.npz",
+      "row_keys": {
+        "file_id": "1jzR-tOfmjFMFvy_vwZEGMgSIWjwx4hFG",
+        "bytes": 1850149,
+        "n_rows": 271835,
+        "source_config": "Harmful_Covid_en__HarMeme,Harmful_en__HarMeme,Hateful_ar__Prop2Hate-Meme,Hateful_bn__MUTE,Hateful_de__Multi3Hate,Hateful_en_FHM,Hateful_en__MIMIC_Islamophpbia,Hateful_en__MMHS,Hateful_en__Multi3Hate,Hateful_es__Multi3Hate,Hateful_hi__Multi3Hate,Hateful_zh__Multi3Hate,Misogyny_Categories_hi_en__MIMIC2024,Misogyny_hi_en__MIMIC2024,Target_Covid_en__HarMeme,Target_en__HarMeme,abuse_bn__BanglaAbuseMeme,deepfake_ro__RoMemes,emotion_ro__RoMemes,humour_en__memotion,intention_detection_en__MET_Meme,intention_detection_zh__MET_Meme,metaphor_occurrence_en__MET_Meme,metaphor_occurrence_zh__MET_Meme,misogynous_en__MAMI,motivational_en__memotion,objectification_en__MAMI,offensive_en__memotion,offensiveness_detection_en__MET_Meme,offensiveness_detection_zh__MET_Meme,overall_sentiment_en__memotion,political_ro__RoMemes,propoganda_ar_ArMeme,sarcasm_bn__BanglaAbuseMeme,sarcasm_en__memotion,sentiment_bn__BanglaAbuseMeme,sentiment_category_en__MET_Meme,sentiment_category_zh__MET_Meme,sentiment_degree_en__MET_Meme,sentiment_degree_zh__MET_Meme,sentiment_ro__RoMemes,shaming_en__MAMI,stereotype_en__MAMI,toxic_ru__Toxic_Memes_Detection_Dataset,violence_en__MAMI,vulgar_bn__BanglaAbuseMeme",
+        "splits": [
+          "test",
+          "train",
+          "validation"
+        ],
+        "source_keys": [
+          "positional"
+        ],
+        "content_hashed": false,
+        "source_mode": "chunks(55)"
+      }
     },
     "mirage_news": {
       "status": "completed",
@@ -392,7 +682,27 @@
         "modifiedTime": "2026-12-19T17:09:07.615Z"
       },
       "first_chunk": "chunk_00000.npz",
-      "last_chunk": "chunk_00002.npz"
+      "last_chunk": "chunk_00002.npz",
+      "row_keys": {
+        "file_id": "1mae-f0AmShmBhlJSyfohHFdcpGPFMcfg",
+        "bytes": 93547,
+        "n_rows": 15000,
+        "source_config": "default",
+        "splits": [
+          "train",
+          "validation",
+          "test1_nyt_mj",
+          "test2_bbc_dalle",
+          "test3_cnn_dalle",
+          "test4_bbc_sdxl",
+          "test5_cnn_sdxl"
+        ],
+        "source_keys": [
+          "positional"
+        ],
+        "content_hashed": false,
+        "source_mode": "merged"
+      }
     },
     "misviz": {
       "status": "completed",
@@ -412,7 +722,23 @@
         "modifiedTime": "2026-12-23T18:30:51.623Z"
       },
       "first_chunk": "chunk_00000.npz",
-      "last_chunk": "chunk_00001.npz"
+      "last_chunk": "chunk_00001.npz",
+      "row_keys": {
+        "file_id": "1r5dtbnmN_CRr1i6TPvFWqTEeNyBev1jv",
+        "bytes": 17449,
+        "n_rows": 2604,
+        "source_config": "default",
+        "splits": [
+          "train",
+          "validation",
+          "test"
+        ],
+        "source_keys": [
+          "positional"
+        ],
+        "content_hashed": false,
+        "source_mode": "merged"
+      }
     },
     "mm_safetybench": {
       "status": "completed",
@@ -432,7 +758,23 @@
         "modifiedTime": "2026-12-19T20:31:48.646Z"
       },
       "first_chunk": "chunk_00000.npz",
-      "last_chunk": "chunk_00002.npz"
+      "last_chunk": "chunk_00002.npz",
+      "row_keys": {
+        "file_id": "1tahFUBzFpqFgeIfKf7EjlLkxM9Mc0KAs",
+        "bytes": 29548,
+        "n_rows": 5040,
+        "source_config": "default",
+        "splits": [
+          "SD",
+          "SD_TYPO",
+          "TYPO"
+        ],
+        "source_keys": [
+          "positional"
+        ],
+        "content_hashed": false,
+        "source_mode": "merged"
+      }
     },
     "mmfakebench": {
       "status": "completed",
@@ -452,7 +794,22 @@
         "modifiedTime": "2026-12-23T18:11:01.008Z"
       },
       "first_chunk": "chunk_00000.npz",
-      "last_chunk": "chunk_00007.npz"
+      "last_chunk": "chunk_00007.npz",
+      "row_keys": {
+        "file_id": "1yZvTc81UFiJLsHNZ40T_jwOjQ-CyOVD1",
+        "bytes": 69710,
+        "n_rows": 11000,
+        "source_config": "default",
+        "splits": [
+          "MMFakeBench_val",
+          "MMFakeBench_test"
+        ],
+        "source_keys": [
+          "positional"
+        ],
+        "content_hashed": false,
+        "source_mode": "merged"
+      }
     },
     "mmimdb": {
       "status": "completed",
@@ -472,7 +829,21 @@
         "modifiedTime": "2026-12-22T01:01:38.828Z"
       },
       "first_chunk": "chunk_00000.npz",
-      "last_chunk": "chunk_00006.npz"
+      "last_chunk": "chunk_00006.npz",
+      "row_keys": {
+        "file_id": "1XRA-q306xHHj84ir1-8iRHZhllzkhJBv",
+        "bytes": 95507,
+        "n_rows": 15552,
+        "source_config": "default",
+        "splits": [
+          "train"
+        ],
+        "source_keys": [
+          "positional"
+        ],
+        "content_hashed": false,
+        "source_mode": "merged"
+      }
     },
     "mmsd2": {
       "status": "completed",
@@ -493,7 +864,23 @@
         "modifiedTime": "2026-12-22T00:07:24.145Z"
       },
       "first_chunk": "chunk_00000.npz",
-      "last_chunk": "chunk_00017.npz"
+      "last_chunk": "chunk_00017.npz",
+      "row_keys": {
+        "file_id": "1knu0_6DiRYmgKL5fFNPcPjNHA7esxbrv",
+        "bytes": 150869,
+        "n_rows": 24635,
+        "source_config": "mmsd-v2",
+        "splits": [
+          "train",
+          "validation",
+          "test"
+        ],
+        "source_keys": [
+          "positional"
+        ],
+        "content_hashed": false,
+        "source_mode": "merged"
+      }
     },
     "multibully": {
       "status": "completed",
@@ -513,7 +900,21 @@
         "modifiedTime": "2026-12-23T13:05:46.321Z"
       },
       "first_chunk": "chunk_00000.npz",
-      "last_chunk": "chunk_00003.npz"
+      "last_chunk": "chunk_00003.npz",
+      "row_keys": {
+        "file_id": "1UpalDdC6on8SApF4o-NGggpDnrF-g2ZP",
+        "bytes": 37274,
+        "n_rows": 5865,
+        "source_config": "default",
+        "splits": [
+          "train"
+        ],
+        "source_keys": [
+          "positional"
+        ],
+        "content_hashed": false,
+        "source_mode": "merged"
+      }
     },
     "phishpedia": {
       "status": "completed",
@@ -529,7 +930,21 @@
       "drive_folder_id": "1YE1exQE8t2koZlzIPNDeQrR4i2uf5O4b",
       "merged_file": null,
       "first_chunk": "chunk_00000.npz",
-      "last_chunk": "chunk_00005.npz"
+      "last_chunk": "chunk_00005.npz",
+      "row_keys": {
+        "file_id": "13JEsofp4MOuJq-VY5pIBMtkNXF5K073l",
+        "bytes": 179797,
+        "n_rows": 29496,
+        "source_config": "default",
+        "splits": [
+          "train"
+        ],
+        "source_keys": [
+          "positional"
+        ],
+        "content_hashed": false,
+        "source_mode": "chunks(6)"
+      }
     },
     "pridemm": {
       "status": "completed",
@@ -549,7 +964,21 @@
         "modifiedTime": "2026-12-23T11:36:27.598Z"
       },
       "first_chunk": "chunk_00000.npz",
-      "last_chunk": "chunk_00003.npz"
+      "last_chunk": "chunk_00003.npz",
+      "row_keys": {
+        "file_id": "1mqWH4tkIQ1h_N9RmXAUDtsBHUz6i1At3",
+        "bytes": 32421,
+        "n_rows": 5063,
+        "source_config": "default",
+        "splits": [
+          "train"
+        ],
+        "source_keys": [
+          "positional"
+        ],
+        "content_hashed": false,
+        "source_mode": "merged"
+      }
     },
     "rico_widget_captioning": {
       "status": "completed",
@@ -569,7 +998,23 @@
         "modifiedTime": "2026-12-22T11:16:13.914Z"
       },
       "first_chunk": "chunk_00000.npz",
-      "last_chunk": "chunk_00010.npz"
+      "last_chunk": "chunk_00010.npz",
+      "row_keys": {
+        "file_id": "1XrbWM6LGUCbLCeGggVY_FL66_RWz8Q49",
+        "bytes": 289013,
+        "n_rows": 48325,
+        "source_config": "default",
+        "splits": [
+          "train",
+          "val",
+          "test"
+        ],
+        "source_keys": [
+          "positional"
+        ],
+        "content_hashed": false,
+        "source_mode": "merged"
+      }
     },
     "rvl_cdip": {
       "status": "in_progress",
@@ -585,7 +1030,21 @@
       "drive_folder_id": "1p1GgSivPuHQ6nS40Qf1DwgUd45OCit_Q",
       "merged_file": null,
       "first_chunk": "chunk_00000.npz",
-      "last_chunk": "chunk_00011.npz"
+      "last_chunk": "chunk_00011.npz",
+      "row_keys": {
+        "file_id": "1A_s1jvxCzZJESPdqpj5NQrWkGG2T42X1",
+        "bytes": 110328,
+        "n_rows": 18000,
+        "source_config": "default",
+        "splits": [
+          "train"
+        ],
+        "source_keys": [
+          "positional"
+        ],
+        "content_hashed": false,
+        "source_mode": "chunks(12)"
+      }
     },
     "safeatlas_vl": {
       "status": "in_progress",
@@ -601,7 +1060,21 @@
       "drive_folder_id": "1KWeyOgLErOb0bR1G1nHTnu2LtRwRRIyW",
       "merged_file": null,
       "first_chunk": "chunk_00000.npz",
-      "last_chunk": "chunk_00000.npz"
+      "last_chunk": "chunk_00000.npz",
+      "row_keys": {
+        "file_id": "1ZH7Si75lmoCwDXVTvSjwhQxAjZoJbJ3f",
+        "bytes": 31067,
+        "n_rows": 5000,
+        "source_config": "images",
+        "splits": [
+          "train"
+        ],
+        "source_keys": [
+          "positional"
+        ],
+        "content_hashed": false,
+        "source_mode": "chunks(1)"
+      }
     },
     "scienceqa_mm": {
       "status": "completed",
@@ -622,7 +1095,23 @@
         "modifiedTime": "2026-12-22T00:08:53.556Z"
       },
       "first_chunk": "chunk_00000.npz",
-      "last_chunk": "chunk_00015.npz"
+      "last_chunk": "chunk_00015.npz",
+      "row_keys": {
+        "file_id": "15qjaodq4DnWU4SNIB39mIPW8-Amvkfw2",
+        "bytes": 132706,
+        "n_rows": 21208,
+        "source_config": "default",
+        "splits": [
+          "train",
+          "validation",
+          "test"
+        ],
+        "source_keys": [
+          "positional"
+        ],
+        "content_hashed": false,
+        "source_mode": "merged"
+      }
     },
     "shopify_product_catalogue": {
       "status": "completed",
@@ -642,7 +1131,22 @@
         "modifiedTime": "2026-12-19T20:17:00.851Z"
       },
       "first_chunk": "chunk_00000.npz",
-      "last_chunk": "chunk_00009.npz"
+      "last_chunk": "chunk_00009.npz",
+      "row_keys": {
+        "file_id": "1g0WA_TO5xqZtvLgEmL1tB5z-G9HJFl6C",
+        "bytes": 293355,
+        "n_rows": 48289,
+        "source_config": "default",
+        "splits": [
+          "train",
+          "test"
+        ],
+        "source_keys": [
+          "positional"
+        ],
+        "content_hashed": false,
+        "source_mode": "merged"
+      }
     },
     "thruvislies_covid19": {
       "status": "completed",
@@ -662,7 +1166,21 @@
         "modifiedTime": "2026-12-19T12:41:05.759Z"
       },
       "first_chunk": "chunk_00000.npz",
-      "last_chunk": "chunk_00000.npz"
+      "last_chunk": "chunk_00000.npz",
+      "row_keys": {
+        "file_id": "1u9G06rd2If4WCPaMde3Npq7KHa-p-OYM",
+        "bytes": 15918,
+        "n_rows": 2336,
+        "source_config": "default",
+        "splits": [
+          "train"
+        ],
+        "source_keys": [
+          "positional"
+        ],
+        "content_hashed": false,
+        "source_mode": "merged"
+      }
     },
     "toxictags": {
       "status": "completed",
@@ -682,7 +1200,22 @@
         "modifiedTime": "2026-12-19T17:09:25.837Z"
       },
       "first_chunk": "chunk_00000.npz",
-      "last_chunk": "chunk_00001.npz"
+      "last_chunk": "chunk_00001.npz",
+      "row_keys": {
+        "file_id": "1zaR2jStiDEsNiYromwPt-HC4X3khcSgC",
+        "bytes": 39988,
+        "n_rows": 6300,
+        "source_config": "default",
+        "splits": [
+          "train",
+          "test"
+        ],
+        "source_keys": [
+          "positional"
+        ],
+        "content_hashed": false,
+        "source_mode": "merged"
+      }
     },
     "unsafebench": {
       "status": "completed",
@@ -702,7 +1235,22 @@
         "modifiedTime": "2026-12-23T17:05:28.643Z"
       },
       "first_chunk": "chunk_00000.npz",
-      "last_chunk": "chunk_00006.npz"
+      "last_chunk": "chunk_00006.npz",
+      "row_keys": {
+        "file_id": "11HO8j8vIN0rtonQGAnv0ESg9D1ggqMhj",
+        "bytes": 63426,
+        "n_rows": 10146,
+        "source_config": "default",
+        "splits": [
+          "train",
+          "test"
+        ],
+        "source_keys": [
+          "positional"
+        ],
+        "content_hashed": false,
+        "source_mode": "merged"
+      }
     },
     "vlguard": {
       "status": "completed",
@@ -722,7 +1270,22 @@
         "modifiedTime": "2026-12-23T16:07:40.856Z"
       },
       "first_chunk": "chunk_00000.npz",
-      "last_chunk": "chunk_00001.npz"
+      "last_chunk": "chunk_00001.npz",
+      "row_keys": {
+        "file_id": "1focMVOr40lAySNU9CcTMSb3sMA_ZM_7J",
+        "bytes": 18583,
+        "n_rows": 3000,
+        "source_config": "default",
+        "splits": [
+          "train",
+          "test"
+        ],
+        "source_keys": [
+          "positional"
+        ],
+        "content_hashed": false,
+        "source_mode": "merged"
+      }
     },
     "vlsbench": {
       "status": "completed",
@@ -742,7 +1305,21 @@
         "modifiedTime": "2026-12-19T12:31:30.826Z"
       },
       "first_chunk": "chunk_00000.npz",
-      "last_chunk": "chunk_00000.npz"
+      "last_chunk": "chunk_00000.npz",
+      "row_keys": {
+        "file_id": "13W_Jsfrsq6gnf-TrZeoOL7v3CNiMKIg0",
+        "bytes": 15345,
+        "n_rows": 2241,
+        "source_config": "default",
+        "splits": [
+          "train"
+        ],
+        "source_keys": [
+          "positional"
+        ],
+        "content_hashed": false,
+        "source_mode": "merged"
+      }
     }
   }
 }
