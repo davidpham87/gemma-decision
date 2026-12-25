@@ -253,7 +253,7 @@
       "status": "in_progress",
       "rows_done": 130000,
       "n_chunks": 26,
-      "chunks_bytes": 103597892,
+      "chunks_bytes": 117112764,
       "elapsed_sec": 17826.574,
       "ips": 6.45,
       "gpus": [
@@ -576,8 +576,13 @@
       ],
       "redacted": false,
       "drive_folder_id": "1im6W5Ee41fbDLtq0_a__255lf-8cAl1g",
-      "merged_file": null,
-      "merged_stale_warning": "Drive merged file 1cwgawNFKHOSmior95aQMfiQZHfgUOG-M has only 11,198 rows (8,255,200 B, ratio 0.176 vs 46,789,782 B across 49 chunks); use chunks/ until re-merged.",
+      "merged_file": {
+        "id": "1cwgawNFKHOSmior95aQMfiQZHfgUOG-M",
+        "bytes": 14331938,
+        "modifiedTime": "2026-12-25T09:38:08.119Z",
+        "compression": "savez_compressed",
+        "verified_rows": 71198
+      },
       "first_chunk": "chunk_00000.npz",
       "last_chunk": "chunk_00048.npz",
       "row_keys": {
@@ -594,7 +599,7 @@
           "positional"
         ],
         "content_hashed": false,
-        "source_mode": "chunks(49)"
+        "source_mode": "merged"
       }
     },
     "meme_safety_bench": {

@@ -755,7 +755,7 @@
          :emb/gpu "GCP-L4-Spot,T4"
          :emb/measured-sec 2408.393
          :emb/measured-ips 8.81
-         :emb/notes "Drive vt=140 merged NPZ (16 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 merged NPZ (16 chunks, row_keys.npz sidecar)"
          :emb/storage :gdrive
          :emb/status :completed
          :emb/n-chunks 16
@@ -900,7 +900,7 @@
          :emb/gpu "GCP-L4-Spot,T4"
          :emb/measured-sec 3399.457
          :emb/measured-ips 7.25
-         :emb/notes "Drive vt=140 merged NPZ (18 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 merged NPZ (18 chunks, row_keys.npz sidecar)"
          :emb/storage :gdrive
          :emb/status :completed
          :emb/n-chunks 18
@@ -1099,7 +1099,7 @@
          :emb/gpu "T4"
          :emb/measured-sec 10845.832
          :emb/measured-ips 9.31
-         :emb/notes "Drive vt=140 merged NPZ (68 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 merged NPZ (68 chunks, row_keys.npz sidecar)"
          :emb/storage :gdrive
          :emb/status :completed
          :emb/n-chunks 68
@@ -1183,7 +1183,7 @@
          :emb/gpu "T4"
          :emb/measured-sec 1579.681
          :emb/measured-ips 5.06
-         :emb/notes "Drive vt=140 merged NPZ (4 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 merged NPZ (4 chunks, row_keys.npz sidecar)"
          :emb/storage :gdrive
          :emb/status :completed
          :emb/n-chunks 4
@@ -1431,7 +1431,7 @@
          :emb/gpu "GCP-L4-Spot"
          :emb/measured-sec 2994.897
          :emb/measured-ips 6.04
-         :emb/notes "Drive vt=140 merged NPZ (4 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 merged NPZ (4 chunks, row_keys.npz sidecar)"
          :emb/storage :gdrive
          :emb/status :completed
          :emb/n-chunks 4
@@ -1504,7 +1504,7 @@
          :emb/gpu "GCP-L4-Spot,T4"
          :emb/measured-sec 34194.186
          :emb/measured-ips 7.95
-         :emb/notes "Drive vt=140 chunked NPZs (55 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 chunked NPZs (55 chunks, row_keys.npz sidecar)"
          :emb/storage :gdrive
          :emb/status :completed
          :emb/n-chunks 55
@@ -1574,7 +1574,7 @@
          :emb/gpu "T4"
          :emb/measured-sec 429.073
          :emb/measured-ips 5.44
-         :emb/notes "Drive vt=140 merged NPZ (1 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 merged NPZ (1 chunks, row_keys.npz sidecar)"
          :emb/storage :gdrive
          :emb/status :completed
          :emb/n-chunks 1
@@ -1645,7 +1645,7 @@
          :emb/gpu "GCP-L4-Spot"
          :emb/measured-sec 1619.332
          :emb/measured-ips 9.26
-         :emb/notes "Drive vt=140 merged NPZ (3 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 merged NPZ (3 chunks, row_keys.npz sidecar)"
          :emb/storage :gdrive
          :emb/status :completed
          :emb/n-chunks 3
@@ -1721,11 +1721,11 @@
          :emb/kind "doc_embeddings_vt140"
          :emb/dim 256
          :emb/quant "int8_vt140"
-         :emb/bytes 103597892
+         :emb/bytes 117112764
          :emb/gpu "T4"
          :emb/measured-sec 17826.574
          :emb/measured-ips 6.45
-         :emb/notes "Drive vt=140 chunked NPZs (26 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 chunked NPZs (26 chunks, row_keys.npz sidecar)"
          :emb/storage :gdrive
          :emb/status :in-progress
          :emb/n-chunks 26
@@ -1842,7 +1842,7 @@
          :emb/gpu "GCP-L4-Spot"
          :emb/measured-sec 736.644
          :emb/measured-ips 8.55
-         :emb/notes "Drive vt=140 merged NPZ (2 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 merged NPZ (2 chunks, row_keys.npz sidecar)"
          :emb/storage :gdrive
          :emb/status :completed
          :emb/n-chunks 2
@@ -1921,7 +1921,7 @@
          :emb/gpu "L4"
          :emb/measured-sec 445.465
          :emb/measured-ips 5.03
-         :emb/notes "Drive vt=140 merged NPZ (1 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 merged NPZ (1 chunks, row_keys.npz sidecar)"
          :emb/storage :gdrive
          :emb/status :completed
          :emb/n-chunks 1
@@ -1992,7 +1992,7 @@
          :emb/gpu "GCP-L4-Spot"
          :emb/measured-sec 8192.928
          :emb/measured-ips 7.42
-         :emb/notes "Drive vt=140 merged NPZ (14 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 merged NPZ (14 chunks, row_keys.npz sidecar)"
          :emb/storage :gdrive
          :emb/status :completed
          :emb/n-chunks 14
@@ -2063,7 +2063,7 @@
          :emb/gpu "T4"
          :emb/measured-sec 1104.597
          :emb/measured-ips 4.56
-         :emb/notes "Drive vt=140 merged NPZ (3 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 merged NPZ (3 chunks, row_keys.npz sidecar)"
          :emb/storage :gdrive
          :emb/status :completed
          :emb/n-chunks 3
@@ -2135,7 +2135,7 @@
          :emb/gpu "T4"
          :emb/measured-sec 3063.452
          :emb/measured-ips 1.78
-         :emb/notes "Drive vt=140 merged NPZ (4 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 merged NPZ (4 chunks, row_keys.npz sidecar)"
          :emb/storage :gdrive
          :emb/status :completed
          :emb/n-chunks 4
@@ -2206,7 +2206,7 @@
          :emb/gpu "T4"
          :emb/measured-sec 1681.191
          :emb/measured-ips 6.04
-         :emb/notes "Drive vt=140 merged NPZ (7 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 merged NPZ (7 chunks, row_keys.npz sidecar)"
          :emb/storage :gdrive
          :emb/status :completed
          :emb/n-chunks 7
@@ -2277,7 +2277,7 @@
          :emb/gpu "T4"
          :emb/measured-sec 796.079
          :emb/measured-ips 5.06
-         :emb/notes "Drive vt=140 merged NPZ (3 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 merged NPZ (3 chunks, row_keys.npz sidecar)"
          :emb/storage :gdrive
          :emb/status :completed
          :emb/n-chunks 3
@@ -2348,7 +2348,7 @@
          :emb/gpu "T4"
          :emb/measured-sec 515.95
          :emb/measured-ips 5.81
-         :emb/notes "Drive vt=140 merged NPZ (2 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 merged NPZ (2 chunks, row_keys.npz sidecar)"
          :emb/storage :gdrive
          :emb/status :completed
          :emb/n-chunks 2
@@ -2419,7 +2419,7 @@
          :emb/gpu "T4"
          :emb/measured-sec 2118.936
          :emb/measured-ips 5.19
-         :emb/notes "Drive vt=140 merged NPZ (8 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 merged NPZ (8 chunks, row_keys.npz sidecar)"
          :emb/storage :gdrive
          :emb/status :completed
          :emb/n-chunks 8
@@ -2491,7 +2491,7 @@
          :emb/gpu "T4"
          :emb/measured-sec 10561.427
          :emb/measured-ips 4.77
-         :emb/notes "Drive vt=140 merged NPZ (21 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 merged NPZ (21 chunks, row_keys.npz sidecar)"
          :emb/storage :gdrive
          :emb/status :completed
          :emb/n-chunks 21
@@ -2563,7 +2563,7 @@
          :emb/gpu "T4"
          :emb/measured-sec 522.649
          :emb/measured-ips 9.57
-         :emb/notes "Drive vt=140 chunked NPZs (1 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 chunked NPZs (1 chunks, row_keys.npz sidecar)"
          :emb/storage :gdrive
          :emb/status :in-progress
          :emb/n-chunks 1
@@ -2632,7 +2632,7 @@
          :emb/gpu "T4"
          :emb/measured-sec 774.096
          :emb/measured-ips 6.44
-         :emb/notes "Drive vt=140 merged NPZ (4 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 merged NPZ (4 chunks, row_keys.npz sidecar)"
          :emb/storage :gdrive
          :emb/status :completed
          :emb/n-chunks 4
@@ -2704,7 +2704,7 @@
          :emb/gpu "T4"
          :emb/measured-sec 2598.714
          :emb/measured-ips 2.9
-         :emb/notes "Drive vt=140 merged NPZ (6 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 merged NPZ (6 chunks, row_keys.npz sidecar)"
          :emb/storage :gdrive
          :emb/status :completed
          :emb/n-chunks 6
@@ -2819,7 +2819,7 @@
          :emb/gpu "T4"
          :emb/measured-sec 1336.234
          :emb/measured-ips 3.79
-         :emb/notes "Drive vt=140 merged NPZ (4 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 merged NPZ (4 chunks, row_keys.npz sidecar)"
          :emb/storage :gdrive
          :emb/status :completed
          :emb/n-chunks 4
@@ -2890,7 +2890,7 @@
          :emb/gpu "T4"
          :emb/measured-sec 910.916
          :emb/measured-ips 6.44
-         :emb/notes "Drive vt=140 merged NPZ (4 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 merged NPZ (4 chunks, row_keys.npz sidecar)"
          :emb/storage :gdrive
          :emb/status :completed
          :emb/n-chunks 4
@@ -2961,7 +2961,7 @@
          :emb/gpu "T4"
          :emb/measured-sec 187.367
          :emb/measured-ips 5.04
-         :emb/notes "Drive vt=140 merged NPZ (1 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 merged NPZ (1 chunks, row_keys.npz sidecar)"
          :emb/storage :gdrive
          :emb/status :completed
          :emb/n-chunks 1
@@ -3074,7 +3074,7 @@
          :emb/gpu "T4"
          :emb/measured-sec 380.05
          :emb/measured-ips 6.37
-         :emb/notes "Drive vt=140 merged NPZ (2 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 merged NPZ (2 chunks, row_keys.npz sidecar)"
          :emb/storage :gdrive
          :emb/status :completed
          :emb/n-chunks 2
@@ -3145,7 +3145,7 @@
          :emb/gpu "T4"
          :emb/measured-sec 5600.517
          :emb/measured-ips 5.27
-         :emb/notes "Drive vt=140 chunked NPZs (6 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 chunked NPZs (6 chunks, row_keys.npz sidecar)"
          :emb/storage :gdrive
          :emb/status :completed
          :emb/n-chunks 6
@@ -3215,7 +3215,7 @@
          :emb/gpu "GCP-L4-Spot"
          :emb/measured-sec 7062.734
          :emb/measured-ips 6.84
-         :emb/notes "Drive vt=140 merged NPZ (10 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 merged NPZ (10 chunks, row_keys.npz sidecar)"
          :emb/storage :gdrive
          :emb/status :completed
          :emb/n-chunks 10
@@ -3286,7 +3286,7 @@
          :emb/gpu "GCP-L4-Spot"
          :emb/measured-sec 16350.651
          :emb/measured-ips 4.95
-         :emb/notes "Drive vt=140 merged NPZ (17 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 merged NPZ (17 chunks, row_keys.npz sidecar)"
          :emb/storage :gdrive
          :emb/status :completed
          :emb/n-chunks 17
@@ -3357,7 +3357,7 @@
          :emb/gpu "GCP-L4-Spot"
          :emb/measured-sec 9470.166
          :emb/measured-ips 5.1
-         :emb/notes "Drive vt=140 merged NPZ (11 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 merged NPZ (11 chunks, row_keys.npz sidecar)"
          :emb/storage :gdrive
          :emb/status :completed
          :emb/n-chunks 11
@@ -3426,7 +3426,7 @@
          :emb/gpu "T4"
          :emb/measured-sec 4080.815
          :emb/measured-ips 3.81
-         :emb/notes "Drive vt=140 merged NPZ (7 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 merged NPZ (7 chunks, row_keys.npz sidecar)"
          :emb/storage :gdrive
          :emb/status :completed
          :emb/n-chunks 7
@@ -3497,7 +3497,7 @@
          :emb/gpu "GCP-L4-Spot"
          :emb/measured-sec 810.826
          :emb/measured-ips 7.4
-         :emb/notes "Drive vt=140 merged NPZ (3 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 merged NPZ (3 chunks, row_keys.npz sidecar)"
          :emb/storage :gdrive
          :emb/status :completed
          :emb/n-chunks 3
@@ -3561,19 +3561,20 @@
       ]
      :dataset/embeddings [
         {
-         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/medic/chunks/chunk_00000.npz..chunk_00048.npz"
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/medic/embeddings_vt140_256d_int8.npz"
          :emb/kind "doc_embeddings_vt140"
          :emb/dim 256
          :emb/quant "int8_vt140"
-         :emb/bytes 46789782
+         :emb/bytes 14331938
          :emb/gpu "GCP-L4-Spot,T4"
          :emb/measured-sec 7711.222
          :emb/measured-ips 9.23
-         :emb/notes "Drive vt=140 chunked NPZs (49 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 merged NPZ (49 chunks, row_keys.npz sidecar)"
          :emb/storage :gdrive
          :emb/status :completed
          :emb/n-chunks 49
          :emb/drive-folder-id "1im6W5Ee41fbDLtq0_a__255lf-8cAl1g"
+         :emb/drive-file-id "1cwgawNFKHOSmior95aQMfiQZHfgUOG-M"
          :emb/row-keys {
            :row-keys/path "gdrive://gemma-decision-npz/vt140_256d_int8/medic/row_keys.npz"
            :row-keys/bytes 431534
@@ -3584,7 +3585,7 @@
            :row-keys/source-keys ["positional"]
            :row-keys/content-hashed? false
            :row-keys/drive-file-id "1tS_NkqV-93uEQz93_40r0a8PrFaPXMbI"
-           :row-keys/source-mode "chunks(49)"}}
+           :row-keys/source-mode "merged"}}
       ]
      :dataset/linked-artifacts []
      :dataset/projections {
@@ -3638,7 +3639,7 @@
          :emb/gpu "T4"
          :emb/measured-sec 461.156
          :emb/measured-ips 5.65
-         :emb/notes "Drive vt=140 merged NPZ (2 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 merged NPZ (2 chunks, row_keys.npz sidecar)"
          :emb/storage :gdrive
          :emb/status :completed
          :emb/n-chunks 2
@@ -3709,7 +3710,7 @@
          :emb/gpu "T4"
          :emb/measured-sec 24160.993
          :emb/measured-ips 4.96
-         :emb/notes "Drive vt=140 merged NPZ (24 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 merged NPZ (24 chunks, row_keys.npz sidecar)"
          :emb/storage :gdrive
          :emb/status :completed
          :emb/n-chunks 24
@@ -3780,7 +3781,7 @@
          :emb/gpu "T4"
          :emb/measured-sec 2017.99
          :emb/measured-ips 8.92
-         :emb/notes "Drive vt=140 chunked NPZs (12 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 chunked NPZs (12 chunks, row_keys.npz sidecar)"
          :emb/storage :gdrive
          :emb/status :in-progress
          :emb/n-chunks 12
@@ -3899,7 +3900,7 @@
          :emb/gpu "T4"
          :emb/measured-sec 118.411
          :emb/measured-ips 4.23
-         :emb/notes "Drive vt=140 merged NPZ (1 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 merged NPZ (1 chunks, row_keys.npz sidecar)"
          :emb/storage :gdrive
          :emb/status :completed
          :emb/n-chunks 1
@@ -3971,7 +3972,7 @@
          :emb/gpu "T4"
          :emb/measured-sec 190.395
          :emb/measured-ips 10.3
-         :emb/notes "Drive vt=140 merged NPZ (2 chunks, inline row_indices+splits)"
+         :emb/notes "Drive vt=140 merged NPZ (2 chunks, row_keys.npz sidecar)"
          :emb/storage :gdrive
          :emb/status :completed
          :emb/n-chunks 2
