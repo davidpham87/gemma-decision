@@ -228,6 +228,60 @@ def _inspect_row_keys(ds_id: str, base_dir: str) -> dict[str, Any] | None:
     }
 
 
+DRIVE_VT140_MANIFEST = REPO_ROOT / "data" / "catalog" / "drive_vt140_manifest.json"
+
+
+def load_drive_vt140_manifest() -> dict[str, dict[str, Any]]:
+    if not DRIVE_VT140_MANIFEST.exists():
+        return {}
+    data = json.loads(DRIVE_VT140_MANIFEST.read_text(encoding="utf-8"))
+    return dict(data.get("datasets", {}))
+
+
+def _drive_vt140_row_keys(
+    ds_id: str, raw: dict[str, Any], drv: dict[str, Any],
+) -> dict[str, Any]:
+    srcs = raw.get("sources") or []
+    src_ds = srcs[0]["label"] if srcs else ds_id
+    cfg = "mmsd-v2" if ds_id == "mmsd2" else "default"
+    st = str(drv.get("status", "completed"))
+    filt = None if st == "completed" else f"partial ({drv['n_chunks']} chunks)"
+    return {
+        "path": "inline:row_indices+splits", "bytes": 0,
+        "n_rows": int(drv["rows_done"]), "source_dataset": src_ds,
+        "source_config": cfg, "splits": ["stream-ordered"],
+        "source_keys": ["inline_row_indices"], "content_hashed": False,
+        "filter": filt,
+    }
+
+
+def _drive_vt140_location(
+    ds_id: str, drv: dict[str, Any],
+) -> tuple[str, int, str | None, str]:
+    mg, nc = drv.get("merged_file"), int(drv["n_chunks"])
+    if mg:
+        path = f"gdrive://gemma-decision-npz/vt140_256d_int8/{ds_id}/embeddings_vt140_256d_int8.npz"
+        return path, int(mg["bytes"]), mg["id"], f"Drive vt=140 merged NPZ ({nc} chunks, inline row_indices+splits)"
+    rng = f"{drv.get('first_chunk', 'chunk_00000.npz')}..{drv.get('last_chunk', 'chunk_N.npz')}"
+    path = f"gdrive://gemma-decision-npz/vt140_256d_int8/{ds_id}/chunks/{rng}"
+    return path, int(drv["chunks_bytes"]), None, f"Drive vt=140 chunked NPZs ({nc} chunks, inline row_indices+splits)"
+
+
+def _drive_vt140_emb_row(
+    ds_id: str, raw: dict[str, Any], drv: dict[str, Any],
+) -> dict[str, Any]:
+    path, bsize, fid, note = _drive_vt140_location(ds_id, drv)
+    st = "completed" if drv.get("status") == "completed" else "in-progress"
+    return {
+        "path": path, "kind": "doc_embeddings_vt140", "dim": 256,
+        "quant": "int8_vt140", "bytes": bsize, "gpu": ",".join(drv.get("gpus") or ["T4"]),
+        "measured_sec": drv.get("elapsed_sec"), "measured_ips": drv.get("ips"),
+        "notes": note, "storage": "gdrive", "status": st,
+        "n_chunks": int(drv["n_chunks"]), "drive_folder_id": drv.get("drive_folder_id"),
+        "drive_file_id": fid, "row_keys": _drive_vt140_row_keys(ds_id, raw, drv),
+    }
+
+
 def _emb_row(
     ds_id: str, base_dir: str, fname: str, bsize: int, meta: dict[str, Any],
 ) -> dict[str, Any]:
@@ -237,9 +291,10 @@ def _emb_row(
     )
     is_doc = kind == "doc_embeddings"
     row: dict[str, Any] = {
-        "path": f"{base_dir}/{fname}", "kind": kind,
-        "dim": int(meta.get("mrl_dim", 256)), "quant": meta.get("quant", "int8"),
-        "bytes": int(bsize), "gpu": meta.get("gpu_name", "Tesla T4"),
+        "path": f"{base_dir}/{fname}", "kind": kind, "storage": "local",
+        "status": "completed", "dim": int(meta.get("mrl_dim", 256)),
+        "quant": meta.get("quant", "int8"), "bytes": int(bsize),
+        "gpu": meta.get("gpu_name", "Tesla T4"),
         "measured_sec": round(total_sec, 3) if is_doc else None,
         "measured_ips": round(n_rows / total_sec, 2) if (is_doc and total_sec > 0) else None,
         "notes": meta.get("mm_fusion", "256d MRL symmetric int8 cache"),
@@ -249,12 +304,19 @@ def _emb_row(
     return row
 
 
-def build_embeddings_list(ds_id: str, meta: dict[str, Any] | None) -> list[dict[str, Any]]:
-    if meta is None or ds_id not in METADATA_PATHS:
-        return []
-    base_dir = str(Path(METADATA_PATHS[ds_id]).parent.as_posix())
-    fbytes = meta.get("file_bytes", {})
-    return [_emb_row(ds_id, base_dir, f, int(b), meta) for f, b in sorted(fbytes.items())]
+def build_embeddings_list(
+    ds_id: str, meta: dict[str, Any] | None,
+    raw: dict[str, Any] | None = None,
+    drive_map: dict[str, dict[str, Any]] | None = None,
+) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    if meta is not None and ds_id in METADATA_PATHS:
+        base_dir = str(Path(METADATA_PATHS[ds_id]).parent.as_posix())
+        fbytes = meta.get("file_bytes", {})
+        rows.extend(_emb_row(ds_id, base_dir, f, int(b), meta) for f, b in sorted(fbytes.items()))
+    if drive_map and ds_id in drive_map and raw is not None:
+        rows.append(_drive_vt140_emb_row(ds_id, raw, drive_map[ds_id]))
+    return rows
 
 
 def _tier_rate(hw: dict[str, Any], tier: str) -> float:

@@ -203,16 +203,38 @@ def _check_one_doc_emb(ds_id: str, ds_n_rows: int | None, srcs: set[str], ed_emb
     _verify_npz_bijection(emb_full, rk_full, rk[Kw("row-keys/n-rows")])
 
 
-def _check_doc_embeddings_linkage(edn_cat: dict[Any, Any], json_cat: dict[str, Any]) -> int:
-    verified = 0
+def _check_drive_doc_emb(ds_id: str, srcs: set[str], ed_emb: dict[Any, Any], jd_emb: dict[str, Any]) -> None:
+    rk = ed_emb.get(Kw("emb/row-keys"))
+    if not isinstance(rk, dict):
+        raise ValueError(f"{ds_id}: doc_embeddings_vt140 missing :emb/row-keys")
+    missing = REQUIRED_RK_KEYS - {k.name for k in rk if isinstance(k, Kw)}
+    if missing:
+        raise ValueError(f"{ds_id}: vt140 :emb/row-keys missing {missing}")
+    jrk = jd_emb.get("row_keys")
+    if not isinstance(jrk, dict) or jrk.get("n_rows") != rk[Kw("row-keys/n-rows")]:
+        raise ValueError(f"{ds_id}: EDN<->JSON vt140 row_keys parity mismatch")
+    if ed_emb.get(Kw("emb/storage")) != Kw("gdrive") or not ed_emb.get(Kw("emb/drive-folder-id")):
+        raise ValueError(f"{ds_id}: vt140 missing :emb/storage :gdrive or :emb/drive-folder-id")
+    if int(ed_emb.get(Kw("emb/n-chunks"), 0)) < 1 or int(rk[Kw("row-keys/n-rows")]) < 1:
+        raise ValueError(f"{ds_id}: vt140 must have positive n-chunks and n-rows")
+    if rk[Kw("row-keys/source-dataset")] not in srcs:
+        raise ValueError(f"{ds_id}: vt140 source-dataset not in :dataset/sources")
+
+
+def _check_doc_embeddings_linkage(edn_cat: dict[Any, Any], json_cat: dict[str, Any]) -> tuple[int, int]:
+    n_local = n_drive = 0
     for ed, jd in zip(edn_cat[Kw("catalog/datasets")], json_cat["datasets"]):
         ds_id = ed[Kw("dataset/id")]
         srcs = {s[Kw("source/label")] for s in ed[Kw("dataset/sources")]}
         for ee, je in zip(ed[Kw("dataset/embeddings")], jd["embeddings"]):
-            if ee[Kw("emb/kind")] == "doc_embeddings":
+            kind = ee[Kw("emb/kind")]
+            if kind == "doc_embeddings":
                 _check_one_doc_emb(ds_id, ed[Kw("dataset/n-rows")], srcs, ee, je)
-                verified += 1
-    return verified
+                n_local += 1
+            elif kind == "doc_embeddings_vt140":
+                _check_drive_doc_emb(ds_id, srcs, ee, je)
+                n_drive += 1
+    return n_local, n_drive
 
 
 def main() -> None:
@@ -228,10 +250,10 @@ def main() -> None:
     for jd in json_cat["datasets"]:
         _check_scaling(jd)
     ex_bytes = _check_examples(json_cat)
-    n_linked = _check_doc_embeddings_linkage(edn_cat, json_cat)
+    n_local, n_drive = _check_doc_embeddings_linkage(edn_cat, json_cat)
     print(f"PASS: schema.edn parsed, schema.cljc balanced, {len(ids)} unique datasets valid")
     print(f"PASS: EDN<->JSON parity, projection monotonicity & scaling verified")
-    print(f"PASS: {n_linked} exported doc_embeddings verified with bijective row_keys.npz <-> upstream source")
+    print(f"PASS: {n_local} local doc_embeddings (bijective row_keys.npz) + {n_drive} Drive vt140 exports verified")
     print(f"PASS: dataset_examples.json = {ex_bytes} bytes (<1.5MB), NSFW redaction clean")
 
 

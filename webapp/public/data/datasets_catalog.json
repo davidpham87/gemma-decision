@@ -106,6 +106,8 @@
         {
           "path": "data/full_256d_int8/jigsaw/embeddings_256d_int8.npz",
           "kind": "doc_embeddings",
+          "storage": "local",
+          "status": "completed",
           "dim": 256,
           "quant": "int8",
           "bytes": 30762732,
@@ -132,6 +134,8 @@
         {
           "path": "data/full_256d_int8/jigsaw/prompt_embs_256d_int8.npz",
           "kind": "prompt_embeddings",
+          "storage": "local",
+          "status": "completed",
           "dim": 256,
           "quant": "int8",
           "bytes": 29676,
@@ -275,6 +279,8 @@
         {
           "path": "data/full_256d_int8/goemotions/embeddings_256d_int8.npz",
           "kind": "doc_embeddings",
+          "storage": "local",
+          "status": "completed",
           "dim": 256,
           "quant": "int8",
           "bytes": 10313547,
@@ -303,6 +309,8 @@
         {
           "path": "data/full_256d_int8/goemotions/prompt_embs_256d_int8.npz",
           "kind": "prompt_embeddings",
+          "storage": "local",
+          "status": "completed",
           "dim": 256,
           "quant": "int8",
           "bytes": 29626,
@@ -531,6 +539,8 @@
         {
           "path": "data/full_256d_int8/sst2/embeddings_256d_int8.npz",
           "kind": "doc_embeddings",
+          "storage": "local",
+          "status": "completed",
           "dim": 256,
           "quant": "int8",
           "bytes": 12782796,
@@ -558,6 +568,8 @@
         {
           "path": "data/full_256d_int8/sst2/prompt_embs_256d_int8.npz",
           "kind": "prompt_embeddings",
+          "storage": "local",
+          "status": "completed",
           "dim": 256,
           "quant": "int8",
           "bytes": 25091,
@@ -648,6 +660,8 @@
         {
           "path": "data/full_256d_int8/ag_news/embeddings_256d_int8.npz",
           "kind": "doc_embeddings",
+          "storage": "local",
+          "status": "completed",
           "dim": 256,
           "quant": "int8",
           "bytes": 24366281,
@@ -675,6 +689,8 @@
         {
           "path": "data/full_256d_int8/ag_news/prompt_embs_256d_int8.npz",
           "kind": "prompt_embeddings",
+          "storage": "local",
+          "status": "completed",
           "dim": 256,
           "quant": "int8",
           "bytes": 27403,
@@ -775,6 +791,8 @@
         {
           "path": "data/full_256d_int8/banking77/embeddings_256d_int8.npz",
           "kind": "doc_embeddings",
+          "storage": "local",
+          "status": "completed",
           "dim": 256,
           "quant": "int8",
           "bytes": 2545814,
@@ -802,6 +820,8 @@
         {
           "path": "data/full_256d_int8/banking77/prompt_embs_256d_int8.npz",
           "kind": "prompt_embeddings",
+          "storage": "local",
+          "status": "completed",
           "dim": 256,
           "quant": "int8",
           "bytes": 29837,
@@ -893,6 +913,8 @@
         {
           "path": "data/full_256d_int8/scienceqa_mm/embeddings_256d_int8.npz",
           "kind": "doc_embeddings",
+          "storage": "local",
+          "status": "completed",
           "dim": 256,
           "quant": "int8",
           "bytes": 4974251,
@@ -921,6 +943,8 @@
         {
           "path": "data/full_256d_int8/scienceqa_mm/image_subq_embs_256d_int8.npz",
           "kind": "image_subq_embeddings",
+          "storage": "local",
+          "status": "completed",
           "dim": 256,
           "quant": "int8",
           "bytes": 4556,
@@ -932,6 +956,8 @@
         {
           "path": "data/full_256d_int8/scienceqa_mm/prompt_embs_256d_int8.npz",
           "kind": "prompt_embeddings",
+          "storage": "local",
+          "status": "completed",
           "dim": 256,
           "quant": "int8",
           "bytes": 27312,
@@ -939,6 +965,37 @@
           "measured_sec": null,
           "measured_ips": null,
           "notes": "256d MRL symmetric int8 cache"
+        },
+        {
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/scienceqa_mm/embeddings_vt140_256d_int8.npz",
+          "kind": "doc_embeddings_vt140",
+          "dim": 256,
+          "quant": "int8_vt140",
+          "bytes": 23527014,
+          "gpu": "GCP-L4-Spot,T4",
+          "measured_sec": 2408.393,
+          "measured_ips": 8.81,
+          "notes": "Drive vt=140 merged NPZ (16 chunks, inline row_indices+splits)",
+          "storage": "gdrive",
+          "status": "completed",
+          "n_chunks": 16,
+          "drive_folder_id": "1nH_-_1dkhFPCE0B7_wQPyjdPAp-PBJ4A",
+          "drive_file_id": "1w8Nu4Xi0E6wewpQunKHrNE57kdNx-BkR",
+          "row_keys": {
+            "path": "inline:row_indices+splits",
+            "bytes": 0,
+            "n_rows": 21208,
+            "source_dataset": "derek-thomas/ScienceQA",
+            "source_config": "default",
+            "splits": [
+              "stream-ordered"
+            ],
+            "source_keys": [
+              "inline_row_indices"
+            ],
+            "content_hashed": false,
+            "filter": null
+          }
         }
       ],
       "linked_artifacts": [
@@ -1032,6 +1089,8 @@
         {
           "path": "data/mmsd2_full_256d_int8/embeddings_256d_int8.npz",
           "kind": "doc_embeddings",
+          "storage": "local",
+          "status": "completed",
           "dim": 256,
           "quant": "per_row_symmetric_int8_127",
           "bytes": 14089612,
@@ -1060,6 +1119,8 @@
         {
           "path": "data/mmsd2_full_256d_int8/image_subq_embs_256d_int8.npz",
           "kind": "image_subq_embeddings",
+          "storage": "local",
+          "status": "completed",
           "dim": 256,
           "quant": "per_row_symmetric_int8_127",
           "bytes": 27649,
@@ -1071,6 +1132,8 @@
         {
           "path": "data/mmsd2_full_256d_int8/prompt_embs_256d_int8.npz",
           "kind": "prompt_embeddings",
+          "storage": "local",
+          "status": "completed",
           "dim": 256,
           "quant": "per_row_symmetric_int8_127",
           "bytes": 108306,
@@ -1078,6 +1141,37 @@
           "measured_sec": null,
           "measured_ips": null,
           "notes": "l2_normalized_mean_txt_img"
+        },
+        {
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/mmsd2/embeddings_vt140_256d_int8.npz",
+          "kind": "doc_embeddings_vt140",
+          "dim": 256,
+          "quant": "int8_vt140",
+          "bytes": 23184793,
+          "gpu": "GCP-L4-Spot,T4",
+          "measured_sec": 3399.457,
+          "measured_ips": 7.25,
+          "notes": "Drive vt=140 merged NPZ (18 chunks, inline row_indices+splits)",
+          "storage": "gdrive",
+          "status": "completed",
+          "n_chunks": 18,
+          "drive_folder_id": "1HTNyjc_wVHwIzvHzBTaO1F88y5etDpct",
+          "drive_file_id": "14-9fdH5pmCJSa9S36Ue1KCdO5y_KAkkt",
+          "row_keys": {
+            "path": "inline:row_indices+splits",
+            "bytes": 0,
+            "n_rows": 24635,
+            "source_dataset": "coderchen01/MMSD2.0",
+            "source_config": "mmsd-v2",
+            "splits": [
+              "stream-ordered"
+            ],
+            "source_keys": [
+              "inline_row_indices"
+            ],
+            "content_hashed": false,
+            "filter": null
+          }
         }
       ],
       "linked_artifacts": [
@@ -1316,7 +1410,39 @@
       "caveats": [
         "Benchmarked 3-shot externally; UPMC Food-101 shares same 101 classes."
       ],
-      "embeddings": [],
+      "embeddings": [
+        {
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/food101/embeddings_vt140_256d_int8.npz",
+          "kind": "doc_embeddings_vt140",
+          "dim": 256,
+          "quant": "int8_vt140",
+          "bytes": 34003274,
+          "gpu": "T4",
+          "measured_sec": 10845.832,
+          "measured_ips": 9.31,
+          "notes": "Drive vt=140 merged NPZ (68 chunks, inline row_indices+splits)",
+          "storage": "gdrive",
+          "status": "completed",
+          "n_chunks": 68,
+          "drive_folder_id": "1RjSzcBet1DI6EJGLKuDVJY7b5jpKWoHW",
+          "drive_file_id": "1m4kudGKfAe_GaXQ6iuFdNnB3WZmKn5wi",
+          "row_keys": {
+            "path": "inline:row_indices+splits",
+            "bytes": 0,
+            "n_rows": 101000,
+            "source_dataset": "ethz/food101",
+            "source_config": "default",
+            "splits": [
+              "stream-ordered"
+            ],
+            "source_keys": [
+              "inline_row_indices"
+            ],
+            "content_hashed": false,
+            "filter": null
+          }
+        }
+      ],
       "linked_artifacts": [
         {
           "kind": "result",
@@ -1386,7 +1512,39 @@
       "caveats": [
         "Zero-shot & cross-modal retrieval check only."
       ],
-      "embeddings": [],
+      "embeddings": [
+        {
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/flickr8k/embeddings_vt140_256d_int8.npz",
+          "kind": "doc_embeddings_vt140",
+          "dim": 256,
+          "quant": "int8_vt140",
+          "bytes": 6923258,
+          "gpu": "T4",
+          "measured_sec": 1579.681,
+          "measured_ips": 5.06,
+          "notes": "Drive vt=140 merged NPZ (4 chunks, inline row_indices+splits)",
+          "storage": "gdrive",
+          "status": "completed",
+          "n_chunks": 4,
+          "drive_folder_id": "1dssSeIuX2h6OQg-aJ3ddynOXlarY8Z1c",
+          "drive_file_id": "1m3ym2y9YAxPZdT0DKrA7Xws3tomdgb1N",
+          "row_keys": {
+            "path": "inline:row_indices+splits",
+            "bytes": 0,
+            "n_rows": 8000,
+            "source_dataset": "jxie/flickr8k",
+            "source_config": "default",
+            "splits": [
+              "stream-ordered"
+            ],
+            "source_keys": [
+              "inline_row_indices"
+            ],
+            "content_hashed": false,
+            "filter": null
+          }
+        }
+      ],
       "linked_artifacts": [
         {
           "kind": "result",
@@ -1681,7 +1839,39 @@
         "Zero tweet-ID rot; NC license.",
         "Subset overlaps QCRI/MEDIC — do not split across train/test."
       ],
-      "embeddings": [],
+      "embeddings": [
+        {
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/crisismmd/embeddings_vt140_256d_int8.npz",
+          "kind": "doc_embeddings_vt140",
+          "dim": 256,
+          "quant": "int8_vt140",
+          "bytes": 15065564,
+          "gpu": "GCP-L4-Spot",
+          "measured_sec": 2994.897,
+          "measured_ips": 6.04,
+          "notes": "Drive vt=140 merged NPZ (4 chunks, inline row_indices+splits)",
+          "storage": "gdrive",
+          "status": "completed",
+          "n_chunks": 4,
+          "drive_folder_id": "1hwzl4jOZHClFHOzaCo1o8VN4k95On2Ir",
+          "drive_file_id": "1aS0_Ku1N0nkvrMB5LuKOIkcF4Eq7MoKo",
+          "row_keys": {
+            "path": "inline:row_indices+splits",
+            "bytes": 0,
+            "n_rows": 18082,
+            "source_dataset": "QCRI/CrisisMMD",
+            "source_config": "default",
+            "splits": [
+              "stream-ordered"
+            ],
+            "source_keys": [
+              "inline_row_indices"
+            ],
+            "content_hashed": false,
+            "filter": null
+          }
+        }
+      ],
       "linked_artifacts": [],
       "projections": {
         "full": {
@@ -1740,7 +1930,39 @@
         "Mirrors Memotion 7k, MET-Meme, HarMeme, FHM, MAMI, MMHS150K, etc.",
         "Explanations are LLM-generated (judge-scored); verify per-subset terms."
       ],
-      "embeddings": [],
+      "embeddings": [
+        {
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/memelens/chunks/chunk_00000.npz..chunk_00054.npz",
+          "kind": "doc_embeddings_vt140",
+          "dim": 256,
+          "quant": "int8_vt140",
+          "bytes": 269716487,
+          "gpu": "GCP-L4-Spot,T4",
+          "measured_sec": 34194.186,
+          "measured_ips": 7.95,
+          "notes": "Drive vt=140 chunked NPZs (55 chunks, inline row_indices+splits)",
+          "storage": "gdrive",
+          "status": "completed",
+          "n_chunks": 55,
+          "drive_folder_id": "1xLxAHJ8YmQx7WqIWZmXdwEe1z5U4saZ1",
+          "drive_file_id": null,
+          "row_keys": {
+            "path": "inline:row_indices+splits",
+            "bytes": 0,
+            "n_rows": 271835,
+            "source_dataset": "QCRI/MemeLens",
+            "source_config": "default",
+            "splits": [
+              "stream-ordered"
+            ],
+            "source_keys": [
+              "inline_row_indices"
+            ],
+            "content_hashed": false,
+            "filter": null
+          }
+        }
+      ],
       "linked_artifacts": [],
       "projections": {
         "full": {
@@ -1792,7 +2014,39 @@
       "caveats": [
         "X ToS caveat; ~51% rot vs original Lisnic tweet IDs."
       ],
-      "embeddings": [],
+      "embeddings": [
+        {
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/thruvislies_covid19/embeddings_vt140_256d_int8.npz",
+          "kind": "doc_embeddings_vt140",
+          "dim": 256,
+          "quant": "int8_vt140",
+          "bytes": 1981850,
+          "gpu": "T4",
+          "measured_sec": 429.073,
+          "measured_ips": 5.44,
+          "notes": "Drive vt=140 merged NPZ (1 chunks, inline row_indices+splits)",
+          "storage": "gdrive",
+          "status": "completed",
+          "n_chunks": 1,
+          "drive_folder_id": "1pofJHqiYJTyzwk5Dh8obj55h7iwMfaYo",
+          "drive_file_id": "1YB8gYhU6dMjaoyHUVz-xB-h8l9yvhG3-",
+          "row_keys": {
+            "path": "inline:row_indices+splits",
+            "bytes": 0,
+            "n_rows": 2336,
+            "source_dataset": "XAIber-lab/thruvislies-covid19",
+            "source_config": "default",
+            "splits": [
+              "stream-ordered"
+            ],
+            "source_keys": [
+              "inline_row_indices"
+            ],
+            "content_hashed": false,
+            "filter": null
+          }
+        }
+      ],
       "linked_artifacts": [],
       "projections": {
         "full": {
@@ -1844,7 +2098,39 @@
       "caveats": [
         "Hard synthetic-news OOD test across MJ/DALLE/SDXL & NYT/BBC/CNN."
       ],
-      "embeddings": [],
+      "embeddings": [
+        {
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/mirage_news/embeddings_vt140_256d_int8.npz",
+          "kind": "doc_embeddings_vt140",
+          "dim": 256,
+          "quant": "int8_vt140",
+          "bytes": 13098258,
+          "gpu": "GCP-L4-Spot",
+          "measured_sec": 1619.332,
+          "measured_ips": 9.26,
+          "notes": "Drive vt=140 merged NPZ (3 chunks, inline row_indices+splits)",
+          "storage": "gdrive",
+          "status": "completed",
+          "n_chunks": 3,
+          "drive_folder_id": "15XLpO4EebMvuqln-cj4_oq-7lll3uQ8s",
+          "drive_file_id": "1mpZ1KaR3vkBvAThPS-pI34qYO94z4li4",
+          "row_keys": {
+            "path": "inline:row_indices+splits",
+            "bytes": 0,
+            "n_rows": 15000,
+            "source_dataset": "anson-huang/mirage-news",
+            "source_config": "default",
+            "splits": [
+              "stream-ordered"
+            ],
+            "source_keys": [
+              "inline_row_indices"
+            ],
+            "content_hashed": false,
+            "filter": null
+          }
+        }
+      ],
       "linked_artifacts": [],
       "projections": {
         "full": {
@@ -1897,7 +2183,39 @@
         "HF viewer stores image paths (Value); unzip archives alongside JSON.",
         "Synthetic VisualNews edits."
       ],
-      "embeddings": [],
+      "embeddings": [
+        {
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/dgm4/chunks/chunk_00000.npz..chunk_00022.npz",
+          "kind": "doc_embeddings_vt140",
+          "dim": 256,
+          "quant": "int8_vt140",
+          "bytes": 103597892,
+          "gpu": "T4",
+          "measured_sec": 17826.574,
+          "measured_ips": 6.45,
+          "notes": "Drive vt=140 chunked NPZs (23 chunks, inline row_indices+splits)",
+          "storage": "gdrive",
+          "status": "in-progress",
+          "n_chunks": 23,
+          "drive_folder_id": "1Wy3XdNCSuk_JCPQ9m2r3dZdsGpULWTfl",
+          "drive_file_id": null,
+          "row_keys": {
+            "path": "inline:row_indices+splits",
+            "bytes": 0,
+            "n_rows": 115000,
+            "source_dataset": "rshaojimmy/DGM4",
+            "source_config": "default",
+            "splits": [
+              "stream-ordered"
+            ],
+            "source_keys": [
+              "inline_row_indices"
+            ],
+            "content_hashed": false,
+            "filter": "partial (23 chunks)"
+          }
+        }
+      ],
       "linked_artifacts": [],
       "projections": {
         "full": {
@@ -2009,7 +2327,39 @@
         "~77% toxic / 23% normal imbalance; dark-humor skew.",
         "Treat as NC until license conflict is clarified."
       ],
-      "embeddings": [],
+      "embeddings": [
+        {
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/toxictags/embeddings_vt140_256d_int8.npz",
+          "kind": "doc_embeddings_vt140",
+          "dim": 256,
+          "quant": "int8_vt140",
+          "bytes": 6384774,
+          "gpu": "GCP-L4-Spot",
+          "measured_sec": 736.644,
+          "measured_ips": 8.55,
+          "notes": "Drive vt=140 merged NPZ (2 chunks, inline row_indices+splits)",
+          "storage": "gdrive",
+          "status": "completed",
+          "n_chunks": 2,
+          "drive_folder_id": "1F1-wQbgnEA-7_0M9v4rpR20US-dT_01a",
+          "drive_file_id": "1Yt2CK8Y2LeCltlAQu426-FJeYF8_WCek",
+          "row_keys": {
+            "path": "inline:row_indices+splits",
+            "bytes": 0,
+            "n_rows": 6300,
+            "source_dataset": "swainsubhankar/ToxicTags",
+            "source_config": "default",
+            "splits": [
+              "stream-ordered"
+            ],
+            "source_keys": [
+              "inline_row_indices"
+            ],
+            "content_hashed": false,
+            "filter": null
+          }
+        }
+      ],
       "linked_artifacts": [],
       "projections": {
         "full": {
@@ -2078,7 +2428,39 @@
       "caveats": [
         "Diagnostic anti-VSIL eval; verify benign negatives before binary metrics."
       ],
-      "embeddings": [],
+      "embeddings": [
+        {
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/vlsbench/embeddings_vt140_256d_int8.npz",
+          "kind": "doc_embeddings_vt140",
+          "dim": 256,
+          "quant": "int8_vt140",
+          "bytes": 2467791,
+          "gpu": "L4",
+          "measured_sec": 445.465,
+          "measured_ips": 5.03,
+          "notes": "Drive vt=140 merged NPZ (1 chunks, inline row_indices+splits)",
+          "storage": "gdrive",
+          "status": "completed",
+          "n_chunks": 1,
+          "drive_folder_id": "1HcKCseMqngdRccbQkuMmQwTB0l8Sr7HQ",
+          "drive_file_id": "1ixdjo--f-Gv0uLmZgISeZmAQqTBfT9fr",
+          "row_keys": {
+            "path": "inline:row_indices+splits",
+            "bytes": 0,
+            "n_rows": 2241,
+            "source_dataset": "Foreshhh/vlsbench",
+            "source_config": "default",
+            "splits": [
+              "stream-ordered"
+            ],
+            "source_keys": [
+              "inline_row_indices"
+            ],
+            "content_hashed": false,
+            "filter": null
+          }
+        }
+      ],
       "linked_artifacts": [],
       "projections": {
         "full": {
@@ -2130,7 +2512,39 @@
       "caveats": [
         "HF /info works per-config (full UI can hit quota error). Treat as NC."
       ],
-      "embeddings": [],
+      "embeddings": [
+        {
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/beavertails_v/embeddings_vt140_256d_int8.npz",
+          "kind": "doc_embeddings_vt140",
+          "dim": 256,
+          "quant": "int8_vt140",
+          "bytes": 73147054,
+          "gpu": "GCP-L4-Spot",
+          "measured_sec": 8192.928,
+          "measured_ips": 7.42,
+          "notes": "Drive vt=140 merged NPZ (14 chunks, inline row_indices+splits)",
+          "storage": "gdrive",
+          "status": "completed",
+          "n_chunks": 14,
+          "drive_folder_id": "1bT1z7k59pTl4GI0fy8Q-z3milnCftfM9",
+          "drive_file_id": "1SaGyClczfSsgiLdLB8_gVPQebLYBUiaw",
+          "row_keys": {
+            "path": "inline:row_indices+splits",
+            "bytes": 0,
+            "n_rows": 60828,
+            "source_dataset": "PKU-Alignment/BeaverTails-V",
+            "source_config": "default",
+            "splits": [
+              "stream-ordered"
+            ],
+            "source_keys": [
+              "inline_row_indices"
+            ],
+            "content_hashed": false,
+            "filter": null
+          }
+        }
+      ],
       "linked_artifacts": [],
       "projections": {
         "full": {
@@ -2182,7 +2596,39 @@
       "caveats": [
         "Synthetic images; lacks matched benign negatives in core split."
       ],
-      "embeddings": [],
+      "embeddings": [
+        {
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/mm_safetybench/embeddings_vt140_256d_int8.npz",
+          "kind": "doc_embeddings_vt140",
+          "dim": 256,
+          "quant": "int8_vt140",
+          "bytes": 4302378,
+          "gpu": "T4",
+          "measured_sec": 1104.597,
+          "measured_ips": 4.56,
+          "notes": "Drive vt=140 merged NPZ (3 chunks, inline row_indices+splits)",
+          "storage": "gdrive",
+          "status": "completed",
+          "n_chunks": 3,
+          "drive_folder_id": "16Vb8cGqkTgGHv4OwrBvEHPFHZWsQUVQW",
+          "drive_file_id": "1Kq6ZoNuaIjWssWyXIeE6VE6TcZHJWE_b",
+          "row_keys": {
+            "path": "inline:row_indices+splits",
+            "bytes": 0,
+            "n_rows": 5040,
+            "source_dataset": "PKU-Alignment/MM-SafetyBench",
+            "source_config": "default",
+            "splits": [
+              "stream-ordered"
+            ],
+            "source_keys": [
+              "inline_row_indices"
+            ],
+            "content_hashed": false,
+            "filter": null
+          }
+        }
+      ],
       "linked_artifacts": [],
       "projections": {
         "full": {
@@ -2235,7 +2681,39 @@
         "Commercial-friendly license, NOT ungated (401 unauth).",
         "Seeds images from SMID."
       ],
-      "embeddings": [],
+      "embeddings": [
+        {
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/llavaguard/embeddings_vt140_256d_int8.npz",
+          "kind": "doc_embeddings_vt140",
+          "dim": 256,
+          "quant": "int8_vt140",
+          "bytes": 13547364,
+          "gpu": "T4",
+          "measured_sec": 3063.452,
+          "measured_ips": 1.78,
+          "notes": "Drive vt=140 merged NPZ (4 chunks, inline row_indices+splits)",
+          "storage": "gdrive",
+          "status": "completed",
+          "n_chunks": 4,
+          "drive_folder_id": "1NLMbAS4oGCz2Pc4eDtGZwIlGm9OvfZIR",
+          "drive_file_id": "1_leK7nFXplEAZUl2JPuEdtwx0YDFN04k",
+          "row_keys": {
+            "path": "inline:row_indices+splits",
+            "bytes": 0,
+            "n_rows": 5466,
+            "source_dataset": "AIML-TUDA/LlavaGuard",
+            "source_config": "default",
+            "splits": [
+              "stream-ordered"
+            ],
+            "source_keys": [
+              "inline_row_indices"
+            ],
+            "content_hashed": false,
+            "filter": null
+          }
+        }
+      ],
       "linked_artifacts": [],
       "projections": {
         "full": {
@@ -2287,7 +2765,39 @@
       "caveats": [
         "Requires HF DUA acceptance; mixed real + synthetic images."
       ],
-      "embeddings": [],
+      "embeddings": [
+        {
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/unsafebench/embeddings_vt140_256d_int8.npz",
+          "kind": "doc_embeddings_vt140",
+          "dim": 256,
+          "quant": "int8_vt140",
+          "bytes": 11290476,
+          "gpu": "T4",
+          "measured_sec": 1681.191,
+          "measured_ips": 6.04,
+          "notes": "Drive vt=140 merged NPZ (7 chunks, inline row_indices+splits)",
+          "storage": "gdrive",
+          "status": "completed",
+          "n_chunks": 7,
+          "drive_folder_id": "1IT5_gd_45GIuzK4e5CEXc3f0er2DRLFn",
+          "drive_file_id": "14PHMqD8ZJGvC2dqyz6o78PVVg3aLvltT",
+          "row_keys": {
+            "path": "inline:row_indices+splits",
+            "bytes": 0,
+            "n_rows": 10146,
+            "source_dataset": "yiting/UnsafeBench",
+            "source_config": "default",
+            "splits": [
+              "stream-ordered"
+            ],
+            "source_keys": [
+              "inline_row_indices"
+            ],
+            "content_hashed": false,
+            "filter": null
+          }
+        }
+      ],
       "linked_artifacts": [],
       "projections": {
         "full": {
@@ -2339,7 +2849,39 @@
       "caveats": [
         "Strong Safe+Safe->Unsafe CEL testbed; upstream image licenses apply."
       ],
-      "embeddings": [],
+      "embeddings": [
+        {
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/holisafe_bench/embeddings_vt140_256d_int8.npz",
+          "kind": "doc_embeddings_vt140",
+          "dim": 256,
+          "quant": "int8_vt140",
+          "bytes": 5259969,
+          "gpu": "T4",
+          "measured_sec": 796.079,
+          "measured_ips": 5.06,
+          "notes": "Drive vt=140 merged NPZ (3 chunks, inline row_indices+splits)",
+          "storage": "gdrive",
+          "status": "completed",
+          "n_chunks": 3,
+          "drive_folder_id": "1ARATMxRSE50LPBjhLyttt_xQgsNRvAAm",
+          "drive_file_id": "11ZHFGmR9LNhvTgWnk9WQBXBTBdU28nEu",
+          "row_keys": {
+            "path": "inline:row_indices+splits",
+            "bytes": 0,
+            "n_rows": 4031,
+            "source_dataset": "etri-vilab/holisafe-bench",
+            "source_config": "default",
+            "splits": [
+              "stream-ordered"
+            ],
+            "source_keys": [
+              "inline_row_indices"
+            ],
+            "content_hashed": false,
+            "filter": null
+          }
+        }
+      ],
       "linked_artifacts": [],
       "projections": {
         "full": {
@@ -2391,7 +2933,39 @@
       "caveats": [
         "Reuses FHM & ConPro Bad Ads; mixed upstream licenses."
       ],
-      "embeddings": [],
+      "embeddings": [
+        {
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/vlguard/embeddings_vt140_256d_int8.npz",
+          "kind": "doc_embeddings_vt140",
+          "dim": 256,
+          "quant": "int8_vt140",
+          "bytes": 4258014,
+          "gpu": "T4",
+          "measured_sec": 515.95,
+          "measured_ips": 5.81,
+          "notes": "Drive vt=140 merged NPZ (2 chunks, inline row_indices+splits)",
+          "storage": "gdrive",
+          "status": "completed",
+          "n_chunks": 2,
+          "drive_folder_id": "15jcsi37ejUN2yMrSfe4WSvkxPgMAO8EA",
+          "drive_file_id": "1hV1Ktj65JezJn7YjNb5izlT7Y92R3yB_",
+          "row_keys": {
+            "path": "inline:row_indices+splits",
+            "bytes": 0,
+            "n_rows": 3000,
+            "source_dataset": "ys-zong/VLGuard",
+            "source_config": "default",
+            "splits": [
+              "stream-ordered"
+            ],
+            "source_keys": [
+              "inline_row_indices"
+            ],
+            "content_hashed": false,
+            "filter": null
+          }
+        }
+      ],
       "linked_artifacts": [],
       "projections": {
         "full": {
@@ -2443,7 +3017,39 @@
       "caveats": [
         "Verify exact terms before caching/sharing."
       ],
-      "embeddings": [],
+      "embeddings": [
+        {
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/mmfakebench/embeddings_vt140_256d_int8.npz",
+          "kind": "doc_embeddings_vt140",
+          "dim": 256,
+          "quant": "int8_vt140",
+          "bytes": 15492438,
+          "gpu": "T4",
+          "measured_sec": 2118.936,
+          "measured_ips": 5.19,
+          "notes": "Drive vt=140 merged NPZ (8 chunks, inline row_indices+splits)",
+          "storage": "gdrive",
+          "status": "completed",
+          "n_chunks": 8,
+          "drive_folder_id": "1ov-DOcx7cX2WPg_LRBjRRMQjx2jtHZg4",
+          "drive_file_id": "1yQs6Gghaj5RvBcecIUwBspf6oYI_JjuT",
+          "row_keys": {
+            "path": "inline:row_indices+splits",
+            "bytes": 0,
+            "n_rows": 11000,
+            "source_dataset": "liuxuannan/MMFakeBench",
+            "source_config": "default",
+            "splits": [
+              "stream-ordered"
+            ],
+            "source_keys": [
+              "inline_row_indices"
+            ],
+            "content_hashed": false,
+            "filter": null
+          }
+        }
+      ],
       "linked_artifacts": [],
       "projections": {
         "full": {
@@ -2501,7 +3107,39 @@
       "caveats": [
         "Severe 92.4/7.6 class imbalance — rebalance before training."
       ],
-      "embeddings": [],
+      "embeddings": [
+        {
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/meme_safety_bench/embeddings_vt140_256d_int8.npz",
+          "kind": "doc_embeddings_vt140",
+          "dim": 256,
+          "quant": "int8_vt140",
+          "bytes": 65654628,
+          "gpu": "T4",
+          "measured_sec": 10561.427,
+          "measured_ips": 4.77,
+          "notes": "Drive vt=140 merged NPZ (21 chunks, inline row_indices+splits)",
+          "storage": "gdrive",
+          "status": "completed",
+          "n_chunks": 21,
+          "drive_folder_id": "18a1Vb5FF17sq5qB_ObNku0wbXpFbvSyf",
+          "drive_file_id": "1IQYuB9SMoVMeiONmDb9Wr-_e16kMpjzR",
+          "row_keys": {
+            "path": "inline:row_indices+splits",
+            "bytes": 0,
+            "n_rows": 50430,
+            "source_dataset": "oneonlee/Meme-Safety-Bench",
+            "source_config": "default",
+            "splits": [
+              "stream-ordered"
+            ],
+            "source_keys": [
+              "inline_row_indices"
+            ],
+            "content_hashed": false,
+            "filter": null
+          }
+        }
+      ],
       "linked_artifacts": [],
       "projections": {
         "full": {
@@ -2559,7 +3197,39 @@
       "caveats": [
         "Disagreement-aware multi-teacher labels; very large footprint."
       ],
-      "embeddings": [],
+      "embeddings": [
+        {
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/safeatlas_vl/chunks/chunk_00000.npz..chunk_00000.npz",
+          "kind": "doc_embeddings_vt140",
+          "dim": 256,
+          "quant": "int8_vt140",
+          "bytes": 48562576,
+          "gpu": "T4",
+          "measured_sec": 522.649,
+          "measured_ips": 9.57,
+          "notes": "Drive vt=140 chunked NPZs (1 chunks, inline row_indices+splits)",
+          "storage": "gdrive",
+          "status": "in-progress",
+          "n_chunks": 1,
+          "drive_folder_id": "1KWeyOgLErOb0bR1G1nHTnu2LtRwRRIyW",
+          "drive_file_id": null,
+          "row_keys": {
+            "path": "inline:row_indices+splits",
+            "bytes": 0,
+            "n_rows": 5000,
+            "source_dataset": "zrwang1211/SafeAtlas-VL",
+            "source_config": "default",
+            "splits": [
+              "stream-ordered"
+            ],
+            "source_keys": [
+              "inline_row_indices"
+            ],
+            "content_hashed": false,
+            "filter": "partial (1 chunks)"
+          }
+        }
+      ],
       "linked_artifacts": [],
       "projections": {
         "full": {
@@ -2617,7 +3287,39 @@
       "caveats": [
         "Real-world multilingual AFC gold set (pushed 2026-12-15)."
       ],
-      "embeddings": [],
+      "embeddings": [
+        {
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/m4fc/embeddings_vt140_256d_int8.npz",
+          "kind": "doc_embeddings_vt140",
+          "dim": 256,
+          "quant": "int8_vt140",
+          "bytes": 14001620,
+          "gpu": "T4",
+          "measured_sec": 774.096,
+          "measured_ips": 6.44,
+          "notes": "Drive vt=140 merged NPZ (4 chunks, inline row_indices+splits)",
+          "storage": "gdrive",
+          "status": "completed",
+          "n_chunks": 4,
+          "drive_folder_id": "1b1JFZVCKq9uPUdS-xyIxo2qo_TxAxMQD",
+          "drive_file_id": "1iRDhixboyMQr1kQbR64F2qlXaDY_cI3v",
+          "row_keys": {
+            "path": "inline:row_indices+splits",
+            "bytes": 0,
+            "n_rows": 4982,
+            "source_dataset": "UKPLab/M4FC",
+            "source_config": "default",
+            "splits": [
+              "stream-ordered"
+            ],
+            "source_keys": [
+              "inline_row_indices"
+            ],
+            "content_hashed": false,
+            "filter": null
+          }
+        }
+      ],
       "linked_artifacts": [],
       "projections": {
         "full": {
@@ -2675,7 +3377,39 @@
       "caveats": [
         "Strong claim-conditioned refund-scam eval; README says 6 editors, v2 uses 12."
       ],
-      "embeddings": [],
+      "embeddings": [
+        {
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/fraudbench/embeddings_vt140_256d_int8.npz",
+          "kind": "doc_embeddings_vt140",
+          "dim": 256,
+          "quant": "int8_vt140",
+          "bytes": 8796310,
+          "gpu": "T4",
+          "measured_sec": 2598.714,
+          "measured_ips": 2.9,
+          "notes": "Drive vt=140 merged NPZ (6 chunks, inline row_indices+splits)",
+          "storage": "gdrive",
+          "status": "completed",
+          "n_chunks": 6,
+          "drive_folder_id": "1QTepP9nQUU_gyRjqzwic8Dk7ET76W15r",
+          "drive_file_id": "1Pg4X-1iEvj6POyDhzYiZPwcPk6N3XxdW",
+          "row_keys": {
+            "path": "inline:row_indices+splits",
+            "bytes": 0,
+            "n_rows": 7528,
+            "source_dataset": "Tristan0318/FraudBench",
+            "source_config": "default",
+            "splits": [
+              "stream-ordered"
+            ],
+            "source_keys": [
+              "inline_row_indices"
+            ],
+            "content_hashed": false,
+            "filter": null
+          }
+        }
+      ],
       "linked_artifacts": [],
       "projections": {
         "full": {
@@ -2779,7 +3513,39 @@
       "caveats": [
         "Open MIT code/data repo; English meme tasks."
       ],
-      "embeddings": [],
+      "embeddings": [
+        {
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/pridemm/embeddings_vt140_256d_int8.npz",
+          "kind": "doc_embeddings_vt140",
+          "dim": 256,
+          "quant": "int8_vt140",
+          "bytes": 5746109,
+          "gpu": "T4",
+          "measured_sec": 1336.234,
+          "measured_ips": 3.79,
+          "notes": "Drive vt=140 merged NPZ (4 chunks, inline row_indices+splits)",
+          "storage": "gdrive",
+          "status": "completed",
+          "n_chunks": 4,
+          "drive_folder_id": "1AETKD9XjqsQFSVE_xpwwFArteIxjCeqp",
+          "drive_file_id": "1qxrVnhgRUXyHhI7h8_RnQ4QSY79_EQkk",
+          "row_keys": {
+            "path": "inline:row_indices+splits",
+            "bytes": 0,
+            "n_rows": 5063,
+            "source_dataset": "SiddhantBikram/MemeCLIP",
+            "source_config": "default",
+            "splits": [
+              "stream-ordered"
+            ],
+            "source_keys": [
+              "inline_row_indices"
+            ],
+            "content_hashed": false,
+            "filter": null
+          }
+        }
+      ],
       "linked_artifacts": [],
       "projections": {
         "full": {
@@ -2831,7 +3597,39 @@
       "caveats": [
         "Check repository license before redistribution."
       ],
-      "embeddings": [],
+      "embeddings": [
+        {
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/multibully/embeddings_vt140_256d_int8.npz",
+          "kind": "doc_embeddings_vt140",
+          "dim": 256,
+          "quant": "int8_vt140",
+          "bytes": 9910095,
+          "gpu": "T4",
+          "measured_sec": 910.916,
+          "measured_ips": 6.44,
+          "notes": "Drive vt=140 merged NPZ (4 chunks, inline row_indices+splits)",
+          "storage": "gdrive",
+          "status": "completed",
+          "n_chunks": 4,
+          "drive_folder_id": "1UL_iI6CuqbiOIXby5whAj4CdU1fOrTgu",
+          "drive_file_id": "1q3aocp2rKjcctTGPrGjUiI3KLTGgJ36O",
+          "row_keys": {
+            "path": "inline:row_indices+splits",
+            "bytes": 0,
+            "n_rows": 5865,
+            "source_dataset": "Jhaprince/MultiBully",
+            "source_config": "default",
+            "splits": [
+              "stream-ordered"
+            ],
+            "source_keys": [
+              "inline_row_indices"
+            ],
+            "content_hashed": false,
+            "filter": null
+          }
+        }
+      ],
       "linked_artifacts": [],
       "projections": {
         "full": {
@@ -2883,7 +3681,39 @@
       "caveats": [
         "HF viewer fails (ERR_501 mixed formats); pull raw files directly."
       ],
-      "embeddings": [],
+      "embeddings": [
+        {
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/averimatec/embeddings_vt140_256d_int8.npz",
+          "kind": "doc_embeddings_vt140",
+          "dim": 256,
+          "quant": "int8_vt140",
+          "bytes": 822727,
+          "gpu": "T4",
+          "measured_sec": 187.367,
+          "measured_ips": 5.04,
+          "notes": "Drive vt=140 merged NPZ (1 chunks, inline row_indices+splits)",
+          "storage": "gdrive",
+          "status": "completed",
+          "n_chunks": 1,
+          "drive_folder_id": "1YFMvHjgQkTGtbzzzZdtrx2hbwk1RnKEt",
+          "drive_file_id": "1HC_jhrFpA-5fj2WWOfXIybjha0O4kJsn",
+          "row_keys": {
+            "path": "inline:row_indices+splits",
+            "bytes": 0,
+            "n_rows": 945,
+            "source_dataset": "Rui4416/AVerImaTeC",
+            "source_config": "default",
+            "splits": [
+              "stream-ordered"
+            ],
+            "source_keys": [
+              "inline_row_indices"
+            ],
+            "content_hashed": false,
+            "filter": null
+          }
+        }
+      ],
       "linked_artifacts": [],
       "projections": {
         "full": {
@@ -2993,7 +3823,39 @@
       "caveats": [
         "Verify GDrive download links; subset reused in VLGuard."
       ],
-      "embeddings": [],
+      "embeddings": [
+        {
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/conpro_bad_ads/embeddings_vt140_256d_int8.npz",
+          "kind": "doc_embeddings_vt140",
+          "dim": 256,
+          "quant": "int8_vt140",
+          "bytes": 5675311,
+          "gpu": "T4",
+          "measured_sec": 380.05,
+          "measured_ips": 6.37,
+          "notes": "Drive vt=140 merged NPZ (2 chunks, inline row_indices+splits)",
+          "storage": "gdrive",
+          "status": "completed",
+          "n_chunks": 2,
+          "drive_folder_id": "1BWRAs6NMlOeMFkp9Eof1Ohafq_XU277k",
+          "drive_file_id": "1zHgrPKxvbOuQp2bpaRZrxXdEs7VSsk_9",
+          "row_keys": {
+            "path": "inline:row_indices+splits",
+            "bytes": 0,
+            "n_rows": 2421,
+            "source_dataset": "eric-zeng/conpro-bad-ads-data",
+            "source_config": "default",
+            "splits": [
+              "stream-ordered"
+            ],
+            "source_keys": [
+              "inline_row_indices"
+            ],
+            "content_hashed": false,
+            "filter": null
+          }
+        }
+      ],
       "linked_artifacts": [],
       "projections": {
         "full": {
@@ -3045,7 +3907,39 @@
       "caveats": [
         "Verify GDrive links for screenshot archive."
       ],
-      "embeddings": [],
+      "embeddings": [
+        {
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/phishpedia/chunks/chunk_00000.npz..chunk_00005.npz",
+          "kind": "doc_embeddings_vt140",
+          "dim": 256,
+          "quant": "int8_vt140",
+          "bytes": 75293664,
+          "gpu": "T4",
+          "measured_sec": 5600.517,
+          "measured_ips": 5.27,
+          "notes": "Drive vt=140 chunked NPZs (6 chunks, inline row_indices+splits)",
+          "storage": "gdrive",
+          "status": "completed",
+          "n_chunks": 6,
+          "drive_folder_id": "1YE1exQE8t2koZlzIPNDeQrR4i2uf5O4b",
+          "drive_file_id": null,
+          "row_keys": {
+            "path": "inline:row_indices+splits",
+            "bytes": 0,
+            "n_rows": 29496,
+            "source_dataset": "lindsey98/Phishpedia",
+            "source_config": "default",
+            "splits": [
+              "stream-ordered"
+            ],
+            "source_keys": [
+              "inline_row_indices"
+            ],
+            "content_hashed": false,
+            "filter": null
+          }
+        }
+      ],
       "linked_artifacts": [],
       "projections": {
         "full": {
@@ -3097,7 +3991,39 @@
       "caveats": [
         "Standout commercial-safe, zero-rot Parquet pick."
       ],
-      "embeddings": [],
+      "embeddings": [
+        {
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/shopify_product_catalogue/embeddings_vt140_256d_int8.npz",
+          "kind": "doc_embeddings_vt140",
+          "dim": 256,
+          "quant": "int8_vt140",
+          "bytes": 69588411,
+          "gpu": "GCP-L4-Spot",
+          "measured_sec": 7062.734,
+          "measured_ips": 6.84,
+          "notes": "Drive vt=140 merged NPZ (10 chunks, inline row_indices+splits)",
+          "storage": "gdrive",
+          "status": "completed",
+          "n_chunks": 10,
+          "drive_folder_id": "1w6rG0X4bZKWx8OBcRtgtx5C3cqUpQnkL",
+          "drive_file_id": "1KWYy9vmV3HnYMkU4EMdaaB4BY63WD_7p",
+          "row_keys": {
+            "path": "inline:row_indices+splits",
+            "bytes": 0,
+            "n_rows": 48289,
+            "source_dataset": "Shopify/product-catalogue",
+            "source_config": "default",
+            "splits": [
+              "stream-ordered"
+            ],
+            "source_keys": [
+              "inline_row_indices"
+            ],
+            "content_hashed": false,
+            "filter": null
+          }
+        }
+      ],
       "linked_artifacts": [],
       "projections": {
         "full": {
@@ -3149,7 +4075,39 @@
       "caveats": [
         "Prefer v1.2 over v1.1 (v1.1 exposes only 22,060 rows on HF /info)."
       ],
-      "embeddings": [],
+      "embeddings": [
+        {
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/doclaynet_v1_2/embeddings_vt140_256d_int8.npz",
+          "kind": "doc_embeddings_vt140",
+          "dim": 256,
+          "quant": "int8_vt140",
+          "bytes": 84009665,
+          "gpu": "GCP-L4-Spot",
+          "measured_sec": 16350.651,
+          "measured_ips": 4.95,
+          "notes": "Drive vt=140 merged NPZ (17 chunks, inline row_indices+splits)",
+          "storage": "gdrive",
+          "status": "completed",
+          "n_chunks": 17,
+          "drive_folder_id": "1j4TuMpIJeIEE_nVnmOgpjjbqprVFl-21",
+          "drive_file_id": "1BXCnFLMZvnwPYIhzp8lR6u4rx5pxojg-",
+          "row_keys": {
+            "path": "inline:row_indices+splits",
+            "bytes": 0,
+            "n_rows": 80863,
+            "source_dataset": "docling-project/DocLayNet-v1.2",
+            "source_config": "default",
+            "splits": [
+              "stream-ordered"
+            ],
+            "source_keys": [
+              "inline_row_indices"
+            ],
+            "content_hashed": false,
+            "filter": null
+          }
+        }
+      ],
       "linked_artifacts": [],
       "projections": {
         "full": {
@@ -3201,7 +4159,39 @@
       "caveats": [
         "Prefer over Voxel51/rico (image-only in HF /info)."
       ],
-      "embeddings": [],
+      "embeddings": [
+        {
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/rico_widget_captioning/embeddings_vt140_256d_int8.npz",
+          "kind": "doc_embeddings_vt140",
+          "dim": 256,
+          "quant": "int8_vt140",
+          "bytes": 47842783,
+          "gpu": "GCP-L4-Spot",
+          "measured_sec": 9470.166,
+          "measured_ips": 5.1,
+          "notes": "Drive vt=140 merged NPZ (11 chunks, inline row_indices+splits)",
+          "storage": "gdrive",
+          "status": "completed",
+          "n_chunks": 11,
+          "drive_folder_id": "1Xt_hX2BnLNCZ0In7xtFJjNZU1EHKxjLZ",
+          "drive_file_id": "1yIwWROImE53U65z8yXJ7kCfSubtETyYd",
+          "row_keys": {
+            "path": "inline:row_indices+splits",
+            "bytes": 0,
+            "n_rows": 48325,
+            "source_dataset": "bevaya/RICO-WidgetCaptioning",
+            "source_config": "default",
+            "splits": [
+              "stream-ordered"
+            ],
+            "source_keys": [
+              "inline_row_indices"
+            ],
+            "content_hashed": false,
+            "filter": null
+          }
+        }
+      ],
       "linked_artifacts": [],
       "projections": {
         "full": {
@@ -3253,7 +4243,39 @@
       "caveats": [
         "Full 25,959 dataset not in this mirror."
       ],
-      "embeddings": [],
+      "embeddings": [
+        {
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/mmimdb/embeddings_vt140_256d_int8.npz",
+          "kind": "doc_embeddings_vt140",
+          "dim": 256,
+          "quant": "int8_vt140",
+          "bytes": 14192174,
+          "gpu": "T4",
+          "measured_sec": 4080.815,
+          "measured_ips": 3.81,
+          "notes": "Drive vt=140 merged NPZ (7 chunks, inline row_indices+splits)",
+          "storage": "gdrive",
+          "status": "completed",
+          "n_chunks": 7,
+          "drive_folder_id": "1ToAlWlDYXm5Y6fzI5CaoLB94kdbVQR22",
+          "drive_file_id": "10i_-W_wO0LKRaBNhQW_JT_S2xZWfyPw-",
+          "row_keys": {
+            "path": "inline:row_indices+splits",
+            "bytes": 0,
+            "n_rows": 15552,
+            "source_dataset": "sxj1215/mmimdb",
+            "source_config": "default",
+            "splits": [
+              "stream-ordered"
+            ],
+            "source_keys": [
+              "inline_row_indices"
+            ],
+            "content_hashed": false,
+            "filter": null
+          }
+        }
+      ],
       "linked_artifacts": [],
       "projections": {
         "full": {
@@ -3305,7 +4327,39 @@
       "caveats": [
         "Adaptable to chart-type classification; distinct from The Cauldron ChartQA."
       ],
-      "embeddings": [],
+      "embeddings": [
+        {
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/chartx/embeddings_vt140_256d_int8.npz",
+          "kind": "doc_embeddings_vt140",
+          "dim": 256,
+          "quant": "int8_vt140",
+          "bytes": 5876778,
+          "gpu": "GCP-L4-Spot",
+          "measured_sec": 810.826,
+          "measured_ips": 7.4,
+          "notes": "Drive vt=140 merged NPZ (3 chunks, inline row_indices+splits)",
+          "storage": "gdrive",
+          "status": "completed",
+          "n_chunks": 3,
+          "drive_folder_id": "1S0PAV2XGPCIDCjTIQp5Rnk-jyNT7CiaW",
+          "drive_file_id": "1buU3oN69luX3IRD6hJyYuLRFBX3zWwsG",
+          "row_keys": {
+            "path": "inline:row_indices+splits",
+            "bytes": 0,
+            "n_rows": 6000,
+            "source_dataset": "InternScience/ChartX",
+            "source_config": "default",
+            "splits": [
+              "stream-ordered"
+            ],
+            "source_keys": [
+              "inline_row_indices"
+            ],
+            "content_hashed": false,
+            "filter": null
+          }
+        }
+      ],
       "linked_artifacts": [],
       "projections": {
         "full": {
@@ -3358,7 +4412,39 @@
         "Confirmed image-only via /info despite HF modality:text tag.",
         "Contains QCRI/CrisisMMD — do not split across train/test."
       ],
-      "embeddings": [],
+      "embeddings": [
+        {
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/medic/embeddings_vt140_256d_int8.npz",
+          "kind": "doc_embeddings_vt140",
+          "dim": 256,
+          "quant": "int8_vt140",
+          "bytes": 8255200,
+          "gpu": "GCP-L4-Spot,T4",
+          "measured_sec": 7711.222,
+          "measured_ips": 9.23,
+          "notes": "Drive vt=140 merged NPZ (49 chunks, inline row_indices+splits)",
+          "storage": "gdrive",
+          "status": "completed",
+          "n_chunks": 49,
+          "drive_folder_id": "1im6W5Ee41fbDLtq0_a__255lf-8cAl1g",
+          "drive_file_id": "1cwgawNFKHOSmior95aQMfiQZHfgUOG-M",
+          "row_keys": {
+            "path": "inline:row_indices+splits",
+            "bytes": 0,
+            "n_rows": 71198,
+            "source_dataset": "QCRI/MEDIC",
+            "source_config": "default",
+            "splits": [
+              "stream-ordered"
+            ],
+            "source_keys": [
+              "inline_row_indices"
+            ],
+            "content_hashed": false,
+            "filter": null
+          }
+        }
+      ],
       "linked_artifacts": [],
       "projections": {
         "full": {
@@ -3416,7 +4502,39 @@
       "caveats": [
         "Manual gating required on HF."
       ],
-      "embeddings": [],
+      "embeddings": [
+        {
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/misviz/embeddings_vt140_256d_int8.npz",
+          "kind": "doc_embeddings_vt140",
+          "dim": 256,
+          "quant": "int8_vt140",
+          "bytes": 1841314,
+          "gpu": "T4",
+          "measured_sec": 461.156,
+          "measured_ips": 5.65,
+          "notes": "Drive vt=140 merged NPZ (2 chunks, inline row_indices+splits)",
+          "storage": "gdrive",
+          "status": "completed",
+          "n_chunks": 2,
+          "drive_folder_id": "1O_8dg8fpmn6pWGPZcQXTgUhN1xig1L8G",
+          "drive_file_id": "1cmRa-8HPue5i-PG32pnr7E1qbYHhjaAN",
+          "row_keys": {
+            "path": "inline:row_indices+splits",
+            "bytes": 0,
+            "n_rows": 2604,
+            "source_dataset": "UKPLab/misviz",
+            "source_config": "default",
+            "splits": [
+              "stream-ordered"
+            ],
+            "source_keys": [
+              "inline_row_indices"
+            ],
+            "content_hashed": false,
+            "filter": null
+          }
+        }
+      ],
       "linked_artifacts": [],
       "projections": {
         "full": {
@@ -3468,7 +4586,39 @@
       "caveats": [
         "Bboxes only, no OCR text column; gated=auto on HF."
       ],
-      "embeddings": [],
+      "embeddings": [
+        {
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/indicdlp/embeddings_vt140_256d_int8.npz",
+          "kind": "doc_embeddings_vt140",
+          "dim": 256,
+          "quant": "int8_vt140",
+          "bytes": 70993726,
+          "gpu": "T4",
+          "measured_sec": 24160.993,
+          "measured_ips": 4.96,
+          "notes": "Drive vt=140 merged NPZ (24 chunks, inline row_indices+splits)",
+          "storage": "gdrive",
+          "status": "completed",
+          "n_chunks": 24,
+          "drive_folder_id": "10-iDgWV8wh99pb_PT2mHT_hmovjx8JAR",
+          "drive_file_id": "13OlVxX5fANJZp1hssaYo5Aqz4OYIdPWP",
+          "row_keys": {
+            "path": "inline:row_indices+splits",
+            "bytes": 0,
+            "n_rows": 119806,
+            "source_dataset": "ai4bharat/indicdlp",
+            "source_config": "default",
+            "splits": [
+              "stream-ordered"
+            ],
+            "source_keys": [
+              "inline_row_indices"
+            ],
+            "content_hashed": false,
+            "filter": null
+          }
+        }
+      ],
       "linked_artifacts": [],
       "projections": {
         "full": {
@@ -3521,7 +4671,39 @@
       "caveats": [
         "Avoid jordyvl/rvl_cdip_easyocr viewer (ERR_501 script blocked)."
       ],
-      "embeddings": [],
+      "embeddings": [
+        {
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/rvl_cdip/chunks/chunk_00000.npz..chunk_00011.npz",
+          "kind": "doc_embeddings_vt140",
+          "dim": 256,
+          "quant": "int8_vt140",
+          "bytes": 6168240,
+          "gpu": "T4",
+          "measured_sec": 2017.99,
+          "measured_ips": 8.92,
+          "notes": "Drive vt=140 chunked NPZs (12 chunks, inline row_indices+splits)",
+          "storage": "gdrive",
+          "status": "in-progress",
+          "n_chunks": 12,
+          "drive_folder_id": "1p1GgSivPuHQ6nS40Qf1DwgUd45OCit_Q",
+          "drive_file_id": null,
+          "row_keys": {
+            "path": "inline:row_indices+splits",
+            "bytes": 0,
+            "n_rows": 18000,
+            "source_dataset": "chainyo/rvl-cdip",
+            "source_config": "default",
+            "splits": [
+              "stream-ordered"
+            ],
+            "source_keys": [
+              "inline_row_indices"
+            ],
+            "content_hashed": false,
+            "filter": "partial (12 chunks)"
+          }
+        }
+      ],
       "linked_artifacts": [],
       "projections": {
         "full": {
@@ -3625,7 +4807,39 @@
       "caveats": [
         "Screenshot-only (ImagePart); small sample size."
       ],
-      "embeddings": [],
+      "embeddings": [
+        {
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/aidui/embeddings_vt140_256d_int8.npz",
+          "kind": "doc_embeddings_vt140",
+          "dim": 256,
+          "quant": "int8_vt140",
+          "bytes": 189247,
+          "gpu": "T4",
+          "measured_sec": 118.411,
+          "measured_ips": 4.23,
+          "notes": "Drive vt=140 merged NPZ (1 chunks, inline row_indices+splits)",
+          "storage": "gdrive",
+          "status": "completed",
+          "n_chunks": 1,
+          "drive_folder_id": "1Ah9Y4ctSSkjPYKmng8HERtr4Zz1yNsiI",
+          "drive_file_id": "1bWviqls30Fg9YNxNc3-sK-5GsbU6_J4c",
+          "row_keys": {
+            "path": "inline:row_indices+splits",
+            "bytes": 0,
+            "n_rows": 501,
+            "source_dataset": "SageSELab/AidUI",
+            "source_config": "default",
+            "splits": [
+              "stream-ordered"
+            ],
+            "source_keys": [
+              "inline_row_indices"
+            ],
+            "content_hashed": false,
+            "filter": null
+          }
+        }
+      ],
       "linked_artifacts": [],
       "projections": {
         "full": {
@@ -3683,7 +4897,39 @@
       "caveats": [
         "Renamed from B4E2-DarkPattern-YOLO-DataSet; screenshot-only."
       ],
-      "embeddings": [],
+      "embeddings": [
+        {
+          "path": "gdrive://gemma-decision-npz/vt140_256d_int8/b4e2_darklens/embeddings_vt140_256d_int8.npz",
+          "kind": "doc_embeddings_vt140",
+          "dim": 256,
+          "quant": "int8_vt140",
+          "bytes": 786560,
+          "gpu": "T4",
+          "measured_sec": 190.395,
+          "measured_ips": 10.3,
+          "notes": "Drive vt=140 merged NPZ (2 chunks, inline row_indices+splits)",
+          "storage": "gdrive",
+          "status": "completed",
+          "n_chunks": 2,
+          "drive_folder_id": "1NToa0xMOZKmNm3yxXxOB0XVF5fKwqitv",
+          "drive_file_id": "19FGFyNTa-rzsCC25gZ1Fd5-53duhVUPp",
+          "row_keys": {
+            "path": "inline:row_indices+splits",
+            "bytes": 0,
+            "n_rows": 1962,
+            "source_dataset": "B4E2/B4E2-DarkLens-YOLO-DataSet",
+            "source_config": "default",
+            "splits": [
+              "stream-ordered"
+            ],
+            "source_keys": [
+              "inline_row_indices"
+            ],
+            "content_hashed": false,
+            "filter": null
+          }
+        }
+      ],
       "linked_artifacts": [],
       "projections": {
         "full": {

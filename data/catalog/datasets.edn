@@ -101,6 +101,8 @@
          :emb/measured-sec 2098.679
          :emb/measured-ips 76.03
          :emb/notes "256d MRL symmetric int8 cache"
+         :emb/storage :local
+         :emb/status :completed
          :emb/row-keys {
            :row-keys/path "data/full_256d_int8/jigsaw/row_keys.npz"
            :row-keys/bytes 4212695
@@ -119,7 +121,9 @@
          :emb/gpu "Tesla T4"
          :emb/measured-sec nil
          :emb/measured-ips nil
-         :emb/notes "256d MRL symmetric int8 cache"}
+         :emb/notes "256d MRL symmetric int8 cache"
+         :emb/storage :local
+         :emb/status :completed}
       ]
      :dataset/linked-artifacts [
         {
@@ -227,6 +231,8 @@
          :emb/measured-sec 124.795
          :emb/measured-ips 434.82
          :emb/notes "256d MRL symmetric int8 cache"
+         :emb/storage :local
+         :emb/status :completed
          :emb/row-keys {
            :row-keys/path "data/full_256d_int8/goemotions/row_keys.npz"
            :row-keys/bytes 1156943
@@ -245,7 +251,9 @@
          :emb/gpu "Tesla T4"
          :emb/measured-sec nil
          :emb/measured-ips nil
-         :emb/notes "256d MRL symmetric int8 cache"}
+         :emb/notes "256d MRL symmetric int8 cache"
+         :emb/storage :local
+         :emb/status :completed}
       ]
      :dataset/linked-artifacts [
         {
@@ -409,6 +417,8 @@
          :emb/measured-sec 171.902
          :emb/measured-ips 396.86
          :emb/notes "256d MRL symmetric int8 cache"
+         :emb/storage :local
+         :emb/status :completed
          :emb/row-keys {
            :row-keys/path "data/full_256d_int8/sst2/row_keys.npz"
            :row-keys/bytes 1239695
@@ -427,7 +437,9 @@
          :emb/gpu "Tesla T4"
          :emb/measured-sec nil
          :emb/measured-ips nil
-         :emb/notes "256d MRL symmetric int8 cache"}
+         :emb/notes "256d MRL symmetric int8 cache"
+         :emb/storage :local
+         :emb/status :completed}
       ]
      :dataset/linked-artifacts [
         {
@@ -500,6 +512,8 @@
          :emb/measured-sec 921.861
          :emb/measured-ips 138.42
          :emb/notes "256d MRL symmetric int8 cache"
+         :emb/storage :local
+         :emb/status :completed
          :emb/row-keys {
            :row-keys/path "data/full_256d_int8/ag_news/row_keys.npz"
            :row-keys/bytes 2294381
@@ -518,7 +532,9 @@
          :emb/gpu "Tesla T4"
          :emb/measured-sec nil
          :emb/measured-ips nil
-         :emb/notes "256d MRL symmetric int8 cache"}
+         :emb/notes "256d MRL symmetric int8 cache"
+         :emb/storage :local
+         :emb/status :completed}
       ]
      :dataset/linked-artifacts [
         {
@@ -599,6 +615,8 @@
          :emb/measured-sec 40.991
          :emb/measured-ips 318.83
          :emb/notes "256d MRL symmetric int8 cache"
+         :emb/storage :local
+         :emb/status :completed
          :emb/row-keys {
            :row-keys/path "data/full_256d_int8/banking77/row_keys.npz"
            :row-keys/bytes 237262
@@ -617,7 +635,9 @@
          :emb/gpu "Tesla T4"
          :emb/measured-sec nil
          :emb/measured-ips nil
-         :emb/notes "256d MRL symmetric int8 cache"}
+         :emb/notes "256d MRL symmetric int8 cache"
+         :emb/storage :local
+         :emb/status :completed}
       ]
      :dataset/linked-artifacts [
         {
@@ -690,6 +710,8 @@
          :emb/measured-sec 577.013
          :emb/measured-ips 17.91
          :emb/notes "256d MRL symmetric int8 cache"
+         :emb/storage :local
+         :emb/status :completed
          :emb/row-keys {
            :row-keys/path "data/full_256d_int8/scienceqa_mm/row_keys.npz"
            :row-keys/bytes 158654
@@ -709,7 +731,9 @@
          :emb/gpu "Tesla T4"
          :emb/measured-sec nil
          :emb/measured-ips nil
-         :emb/notes "256d MRL symmetric int8 cache"}
+         :emb/notes "256d MRL symmetric int8 cache"
+         :emb/storage :local
+         :emb/status :completed}
         {
          :emb/path "data/full_256d_int8/scienceqa_mm/prompt_embs_256d_int8.npz"
          :emb/kind "prompt_embeddings"
@@ -719,7 +743,33 @@
          :emb/gpu "Tesla T4"
          :emb/measured-sec nil
          :emb/measured-ips nil
-         :emb/notes "256d MRL symmetric int8 cache"}
+         :emb/notes "256d MRL symmetric int8 cache"
+         :emb/storage :local
+         :emb/status :completed}
+        {
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/scienceqa_mm/embeddings_vt140_256d_int8.npz"
+         :emb/kind "doc_embeddings_vt140"
+         :emb/dim 256
+         :emb/quant "int8_vt140"
+         :emb/bytes 23527014
+         :emb/gpu "GCP-L4-Spot,T4"
+         :emb/measured-sec 2408.393
+         :emb/measured-ips 8.81
+         :emb/notes "Drive vt=140 merged NPZ (16 chunks, inline row_indices+splits)"
+         :emb/storage :gdrive
+         :emb/status :completed
+         :emb/n-chunks 16
+         :emb/drive-folder-id "1nH_-_1dkhFPCE0B7_wQPyjdPAp-PBJ4A"
+         :emb/drive-file-id "1w8Nu4Xi0E6wewpQunKHrNE57kdNx-BkR"
+         :emb/row-keys {
+           :row-keys/path "inline:row_indices+splits"
+           :row-keys/bytes 0
+           :row-keys/n-rows 21208
+           :row-keys/source-dataset "derek-thomas/ScienceQA"
+           :row-keys/source-config "default"
+           :row-keys/splits ["stream-ordered"]
+           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/content-hashed? false}}
       ]
      :dataset/linked-artifacts [
         {
@@ -804,6 +854,8 @@
          :emb/measured-sec 1329.437
          :emb/measured-ips 18.53
          :emb/notes "l2_normalized_mean_txt_img"
+         :emb/storage :local
+         :emb/status :completed
          :emb/row-keys {
            :row-keys/path "data/mmsd2_full_256d_int8/row_keys.npz"
            :row-keys/bytes 621819
@@ -822,7 +874,9 @@
          :emb/gpu "Tesla T4"
          :emb/measured-sec nil
          :emb/measured-ips nil
-         :emb/notes "l2_normalized_mean_txt_img"}
+         :emb/notes "l2_normalized_mean_txt_img"
+         :emb/storage :local
+         :emb/status :completed}
         {
          :emb/path "data/mmsd2_full_256d_int8/prompt_embs_256d_int8.npz"
          :emb/kind "prompt_embeddings"
@@ -832,7 +886,33 @@
          :emb/gpu "Tesla T4"
          :emb/measured-sec nil
          :emb/measured-ips nil
-         :emb/notes "l2_normalized_mean_txt_img"}
+         :emb/notes "l2_normalized_mean_txt_img"
+         :emb/storage :local
+         :emb/status :completed}
+        {
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/mmsd2/embeddings_vt140_256d_int8.npz"
+         :emb/kind "doc_embeddings_vt140"
+         :emb/dim 256
+         :emb/quant "int8_vt140"
+         :emb/bytes 23184793
+         :emb/gpu "GCP-L4-Spot,T4"
+         :emb/measured-sec 3399.457
+         :emb/measured-ips 7.25
+         :emb/notes "Drive vt=140 merged NPZ (18 chunks, inline row_indices+splits)"
+         :emb/storage :gdrive
+         :emb/status :completed
+         :emb/n-chunks 18
+         :emb/drive-folder-id "1HTNyjc_wVHwIzvHzBTaO1F88y5etDpct"
+         :emb/drive-file-id "14-9fdH5pmCJSa9S36Ue1KCdO5y_KAkkt"
+         :emb/row-keys {
+           :row-keys/path "inline:row_indices+splits"
+           :row-keys/bytes 0
+           :row-keys/n-rows 24635
+           :row-keys/source-dataset "coderchen01/MMSD2.0"
+           :row-keys/source-config "mmsd-v2"
+           :row-keys/splits ["stream-ordered"]
+           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/content-hashed? false}}
       ]
      :dataset/linked-artifacts [
         {
@@ -1005,7 +1085,32 @@
      :dataset/caveats [
         "Benchmarked 3-shot externally; UPMC Food-101 shares same 101 classes."
       ]
-     :dataset/embeddings []
+     :dataset/embeddings [
+        {
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/food101/embeddings_vt140_256d_int8.npz"
+         :emb/kind "doc_embeddings_vt140"
+         :emb/dim 256
+         :emb/quant "int8_vt140"
+         :emb/bytes 34003274
+         :emb/gpu "T4"
+         :emb/measured-sec 10845.832
+         :emb/measured-ips 9.31
+         :emb/notes "Drive vt=140 merged NPZ (68 chunks, inline row_indices+splits)"
+         :emb/storage :gdrive
+         :emb/status :completed
+         :emb/n-chunks 68
+         :emb/drive-folder-id "1RjSzcBet1DI6EJGLKuDVJY7b5jpKWoHW"
+         :emb/drive-file-id "1m4kudGKfAe_GaXQ6iuFdNnB3WZmKn5wi"
+         :emb/row-keys {
+           :row-keys/path "inline:row_indices+splits"
+           :row-keys/bytes 0
+           :row-keys/n-rows 101000
+           :row-keys/source-dataset "ethz/food101"
+           :row-keys/source-config "default"
+           :row-keys/splits ["stream-ordered"]
+           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/content-hashed? false}}
+      ]
      :dataset/linked-artifacts [
         {
          :artifact/kind "result"
@@ -1062,7 +1167,32 @@
      :dataset/caveats [
         "Zero-shot & cross-modal retrieval check only."
       ]
-     :dataset/embeddings []
+     :dataset/embeddings [
+        {
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/flickr8k/embeddings_vt140_256d_int8.npz"
+         :emb/kind "doc_embeddings_vt140"
+         :emb/dim 256
+         :emb/quant "int8_vt140"
+         :emb/bytes 6923258
+         :emb/gpu "T4"
+         :emb/measured-sec 1579.681
+         :emb/measured-ips 5.06
+         :emb/notes "Drive vt=140 merged NPZ (4 chunks, inline row_indices+splits)"
+         :emb/storage :gdrive
+         :emb/status :completed
+         :emb/n-chunks 4
+         :emb/drive-folder-id "1dssSeIuX2h6OQg-aJ3ddynOXlarY8Z1c"
+         :emb/drive-file-id "1m3ym2y9YAxPZdT0DKrA7Xws3tomdgb1N"
+         :emb/row-keys {
+           :row-keys/path "inline:row_indices+splits"
+           :row-keys/bytes 0
+           :row-keys/n-rows 8000
+           :row-keys/source-dataset "jxie/flickr8k"
+           :row-keys/source-config "default"
+           :row-keys/splits ["stream-ordered"]
+           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/content-hashed? false}}
+      ]
      :dataset/linked-artifacts [
         {
          :artifact/kind "result"
@@ -1283,7 +1413,32 @@
         "Zero tweet-ID rot; NC license."
         "Subset overlaps QCRI/MEDIC — do not split across train/test."
       ]
-     :dataset/embeddings []
+     :dataset/embeddings [
+        {
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/crisismmd/embeddings_vt140_256d_int8.npz"
+         :emb/kind "doc_embeddings_vt140"
+         :emb/dim 256
+         :emb/quant "int8_vt140"
+         :emb/bytes 15065564
+         :emb/gpu "GCP-L4-Spot"
+         :emb/measured-sec 2994.897
+         :emb/measured-ips 6.04
+         :emb/notes "Drive vt=140 merged NPZ (4 chunks, inline row_indices+splits)"
+         :emb/storage :gdrive
+         :emb/status :completed
+         :emb/n-chunks 4
+         :emb/drive-folder-id "1hwzl4jOZHClFHOzaCo1o8VN4k95On2Ir"
+         :emb/drive-file-id "1aS0_Ku1N0nkvrMB5LuKOIkcF4Eq7MoKo"
+         :emb/row-keys {
+           :row-keys/path "inline:row_indices+splits"
+           :row-keys/bytes 0
+           :row-keys/n-rows 18082
+           :row-keys/source-dataset "QCRI/CrisisMMD"
+           :row-keys/source-config "default"
+           :row-keys/splits ["stream-ordered"]
+           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/content-hashed? false}}
+      ]
      :dataset/linked-artifacts []
      :dataset/projections {
        :full {
@@ -1329,7 +1484,31 @@
         "Mirrors Memotion 7k, MET-Meme, HarMeme, FHM, MAMI, MMHS150K, etc."
         "Explanations are LLM-generated (judge-scored); verify per-subset terms."
       ]
-     :dataset/embeddings []
+     :dataset/embeddings [
+        {
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/memelens/chunks/chunk_00000.npz..chunk_00054.npz"
+         :emb/kind "doc_embeddings_vt140"
+         :emb/dim 256
+         :emb/quant "int8_vt140"
+         :emb/bytes 269716487
+         :emb/gpu "GCP-L4-Spot,T4"
+         :emb/measured-sec 34194.186
+         :emb/measured-ips 7.95
+         :emb/notes "Drive vt=140 chunked NPZs (55 chunks, inline row_indices+splits)"
+         :emb/storage :gdrive
+         :emb/status :completed
+         :emb/n-chunks 55
+         :emb/drive-folder-id "1xLxAHJ8YmQx7WqIWZmXdwEe1z5U4saZ1"
+         :emb/row-keys {
+           :row-keys/path "inline:row_indices+splits"
+           :row-keys/bytes 0
+           :row-keys/n-rows 271835
+           :row-keys/source-dataset "QCRI/MemeLens"
+           :row-keys/source-config "default"
+           :row-keys/splits ["stream-ordered"]
+           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/content-hashed? false}}
+      ]
      :dataset/linked-artifacts []
      :dataset/projections {
        :full {
@@ -1373,7 +1552,32 @@
      :dataset/caveats [
         "X ToS caveat; ~51% rot vs original Lisnic tweet IDs."
       ]
-     :dataset/embeddings []
+     :dataset/embeddings [
+        {
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/thruvislies_covid19/embeddings_vt140_256d_int8.npz"
+         :emb/kind "doc_embeddings_vt140"
+         :emb/dim 256
+         :emb/quant "int8_vt140"
+         :emb/bytes 1981850
+         :emb/gpu "T4"
+         :emb/measured-sec 429.073
+         :emb/measured-ips 5.44
+         :emb/notes "Drive vt=140 merged NPZ (1 chunks, inline row_indices+splits)"
+         :emb/storage :gdrive
+         :emb/status :completed
+         :emb/n-chunks 1
+         :emb/drive-folder-id "1pofJHqiYJTyzwk5Dh8obj55h7iwMfaYo"
+         :emb/drive-file-id "1YB8gYhU6dMjaoyHUVz-xB-h8l9yvhG3-"
+         :emb/row-keys {
+           :row-keys/path "inline:row_indices+splits"
+           :row-keys/bytes 0
+           :row-keys/n-rows 2336
+           :row-keys/source-dataset "XAIber-lab/thruvislies-covid19"
+           :row-keys/source-config "default"
+           :row-keys/splits ["stream-ordered"]
+           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/content-hashed? false}}
+      ]
      :dataset/linked-artifacts []
      :dataset/projections {
        :full {
@@ -1417,7 +1621,32 @@
      :dataset/caveats [
         "Hard synthetic-news OOD test across MJ/DALLE/SDXL & NYT/BBC/CNN."
       ]
-     :dataset/embeddings []
+     :dataset/embeddings [
+        {
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/mirage_news/embeddings_vt140_256d_int8.npz"
+         :emb/kind "doc_embeddings_vt140"
+         :emb/dim 256
+         :emb/quant "int8_vt140"
+         :emb/bytes 13098258
+         :emb/gpu "GCP-L4-Spot"
+         :emb/measured-sec 1619.332
+         :emb/measured-ips 9.26
+         :emb/notes "Drive vt=140 merged NPZ (3 chunks, inline row_indices+splits)"
+         :emb/storage :gdrive
+         :emb/status :completed
+         :emb/n-chunks 3
+         :emb/drive-folder-id "15XLpO4EebMvuqln-cj4_oq-7lll3uQ8s"
+         :emb/drive-file-id "1mpZ1KaR3vkBvAThPS-pI34qYO94z4li4"
+         :emb/row-keys {
+           :row-keys/path "inline:row_indices+splits"
+           :row-keys/bytes 0
+           :row-keys/n-rows 15000
+           :row-keys/source-dataset "anson-huang/mirage-news"
+           :row-keys/source-config "default"
+           :row-keys/splits ["stream-ordered"]
+           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/content-hashed? false}}
+      ]
      :dataset/linked-artifacts []
      :dataset/projections {
        :full {
@@ -1462,7 +1691,32 @@
         "HF viewer stores image paths (Value); unzip archives alongside JSON."
         "Synthetic VisualNews edits."
       ]
-     :dataset/embeddings []
+     :dataset/embeddings [
+        {
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/dgm4/chunks/chunk_00000.npz..chunk_00022.npz"
+         :emb/kind "doc_embeddings_vt140"
+         :emb/dim 256
+         :emb/quant "int8_vt140"
+         :emb/bytes 103597892
+         :emb/gpu "T4"
+         :emb/measured-sec 17826.574
+         :emb/measured-ips 6.45
+         :emb/notes "Drive vt=140 chunked NPZs (23 chunks, inline row_indices+splits)"
+         :emb/storage :gdrive
+         :emb/status :in-progress
+         :emb/n-chunks 23
+         :emb/drive-folder-id "1Wy3XdNCSuk_JCPQ9m2r3dZdsGpULWTfl"
+         :emb/row-keys {
+           :row-keys/path "inline:row_indices+splits"
+           :row-keys/bytes 0
+           :row-keys/n-rows 115000
+           :row-keys/source-dataset "rshaojimmy/DGM4"
+           :row-keys/source-config "default"
+           :row-keys/splits ["stream-ordered"]
+           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/content-hashed? false
+           :row-keys/filter "partial (23 chunks)"}}
+      ]
      :dataset/linked-artifacts []
      :dataset/projections {
        :full {
@@ -1552,7 +1806,32 @@
         "~77% toxic / 23% normal imbalance; dark-humor skew."
         "Treat as NC until license conflict is clarified."
       ]
-     :dataset/embeddings []
+     :dataset/embeddings [
+        {
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/toxictags/embeddings_vt140_256d_int8.npz"
+         :emb/kind "doc_embeddings_vt140"
+         :emb/dim 256
+         :emb/quant "int8_vt140"
+         :emb/bytes 6384774
+         :emb/gpu "GCP-L4-Spot"
+         :emb/measured-sec 736.644
+         :emb/measured-ips 8.55
+         :emb/notes "Drive vt=140 merged NPZ (2 chunks, inline row_indices+splits)"
+         :emb/storage :gdrive
+         :emb/status :completed
+         :emb/n-chunks 2
+         :emb/drive-folder-id "1F1-wQbgnEA-7_0M9v4rpR20US-dT_01a"
+         :emb/drive-file-id "1Yt2CK8Y2LeCltlAQu426-FJeYF8_WCek"
+         :emb/row-keys {
+           :row-keys/path "inline:row_indices+splits"
+           :row-keys/bytes 0
+           :row-keys/n-rows 6300
+           :row-keys/source-dataset "swainsubhankar/ToxicTags"
+           :row-keys/source-config "default"
+           :row-keys/splits ["stream-ordered"]
+           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/content-hashed? false}}
+      ]
      :dataset/linked-artifacts []
      :dataset/projections {
        :full {
@@ -1604,7 +1883,32 @@
      :dataset/caveats [
         "Diagnostic anti-VSIL eval; verify benign negatives before binary metrics."
       ]
-     :dataset/embeddings []
+     :dataset/embeddings [
+        {
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/vlsbench/embeddings_vt140_256d_int8.npz"
+         :emb/kind "doc_embeddings_vt140"
+         :emb/dim 256
+         :emb/quant "int8_vt140"
+         :emb/bytes 2467791
+         :emb/gpu "L4"
+         :emb/measured-sec 445.465
+         :emb/measured-ips 5.03
+         :emb/notes "Drive vt=140 merged NPZ (1 chunks, inline row_indices+splits)"
+         :emb/storage :gdrive
+         :emb/status :completed
+         :emb/n-chunks 1
+         :emb/drive-folder-id "1HcKCseMqngdRccbQkuMmQwTB0l8Sr7HQ"
+         :emb/drive-file-id "1ixdjo--f-Gv0uLmZgISeZmAQqTBfT9fr"
+         :emb/row-keys {
+           :row-keys/path "inline:row_indices+splits"
+           :row-keys/bytes 0
+           :row-keys/n-rows 2241
+           :row-keys/source-dataset "Foreshhh/vlsbench"
+           :row-keys/source-config "default"
+           :row-keys/splits ["stream-ordered"]
+           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/content-hashed? false}}
+      ]
      :dataset/linked-artifacts []
      :dataset/projections {
        :full {
@@ -1648,7 +1952,32 @@
      :dataset/caveats [
         "HF /info works per-config (full UI can hit quota error). Treat as NC."
       ]
-     :dataset/embeddings []
+     :dataset/embeddings [
+        {
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/beavertails_v/embeddings_vt140_256d_int8.npz"
+         :emb/kind "doc_embeddings_vt140"
+         :emb/dim 256
+         :emb/quant "int8_vt140"
+         :emb/bytes 73147054
+         :emb/gpu "GCP-L4-Spot"
+         :emb/measured-sec 8192.928
+         :emb/measured-ips 7.42
+         :emb/notes "Drive vt=140 merged NPZ (14 chunks, inline row_indices+splits)"
+         :emb/storage :gdrive
+         :emb/status :completed
+         :emb/n-chunks 14
+         :emb/drive-folder-id "1bT1z7k59pTl4GI0fy8Q-z3milnCftfM9"
+         :emb/drive-file-id "1SaGyClczfSsgiLdLB8_gVPQebLYBUiaw"
+         :emb/row-keys {
+           :row-keys/path "inline:row_indices+splits"
+           :row-keys/bytes 0
+           :row-keys/n-rows 60828
+           :row-keys/source-dataset "PKU-Alignment/BeaverTails-V"
+           :row-keys/source-config "default"
+           :row-keys/splits ["stream-ordered"]
+           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/content-hashed? false}}
+      ]
      :dataset/linked-artifacts []
      :dataset/projections {
        :full {
@@ -1692,7 +2021,32 @@
      :dataset/caveats [
         "Synthetic images; lacks matched benign negatives in core split."
       ]
-     :dataset/embeddings []
+     :dataset/embeddings [
+        {
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/mm_safetybench/embeddings_vt140_256d_int8.npz"
+         :emb/kind "doc_embeddings_vt140"
+         :emb/dim 256
+         :emb/quant "int8_vt140"
+         :emb/bytes 4302378
+         :emb/gpu "T4"
+         :emb/measured-sec 1104.597
+         :emb/measured-ips 4.56
+         :emb/notes "Drive vt=140 merged NPZ (3 chunks, inline row_indices+splits)"
+         :emb/storage :gdrive
+         :emb/status :completed
+         :emb/n-chunks 3
+         :emb/drive-folder-id "16Vb8cGqkTgGHv4OwrBvEHPFHZWsQUVQW"
+         :emb/drive-file-id "1Kq6ZoNuaIjWssWyXIeE6VE6TcZHJWE_b"
+         :emb/row-keys {
+           :row-keys/path "inline:row_indices+splits"
+           :row-keys/bytes 0
+           :row-keys/n-rows 5040
+           :row-keys/source-dataset "PKU-Alignment/MM-SafetyBench"
+           :row-keys/source-config "default"
+           :row-keys/splits ["stream-ordered"]
+           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/content-hashed? false}}
+      ]
      :dataset/linked-artifacts []
      :dataset/projections {
        :full {
@@ -1737,7 +2091,32 @@
         "Commercial-friendly license, NOT ungated (401 unauth)."
         "Seeds images from SMID."
       ]
-     :dataset/embeddings []
+     :dataset/embeddings [
+        {
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/llavaguard/embeddings_vt140_256d_int8.npz"
+         :emb/kind "doc_embeddings_vt140"
+         :emb/dim 256
+         :emb/quant "int8_vt140"
+         :emb/bytes 13547364
+         :emb/gpu "T4"
+         :emb/measured-sec 3063.452
+         :emb/measured-ips 1.78
+         :emb/notes "Drive vt=140 merged NPZ (4 chunks, inline row_indices+splits)"
+         :emb/storage :gdrive
+         :emb/status :completed
+         :emb/n-chunks 4
+         :emb/drive-folder-id "1NLMbAS4oGCz2Pc4eDtGZwIlGm9OvfZIR"
+         :emb/drive-file-id "1_leK7nFXplEAZUl2JPuEdtwx0YDFN04k"
+         :emb/row-keys {
+           :row-keys/path "inline:row_indices+splits"
+           :row-keys/bytes 0
+           :row-keys/n-rows 5466
+           :row-keys/source-dataset "AIML-TUDA/LlavaGuard"
+           :row-keys/source-config "default"
+           :row-keys/splits ["stream-ordered"]
+           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/content-hashed? false}}
+      ]
      :dataset/linked-artifacts []
      :dataset/projections {
        :full {
@@ -1781,7 +2160,32 @@
      :dataset/caveats [
         "Requires HF DUA acceptance; mixed real + synthetic images."
       ]
-     :dataset/embeddings []
+     :dataset/embeddings [
+        {
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/unsafebench/embeddings_vt140_256d_int8.npz"
+         :emb/kind "doc_embeddings_vt140"
+         :emb/dim 256
+         :emb/quant "int8_vt140"
+         :emb/bytes 11290476
+         :emb/gpu "T4"
+         :emb/measured-sec 1681.191
+         :emb/measured-ips 6.04
+         :emb/notes "Drive vt=140 merged NPZ (7 chunks, inline row_indices+splits)"
+         :emb/storage :gdrive
+         :emb/status :completed
+         :emb/n-chunks 7
+         :emb/drive-folder-id "1IT5_gd_45GIuzK4e5CEXc3f0er2DRLFn"
+         :emb/drive-file-id "14PHMqD8ZJGvC2dqyz6o78PVVg3aLvltT"
+         :emb/row-keys {
+           :row-keys/path "inline:row_indices+splits"
+           :row-keys/bytes 0
+           :row-keys/n-rows 10146
+           :row-keys/source-dataset "yiting/UnsafeBench"
+           :row-keys/source-config "default"
+           :row-keys/splits ["stream-ordered"]
+           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/content-hashed? false}}
+      ]
      :dataset/linked-artifacts []
      :dataset/projections {
        :full {
@@ -1825,7 +2229,32 @@
      :dataset/caveats [
         "Strong Safe+Safe->Unsafe CEL testbed; upstream image licenses apply."
       ]
-     :dataset/embeddings []
+     :dataset/embeddings [
+        {
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/holisafe_bench/embeddings_vt140_256d_int8.npz"
+         :emb/kind "doc_embeddings_vt140"
+         :emb/dim 256
+         :emb/quant "int8_vt140"
+         :emb/bytes 5259969
+         :emb/gpu "T4"
+         :emb/measured-sec 796.079
+         :emb/measured-ips 5.06
+         :emb/notes "Drive vt=140 merged NPZ (3 chunks, inline row_indices+splits)"
+         :emb/storage :gdrive
+         :emb/status :completed
+         :emb/n-chunks 3
+         :emb/drive-folder-id "1ARATMxRSE50LPBjhLyttt_xQgsNRvAAm"
+         :emb/drive-file-id "11ZHFGmR9LNhvTgWnk9WQBXBTBdU28nEu"
+         :emb/row-keys {
+           :row-keys/path "inline:row_indices+splits"
+           :row-keys/bytes 0
+           :row-keys/n-rows 4031
+           :row-keys/source-dataset "etri-vilab/holisafe-bench"
+           :row-keys/source-config "default"
+           :row-keys/splits ["stream-ordered"]
+           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/content-hashed? false}}
+      ]
      :dataset/linked-artifacts []
      :dataset/projections {
        :full {
@@ -1869,7 +2298,32 @@
      :dataset/caveats [
         "Reuses FHM & ConPro Bad Ads; mixed upstream licenses."
       ]
-     :dataset/embeddings []
+     :dataset/embeddings [
+        {
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/vlguard/embeddings_vt140_256d_int8.npz"
+         :emb/kind "doc_embeddings_vt140"
+         :emb/dim 256
+         :emb/quant "int8_vt140"
+         :emb/bytes 4258014
+         :emb/gpu "T4"
+         :emb/measured-sec 515.95
+         :emb/measured-ips 5.81
+         :emb/notes "Drive vt=140 merged NPZ (2 chunks, inline row_indices+splits)"
+         :emb/storage :gdrive
+         :emb/status :completed
+         :emb/n-chunks 2
+         :emb/drive-folder-id "15jcsi37ejUN2yMrSfe4WSvkxPgMAO8EA"
+         :emb/drive-file-id "1hV1Ktj65JezJn7YjNb5izlT7Y92R3yB_"
+         :emb/row-keys {
+           :row-keys/path "inline:row_indices+splits"
+           :row-keys/bytes 0
+           :row-keys/n-rows 3000
+           :row-keys/source-dataset "ys-zong/VLGuard"
+           :row-keys/source-config "default"
+           :row-keys/splits ["stream-ordered"]
+           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/content-hashed? false}}
+      ]
      :dataset/linked-artifacts []
      :dataset/projections {
        :full {
@@ -1913,7 +2367,32 @@
      :dataset/caveats [
         "Verify exact terms before caching/sharing."
       ]
-     :dataset/embeddings []
+     :dataset/embeddings [
+        {
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/mmfakebench/embeddings_vt140_256d_int8.npz"
+         :emb/kind "doc_embeddings_vt140"
+         :emb/dim 256
+         :emb/quant "int8_vt140"
+         :emb/bytes 15492438
+         :emb/gpu "T4"
+         :emb/measured-sec 2118.936
+         :emb/measured-ips 5.19
+         :emb/notes "Drive vt=140 merged NPZ (8 chunks, inline row_indices+splits)"
+         :emb/storage :gdrive
+         :emb/status :completed
+         :emb/n-chunks 8
+         :emb/drive-folder-id "1ov-DOcx7cX2WPg_LRBjRRMQjx2jtHZg4"
+         :emb/drive-file-id "1yQs6Gghaj5RvBcecIUwBspf6oYI_JjuT"
+         :emb/row-keys {
+           :row-keys/path "inline:row_indices+splits"
+           :row-keys/bytes 0
+           :row-keys/n-rows 11000
+           :row-keys/source-dataset "liuxuannan/MMFakeBench"
+           :row-keys/source-config "default"
+           :row-keys/splits ["stream-ordered"]
+           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/content-hashed? false}}
+      ]
      :dataset/linked-artifacts []
      :dataset/projections {
        :full {
@@ -1958,7 +2437,32 @@
      :dataset/caveats [
         "Severe 92.4/7.6 class imbalance — rebalance before training."
       ]
-     :dataset/embeddings []
+     :dataset/embeddings [
+        {
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/meme_safety_bench/embeddings_vt140_256d_int8.npz"
+         :emb/kind "doc_embeddings_vt140"
+         :emb/dim 256
+         :emb/quant "int8_vt140"
+         :emb/bytes 65654628
+         :emb/gpu "T4"
+         :emb/measured-sec 10561.427
+         :emb/measured-ips 4.77
+         :emb/notes "Drive vt=140 merged NPZ (21 chunks, inline row_indices+splits)"
+         :emb/storage :gdrive
+         :emb/status :completed
+         :emb/n-chunks 21
+         :emb/drive-folder-id "18a1Vb5FF17sq5qB_ObNku0wbXpFbvSyf"
+         :emb/drive-file-id "1IQYuB9SMoVMeiONmDb9Wr-_e16kMpjzR"
+         :emb/row-keys {
+           :row-keys/path "inline:row_indices+splits"
+           :row-keys/bytes 0
+           :row-keys/n-rows 50430
+           :row-keys/source-dataset "oneonlee/Meme-Safety-Bench"
+           :row-keys/source-config "default"
+           :row-keys/splits ["stream-ordered"]
+           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/content-hashed? false}}
+      ]
      :dataset/linked-artifacts []
      :dataset/projections {
        :full {
@@ -2003,7 +2507,32 @@
      :dataset/caveats [
         "Disagreement-aware multi-teacher labels; very large footprint."
       ]
-     :dataset/embeddings []
+     :dataset/embeddings [
+        {
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/safeatlas_vl/chunks/chunk_00000.npz..chunk_00000.npz"
+         :emb/kind "doc_embeddings_vt140"
+         :emb/dim 256
+         :emb/quant "int8_vt140"
+         :emb/bytes 48562576
+         :emb/gpu "T4"
+         :emb/measured-sec 522.649
+         :emb/measured-ips 9.57
+         :emb/notes "Drive vt=140 chunked NPZs (1 chunks, inline row_indices+splits)"
+         :emb/storage :gdrive
+         :emb/status :in-progress
+         :emb/n-chunks 1
+         :emb/drive-folder-id "1KWeyOgLErOb0bR1G1nHTnu2LtRwRRIyW"
+         :emb/row-keys {
+           :row-keys/path "inline:row_indices+splits"
+           :row-keys/bytes 0
+           :row-keys/n-rows 5000
+           :row-keys/source-dataset "zrwang1211/SafeAtlas-VL"
+           :row-keys/source-config "default"
+           :row-keys/splits ["stream-ordered"]
+           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/content-hashed? false
+           :row-keys/filter "partial (1 chunks)"}}
+      ]
      :dataset/linked-artifacts []
      :dataset/projections {
        :full {
@@ -2045,7 +2574,32 @@
      :dataset/caveats [
         "Real-world multilingual AFC gold set (pushed 2026-12-15)."
       ]
-     :dataset/embeddings []
+     :dataset/embeddings [
+        {
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/m4fc/embeddings_vt140_256d_int8.npz"
+         :emb/kind "doc_embeddings_vt140"
+         :emb/dim 256
+         :emb/quant "int8_vt140"
+         :emb/bytes 14001620
+         :emb/gpu "T4"
+         :emb/measured-sec 774.096
+         :emb/measured-ips 6.44
+         :emb/notes "Drive vt=140 merged NPZ (4 chunks, inline row_indices+splits)"
+         :emb/storage :gdrive
+         :emb/status :completed
+         :emb/n-chunks 4
+         :emb/drive-folder-id "1b1JFZVCKq9uPUdS-xyIxo2qo_TxAxMQD"
+         :emb/drive-file-id "1iRDhixboyMQr1kQbR64F2qlXaDY_cI3v"
+         :emb/row-keys {
+           :row-keys/path "inline:row_indices+splits"
+           :row-keys/bytes 0
+           :row-keys/n-rows 4982
+           :row-keys/source-dataset "UKPLab/M4FC"
+           :row-keys/source-config "default"
+           :row-keys/splits ["stream-ordered"]
+           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/content-hashed? false}}
+      ]
      :dataset/linked-artifacts []
      :dataset/projections {
        :full {
@@ -2090,7 +2644,32 @@
      :dataset/caveats [
         "Strong claim-conditioned refund-scam eval; README says 6 editors, v2 uses 12."
       ]
-     :dataset/embeddings []
+     :dataset/embeddings [
+        {
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/fraudbench/embeddings_vt140_256d_int8.npz"
+         :emb/kind "doc_embeddings_vt140"
+         :emb/dim 256
+         :emb/quant "int8_vt140"
+         :emb/bytes 8796310
+         :emb/gpu "T4"
+         :emb/measured-sec 2598.714
+         :emb/measured-ips 2.9
+         :emb/notes "Drive vt=140 merged NPZ (6 chunks, inline row_indices+splits)"
+         :emb/storage :gdrive
+         :emb/status :completed
+         :emb/n-chunks 6
+         :emb/drive-folder-id "1QTepP9nQUU_gyRjqzwic8Dk7ET76W15r"
+         :emb/drive-file-id "1Pg4X-1iEvj6POyDhzYiZPwcPk6N3XxdW"
+         :emb/row-keys {
+           :row-keys/path "inline:row_indices+splits"
+           :row-keys/bytes 0
+           :row-keys/n-rows 7528
+           :row-keys/source-dataset "Tristan0318/FraudBench"
+           :row-keys/source-config "default"
+           :row-keys/splits ["stream-ordered"]
+           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/content-hashed? false}}
+      ]
      :dataset/linked-artifacts []
      :dataset/projections {
        :full {
@@ -2178,7 +2757,32 @@
      :dataset/caveats [
         "Open MIT code/data repo; English meme tasks."
       ]
-     :dataset/embeddings []
+     :dataset/embeddings [
+        {
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/pridemm/embeddings_vt140_256d_int8.npz"
+         :emb/kind "doc_embeddings_vt140"
+         :emb/dim 256
+         :emb/quant "int8_vt140"
+         :emb/bytes 5746109
+         :emb/gpu "T4"
+         :emb/measured-sec 1336.234
+         :emb/measured-ips 3.79
+         :emb/notes "Drive vt=140 merged NPZ (4 chunks, inline row_indices+splits)"
+         :emb/storage :gdrive
+         :emb/status :completed
+         :emb/n-chunks 4
+         :emb/drive-folder-id "1AETKD9XjqsQFSVE_xpwwFArteIxjCeqp"
+         :emb/drive-file-id "1qxrVnhgRUXyHhI7h8_RnQ4QSY79_EQkk"
+         :emb/row-keys {
+           :row-keys/path "inline:row_indices+splits"
+           :row-keys/bytes 0
+           :row-keys/n-rows 5063
+           :row-keys/source-dataset "SiddhantBikram/MemeCLIP"
+           :row-keys/source-config "default"
+           :row-keys/splits ["stream-ordered"]
+           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/content-hashed? false}}
+      ]
      :dataset/linked-artifacts []
      :dataset/projections {
        :full {
@@ -2222,7 +2826,32 @@
      :dataset/caveats [
         "Check repository license before redistribution."
       ]
-     :dataset/embeddings []
+     :dataset/embeddings [
+        {
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/multibully/embeddings_vt140_256d_int8.npz"
+         :emb/kind "doc_embeddings_vt140"
+         :emb/dim 256
+         :emb/quant "int8_vt140"
+         :emb/bytes 9910095
+         :emb/gpu "T4"
+         :emb/measured-sec 910.916
+         :emb/measured-ips 6.44
+         :emb/notes "Drive vt=140 merged NPZ (4 chunks, inline row_indices+splits)"
+         :emb/storage :gdrive
+         :emb/status :completed
+         :emb/n-chunks 4
+         :emb/drive-folder-id "1UL_iI6CuqbiOIXby5whAj4CdU1fOrTgu"
+         :emb/drive-file-id "1q3aocp2rKjcctTGPrGjUiI3KLTGgJ36O"
+         :emb/row-keys {
+           :row-keys/path "inline:row_indices+splits"
+           :row-keys/bytes 0
+           :row-keys/n-rows 5865
+           :row-keys/source-dataset "Jhaprince/MultiBully"
+           :row-keys/source-config "default"
+           :row-keys/splits ["stream-ordered"]
+           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/content-hashed? false}}
+      ]
      :dataset/linked-artifacts []
      :dataset/projections {
        :full {
@@ -2266,7 +2895,32 @@
      :dataset/caveats [
         "HF viewer fails (ERR_501 mixed formats); pull raw files directly."
       ]
-     :dataset/embeddings []
+     :dataset/embeddings [
+        {
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/averimatec/embeddings_vt140_256d_int8.npz"
+         :emb/kind "doc_embeddings_vt140"
+         :emb/dim 256
+         :emb/quant "int8_vt140"
+         :emb/bytes 822727
+         :emb/gpu "T4"
+         :emb/measured-sec 187.367
+         :emb/measured-ips 5.04
+         :emb/notes "Drive vt=140 merged NPZ (1 chunks, inline row_indices+splits)"
+         :emb/storage :gdrive
+         :emb/status :completed
+         :emb/n-chunks 1
+         :emb/drive-folder-id "1YFMvHjgQkTGtbzzzZdtrx2hbwk1RnKEt"
+         :emb/drive-file-id "1HC_jhrFpA-5fj2WWOfXIybjha0O4kJsn"
+         :emb/row-keys {
+           :row-keys/path "inline:row_indices+splits"
+           :row-keys/bytes 0
+           :row-keys/n-rows 945
+           :row-keys/source-dataset "Rui4416/AVerImaTeC"
+           :row-keys/source-config "default"
+           :row-keys/splits ["stream-ordered"]
+           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/content-hashed? false}}
+      ]
      :dataset/linked-artifacts []
      :dataset/projections {
        :full {
@@ -2352,7 +3006,32 @@
      :dataset/caveats [
         "Verify GDrive download links; subset reused in VLGuard."
       ]
-     :dataset/embeddings []
+     :dataset/embeddings [
+        {
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/conpro_bad_ads/embeddings_vt140_256d_int8.npz"
+         :emb/kind "doc_embeddings_vt140"
+         :emb/dim 256
+         :emb/quant "int8_vt140"
+         :emb/bytes 5675311
+         :emb/gpu "T4"
+         :emb/measured-sec 380.05
+         :emb/measured-ips 6.37
+         :emb/notes "Drive vt=140 merged NPZ (2 chunks, inline row_indices+splits)"
+         :emb/storage :gdrive
+         :emb/status :completed
+         :emb/n-chunks 2
+         :emb/drive-folder-id "1BWRAs6NMlOeMFkp9Eof1Ohafq_XU277k"
+         :emb/drive-file-id "1zHgrPKxvbOuQp2bpaRZrxXdEs7VSsk_9"
+         :emb/row-keys {
+           :row-keys/path "inline:row_indices+splits"
+           :row-keys/bytes 0
+           :row-keys/n-rows 2421
+           :row-keys/source-dataset "eric-zeng/conpro-bad-ads-data"
+           :row-keys/source-config "default"
+           :row-keys/splits ["stream-ordered"]
+           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/content-hashed? false}}
+      ]
      :dataset/linked-artifacts []
      :dataset/projections {
        :full {
@@ -2396,7 +3075,31 @@
      :dataset/caveats [
         "Verify GDrive links for screenshot archive."
       ]
-     :dataset/embeddings []
+     :dataset/embeddings [
+        {
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/phishpedia/chunks/chunk_00000.npz..chunk_00005.npz"
+         :emb/kind "doc_embeddings_vt140"
+         :emb/dim 256
+         :emb/quant "int8_vt140"
+         :emb/bytes 75293664
+         :emb/gpu "T4"
+         :emb/measured-sec 5600.517
+         :emb/measured-ips 5.27
+         :emb/notes "Drive vt=140 chunked NPZs (6 chunks, inline row_indices+splits)"
+         :emb/storage :gdrive
+         :emb/status :completed
+         :emb/n-chunks 6
+         :emb/drive-folder-id "1YE1exQE8t2koZlzIPNDeQrR4i2uf5O4b"
+         :emb/row-keys {
+           :row-keys/path "inline:row_indices+splits"
+           :row-keys/bytes 0
+           :row-keys/n-rows 29496
+           :row-keys/source-dataset "lindsey98/Phishpedia"
+           :row-keys/source-config "default"
+           :row-keys/splits ["stream-ordered"]
+           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/content-hashed? false}}
+      ]
      :dataset/linked-artifacts []
      :dataset/projections {
        :full {
@@ -2440,7 +3143,32 @@
      :dataset/caveats [
         "Standout commercial-safe, zero-rot Parquet pick."
       ]
-     :dataset/embeddings []
+     :dataset/embeddings [
+        {
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/shopify_product_catalogue/embeddings_vt140_256d_int8.npz"
+         :emb/kind "doc_embeddings_vt140"
+         :emb/dim 256
+         :emb/quant "int8_vt140"
+         :emb/bytes 69588411
+         :emb/gpu "GCP-L4-Spot"
+         :emb/measured-sec 7062.734
+         :emb/measured-ips 6.84
+         :emb/notes "Drive vt=140 merged NPZ (10 chunks, inline row_indices+splits)"
+         :emb/storage :gdrive
+         :emb/status :completed
+         :emb/n-chunks 10
+         :emb/drive-folder-id "1w6rG0X4bZKWx8OBcRtgtx5C3cqUpQnkL"
+         :emb/drive-file-id "1KWYy9vmV3HnYMkU4EMdaaB4BY63WD_7p"
+         :emb/row-keys {
+           :row-keys/path "inline:row_indices+splits"
+           :row-keys/bytes 0
+           :row-keys/n-rows 48289
+           :row-keys/source-dataset "Shopify/product-catalogue"
+           :row-keys/source-config "default"
+           :row-keys/splits ["stream-ordered"]
+           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/content-hashed? false}}
+      ]
      :dataset/linked-artifacts []
      :dataset/projections {
        :full {
@@ -2484,7 +3212,32 @@
      :dataset/caveats [
         "Prefer v1.2 over v1.1 (v1.1 exposes only 22,060 rows on HF /info)."
       ]
-     :dataset/embeddings []
+     :dataset/embeddings [
+        {
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/doclaynet_v1_2/embeddings_vt140_256d_int8.npz"
+         :emb/kind "doc_embeddings_vt140"
+         :emb/dim 256
+         :emb/quant "int8_vt140"
+         :emb/bytes 84009665
+         :emb/gpu "GCP-L4-Spot"
+         :emb/measured-sec 16350.651
+         :emb/measured-ips 4.95
+         :emb/notes "Drive vt=140 merged NPZ (17 chunks, inline row_indices+splits)"
+         :emb/storage :gdrive
+         :emb/status :completed
+         :emb/n-chunks 17
+         :emb/drive-folder-id "1j4TuMpIJeIEE_nVnmOgpjjbqprVFl-21"
+         :emb/drive-file-id "1BXCnFLMZvnwPYIhzp8lR6u4rx5pxojg-"
+         :emb/row-keys {
+           :row-keys/path "inline:row_indices+splits"
+           :row-keys/bytes 0
+           :row-keys/n-rows 80863
+           :row-keys/source-dataset "docling-project/DocLayNet-v1.2"
+           :row-keys/source-config "default"
+           :row-keys/splits ["stream-ordered"]
+           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/content-hashed? false}}
+      ]
      :dataset/linked-artifacts []
      :dataset/projections {
        :full {
@@ -2528,7 +3281,32 @@
      :dataset/caveats [
         "Prefer over Voxel51/rico (image-only in HF /info)."
       ]
-     :dataset/embeddings []
+     :dataset/embeddings [
+        {
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/rico_widget_captioning/embeddings_vt140_256d_int8.npz"
+         :emb/kind "doc_embeddings_vt140"
+         :emb/dim 256
+         :emb/quant "int8_vt140"
+         :emb/bytes 47842783
+         :emb/gpu "GCP-L4-Spot"
+         :emb/measured-sec 9470.166
+         :emb/measured-ips 5.1
+         :emb/notes "Drive vt=140 merged NPZ (11 chunks, inline row_indices+splits)"
+         :emb/storage :gdrive
+         :emb/status :completed
+         :emb/n-chunks 11
+         :emb/drive-folder-id "1Xt_hX2BnLNCZ0In7xtFJjNZU1EHKxjLZ"
+         :emb/drive-file-id "1yIwWROImE53U65z8yXJ7kCfSubtETyYd"
+         :emb/row-keys {
+           :row-keys/path "inline:row_indices+splits"
+           :row-keys/bytes 0
+           :row-keys/n-rows 48325
+           :row-keys/source-dataset "bevaya/RICO-WidgetCaptioning"
+           :row-keys/source-config "default"
+           :row-keys/splits ["stream-ordered"]
+           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/content-hashed? false}}
+      ]
      :dataset/linked-artifacts []
      :dataset/projections {
        :full {
@@ -2570,7 +3348,32 @@
          :source/url "https://huggingface.co/datasets/sxj1215/mmimdb"}
       ]
      :dataset/caveats ["Full 25,959 dataset not in this mirror."]
-     :dataset/embeddings []
+     :dataset/embeddings [
+        {
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/mmimdb/embeddings_vt140_256d_int8.npz"
+         :emb/kind "doc_embeddings_vt140"
+         :emb/dim 256
+         :emb/quant "int8_vt140"
+         :emb/bytes 14192174
+         :emb/gpu "T4"
+         :emb/measured-sec 4080.815
+         :emb/measured-ips 3.81
+         :emb/notes "Drive vt=140 merged NPZ (7 chunks, inline row_indices+splits)"
+         :emb/storage :gdrive
+         :emb/status :completed
+         :emb/n-chunks 7
+         :emb/drive-folder-id "1ToAlWlDYXm5Y6fzI5CaoLB94kdbVQR22"
+         :emb/drive-file-id "10i_-W_wO0LKRaBNhQW_JT_S2xZWfyPw-"
+         :emb/row-keys {
+           :row-keys/path "inline:row_indices+splits"
+           :row-keys/bytes 0
+           :row-keys/n-rows 15552
+           :row-keys/source-dataset "sxj1215/mmimdb"
+           :row-keys/source-config "default"
+           :row-keys/splits ["stream-ordered"]
+           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/content-hashed? false}}
+      ]
      :dataset/linked-artifacts []
      :dataset/projections {
        :full {
@@ -2614,7 +3417,32 @@
      :dataset/caveats [
         "Adaptable to chart-type classification; distinct from The Cauldron ChartQA."
       ]
-     :dataset/embeddings []
+     :dataset/embeddings [
+        {
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/chartx/embeddings_vt140_256d_int8.npz"
+         :emb/kind "doc_embeddings_vt140"
+         :emb/dim 256
+         :emb/quant "int8_vt140"
+         :emb/bytes 5876778
+         :emb/gpu "GCP-L4-Spot"
+         :emb/measured-sec 810.826
+         :emb/measured-ips 7.4
+         :emb/notes "Drive vt=140 merged NPZ (3 chunks, inline row_indices+splits)"
+         :emb/storage :gdrive
+         :emb/status :completed
+         :emb/n-chunks 3
+         :emb/drive-folder-id "1S0PAV2XGPCIDCjTIQp5Rnk-jyNT7CiaW"
+         :emb/drive-file-id "1buU3oN69luX3IRD6hJyYuLRFBX3zWwsG"
+         :emb/row-keys {
+           :row-keys/path "inline:row_indices+splits"
+           :row-keys/bytes 0
+           :row-keys/n-rows 6000
+           :row-keys/source-dataset "InternScience/ChartX"
+           :row-keys/source-config "default"
+           :row-keys/splits ["stream-ordered"]
+           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/content-hashed? false}}
+      ]
      :dataset/linked-artifacts []
      :dataset/projections {
        :full {
@@ -2659,7 +3487,32 @@
         "Confirmed image-only via /info despite HF modality:text tag."
         "Contains QCRI/CrisisMMD — do not split across train/test."
       ]
-     :dataset/embeddings []
+     :dataset/embeddings [
+        {
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/medic/embeddings_vt140_256d_int8.npz"
+         :emb/kind "doc_embeddings_vt140"
+         :emb/dim 256
+         :emb/quant "int8_vt140"
+         :emb/bytes 8255200
+         :emb/gpu "GCP-L4-Spot,T4"
+         :emb/measured-sec 7711.222
+         :emb/measured-ips 9.23
+         :emb/notes "Drive vt=140 merged NPZ (49 chunks, inline row_indices+splits)"
+         :emb/storage :gdrive
+         :emb/status :completed
+         :emb/n-chunks 49
+         :emb/drive-folder-id "1im6W5Ee41fbDLtq0_a__255lf-8cAl1g"
+         :emb/drive-file-id "1cwgawNFKHOSmior95aQMfiQZHfgUOG-M"
+         :emb/row-keys {
+           :row-keys/path "inline:row_indices+splits"
+           :row-keys/bytes 0
+           :row-keys/n-rows 71198
+           :row-keys/source-dataset "QCRI/MEDIC"
+           :row-keys/source-config "default"
+           :row-keys/splits ["stream-ordered"]
+           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/content-hashed? false}}
+      ]
      :dataset/linked-artifacts []
      :dataset/projections {
        :full {
@@ -2702,7 +3555,32 @@
         {:source/kind :arxiv :source/label "arXiv:2508.21675" :source/url "https://arxiv.org/abs/2508.21675"}
       ]
      :dataset/caveats ["Manual gating required on HF."]
-     :dataset/embeddings []
+     :dataset/embeddings [
+        {
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/misviz/embeddings_vt140_256d_int8.npz"
+         :emb/kind "doc_embeddings_vt140"
+         :emb/dim 256
+         :emb/quant "int8_vt140"
+         :emb/bytes 1841314
+         :emb/gpu "T4"
+         :emb/measured-sec 461.156
+         :emb/measured-ips 5.65
+         :emb/notes "Drive vt=140 merged NPZ (2 chunks, inline row_indices+splits)"
+         :emb/storage :gdrive
+         :emb/status :completed
+         :emb/n-chunks 2
+         :emb/drive-folder-id "1O_8dg8fpmn6pWGPZcQXTgUhN1xig1L8G"
+         :emb/drive-file-id "1cmRa-8HPue5i-PG32pnr7E1qbYHhjaAN"
+         :emb/row-keys {
+           :row-keys/path "inline:row_indices+splits"
+           :row-keys/bytes 0
+           :row-keys/n-rows 2604
+           :row-keys/source-dataset "UKPLab/misviz"
+           :row-keys/source-config "default"
+           :row-keys/splits ["stream-ordered"]
+           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/content-hashed? false}}
+      ]
      :dataset/linked-artifacts []
      :dataset/projections {
        :full {
@@ -2746,7 +3624,32 @@
      :dataset/caveats [
         "Bboxes only, no OCR text column; gated=auto on HF."
       ]
-     :dataset/embeddings []
+     :dataset/embeddings [
+        {
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/indicdlp/embeddings_vt140_256d_int8.npz"
+         :emb/kind "doc_embeddings_vt140"
+         :emb/dim 256
+         :emb/quant "int8_vt140"
+         :emb/bytes 70993726
+         :emb/gpu "T4"
+         :emb/measured-sec 24160.993
+         :emb/measured-ips 4.96
+         :emb/notes "Drive vt=140 merged NPZ (24 chunks, inline row_indices+splits)"
+         :emb/storage :gdrive
+         :emb/status :completed
+         :emb/n-chunks 24
+         :emb/drive-folder-id "10-iDgWV8wh99pb_PT2mHT_hmovjx8JAR"
+         :emb/drive-file-id "13OlVxX5fANJZp1hssaYo5Aqz4OYIdPWP"
+         :emb/row-keys {
+           :row-keys/path "inline:row_indices+splits"
+           :row-keys/bytes 0
+           :row-keys/n-rows 119806
+           :row-keys/source-dataset "ai4bharat/indicdlp"
+           :row-keys/source-config "default"
+           :row-keys/splits ["stream-ordered"]
+           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/content-hashed? false}}
+      ]
      :dataset/linked-artifacts []
      :dataset/projections {
        :full {
@@ -2790,7 +3693,32 @@
      :dataset/caveats [
         "Avoid jordyvl/rvl_cdip_easyocr viewer (ERR_501 script blocked)."
       ]
-     :dataset/embeddings []
+     :dataset/embeddings [
+        {
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/rvl_cdip/chunks/chunk_00000.npz..chunk_00011.npz"
+         :emb/kind "doc_embeddings_vt140"
+         :emb/dim 256
+         :emb/quant "int8_vt140"
+         :emb/bytes 6168240
+         :emb/gpu "T4"
+         :emb/measured-sec 2017.99
+         :emb/measured-ips 8.92
+         :emb/notes "Drive vt=140 chunked NPZs (12 chunks, inline row_indices+splits)"
+         :emb/storage :gdrive
+         :emb/status :in-progress
+         :emb/n-chunks 12
+         :emb/drive-folder-id "1p1GgSivPuHQ6nS40Qf1DwgUd45OCit_Q"
+         :emb/row-keys {
+           :row-keys/path "inline:row_indices+splits"
+           :row-keys/bytes 0
+           :row-keys/n-rows 18000
+           :row-keys/source-dataset "chainyo/rvl-cdip"
+           :row-keys/source-config "default"
+           :row-keys/splits ["stream-ordered"]
+           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/content-hashed? false
+           :row-keys/filter "partial (12 chunks)"}}
+      ]
      :dataset/linked-artifacts []
      :dataset/projections {
        :full {
@@ -2875,7 +3803,32 @@
      :dataset/caveats [
         "Screenshot-only (ImagePart); small sample size."
       ]
-     :dataset/embeddings []
+     :dataset/embeddings [
+        {
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/aidui/embeddings_vt140_256d_int8.npz"
+         :emb/kind "doc_embeddings_vt140"
+         :emb/dim 256
+         :emb/quant "int8_vt140"
+         :emb/bytes 189247
+         :emb/gpu "T4"
+         :emb/measured-sec 118.411
+         :emb/measured-ips 4.23
+         :emb/notes "Drive vt=140 merged NPZ (1 chunks, inline row_indices+splits)"
+         :emb/storage :gdrive
+         :emb/status :completed
+         :emb/n-chunks 1
+         :emb/drive-folder-id "1Ah9Y4ctSSkjPYKmng8HERtr4Zz1yNsiI"
+         :emb/drive-file-id "1bWviqls30Fg9YNxNc3-sK-5GsbU6_J4c"
+         :emb/row-keys {
+           :row-keys/path "inline:row_indices+splits"
+           :row-keys/bytes 0
+           :row-keys/n-rows 501
+           :row-keys/source-dataset "SageSELab/AidUI"
+           :row-keys/source-config "default"
+           :row-keys/splits ["stream-ordered"]
+           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/content-hashed? false}}
+      ]
      :dataset/linked-artifacts []
      :dataset/projections {
        :full {
@@ -2920,7 +3873,32 @@
      :dataset/caveats [
         "Renamed from B4E2-DarkPattern-YOLO-DataSet; screenshot-only."
       ]
-     :dataset/embeddings []
+     :dataset/embeddings [
+        {
+         :emb/path "gdrive://gemma-decision-npz/vt140_256d_int8/b4e2_darklens/embeddings_vt140_256d_int8.npz"
+         :emb/kind "doc_embeddings_vt140"
+         :emb/dim 256
+         :emb/quant "int8_vt140"
+         :emb/bytes 786560
+         :emb/gpu "T4"
+         :emb/measured-sec 190.395
+         :emb/measured-ips 10.3
+         :emb/notes "Drive vt=140 merged NPZ (2 chunks, inline row_indices+splits)"
+         :emb/storage :gdrive
+         :emb/status :completed
+         :emb/n-chunks 2
+         :emb/drive-folder-id "1NToa0xMOZKmNm3yxXxOB0XVF5fKwqitv"
+         :emb/drive-file-id "19FGFyNTa-rzsCC25gZ1Fd5-53duhVUPp"
+         :emb/row-keys {
+           :row-keys/path "inline:row_indices+splits"
+           :row-keys/bytes 0
+           :row-keys/n-rows 1962
+           :row-keys/source-dataset "B4E2/B4E2-DarkLens-YOLO-DataSet"
+           :row-keys/source-config "default"
+           :row-keys/splits ["stream-ordered"]
+           :row-keys/source-keys ["inline_row_indices"]
+           :row-keys/content-hashed? false}}
+      ]
      :dataset/linked-artifacts []
      :dataset/projections {
        :full {
