@@ -263,12 +263,13 @@ def _drive_vt140_location(
     ds_id: str, drv: dict[str, Any],
 ) -> tuple[str, int, str | None, str]:
     mg, nc = drv.get("merged_file"), int(drv["n_chunks"])
+    lk = "row_keys.npz sidecar" if drv.get("row_keys") else "inline row_indices+splits"
     if mg:
         path = f"gdrive://gemma-decision-npz/vt140_256d_int8/{ds_id}/embeddings_vt140_256d_int8.npz"
-        return path, int(mg["bytes"]), mg["id"], f"Drive vt=140 merged NPZ ({nc} chunks, inline row_indices+splits)"
+        return path, int(mg["bytes"]), mg["id"], f"Drive vt=140 merged NPZ ({nc} chunks, {lk})"
     rng = f"{drv.get('first_chunk', 'chunk_00000.npz')}..{drv.get('last_chunk', 'chunk_N.npz')}"
     path = f"gdrive://gemma-decision-npz/vt140_256d_int8/{ds_id}/chunks/{rng}"
-    return path, int(drv["chunks_bytes"]), None, f"Drive vt=140 chunked NPZs ({nc} chunks, inline row_indices+splits)"
+    return path, int(drv["chunks_bytes"]), None, f"Drive vt=140 chunked NPZs ({nc} chunks, {lk})"
 
 
 def _drive_vt140_emb_row(

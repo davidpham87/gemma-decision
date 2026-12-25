@@ -218,8 +218,9 @@ def _check_drive_ratio(ds_id: str, drive_entry: dict[str, Any] | None) -> None:
     if not drive_entry or not drive_entry.get("merged_file"):
         return
     ratio = drive_entry["merged_file"]["bytes"] / max(drive_entry["chunks_bytes"], 1)
-    if not (0.5 <= ratio <= 1.25):
-        raise ValueError(f"{ds_id}: merged/chunks byte ratio {ratio:.3f} out of [0.5, 1.25]")
+    # savez_compressed merged NPZs from raw savez chunks compress to ~0.30.
+    if not (0.25 <= ratio <= 1.25):
+        raise ValueError(f"{ds_id}: merged/chunks byte ratio {ratio:.3f} out of [0.25, 1.25]")
 
 
 def _check_drive_doc_emb(ds_id: str, srcs: set[str], ed_emb: dict[Any, Any], jd_emb: dict[str, Any], drive_entry: dict[str, Any] | None = None) -> None:
