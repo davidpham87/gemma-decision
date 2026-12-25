@@ -1,8 +1,12 @@
-"""Run Evidential (p_j, r_j, u_j) FP/FN Policy-Review APO with per-iter benchmarking.
+"""Run Evidential (p_j, r_j, u_j) FP/FN Policy-Review APO with async Vibe & caching.
 
-Supports both cached cross-domain and Colab-embedded in-domain `irrel` anchors,
-resumable chunked 50-iteration execution with live Mistral Vibe reviews
-(`20` FP + `20` FN per iter), and fine-grained per-iteration timing breakdowns.
+Supports:
+- Layer 1 provider KV prefix caching (`--system-prompt-file` invariant per
+  dataset + canonically sorted policy prefix; no `iter` inside prompt text).
+- Layer 2 content-addressed local exact disk cache (0 ms hit, $0 cost).
+- Double-buffered asynchronous Vibe review (`--async-vibe`, default True) that
+  overlaps local SoA candidate screening & Newton trees with live Vibe calls.
+- Fine-grained per-iteration speed & cache telemetry benchmarks.
 """
 
 from __future__ import annotations
@@ -10,6 +14,8 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import os
+import shutil
 import sys
 import time
 from pathlib import Path
@@ -46,7 +52,12 @@ from scripts._apo_evidential import (
     summarize_speed_benchmark,
 )
 from scripts._apo_human_review import (
-    collect_human_fp_fn_packet, invoke_human_policy_reviewer,
+    collect_human_fp_fn_packet, finalize_human_review_result,
+    invoke_human_policy_reviewer, prepare_human_review_job, run_vibe_cached_cmd,
+)
+from scripts._apo_vibe_cache import (
+    AsyncVibeReviewer, DEFAULT_CACHE_DIR, empty_usage_telemetry,
+    summarize_vibe_telemetry,
 )
 from scripts._apo_vibe_judge import audit_policy_lint
 from scripts.run_apo_10iter_vibe import (
@@ -151,10 +162,22 @@ def _primary_evid_prop(
     return None
 
 
+def _local_explore_props(it: int, pol: Mapping[str, Any]) -> list[tuple[str, str, dict[str, Any]]]:
+    rubs = [k for k, v in pol["judgments"].items() if v.get("kind") == "rubric"]
+    props: list[tuple[str, str, dict[str, Any]]] = []
+    if rubs:
+        tr = rubs[it % len(rubs)]
+        op = EVIDENTIAL_AGG_OPS[it % len(EVIDENTIAL_AGG_OPS)]
+        props.append(("local_rel_agg", f"{tr}->{op}", _mutate_rubric_agg(pol, tr, op)))
+    return props
+
+
 def _build_evid_proposals(
-    it: int, ref: Mapping[str, Any], pol: Mapping[str, Any],
+    it: int, ref: Mapping[str, Any] | None, pol: Mapping[str, Any],
     unused: Sequence[Mapping[str, Any]], ds_id: str, irrel_mode: str,
 ) -> list[tuple[str, str, dict[str, Any]]]:
+    if ref is None:
+        return _local_explore_props(it, pol)
     p0 = _primary_evid_prop(it, ref, pol, {str(p["id"]): p for p in unused}, ds_id, irrel_mode)
     props = [p0] if p0 is not None else []
     tr = ref["target_rubric"]
@@ -181,15 +204,6 @@ def _maybe_evid_tree_step(
     return step_cfgs, ev_cur, False
 
 
-def _log_iter(ds_id: str, it: int, op: str, tgt: str, acc: bool, fb: bool, ev: Mapping[str, Any], tm: Mapping[str, float], n_trees: int) -> None:
-    print(
-        f"  [{ds_id}] it={it:02d} op={op} tgt={tgt} acc={acc} fb={fb} "
-        f"| ll={ev['m_va']['log_loss']:.5f} auc={ev['m_te']['roc_auc']:.5f} f1={ev['m_te']['f1']:.5f} t={n_trees} "
-        f"| ms(pkt={tm['packet_ms']:.0f} vibe={tm['vibe_ms']:.0f} scr={tm['screen_ms']:.0f} tot={tm['total_ms']:.0f})",
-        flush=True,
-    )
-
-
 def _screen_props(
     props: Sequence[tuple[str, str, dict[str, Any]]], heads: Mapping[str, Any],
     step_cfgs: Sequence[Mapping[str, Any]], ctx: Mapping[str, Any],
@@ -202,38 +216,79 @@ def _screen_props(
     return (*best, round((time.perf_counter() - t0) * 1000.0, 2))
 
 
-def _collect_and_review(
-    it: int, pol: Mapping[str, Any], ev_cur: Mapping[str, Any],
-    unused: Sequence[Mapping[str, Any]], ctx: Mapping[str, Any],
-) -> tuple[dict[str, Any], float, float]:
-    ds = ctx["ds"]
+def _submit_async_review(
+    reviewer: AsyncVibeReviewer, job: Mapping[str, Any], ctx: Mapping[str, Any],
+) -> dict[str, Any] | None:
+    can_vibe = ctx["use_vibe"] and not os.environ.get("VIBE_SESSION") and bool(shutil.which("vibe"))
+    if not can_vibe:
+        return finalize_human_review_result(job, None, "vibe_disabled", empty_usage_telemetry(), "disabled", False, False, 0.0)
+    status, immediate = reviewer.submit(
+        job["cache_key"], {"job": job},
+        lambda: run_vibe_cached_cmd(job["sys_prompt"], job["user_prompt"], job["thinking"], ctx["vibe_timeout"], ctx["cache_dir"]),
+    )
+    if status == "hit" and immediate is not None:
+        return finalize_human_review_result(job, immediate["raw"], immediate["reason"], immediate["usage"], immediate["cache_source"], immediate["local_cache_hit"], False, 0.0)
+    return None
+
+
+def _harvest_review(reviewer: AsyncVibeReviewer, job: Mapping[str, Any], ctx: Mapping[str, Any], wait_last: bool) -> tuple[dict[str, Any] | None, float]:
     t0 = time.perf_counter()
-    pkt = collect_human_fp_fn_packet(ds, pol, ev_cur["cols"], ev_cur["p"], ev_cur["tau"], ctx["k_each"])
-    pkt_ms = round((time.perf_counter() - t0) * 1000.0, 2)
-    t1 = time.perf_counter()
-    analysis = invoke_human_policy_reviewer(ds["dataset_id"], it, pol, pkt, unused, ctx["use_vibe"], ctx["vibe_timeout"])
-    return analysis, pkt_ms, round((time.perf_counter() - t1) * 1000.0, 2)
+    if ctx["async_vibe"]:
+        ready = reviewer.collect_ready()
+        if ready:
+            item = ready[0]
+            j_orig = item["meta"]["job"]
+            return finalize_human_review_result(j_orig, item["raw"], item["reason"], item["usage"], item["cache_source"], item["local_cache_hit"], item["dedup_hit"], item["elapsed_ms"] / 1000.0), round((time.perf_counter() - t0) * 1000.0, 2)
+        if wait_last and reviewer.pending_count() > 0:
+            item = reviewer.wait_one(timeout=ctx["vibe_timeout"] + 25)
+            if item:
+                j_orig = item["meta"]["job"]
+                return finalize_human_review_result(j_orig, item["raw"], item["reason"], item["usage"], item["cache_source"], item["local_cache_hit"], item["dedup_hit"], item["elapsed_ms"] / 1000.0), round((time.perf_counter() - t0) * 1000.0, 2)
+        return None, 0.0
+    res = invoke_human_policy_reviewer(job["ds_id"], job["it"], job["pol_snapshot"], job["packet"], ctx["unused_cur"], ctx["use_vibe"], ctx["vibe_timeout"], ctx["prompt_pool"], ctx["cache_dir"])
+    return res, round((time.perf_counter() - t0) * 1000.0, 2)
+
+
+def _log_iter(ds_id: str, it: int, op: str, tgt: str, acc: bool, analysis: Mapping[str, Any] | None, ev: Mapping[str, Any], tm: Mapping[str, float], n_trees: int) -> None:
+    tel = (analysis or {}).get("vibe_telemetry") or {}
+    src = tel.get("cache_source", "in_flight")
+    kv = f"{tel.get('cached_input_tokens', 0)}/{tel.get('input_tokens', 0)}"
+    print(f"  [{ds_id}] it={it:02d} op={op} tgt={tgt} acc={acc} src={src} kv={kv} | ll={ev['m_va']['log_loss']:.5f} auc={ev['m_te']['roc_auc']:.5f} f1={ev['m_te']['f1']:.5f} t={n_trees} | ms(pkt={tm['packet_ms']:.0f} wait={tm['vibe_ms']:.0f} scr={tm['screen_ms']:.0f} tot={tm['total_ms']:.0f})", flush=True)
+
+
+def _apply_screen_and_tree(
+    it: int, pol: dict[str, Any], heads: dict[str, Any], step_cfgs: list[dict[str, Any]],
+    ev_cur: dict[str, Any], props: Sequence[tuple[str, str, dict[str, Any]]], ctx: Mapping[str, Any],
+) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any], str, str, bool, bool, dict[str, Any], float, float, float]:
+    (ll, auc), op, tgt, cp, scr_ms = _screen_props(props, heads, step_cfgs, ctx)
+    acc = is_better_ll_auc(ll, auc, ev_cur["m_va"])
+    t2 = time.perf_counter()
+    if acc:
+        pol, ev_cur = cp, _eval_evid_candidate(cp, heads, step_cfgs, ctx["ds"], ctx["memo"], ctx["prompt_embs"], ev_cur["p"], ev_cur["tau"])
+    eval_ms, t3 = (round((time.perf_counter() - t2) * 1000.0, 2) if acc else 0.0), time.perf_counter()
+    step_cfgs, ev_cur, tree_acc = _maybe_evid_tree_step(it, pol, step_cfgs, ev_cur, ctx["ds"])
+    return pol, step_cfgs, ev_cur, op, tgt, acc, tree_acc, cp, scr_ms, eval_ms, round((time.perf_counter() - t3) * 1000.0, 2)
 
 
 def _step_evidential(
     it: int, pol: dict[str, Any], heads: dict[str, Any], step_cfgs: list[dict[str, Any]],
-    ev_cur: dict[str, Any], ctx: dict[str, Any],
+    ev_cur: dict[str, Any], ctx: dict[str, Any], reviewer: AsyncVibeReviewer, wait_last: bool,
 ) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any], dict[str, Any]]:
-    t_all, ds = time.perf_counter(), ctx["ds"]
+    t_all, ds, pol_prev, prev_p, prev_tau = time.perf_counter(), ctx["ds"], pol, ev_cur["p"], ev_cur["tau"]
     unused = [p for p in ctx["prompt_pool"] if p["id"] not in pol["judgments"]]
-    analysis, pkt_ms, vibe_ms = _collect_and_review(it, pol, ev_cur, unused, ctx)
-    props = _build_evid_proposals(it, analysis["vibe_diagnosis"]["proposed_refinement"], pol, unused, ds["dataset_id"], ctx["irrel_mode"])
-    (ll, auc), op, tgt, cp, scr_ms = _screen_props(props, heads, step_cfgs, ctx)
-    acc, prev_p, prev_tau, pol_prev = is_better_ll_auc(ll, auc, ev_cur["m_va"]), ev_cur["p"], ev_cur["tau"], pol
-    t2 = time.perf_counter()
-    if acc:
-        pol, ev_cur = cp, _eval_evid_candidate(cp, heads, step_cfgs, ds, ctx["memo"], ctx["prompt_embs"], prev_p, prev_tau)
-    eval_ms, t3 = (round((time.perf_counter() - t2) * 1000.0, 2) if acc else 0.0), time.perf_counter()
-    step_cfgs, ev_cur, tree_acc = _maybe_evid_tree_step(it, pol, step_cfgs, ev_cur, ds)
-    tm = {"packet_ms": pkt_ms, "vibe_ms": vibe_ms, "screen_ms": scr_ms, "eval_ms": eval_ms,
-          "tree_ms": round((time.perf_counter() - t3) * 1000.0, 2), "total_ms": round((time.perf_counter() - t_all) * 1000.0, 2)}
+    ctx["unused_cur"], t0 = unused, time.perf_counter()
+    pkt = collect_human_fp_fn_packet(ds, pol, ev_cur["cols"], prev_p, prev_tau, ctx["k_each"])
+    pkt_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+    job = prepare_human_review_job(ds["dataset_id"], it, pol, pkt, unused, ctx["prompt_pool"])
+    analysis, vibe_ms = (_submit_async_review(reviewer, job, ctx), 0.0) if ctx["async_vibe"] else (None, 0.0)
+    if analysis is None:
+        analysis, vibe_ms = _harvest_review(reviewer, job, ctx, wait_last)
+    ref = analysis["vibe_diagnosis"]["proposed_refinement"] if analysis else None
+    props = _build_evid_proposals(it, ref, pol, unused, ds["dataset_id"], ctx["irrel_mode"])
+    pol, step_cfgs, ev_cur, op, tgt, acc, tree_acc, cp, scr_ms, eval_ms, tree_ms = _apply_screen_and_tree(it, pol, heads, step_cfgs, ev_cur, props, ctx)
+    tm = {"packet_ms": pkt_ms, "vibe_ms": vibe_ms, "screen_ms": scr_ms, "eval_ms": eval_ms, "tree_ms": tree_ms, "total_ms": round((time.perf_counter() - t_all) * 1000.0, 2)}
     rec = {**_pack_iter_rec(it, op, tgt, acc or tree_acc, pol_prev, cp, ev_cur, prev_p, prev_tau, ds, analysis, tree_acc), "iter_timing_ms": tm}
-    _log_iter(ds["dataset_id"], it, op, tgt, acc or tree_acc, analysis["fallback_used"], ev_cur, tm, len(step_cfgs))
+    _log_iter(ds["dataset_id"], it, op, tgt, acc or tree_acc, analysis, ev_cur, tm, len(step_cfgs))
     return pol, step_cfgs, ev_cur, rec
 
 
@@ -255,7 +310,7 @@ def _load_or_init(out_dir: Path, ds_id: str, ds: Mapping[str, Any], heads: Mappi
     return copy.deepcopy(pol), pol, [], ev_cur, iters, ev_cur["stats"]["hits"], ev_cur["stats"]["misses"], 0.0
 
 
-def _build_evid_meta(ds_id: str, ds: Mapping[str, Any], iters: Sequence[Mapping[str, Any]], max_diff: float, lint_n: int, n_iters: int, elapsed: float, evid_stats: Mapping[str, Any], irrel_mode: str) -> dict[str, Any]:
+def _build_evid_meta(ds_id: str, ds: Mapping[str, Any], iters: Sequence[Mapping[str, Any]], max_diff: float, lint_n: int, n_iters: int, elapsed: float, evid_stats: Mapping[str, Any], irrel_mode: str, async_vibe: bool) -> dict[str, Any]:
     te, tag = ds["te"], "in-domain" if irrel_mode == "in_domain" else "cross-domain"
     return {
         **DATASET_META[ds_id], "dataset_id": ds_id, "elapsed_sec": round(elapsed, 2),
@@ -266,7 +321,8 @@ def _build_evid_meta(ds_id: str, ds: Mapping[str, Any], iters: Sequence[Mapping[
         "modalities": ["img", "txt", "mm"], "replay_max_diff": max_diff, "lint_violations": lint_n,
         "reviewer_ready": bool(max_diff < 5e-5 and lint_n == 0), "n_accepted_iters": sum(1 for r in iters[1:] if r["accepted"]),
         "policy_mode": f"evidential_pru_{irrel_mode}", "irrel_provenance": irrel_provenance_tag(irrel_mode),
-        "evidential_summary": evid_stats, "speed_benchmark": summarize_speed_benchmark(iters),
+        "async_vibe": bool(async_vibe), "evidential_summary": evid_stats,
+        "speed_benchmark": summarize_speed_benchmark(iters), "vibe_cache_summary": summarize_vibe_telemetry(iters),
     }
 
 
@@ -280,7 +336,7 @@ def _pack_evid_bundle(meta: Mapping[str, Any], v0_pol: dict[str, Any], pol: dict
     }
 
 
-def _finalize_evid_bundle(out_dir: Path, ds_id: str, ds: Mapping[str, Any], v0_pol: dict[str, Any], pol: dict[str, Any], step_cfgs: list[dict[str, Any]], ev: dict[str, Any], iters: list[dict[str, Any]], hits: int, misses: int, n_iters: int, elapsed: float, irrel_mode: str) -> dict[str, Any]:
+def _finalize_evid_bundle(out_dir: Path, ds_id: str, ds: Mapping[str, Any], v0_pol: dict[str, Any], pol: dict[str, Any], step_cfgs: list[dict[str, Any]], ev: dict[str, Any], iters: list[dict[str, Any]], hits: int, misses: int, n_iters: int, elapsed: float, irrel_mode: str, async_vibe: bool) -> dict[str, Any]:
     assert validate_policy(pol)["ok"], f"Invalid policy for {ds_id}"
     lint_res = audit_policy_lint(pol)
     assert lint_res["ok"], f"Lint violations in {ds_id}: {lint_res['violations'][:3]}"
@@ -288,52 +344,51 @@ def _finalize_evid_bundle(out_dir: Path, ds_id: str, ds: Mapping[str, Any], v0_p
     explanations, max_diff = build_sample_explanations(pol, ev["cols"], ds, ev["base"], ev["trees"], ev["tau"], 0.15, cel_info)
     enrich_explanations_evidential(explanations, pol, ev["cols"], ev["rels"], ds)
     evid_stats = summarize_evidential_stats(pol, ev["rels"], ds["te"])
-    meta = _build_evid_meta(ds_id, ds, iters, max_diff, lint_res["n_violations"], n_iters, elapsed, evid_stats, irrel_mode)
+    meta = _build_evid_meta(ds_id, ds, iters, max_diff, lint_res["n_violations"], n_iters, elapsed, evid_stats, irrel_mode, async_vibe)
     out_dir.mkdir(parents=True, exist_ok=True)
     POL_DIR.mkdir(parents=True, exist_ok=True)
     (out_dir / f"{ds_id}_audit_bundle.json").write_text(json.dumps(_pack_evid_bundle(meta, v0_pol, pol, ev, cel_info, iters, step_cfgs, ds, explanations, hits, misses), indent=2))
     (POL_DIR / f"{ds_id}_apo_evidential_{irrel_mode}_{n_iters}.json").write_text(json.dumps(pol, indent=2))
-    return {"dataset_id": ds_id, "v0_test": iters[0]["metrics"]["test"], "final_test": iters[-1]["metrics"]["test"], "accepted": meta["n_accepted_iters"], "trees": len(ev["trees"]), "cel_diff": cel_info["verify_exact_diff"], "lint": lint_res["n_violations"], "elapsed_sec": meta["elapsed_sec"], "speed_benchmark": meta["speed_benchmark"]}
+    return {"dataset_id": ds_id, "v0_test": iters[0]["metrics"]["test"], "final_test": iters[-1]["metrics"]["test"], "accepted": meta["n_accepted_iters"], "trees": len(ev["trees"]), "cel_diff": cel_info["verify_exact_diff"], "lint": lint_res["n_violations"], "elapsed_sec": meta["elapsed_sec"], "speed_benchmark": meta["speed_benchmark"], "vibe_cache_summary": meta["vibe_cache_summary"]}
 
 
-def run_dataset(ds_id: str, n_iters: int, use_vibe: bool, k_each: int, irrel_mode: str, out_dir: Path, resume: bool, chunk_iters: int, vibe_timeout: int) -> dict[str, Any]:
-    """Run resumable Evidential APO for one dataset with per-iter speed benchmark."""
+def run_dataset(ds_id: str, n_iters: int, use_vibe: bool, k_each: int, irrel_mode: str, out_dir: Path, resume: bool, chunk_iters: int, vibe_timeout: int, async_vibe: bool = True, cache_dir: Path = DEFAULT_CACHE_DIR) -> dict[str, Any]:
+    """Run resumable Evidential APO with async Vibe review and Layer 1+2 caching."""
     t0, prompt_embs, ds = time.perf_counter(), load_evidential_prompt_lookup(irrel_mode), load_cached_dataset(ds_id)
     _, heads = build_v0_bundle(ds)
     memo: dict[str, tuple[np.ndarray, np.ndarray]] = {}
     v0_pol, pol, step_cfgs, ev_cur, iters, hits, misses, prev_el = _load_or_init(out_dir, ds_id, ds, heads, memo, prompt_embs, irrel_mode, resume)
     start_it = len(iters)
     end_it = min(n_iters, start_it + chunk_iters - 1) if chunk_iters > 0 else n_iters
-    ctx = {"ds": ds, "memo": memo, "prompt_embs": prompt_embs, "use_vibe": use_vibe, "k_each": k_each, "irrel_mode": irrel_mode, "vibe_timeout": vibe_timeout, "prompt_pool": list(get_prompt_bank(ds_id))}
-    for it in range(start_it, end_it + 1):
-        pol, step_cfgs, ev_cur, rec = _step_evidential(it, pol, heads, step_cfgs, ev_cur, ctx)
-        hits, misses = hits + rec["cache"]["hits"], misses + rec["cache"]["misses"]
-        iters.append(rec)
-        _save_ckpt(out_dir, ds_id, v0_pol, pol, step_cfgs, iters, hits, misses, prev_el + (time.perf_counter() - t0))
+    ctx = {"ds": ds, "memo": memo, "prompt_embs": prompt_embs, "use_vibe": use_vibe, "k_each": k_each, "irrel_mode": irrel_mode, "vibe_timeout": vibe_timeout, "async_vibe": async_vibe, "cache_dir": cache_dir, "prompt_pool": list(get_prompt_bank(ds_id))}
+    with AsyncVibeReviewer(cache_dir=cache_dir, max_workers=1) as reviewer:
+        for it in range(start_it, end_it + 1):
+            pol, step_cfgs, ev_cur, rec = _step_evidential(it, pol, heads, step_cfgs, ev_cur, ctx, reviewer, wait_last=(it == end_it))
+            hits, misses = hits + rec["cache"]["hits"], misses + rec["cache"]["misses"]
+            iters.append(rec)
+            _save_ckpt(out_dir, ds_id, v0_pol, pol, step_cfgs, iters, hits, misses, prev_el + (time.perf_counter() - t0))
     if end_it < n_iters:
         return {"dataset_id": ds_id, "partial": True, "done_iters": end_it, "n_iters": n_iters}
-    return _finalize_evid_bundle(out_dir, ds_id, ds, v0_pol, pol, step_cfgs, ev_cur, iters, hits, misses, n_iters, prev_el + (time.perf_counter() - t0), irrel_mode)
+    return _finalize_evid_bundle(out_dir, ds_id, ds, v0_pol, pol, step_cfgs, ev_cur, iters, hits, misses, n_iters, prev_el + (time.perf_counter() - t0), irrel_mode, async_vibe)
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Run Evidential (p/r/u) APO with speed benchmarks.")
+    ap = argparse.ArgumentParser(description="Run Evidential APO with async Vibe & prompt caching.")
     ap.add_argument("--n-iters", type=int, default=50)
     ap.add_argument("--k-each", type=int, default=20)
     ap.add_argument("--irrel-mode", choices=("in_domain", "cross_domain"), default="in_domain")
     ap.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
-    ap.add_argument("--chunk-iters", type=int, default=0, help="Max iters to execute in this invocation (0=all)")
+    ap.add_argument("--vibe-cache-dir", type=Path, default=DEFAULT_CACHE_DIR)
+    ap.add_argument("--chunk-iters", type=int, default=0)
     ap.add_argument("--vibe-timeout", type=int, default=60)
     ap.add_argument("--resume", action="store_true")
+    ap.add_argument("--sync-vibe", action="store_true", help="Disable async double-buffering.")
     ap.add_argument("--datasets", nargs="*", default=list(DATASETS))
     ap.add_argument("--no-vibe", action="store_true")
     args = ap.parse_args()
     for d in args.datasets:
-        r = run_dataset(d, args.n_iters, not args.no_vibe, args.k_each, args.irrel_mode, args.out_dir, args.resume, args.chunk_iters, args.vibe_timeout)
-        if r.get("partial"):
-            print(f"[PARTIAL] {d}: saved {r['done_iters']}/{r['n_iters']} iters", flush=True)
-        else:
-            sb = r["speed_benchmark"]
-            print(f"[OK] {d}: AUC {r['v0_test']['roc_auc']}->{r['final_test']['roc_auc']} | F1 {r['v0_test']['f1']}->{r['final_test']['f1']} | LL {r['v0_test']['log_loss']}->{r['final_test']['log_loss']} | acc={r['accepted']}/{args.n_iters} | trees={r['trees']} | CEL={r['cel_diff']} | p50={sb.get('phases',{}).get('total_ms',{}).get('p50_ms')}ms | {sb.get('iters_per_min')} it/min", flush=True)
+        r = run_dataset(d, args.n_iters, not args.no_vibe, args.k_each, args.irrel_mode, args.out_dir, args.resume, args.chunk_iters, args.vibe_timeout, not args.sync_vibe, args.vibe_cache_dir)
+        print(f"[PARTIAL] {d}: saved {r['done_iters']}/{r['n_iters']}" if r.get("partial") else f"[OK] {d}: AUC={r['final_test']['roc_auc']} F1={r['final_test']['f1']} LL={r['final_test']['log_loss']} t={r['elapsed_sec']}s kv_hit={r['vibe_cache_summary']['provider_cache_hit_pct']}% local_hit={r['vibe_cache_summary']['local_cache_hit_pct']}%", flush=True)
 
 
 if __name__ == "__main__":
