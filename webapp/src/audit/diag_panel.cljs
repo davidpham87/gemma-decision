@@ -3,6 +3,7 @@
    Powered by pure CLJC audit.diag-core, audit.diag-inputs, audit.nav-select."
   (:require [audit.diag-core :as dc]
             [audit.diag-inputs :as di]
+            [audit.diag-schema :as ds]
             [audit.nav-select :as nav]
             [clojure.string :as str]))
 
@@ -461,23 +462,23 @@
 (defn diag-studio
   "Top-level Reagent studio for inspecting decision model collections."
   [{:keys [bundles active-id state on-select-model on-update-state on-upload]}]
-  (let [bid (or active-id (first (sort (keys bundles))))
-        bundle (get bundles bid)]
-    (if-not bundle
-      [:section.panel-card
-       [:div.panel-header [:h2.panel-title "Decision Model Diagnostics"]
-        [bundle-upload-btn on-upload]]
-       [:p "Loading 50-iter Vibe APO bundles, or load any bundle JSON above."]]
-      (let [view (dc/build-dataset-view bundle)
-            slice (di/active-sample-slice view state)]
-        [:div
-         [model-banner bundles bid view on-select-model on-upload]
-         [decision-tree-section view state (:trace slice) on-update-state]
-         [node-diag-drawer bundle view (:diag-node state) (:sample slice)
-          #(on-update-state :diag-node %)]
-         [example-reader-section slice state on-update-state]
-         [vibe-fp-fn-section view state on-update-state]
-         [policy-section view state on-update-state]]))))
+  (if-let [bundle (get bundles (or active-id (first (sort (keys bundles)))))]
+    (let [bid (or active-id (first (sort (keys bundles))))
+          view (dc/build-dataset-view bundle)
+          slice (di/active-sample-slice view state)
+          mres (ds/validate-bundle bundle)]
+      [:div
+       [model-banner bundles bid view on-select-model on-upload]
+       [:div.header-meta {:style {:margin-bottom "8px"}}
+        [:span.badge {:class (if (:ok? mres) "badge-tp" "badge-fp")}
+         (str "Malli v" (:schema-version mres) ": " (if (:ok? mres) "VALID (0 errors)" (str (:error-count mres) " errors")))]]
+       [decision-tree-section view state (:trace slice) on-update-state]
+       [node-diag-drawer bundle view (:diag-node state) (:sample slice) #(on-update-state :diag-node %)]
+       [example-reader-section slice state on-update-state]
+       [vibe-fp-fn-section view state on-update-state]
+       [policy-section view state on-update-state]])
+    [:section.panel-card [:div.panel-header [:h2.panel-title "Decision Model Diagnostics"] [bundle-upload-btn on-upload]]
+     [:p "Loading 50-iter Vibe APO bundles, or load any bundle JSON above."]]))
 
 (defn diag-tab-view
   "Thin tab wrapper connecting app-state atom to diag-studio."
