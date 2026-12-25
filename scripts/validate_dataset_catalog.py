@@ -166,6 +166,55 @@ def _check_examples(json_cat: dict[str, Any]) -> int:
     return size
 
 
+REQUIRED_RK_KEYS = {
+    "row-keys/path", "row-keys/bytes", "row-keys/n-rows",
+    "row-keys/source-dataset", "row-keys/source-config",
+    "row-keys/splits", "row-keys/source-keys", "row-keys/content-hashed?",
+}
+
+
+def _verify_npz_bijection(emb_full: Path, rk_full: Path, expected_rows: int) -> None:
+    import build_row_keys as brk
+
+    _, km = brk.load_embeddings_with_keys(emb_full, rk_full)
+    if len(km) != expected_rows:
+        raise ValueError(f"{rk_full.name}: n_rows {len(km)} != {expected_rows}")
+
+
+def _check_one_doc_emb(ds_id: str, ds_n_rows: int | None, srcs: set[str], ed_emb: dict[Any, Any], jd_emb: dict[str, Any]) -> None:
+    rk = ed_emb.get(Kw("emb/row-keys"))
+    if not isinstance(rk, dict):
+        raise ValueError(f"{ds_id}: doc_embeddings missing :emb/row-keys")
+    missing = REQUIRED_RK_KEYS - {k.name for k in rk if isinstance(k, Kw)}
+    if missing:
+        raise ValueError(f"{ds_id}: :emb/row-keys missing {missing}")
+    jrk = jd_emb.get("row_keys")
+    if not isinstance(jrk, dict) or jrk.get("path") != rk[Kw("row-keys/path")]:
+        raise ValueError(f"{ds_id}: EDN<->JSON row_keys parity mismatch")
+    emb_full, rk_full = REPO_ROOT / ed_emb[Kw("emb/path")], REPO_ROOT / rk[Kw("row-keys/path")]
+    if not emb_full.exists() or not rk_full.exists():
+        raise ValueError(f"{ds_id}: missing {emb_full} or {rk_full}")
+    if rk_full.stat().st_size != rk[Kw("row-keys/bytes")]:
+        raise ValueError(f"{ds_id}: row_keys byte size drift")
+    if rk[Kw("row-keys/source-dataset")] not in srcs:
+        raise ValueError(f"{ds_id}: source-dataset not in :dataset/sources")
+    if ds_n_rows is not None and rk[Kw("row-keys/n-rows")] != ds_n_rows:
+        raise ValueError(f"{ds_id}: row_keys n-rows != dataset/n-rows")
+    _verify_npz_bijection(emb_full, rk_full, rk[Kw("row-keys/n-rows")])
+
+
+def _check_doc_embeddings_linkage(edn_cat: dict[Any, Any], json_cat: dict[str, Any]) -> int:
+    verified = 0
+    for ed, jd in zip(edn_cat[Kw("catalog/datasets")], json_cat["datasets"]):
+        ds_id = ed[Kw("dataset/id")]
+        srcs = {s[Kw("source/label")] for s in ed[Kw("dataset/sources")]}
+        for ee, je in zip(ed[Kw("dataset/embeddings")], jd["embeddings"]):
+            if ee[Kw("emb/kind")] == "doc_embeddings":
+                _check_one_doc_emb(ds_id, ed[Kw("dataset/n-rows")], srcs, ee, je)
+                verified += 1
+    return verified
+
+
 def main() -> None:
     _check_delims(CLJC_PATH)
     loads_edn(SCHEMA_PATH.read_text(encoding="utf-8"))
@@ -179,8 +228,10 @@ def main() -> None:
     for jd in json_cat["datasets"]:
         _check_scaling(jd)
     ex_bytes = _check_examples(json_cat)
+    n_linked = _check_doc_embeddings_linkage(edn_cat, json_cat)
     print(f"PASS: schema.edn parsed, schema.cljc balanced, {len(ids)} unique datasets valid")
     print(f"PASS: EDN<->JSON parity, projection monotonicity & scaling verified")
+    print(f"PASS: {n_linked} exported doc_embeddings verified with bijective row_keys.npz <-> upstream source")
     print(f"PASS: dataset_examples.json = {ex_bytes} bytes (<1.5MB), NSFW redaction clean")
 
 

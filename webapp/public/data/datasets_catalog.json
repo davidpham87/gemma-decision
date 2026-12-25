@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updated_at": "2026-12-19",
+  "updated_at": "2026-12-25",
   "model_id": "google/embeddinggemma-2",
   "projection_baselines": {
     "cpu": {
@@ -112,7 +112,22 @@
           "gpu": "Tesla T4",
           "measured_sec": 2098.679,
           "measured_ips": 76.03,
-          "notes": "256d MRL symmetric int8 cache"
+          "notes": "256d MRL symmetric int8 cache",
+          "row_keys": {
+            "path": "data/full_256d_int8/jigsaw/row_keys.npz",
+            "bytes": 4212695,
+            "n_rows": 159571,
+            "source_dataset": "thesofakillers/jigsaw-toxic-comment-classification-challenge",
+            "source_config": "default",
+            "splits": [
+              "train"
+            ],
+            "source_keys": [
+              "id"
+            ],
+            "content_hashed": true,
+            "filter": null
+          }
         },
         {
           "path": "data/full_256d_int8/jigsaw/prompt_embs_256d_int8.npz",
@@ -130,6 +145,10 @@
         {
           "kind": "metadata",
           "path": "data/full_256d_int8/jigsaw/metadata.json"
+        },
+        {
+          "kind": "row-keys",
+          "path": "data/full_256d_int8/jigsaw/row_keys.npz"
         },
         {
           "kind": "result",
@@ -262,7 +281,24 @@
           "gpu": "Tesla T4",
           "measured_sec": 124.795,
           "measured_ips": 434.82,
-          "notes": "256d MRL symmetric int8 cache"
+          "notes": "256d MRL symmetric int8 cache",
+          "row_keys": {
+            "path": "data/full_256d_int8/goemotions/row_keys.npz",
+            "bytes": 1156943,
+            "n_rows": 54263,
+            "source_dataset": "google-research-datasets/go_emotions",
+            "source_config": "simplified",
+            "splits": [
+              "train",
+              "validation",
+              "test"
+            ],
+            "source_keys": [
+              "id"
+            ],
+            "content_hashed": true,
+            "filter": null
+          }
         },
         {
           "path": "data/full_256d_int8/goemotions/prompt_embs_256d_int8.npz",
@@ -280,6 +316,10 @@
         {
           "kind": "metadata",
           "path": "data/full_256d_int8/goemotions/metadata.json"
+        },
+        {
+          "kind": "row-keys",
+          "path": "data/full_256d_int8/goemotions/row_keys.npz"
         },
         {
           "kind": "policy",
@@ -497,7 +537,23 @@
           "gpu": "Tesla T4",
           "measured_sec": 171.902,
           "measured_ips": 396.86,
-          "notes": "256d MRL symmetric int8 cache"
+          "notes": "256d MRL symmetric int8 cache",
+          "row_keys": {
+            "path": "data/full_256d_int8/sst2/row_keys.npz",
+            "bytes": 1239695,
+            "n_rows": 68221,
+            "source_dataset": "stanfordnlp/sst2",
+            "source_config": "default",
+            "splits": [
+              "train",
+              "validation"
+            ],
+            "source_keys": [
+              "positional"
+            ],
+            "content_hashed": true,
+            "filter": null
+          }
         },
         {
           "path": "data/full_256d_int8/sst2/prompt_embs_256d_int8.npz",
@@ -515,6 +571,10 @@
         {
           "kind": "metadata",
           "path": "data/full_256d_int8/sst2/metadata.json"
+        },
+        {
+          "kind": "row-keys",
+          "path": "data/full_256d_int8/sst2/row_keys.npz"
         },
         {
           "kind": "result",
@@ -594,7 +654,23 @@
           "gpu": "Tesla T4",
           "measured_sec": 921.861,
           "measured_ips": 138.42,
-          "notes": "256d MRL symmetric int8 cache"
+          "notes": "256d MRL symmetric int8 cache",
+          "row_keys": {
+            "path": "data/full_256d_int8/ag_news/row_keys.npz",
+            "bytes": 2294381,
+            "n_rows": 127600,
+            "source_dataset": "fancyzhx/ag_news",
+            "source_config": "default",
+            "splits": [
+              "train",
+              "test"
+            ],
+            "source_keys": [
+              "positional"
+            ],
+            "content_hashed": true,
+            "filter": null
+          }
         },
         {
           "path": "data/full_256d_int8/ag_news/prompt_embs_256d_int8.npz",
@@ -612,6 +688,10 @@
         {
           "kind": "metadata",
           "path": "data/full_256d_int8/ag_news/metadata.json"
+        },
+        {
+          "kind": "row-keys",
+          "path": "data/full_256d_int8/ag_news/row_keys.npz"
         },
         {
           "kind": "result",
@@ -701,7 +781,23 @@
           "gpu": "Tesla T4",
           "measured_sec": 40.991,
           "measured_ips": 318.83,
-          "notes": "256d MRL symmetric int8 cache"
+          "notes": "256d MRL symmetric int8 cache",
+          "row_keys": {
+            "path": "data/full_256d_int8/banking77/row_keys.npz",
+            "bytes": 237262,
+            "n_rows": 13069,
+            "source_dataset": "mteb/banking77",
+            "source_config": "default",
+            "splits": [
+              "train",
+              "test"
+            ],
+            "source_keys": [
+              "positional"
+            ],
+            "content_hashed": true,
+            "filter": null
+          }
         },
         {
           "path": "data/full_256d_int8/banking77/prompt_embs_256d_int8.npz",
@@ -719,6 +815,10 @@
         {
           "kind": "metadata",
           "path": "data/full_256d_int8/banking77/metadata.json"
+        },
+        {
+          "kind": "row-keys",
+          "path": "data/full_256d_int8/banking77/row_keys.npz"
         },
         {
           "kind": "result",
@@ -799,7 +899,24 @@
           "gpu": "Tesla T4",
           "measured_sec": 577.013,
           "measured_ips": 17.91,
-          "notes": "256d MRL symmetric int8 cache"
+          "notes": "256d MRL symmetric int8 cache",
+          "row_keys": {
+            "path": "data/full_256d_int8/scienceqa_mm/row_keys.npz",
+            "bytes": 158654,
+            "n_rows": 10332,
+            "source_dataset": "derek-thomas/ScienceQA",
+            "source_config": "default",
+            "splits": [
+              "train",
+              "validation",
+              "test"
+            ],
+            "source_keys": [
+              "positional"
+            ],
+            "content_hashed": true,
+            "filter": "image is not None"
+          }
         },
         {
           "path": "data/full_256d_int8/scienceqa_mm/image_subq_embs_256d_int8.npz",
@@ -828,6 +945,10 @@
         {
           "kind": "metadata",
           "path": "data/full_256d_int8/scienceqa_mm/metadata.json"
+        },
+        {
+          "kind": "row-keys",
+          "path": "data/full_256d_int8/scienceqa_mm/row_keys.npz"
         },
         {
           "kind": "result",
@@ -917,7 +1038,24 @@
           "gpu": "Tesla T4",
           "measured_sec": 1329.437,
           "measured_ips": 18.53,
-          "notes": "l2_normalized_mean_txt_img"
+          "notes": "l2_normalized_mean_txt_img",
+          "row_keys": {
+            "path": "data/mmsd2_full_256d_int8/row_keys.npz",
+            "bytes": 621819,
+            "n_rows": 24635,
+            "source_dataset": "coderchen01/MMSD2.0",
+            "source_config": "mmsd-v2",
+            "splits": [
+              "train",
+              "validation",
+              "test"
+            ],
+            "source_keys": [
+              "id"
+            ],
+            "content_hashed": true,
+            "filter": null
+          }
         },
         {
           "path": "data/mmsd2_full_256d_int8/image_subq_embs_256d_int8.npz",
@@ -946,6 +1084,10 @@
         {
           "kind": "metadata",
           "path": "data/mmsd2_full_256d_int8/metadata.json"
+        },
+        {
+          "kind": "row-keys",
+          "path": "data/mmsd2_full_256d_int8/row_keys.npz"
         },
         {
           "kind": "result",
