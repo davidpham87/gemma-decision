@@ -194,3 +194,111 @@ def test_real_banking77_npz_positional_check() -> None:
     assert len(km) == 13069
     assert km.row_for_id("default:train:0") == 0
     assert km.id_for_row(13068).startswith("default:test:")
+
+
+@settings(max_examples=40, deadline=None)
+@given(
+    texts=st.lists(st.text(min_size=1, max_size=40), min_size=1, max_size=25),
+    tamper=st.text(min_size=1, max_size=10),
+)
+def test_record_meta_and_verify_content_hash_pbt(
+    texts: list[str], tamper: str
+) -> None:
+    """record_meta & verify_content_hash detect exact match and any tamper."""
+    n = len(texts)
+    hashes = [hash_row_content(text=t) for t in texts]
+    km = RowKeyMap.from_rows(
+        [f"id-{i}" for i in range(n)], splits=["train"] * n,
+        source_keys=["id"] * n, content_hashes=hashes,
+    )
+    for i, t in enumerate(texts):
+        meta = km.record_meta(i)
+        assert meta == km.record_for_row(i)
+        assert meta["content_hash"] == hashes[i]
+        assert km.verify_content_hash(i, text=t) is True
+        assert km.verify_content_hash(i, text=t + "!" + tamper) is False
+    km_empty = RowKeyMap.from_rows(["only"], splits=["train"])
+    assert km_empty.verify_content_hash(0, text="anything") is False
+
+
+@settings(max_examples=40, deadline=None)
+@given(
+    n=st.integers(min_value=1, max_value=25),
+    data=st.data(),
+)
+def test_resolve_batch_preserves_order_and_bounds(
+    n: int, data: st.DataObject
+) -> None:
+    """resolve_batch maps arbitrary row index batches in order and checks OOB."""
+    km = RowKeyMap.from_rows([f"k-{i}" for i in range(n)], splits=["train"] * n)
+    idxs = data.draw(st.lists(st.integers(0, n - 1), min_size=0, max_size=20))
+    res = km.resolve_batch(np.asarray(idxs, dtype=np.int64))
+    assert [r["row_idx"] for r in res] == idxs
+    assert [r["native_id"] for r in res] == [f"k-{i}" for i in idxs]
+    with pytest.raises(IndexError):
+        km.resolve_batch([n])
+
+
+def _make_fake_ds(
+    ds_id: str, texts: list[str], sp_codes: list[int],
+) -> dict[str, object]:
+    n = len(texts)
+    sp_names = [["train", "validation", "test"][c] for c in sp_codes]
+    hashes = [hash_row_content(text=t) for t in texts]
+    km = RowKeyMap.from_rows(
+        [f"nid-{i}" for i in range(n)], splits=sp_names,
+        source_keys=["id"] * n, content_hashes=hashes,
+    )
+    if ds_id == "crisismmd":
+        side = [{"tweet_text": t, "humanitarian_label": "alert"} for t in texts]
+    elif ds_id == "thruvislies_covid19":
+        side = [{"text": t, "design_violations": ["dual_axis"]} for t in texts]
+    else:
+        side = [{"product_title": t, "product_description": "", "ground_truth_category": "Home"} for t in texts]
+    return {
+        "dataset_id": ds_id, "row_keys": km,
+        "sidecar": side, "sp": np.asarray(sp_codes, dtype=np.int8),
+    }
+
+
+@settings(max_examples=30, deadline=None)
+@given(
+    ds_id=st.sampled_from(["thruvislies_covid19", "crisismmd", "shopify_product_catalogue"]),
+    texts=st.lists(CLEAN_TEXT, min_size=2, max_size=15),
+    sp_codes=st.lists(SPLIT_CODES, min_size=2, max_size=15),
+)
+def test_retrieve_original_records_zero_leakage_and_hash_pbt(
+    ds_id: str, texts: list[str], sp_codes: list[int],
+) -> None:
+    """retrieve_original_records enforces train_only and verifies content hashes."""
+    sys.path.insert(0, str(REPO_ROOT)) if str(REPO_ROOT) not in sys.path else None
+    from scripts._apo_3ds_sidecar import retrieve_original_records
+    n = min(len(texts), len(sp_codes))
+    ds = _make_fake_ds(ds_id, texts[:n], sp_codes[:n])
+    tr_idxs = [i for i in range(n) if sp_codes[i] == 0]
+    non_tr = [i for i in range(n) if sp_codes[i] != 0]
+    if tr_idxs:
+        recs = retrieve_original_records(ds, tr_idxs, train_only=True, verify_hash=True)
+        assert len(recs) == len(tr_idxs) and all(r["hash_verified"] for r in recs)
+    if non_tr:
+        with pytest.raises(AssertionError, match="Leakage guard"):
+            retrieve_original_records(ds, [non_tr[0]], train_only=True)
+        assert retrieve_original_records(ds, [non_tr[0]], train_only=False)[0]["hash_verified"]
+
+
+
+def test_retrieve_original_records_tamper_and_missing_keys() -> None:
+    """Tampered sidecar text yields hash_verified=False; missing row_keys raises."""
+    if str(REPO_ROOT) not in sys.path:
+        sys.path.insert(0, str(REPO_ROOT))
+    from scripts._apo_3ds_sidecar import retrieve_original_records
+
+    ds = _make_fake_ds("thruvislies_covid19", ["clean chart text"], [0])
+    ds["sidecar"][0]["text"] = "tampered chart text"
+    recs = retrieve_original_records(ds, [0], train_only=True, verify_hash=True)
+    assert recs[0]["hash_verified"] is False
+    skip = retrieve_original_records(ds, [0], train_only=True, verify_hash=False)
+    assert skip[0]["hash_verified"] is False
+    with pytest.raises(ValueError, match="row_keys"):
+        retrieve_original_records({"dataset_id": "thruvislies_covid19", "sp": [0]}, [0])
+

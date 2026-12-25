@@ -15,7 +15,7 @@ from datasets import load_dataset
 from transformers import AutoModel, AutoProcessor
 
 HERE = Path(globals().get("__file__", "/content/run.py")).resolve().parent
-for cand in ("/content", str(HERE)):
+for cand in ("/content", str(HERE), str(HERE.parent / "gemma_decision")):
     if cand not in sys.path:
         sys.path.insert(0, cand)
 
@@ -28,6 +28,14 @@ from _vt_common import (  # noqa: E402
     predict_full_runtime,
     quantize_256d_int8,
     sample_stratified_test_indices,
+)
+from gemma_decision.row_index import (  # noqa: E402
+    DEFAULT_ROW_KEYS_NAME,
+    RowKeyMap,
+    ensure_unique_native_ids,
+    extract_native_id,
+    hash_row_content,
+    load_embeddings_with_keys,
 )
 
 DEFAULT_BS = {70: 48, 140: 48, 280: 24, 560: 12, 1120: 6}
@@ -136,7 +144,7 @@ def _log_chunk(
 
 def _load_chunk(cp: Path) -> dict[str, np.ndarray]:
     """Load one checkpoint archive and close its file handle."""
-    with np.load(cp) as d:
+    with np.load(cp, allow_pickle=False) as d:
         return {k: d[k].copy() for k in ("embs", "seq", "w", "h", "sec")}
 
 
@@ -162,6 +170,43 @@ def _collect_chunks(
         np.concatenate([p["h"] for p in parts]), tot_sec)
 
 
+def _strip_image_col(sp: Any) -> Any:
+    """Drop image column from HF Dataset to avoid decoding during key build."""
+    cols = getattr(sp, "column_names", None) or ()
+    return sp.remove_columns(["image"]) if "image" in cols else sp
+
+
+def _extract_sampled_row_meta(
+    meta: Any, sidxs: list[int],
+) -> tuple[list[str], list[str], list[str]]:
+    """Extract (raw_ids, source_keys, content_hashes) for sampled test rows."""
+    rids, skeys, hashes = [], [], []
+    for tidx in sidxs:
+        row = meta[tidx]
+        nid, skey = extract_native_id(
+            row, (), config=DATASET_CFG, split="test", split_idx=tidx,
+        )
+        rids.append(nid)
+        skeys.append(skey)
+        hashes.append(hash_row_content(text=str(row.get("text") or "")))
+    return rids, skeys, hashes
+
+
+def _build_sampled_row_keys(
+    sp: Any, test_idx: np.ndarray, global_idx: np.ndarray,
+) -> RowKeyMap:
+    """Build bijective RowKeyMap with content_hashes for sampled rows."""
+    sidxs = [int(i) for i in test_idx]
+    gidxs = [int(i) for i in global_idx]
+    cfgs, sps = [DATASET_CFG] * len(sidxs), ["test"] * len(sidxs)
+    rids, skeys, hashes = _extract_sampled_row_meta(_strip_image_col(sp), sidxs)
+    uniq = ensure_unique_native_ids(rids, cfgs, sps, sidxs)
+    return RowKeyMap.from_rows(
+        uniq, configs=cfgs, splits=sps, split_idxs=sidxs,
+        global_idxs=gidxs, source_keys=skeys, content_hashes=hashes,
+    )
+
+
 def _build_vt_meta(
     vt: int, bs: int, n_images: int, tot_sec: float,
     mean_seq: float, npz_bytes: int,
@@ -181,20 +226,20 @@ def _save_vt_run(
     out_dir: Path, vt: int, bs: int, test_idx: np.ndarray,
     global_idx: np.ndarray, labels: np.ndarray,
     embs: np.ndarray, seq: np.ndarray, w: np.ndarray, h: np.ndarray,
-    tot_sec: float,
+    tot_sec: float, key_map: RowKeyMap,
 ) -> None:
-    """Quantize and save raw_vt{vt}.npz and timing_vt{vt}.json."""
+    """Quantize, save raw_vt{vt}.npz + row_keys.npz, and verify bijection."""
     img_i8, img_sc, _ = quantize_256d_int8(embs)
     npz_path = out_dir / f"raw_vt{vt}.npz"
+    keys_path = key_map.save(out_dir / DEFAULT_ROW_KEYS_NAME)
     np.savez_compressed(
         npz_path, img_i8=img_i8, img_scale=img_sc, labels=labels,
         test_indices=test_idx, global_indices=global_idx,
+        row_indices=global_idx.astype(np.int64),
         img_widths=w, img_heights=h, seq_lens=seq,
     )
-    meta = _build_vt_meta(
-        vt, bs, len(test_idx), tot_sec,
-        float(seq.mean()), npz_path.stat().st_size,
-    )
+    load_embeddings_with_keys(npz_path, keys_path)
+    meta = _build_vt_meta(vt, bs, len(test_idx), tot_sec, float(seq.mean()), npz_path.stat().st_size)
     (out_dir / f"timing_vt{vt}.json").write_text(json.dumps(meta, indent=2))
     print(f"[done vt={vt}] {json.dumps(meta)}", flush=True)
 
@@ -242,7 +287,7 @@ def _parse_bs_map(raw: str) -> dict[int, int]:
 def _run_one_vt(
     vt: int, bs: int, out_dir: Path, proc: Any, model: Any, sp: Any,
     test_idx: np.ndarray, global_idx: np.ndarray, labels: np.ndarray,
-    ckpt_every: int,
+    ckpt_every: int, key_map: RowKeyMap,
 ) -> None:
     """Execute one visual-token budget end-to-end."""
     _set_soft_tokens(proc, vt)
@@ -253,7 +298,8 @@ def _run_one_vt(
         ckpt_dir, proc, model, sp, test_idx, bs, ckpt_every, vt
     )
     _save_vt_run(
-        out_dir, vt, bs, test_idx, global_idx, labels, embs, seq, w, h, dt
+        out_dir, vt, bs, test_idx, global_idx, labels,
+        embs, seq, w, h, dt, key_map,
     )
 
 
@@ -265,18 +311,18 @@ def main() -> None:
     sp = load_dataset(DATASET_ID, DATASET_CFG)["test"]
     all_lbl = np.asarray(sp["label"], dtype=np.int8)
     test_idx, global_idx = sample_stratified_test_indices(all_lbl)
+    key_map = _build_sampled_row_keys(sp, test_idx, global_idx)
+    key_map.save(out_dir / DEFAULT_ROW_KEYS_NAME)
     proc, model = _load_model()
     if not args.skip_parity:
-        _run_parity_check(
-            out_dir, proc, model, sp, test_idx, global_idx, args.parity_n
-        )
+        _run_parity_check(out_dir, proc, model, sp, test_idx, global_idx, args.parity_n)
     bs_map = _parse_bs_map(args.batch_sizes)
     for vt in [int(x.strip()) for x in args.tokens.split(",") if x.strip()]:
-        _run_one_vt(
-            vt, bs_map.get(vt, 8), out_dir, proc, model, sp,
-            test_idx, global_idx, all_lbl[test_idx], args.ckpt_every,
-        )
+        _run_one_vt(vt, bs_map.get(vt, 8), out_dir, proc, model, sp,
+                    test_idx, global_idx, all_lbl[test_idx], args.ckpt_every, key_map)
 
 
 if __name__ == "__main__":
     main()
+
+
