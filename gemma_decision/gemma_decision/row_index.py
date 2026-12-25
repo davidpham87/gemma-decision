@@ -51,8 +51,12 @@ class RowKeyError(ValueError):
 
 
 def _is_valid_id_scalar(val: Any) -> bool:
-    """Return True when val is a usable non-empty scalar identifier."""
-    if val is None or isinstance(val, (bool, bytes, dict, list, tuple)):
+    """Return True when val is a usable non-empty finite scalar ID."""
+    import math
+
+    if val is None or isinstance(val, (bool, np.bool_, bytes, dict, list, tuple, set, np.ndarray)):
+        return False
+    if isinstance(val, (float, np.floating)) and not math.isfinite(float(val)):
         return False
     return bool(str(val).strip())
 
@@ -99,6 +103,21 @@ def _find_duplicate_strings(values: Sequence[str]) -> set[str]:
     return dups
 
 
+def _resolve_unique(candidates: Sequence[str], raw: Sequence[str], cs: Sequence[tuple[str, str, int]]) -> list[str]:
+    dups, used, out = _find_duplicate_strings(candidates), set(candidates), []
+    for cand, r, (c, s, i) in zip(candidates, raw, cs):
+        if cand not in dups:
+            out.append(cand)
+            continue
+        alt, k = f"{c}:{s}:{i}:{r}", 0
+        while alt in used:
+            k += 1
+            alt = f"{c}:{s}:{i}:{k}:{r}"
+        used.add(alt)
+        out.append(alt)
+    return out
+
+
 def _disambiguate_ids(
     cleaned: Sequence[str],
     configs: Sequence[str],
@@ -108,17 +127,9 @@ def _disambiguate_ids(
     dups = _find_duplicate_strings(cleaned)
     if not dups:
         return list(cleaned)
-    out = [
-        f"{c}:{s}:{r}" if r in dups else r
-        for r, c, s in zip(cleaned, configs, splits)
-    ]
-    dups2 = _find_duplicate_strings(out)
-    if not dups2:
-        return out
-    return [
-        f"{c}:{s}:{int(i)}:{r}" if o in dups2 else o
-        for o, r, c, s, i in zip(out, cleaned, configs, splits, split_idxs)
-    ]
+    out = [f"{c}:{s}:{r}" if r in dups else r for r, c, s in zip(cleaned, configs, splits)]
+    cs = [(c, s, int(i)) for c, s, i in zip(configs, splits, split_idxs)]
+    return _resolve_unique(out, cleaned, cs)
 
 
 def ensure_unique_native_ids(

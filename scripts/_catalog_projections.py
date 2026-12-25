@@ -141,7 +141,29 @@ def build_baselines(meta_map: dict[str, dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+UPSTREAM_SOURCE_SPECS: dict[str, dict[str, Any]] = {
+    "jigsaw": {
+        "source_dataset": "thesofakillers/jigsaw-toxic-comment-classification-challenge",
+        "filter": None,
+    },
+    "goemotions": {
+        "source_dataset": "google-research-datasets/go_emotions",
+        "filter": None,
+    },
+    "sst2": {"source_dataset": "stanfordnlp/sst2", "filter": None},
+    "ag_news": {"source_dataset": "fancyzhx/ag_news", "filter": None},
+    "banking77": {"source_dataset": "mteb/banking77", "filter": None},
+    "scienceqa_mm": {
+        "source_dataset": "derek-thomas/ScienceQA",
+        "filter": "image is not None",
+    },
+    "mmsd2": {"source_dataset": "coderchen01/MMSD2.0", "filter": None},
+}
+
+
 def _classify_artifact(rel_path: str) -> str:
+    if rel_path.endswith("row_keys.npz"):
+        return "row-keys"
     if rel_path.endswith("metadata.json"):
         return "metadata"
     if rel_path.startswith("policies/"):
@@ -153,11 +175,20 @@ def _classify_artifact(rel_path: str) -> str:
     return "result"
 
 
+def _add_metadata_artifacts(ds_id: str, found: set[str]) -> None:
+    if ds_id not in METADATA_PATHS:
+        return
+    meta_rel = METADATA_PATHS[ds_id]
+    found.add(meta_rel)
+    rk_rel = (Path(meta_rel).parent / "row_keys.npz").as_posix()
+    if (REPO_ROOT / rk_rel).exists():
+        found.add(rk_rel)
+
+
 def scan_linked_artifacts(ds_id: str) -> list[dict[str, str]]:
     tokens = ARTIFACT_TOKENS.get(ds_id, [])
     found: set[str] = set(SHARED_RESULT_FILES.get(ds_id, []))
-    if ds_id in METADATA_PATHS:
-        found.add(METADATA_PATHS[ds_id])
+    _add_metadata_artifacts(ds_id, found)
     for folder in ("results", "policies", "webapp/public/data", "scripts"):
         root = REPO_ROOT / folder
         if not root.exists():
@@ -175,34 +206,117 @@ def scan_linked_artifacts(ds_id: str) -> list[dict[str, str]]:
     ]
 
 
-def _emb_row(
-    base_dir: str, fname: str, bsize: int, meta: dict[str, Any],
-) -> dict[str, Any]:
-    total_sec = float(meta.get("total_sec", 0.0))
-    n_rows = int(meta.get("n_rows", 0))
-    kind = "doc_embeddings" if fname.startswith("embeddings_") else "prompt_embeddings"
-    if fname.startswith("image_subq_"):
-        kind = "image_subq_embeddings"
-    is_doc = kind == "doc_embeddings"
+def _inspect_row_keys(ds_id: str, base_dir: str) -> dict[str, Any] | None:
+    rel = f"{base_dir}/row_keys.npz"
+    full = REPO_ROOT / rel
+    if not full.exists():
+        return None
+    import numpy as np
+
+    with np.load(full, allow_pickle=False) as z:
+        n_rows = int(len(z["native_ids"]))
+        cfg = str(z["configs"][0]) if n_rows else "default"
+        splits = list(dict.fromkeys(str(v) for v in z["splits"].tolist()))
+        skeys = sorted(set(str(v) for v in z["source_keys"].tolist()))
+        hashed = bool(n_rows > 0 and np.all(z["content_hashes"] != ""))
+    spec = UPSTREAM_SOURCE_SPECS.get(ds_id, {})
     return {
-        "path": f"{base_dir}/{fname}",
-        "kind": kind,
-        "dim": int(meta.get("mrl_dim", 256)),
-        "quant": meta.get("quant", "int8"),
-        "bytes": int(bsize),
+        "path": rel, "bytes": int(full.stat().st_size), "n_rows": n_rows,
+        "source_dataset": spec.get("source_dataset", ds_id),
+        "source_config": cfg, "splits": splits, "source_keys": skeys,
+        "content_hashed": hashed, "filter": spec.get("filter"),
+    }
+
+
+DRIVE_VT140_MANIFEST = REPO_ROOT / "data" / "catalog" / "drive_vt140_manifest.json"
+
+
+def load_drive_vt140_manifest() -> dict[str, dict[str, Any]]:
+    if not DRIVE_VT140_MANIFEST.exists():
+        return {}
+    data = json.loads(DRIVE_VT140_MANIFEST.read_text(encoding="utf-8"))
+    return dict(data.get("datasets", {}))
+
+
+def _drive_vt140_row_keys(
+    ds_id: str, raw: dict[str, Any], drv: dict[str, Any],
+) -> dict[str, Any]:
+    srcs = raw.get("sources") or []
+    src_ds = srcs[0]["label"] if srcs else ds_id
+    cfg = "mmsd-v2" if ds_id == "mmsd2" else "default"
+    st = str(drv.get("status", "completed"))
+    filt = None if st == "completed" else f"partial ({drv['n_chunks']} chunks)"
+    return {
+        "path": "inline:row_indices+splits", "bytes": 0,
+        "n_rows": int(drv["rows_done"]), "source_dataset": src_ds,
+        "source_config": cfg, "splits": ["stream-ordered"],
+        "source_keys": ["inline_row_indices"], "content_hashed": False,
+        "filter": filt,
+    }
+
+
+def _drive_vt140_location(
+    ds_id: str, drv: dict[str, Any],
+) -> tuple[str, int, str | None, str]:
+    mg, nc = drv.get("merged_file"), int(drv["n_chunks"])
+    if mg:
+        path = f"gdrive://gemma-decision-npz/vt140_256d_int8/{ds_id}/embeddings_vt140_256d_int8.npz"
+        return path, int(mg["bytes"]), mg["id"], f"Drive vt=140 merged NPZ ({nc} chunks, inline row_indices+splits)"
+    rng = f"{drv.get('first_chunk', 'chunk_00000.npz')}..{drv.get('last_chunk', 'chunk_N.npz')}"
+    path = f"gdrive://gemma-decision-npz/vt140_256d_int8/{ds_id}/chunks/{rng}"
+    return path, int(drv["chunks_bytes"]), None, f"Drive vt=140 chunked NPZs ({nc} chunks, inline row_indices+splits)"
+
+
+def _drive_vt140_emb_row(
+    ds_id: str, raw: dict[str, Any], drv: dict[str, Any],
+) -> dict[str, Any]:
+    path, bsize, fid, note = _drive_vt140_location(ds_id, drv)
+    st = "completed" if drv.get("status") == "completed" else "in-progress"
+    return {
+        "path": path, "kind": "doc_embeddings_vt140", "dim": 256,
+        "quant": "int8_vt140", "bytes": bsize, "gpu": ",".join(drv.get("gpus") or ["T4"]),
+        "measured_sec": drv.get("elapsed_sec"), "measured_ips": drv.get("ips"),
+        "notes": note, "storage": "gdrive", "status": st,
+        "n_chunks": int(drv["n_chunks"]), "drive_folder_id": drv.get("drive_folder_id"),
+        "drive_file_id": fid, "row_keys": _drive_vt140_row_keys(ds_id, raw, drv),
+    }
+
+
+def _emb_row(
+    ds_id: str, base_dir: str, fname: str, bsize: int, meta: dict[str, Any],
+) -> dict[str, Any]:
+    total_sec, n_rows = float(meta.get("total_sec", 0.0)), int(meta.get("n_rows", 0))
+    kind = "image_subq_embeddings" if fname.startswith("image_subq_") else (
+        "doc_embeddings" if fname.startswith("embeddings_") else "prompt_embeddings"
+    )
+    is_doc = kind == "doc_embeddings"
+    row: dict[str, Any] = {
+        "path": f"{base_dir}/{fname}", "kind": kind, "storage": "local",
+        "status": "completed", "dim": int(meta.get("mrl_dim", 256)),
+        "quant": meta.get("quant", "int8"), "bytes": int(bsize),
         "gpu": meta.get("gpu_name", "Tesla T4"),
         "measured_sec": round(total_sec, 3) if is_doc else None,
         "measured_ips": round(n_rows / total_sec, 2) if (is_doc and total_sec > 0) else None,
         "notes": meta.get("mm_fusion", "256d MRL symmetric int8 cache"),
     }
+    if is_doc and (rk := _inspect_row_keys(ds_id, base_dir)) is not None:
+        row["row_keys"] = rk
+    return row
 
 
-def build_embeddings_list(ds_id: str, meta: dict[str, Any] | None) -> list[dict[str, Any]]:
-    if meta is None or ds_id not in METADATA_PATHS:
-        return []
-    base_dir = str(Path(METADATA_PATHS[ds_id]).parent.as_posix())
-    fbytes = meta.get("file_bytes", {})
-    return [_emb_row(base_dir, f, int(b), meta) for f, b in sorted(fbytes.items())]
+def build_embeddings_list(
+    ds_id: str, meta: dict[str, Any] | None,
+    raw: dict[str, Any] | None = None,
+    drive_map: dict[str, dict[str, Any]] | None = None,
+) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    if meta is not None and ds_id in METADATA_PATHS:
+        base_dir = str(Path(METADATA_PATHS[ds_id]).parent.as_posix())
+        fbytes = meta.get("file_bytes", {})
+        rows.extend(_emb_row(ds_id, base_dir, f, int(b), meta) for f, b in sorted(fbytes.items()))
+    if drive_map and ds_id in drive_map and raw is not None:
+        rows.append(_drive_vt140_emb_row(ds_id, raw, drive_map[ds_id]))
+    return rows
 
 
 def _tier_rate(hw: dict[str, Any], tier: str) -> float:

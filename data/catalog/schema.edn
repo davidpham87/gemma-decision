@@ -113,7 +113,23 @@
        [:emb/gpu :string]
        [:emb/measured-sec [:maybe :number]]
        [:emb/measured-ips [:maybe :number]]
-       [:emb/notes :string]]]]
+       [:emb/notes :string]
+       [:emb/storage {:optional true} [:enum :local :gdrive :gcs]]
+       [:emb/status {:optional true} [:enum :completed :in-progress]]
+       [:emb/n-chunks {:optional true} :int]
+       [:emb/drive-folder-id {:optional true} [:maybe :string]]
+       [:emb/drive-file-id {:optional true} [:maybe :string]]
+       [:emb/row-keys {:optional true}
+        [:map
+         [:row-keys/path :string]
+         [:row-keys/bytes :int]
+         [:row-keys/n-rows :int]
+         [:row-keys/source-dataset :string]
+         [:row-keys/source-config :string]
+         [:row-keys/splits [:vector :string]]
+         [:row-keys/source-keys [:vector :string]]
+         [:row-keys/content-hashed? :boolean]
+         [:row-keys/filter {:optional true} [:maybe :string]]]]]]]
     [:dataset/linked-artifacts
      [:vector
       [:map

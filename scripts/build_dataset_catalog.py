@@ -18,6 +18,7 @@ from _catalog_projections import (  # noqa: E402
     build_embeddings_list,
     compute_projections,
     load_all_metadata,
+    load_drive_vt140_manifest,
     scan_linked_artifacts,
 )
 from _catalog_seed_other import OTHER_DATASETS  # noqa: E402
@@ -28,12 +29,13 @@ REPO_ROOT = SCRIPT_DIR.parent
 OUT_EDN = REPO_ROOT / "data" / "catalog" / "datasets.edn"
 OUT_JSON = REPO_ROOT / "webapp" / "public" / "data" / "datasets_catalog.json"
 OUT_EX = REPO_ROOT / "webapp" / "public" / "data" / "dataset_examples.json"
-UPDATED_AT = "2026-12-19"
+UPDATED_AT = "2026-12-25"
 
 
 def _build_entry(
     raw: dict[str, Any], baselines: dict[str, Any],
     meta_map: dict[str, dict[str, Any]], example_count: int,
+    drive_map: dict[str, dict[str, Any]],
 ) -> dict[str, Any]:
     ds_id, meta = raw["id"], meta_map.get(raw["id"])
     copy_keys = (
@@ -45,7 +47,7 @@ def _build_entry(
         **{k: raw[k] for k in copy_keys},
         "aliases": list(raw["aliases"]), "sources": list(raw["sources"]),
         "caveats": list(raw["caveats"]),
-        "embeddings": build_embeddings_list(ds_id, meta),
+        "embeddings": build_embeddings_list(ds_id, meta, raw, drive_map),
         "linked_artifacts": scan_linked_artifacts(ds_id),
         "projections": compute_projections(raw, baselines, meta),
         "comments": list(raw["comments"]), "example_count": example_count,
@@ -71,8 +73,35 @@ def _proj_to_edn(p: dict[str, Any]) -> dict[Any, Any]:
     }
 
 
+def _row_keys_to_edn(rk: dict[str, Any]) -> dict[Any, Any]:
+    out: dict[Any, Any] = {
+        Kw("row-keys/path"): rk["path"],
+        Kw("row-keys/bytes"): rk["bytes"],
+        Kw("row-keys/n-rows"): rk["n_rows"],
+        Kw("row-keys/source-dataset"): rk["source_dataset"],
+        Kw("row-keys/source-config"): rk["source_config"],
+        Kw("row-keys/splits"): rk["splits"],
+        Kw("row-keys/source-keys"): rk["source_keys"],
+        Kw("row-keys/content-hashed?"): rk["content_hashed"],
+    }
+    if rk.get("filter") is not None:
+        out[Kw("row-keys/filter")] = rk["filter"]
+    return out
+
+
+def _add_opt_emb_keys(out: dict[Any, Any], e: dict[str, Any]) -> None:
+    for src_k, dst_k, is_kw in (
+        ("storage", "emb/storage", True), ("status", "emb/status", True),
+        ("n_chunks", "emb/n-chunks", False),
+        ("drive_folder_id", "emb/drive-folder-id", False),
+        ("drive_file_id", "emb/drive-file-id", False),
+    ):
+        if src_k in e and e[src_k] is not None:
+            out[Kw(dst_k)] = Kw(e[src_k]) if is_kw else e[src_k]
+
+
 def _emb_to_edn(e: dict[str, Any]) -> dict[Any, Any]:
-    return {
+    out: dict[Any, Any] = {
         Kw("emb/path"): e["path"], Kw("emb/kind"): e["kind"],
         Kw("emb/dim"): e["dim"], Kw("emb/quant"): e["quant"],
         Kw("emb/bytes"): e["bytes"], Kw("emb/gpu"): e["gpu"],
@@ -80,6 +109,10 @@ def _emb_to_edn(e: dict[str, Any]) -> dict[Any, Any]:
         Kw("emb/measured-ips"): e["measured_ips"],
         Kw("emb/notes"): e["notes"],
     }
+    _add_opt_emb_keys(out, e)
+    if "row_keys" in e:
+        out[Kw("emb/row-keys")] = _row_keys_to_edn(e["row_keys"])
+    return out
 
 
 def _ds_scalar_edn(d: dict[str, Any]) -> dict[Any, Any]:
@@ -158,12 +191,26 @@ def _print_summary(n_ds: int, fetch_errors: list[str]) -> None:
             print(f"  - {err}")
 
 
+def _load_or_collect_examples(
+    seeds: list[dict[str, Any]], reuse: bool
+) -> tuple[dict[str, Any], list[str], str]:
+    if reuse and OUT_EX.exists():
+        existing = json.loads(OUT_EX.read_text(encoding="utf-8"))
+        return existing["examples_by_dataset"], [], existing.get("generated_at", UPDATED_AT)
+    ex_by_id, fetch_errors = collect_examples(seeds)
+    return ex_by_id, fetch_errors, UPDATED_AT
+
+
 def main() -> None:
-    meta_map = load_all_metadata()
+    reuse = "--reuse-examples" in sys.argv[1:]
+    meta_map, drive_map = load_all_metadata(), load_drive_vt140_manifest()
     baselines = build_baselines(meta_map)
     seeds = TRAINED_DATASETS + READY_IMAGE_TEXT_DATASETS + OTHER_DATASETS
-    ex_by_id, fetch_errors = collect_examples(seeds)
-    datasets = [_build_entry(s, baselines, meta_map, len(ex_by_id[s["id"]])) for s in seeds]
+    ex_by_id, fetch_errors, ex_gen = _load_or_collect_examples(seeds, reuse)
+    datasets = [
+        _build_entry(s, baselines, meta_map, len(ex_by_id[s["id"]]), drive_map)
+        for s in seeds
+    ]
     catalog = {
         "version": "1.0.0", "updated_at": UPDATED_AT,
         "model_id": "google/embeddinggemma-2",
@@ -171,7 +218,7 @@ def main() -> None:
         "comments": [cmt("cat-init", "Initial verified catalog combining repo audit #7 and unseen audit #11.", ["v1", "verified"])],
         "datasets": datasets,
     }
-    _write_outputs(catalog, {"generated_at": UPDATED_AT, "examples_by_dataset": ex_by_id})
+    _write_outputs(catalog, {"generated_at": ex_gen, "examples_by_dataset": ex_by_id})
     _print_summary(len(datasets), fetch_errors)
 
 

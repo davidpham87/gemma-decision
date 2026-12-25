@@ -1,0 +1,748 @@
+{
+  "snapshot_at": "2026-12-25",
+  "drive_root_folder_id": "17hufIpQpXlxdgV_O45FGscSE8qYUGvRm",
+  "vt140_folder_id": "14j0hlPlgK4Vqtno_2SDNaygJqA2WwmNi",
+  "datasets": {
+    "aidui": {
+      "status": "completed",
+      "rows_done": 501,
+      "n_chunks": 1,
+      "chunks_bytes": 203521,
+      "elapsed_sec": 118.411,
+      "ips": 4.23,
+      "gpus": [
+        "T4"
+      ],
+      "redacted": false,
+      "drive_folder_id": "1Ah9Y4ctSSkjPYKmng8HERtr4Zz1yNsiI",
+      "merged_file": {
+        "id": "1bWviqls30Fg9YNxNc3-sK-5GsbU6_J4c",
+        "bytes": 189247,
+        "modifiedTime": "2026-12-23T10:11:49.800Z"
+      },
+      "first_chunk": "chunk_00000.npz",
+      "last_chunk": "chunk_00000.npz"
+    },
+    "averimatec": {
+      "status": "completed",
+      "rows_done": 945,
+      "n_chunks": 1,
+      "chunks_bytes": 849433,
+      "elapsed_sec": 187.367,
+      "ips": 5.04,
+      "gpus": [
+        "T4"
+      ],
+      "redacted": false,
+      "drive_folder_id": "1YFMvHjgQkTGtbzzzZdtrx2hbwk1RnKEt",
+      "merged_file": {
+        "id": "1HC_jhrFpA-5fj2WWOfXIybjha0O4kJsn",
+        "bytes": 822727,
+        "modifiedTime": "2026-12-23T00:31:43.071Z"
+      },
+      "first_chunk": "chunk_00000.npz",
+      "last_chunk": "chunk_00000.npz"
+    },
+    "b4e2_darklens": {
+      "status": "completed",
+      "rows_done": 1962,
+      "n_chunks": 2,
+      "chunks_bytes": 844262,
+      "elapsed_sec": 190.395,
+      "ips": 10.3,
+      "gpus": [
+        "T4"
+      ],
+      "redacted": false,
+      "drive_folder_id": "1NToa0xMOZKmNm3yxXxOB0XVF5fKwqitv",
+      "merged_file": {
+        "id": "19FGFyNTa-rzsCC25gZ1Fd5-53duhVUPp",
+        "bytes": 786560,
+        "modifiedTime": "2026-12-23T10:39:41.072Z"
+      },
+      "first_chunk": "chunk_00000.npz",
+      "last_chunk": "chunk_00001.npz"
+    },
+    "beavertails_v": {
+      "status": "completed",
+      "rows_done": 60828,
+      "n_chunks": 14,
+      "chunks_bytes": 75149548,
+      "elapsed_sec": 8192.928,
+      "ips": 7.42,
+      "gpus": [
+        "GCP-L4-Spot"
+      ],
+      "redacted": true,
+      "drive_folder_id": "1bT1z7k59pTl4GI0fy8Q-z3milnCftfM9",
+      "merged_file": {
+        "id": "1SaGyClczfSsgiLdLB8_gVPQebLYBUiaw",
+        "bytes": 73147054,
+        "modifiedTime": "2026-12-22T11:13:33.626Z"
+      },
+      "first_chunk": "chunk_00000.npz",
+      "last_chunk": "chunk_00013.npz"
+    },
+    "chartx": {
+      "status": "completed",
+      "rows_done": 6000,
+      "n_chunks": 3,
+      "chunks_bytes": 5500040,
+      "elapsed_sec": 810.826,
+      "ips": 7.4,
+      "gpus": [
+        "GCP-L4-Spot"
+      ],
+      "redacted": false,
+      "drive_folder_id": "1S0PAV2XGPCIDCjTIQp5Rnk-jyNT7CiaW",
+      "merged_file": {
+        "id": "1buU3oN69luX3IRD6hJyYuLRFBX3zWwsG",
+        "bytes": 5876778,
+        "modifiedTime": "2026-12-22T11:13:55.976Z"
+      },
+      "first_chunk": "chunk_00000.npz",
+      "last_chunk": "chunk_00002.npz"
+    },
+    "conpro_bad_ads": {
+      "status": "completed",
+      "rows_done": 2421,
+      "n_chunks": 2,
+      "chunks_bytes": 5745865,
+      "elapsed_sec": 380.05,
+      "ips": 6.37,
+      "gpus": [
+        "T4"
+      ],
+      "redacted": false,
+      "drive_folder_id": "1BWRAs6NMlOeMFkp9Eof1Ohafq_XU277k",
+      "merged_file": {
+        "id": "1zHgrPKxvbOuQp2bpaRZrxXdEs7VSsk_9",
+        "bytes": 5675311,
+        "modifiedTime": "2026-12-23T11:28:01.688Z"
+      },
+      "first_chunk": "chunk_00000.npz",
+      "last_chunk": "chunk_00001.npz"
+    },
+    "crisismmd": {
+      "status": "completed",
+      "rows_done": 18082,
+      "n_chunks": 4,
+      "chunks_bytes": 15859602,
+      "elapsed_sec": 2994.897,
+      "ips": 6.04,
+      "gpus": [
+        "GCP-L4-Spot"
+      ],
+      "redacted": false,
+      "drive_folder_id": "1hwzl4jOZHClFHOzaCo1o8VN4k95On2Ir",
+      "merged_file": {
+        "id": "1aS0_Ku1N0nkvrMB5LuKOIkcF4Eq7MoKo",
+        "bytes": 15065564,
+        "modifiedTime": "2026-12-22T11:14:22.504Z"
+      },
+      "first_chunk": "chunk_00000.npz",
+      "last_chunk": "chunk_00003.npz"
+    },
+    "dgm4": {
+      "status": "in_progress",
+      "rows_done": 115000,
+      "n_chunks": 23,
+      "chunks_bytes": 103597892,
+      "elapsed_sec": 17826.574,
+      "ips": 6.45,
+      "gpus": [
+        "T4"
+      ],
+      "redacted": false,
+      "drive_folder_id": "1Wy3XdNCSuk_JCPQ9m2r3dZdsGpULWTfl",
+      "merged_file": null,
+      "first_chunk": "chunk_00000.npz",
+      "last_chunk": "chunk_00022.npz"
+    },
+    "doclaynet_v1_2": {
+      "status": "completed",
+      "rows_done": 80863,
+      "n_chunks": 17,
+      "chunks_bytes": 85009427,
+      "elapsed_sec": 16350.651,
+      "ips": 4.95,
+      "gpus": [
+        "GCP-L4-Spot"
+      ],
+      "redacted": false,
+      "drive_folder_id": "1j4TuMpIJeIEE_nVnmOgpjjbqprVFl-21",
+      "merged_file": {
+        "id": "1BXCnFLMZvnwPYIhzp8lR6u4rx5pxojg-",
+        "bytes": 84009665,
+        "modifiedTime": "2026-12-23T09:36:45.576Z"
+      },
+      "first_chunk": "chunk_00000.npz",
+      "last_chunk": "chunk_00016.npz"
+    },
+    "flickr8k": {
+      "status": "completed",
+      "rows_done": 8000,
+      "n_chunks": 4,
+      "chunks_bytes": 7046016,
+      "elapsed_sec": 1579.681,
+      "ips": 5.06,
+      "gpus": [
+        "T4"
+      ],
+      "redacted": false,
+      "drive_folder_id": "1dssSeIuX2h6OQg-aJ3ddynOXlarY8Z1c",
+      "merged_file": {
+        "id": "1m3ym2y9YAxPZdT0DKrA7Xws3tomdgb1N",
+        "bytes": 6923258,
+        "modifiedTime": "2026-12-19T20:57:01.356Z"
+      },
+      "first_chunk": "chunk_00000.npz",
+      "last_chunk": "chunk_00003.npz"
+    },
+    "food101": {
+      "status": "completed",
+      "rows_done": 101000,
+      "n_chunks": 68,
+      "chunks_bytes": 35500360,
+      "elapsed_sec": 10845.832,
+      "ips": 9.31,
+      "gpus": [
+        "T4"
+      ],
+      "redacted": false,
+      "drive_folder_id": "1RjSzcBet1DI6EJGLKuDVJY7b5jpKWoHW",
+      "merged_file": {
+        "id": "1m4kudGKfAe_GaXQ6iuFdNnB3WZmKn5wi",
+        "bytes": 34003274,
+        "modifiedTime": "2026-12-23T00:11:42.109Z"
+      },
+      "first_chunk": "chunk_00000.npz",
+      "last_chunk": "chunk_00067.npz"
+    },
+    "fraudbench": {
+      "status": "completed",
+      "rows_done": 7528,
+      "n_chunks": 6,
+      "chunks_bytes": 9024860,
+      "elapsed_sec": 2598.714,
+      "ips": 2.9,
+      "gpus": [
+        "T4"
+      ],
+      "redacted": false,
+      "drive_folder_id": "1QTepP9nQUU_gyRjqzwic8Dk7ET76W15r",
+      "merged_file": {
+        "id": "1Pg4X-1iEvj6POyDhzYiZPwcPk6N3XxdW",
+        "bytes": 8796310,
+        "modifiedTime": "2026-12-23T11:00:26.141Z"
+      },
+      "first_chunk": "chunk_00000.npz",
+      "last_chunk": "chunk_00005.npz"
+    },
+    "holisafe_bench": {
+      "status": "completed",
+      "rows_done": 4031,
+      "n_chunks": 3,
+      "chunks_bytes": 5380091,
+      "elapsed_sec": 796.079,
+      "ips": 5.06,
+      "gpus": [
+        "T4"
+      ],
+      "redacted": false,
+      "drive_folder_id": "1ARATMxRSE50LPBjhLyttt_xQgsNRvAAm",
+      "merged_file": {
+        "id": "11ZHFGmR9LNhvTgWnk9WQBXBTBdU28nEu",
+        "bytes": 5259969,
+        "modifiedTime": "2026-12-23T17:45:01.081Z"
+      },
+      "first_chunk": "chunk_00000.npz",
+      "last_chunk": "chunk_00002.npz"
+    },
+    "indicdlp": {
+      "status": "completed",
+      "rows_done": 119806,
+      "n_chunks": 24,
+      "chunks_bytes": 68916342,
+      "elapsed_sec": 24160.993,
+      "ips": 4.96,
+      "gpus": [
+        "T4"
+      ],
+      "redacted": false,
+      "drive_folder_id": "10-iDgWV8wh99pb_PT2mHT_hmovjx8JAR",
+      "merged_file": {
+        "id": "13OlVxX5fANJZp1hssaYo5Aqz4OYIdPWP",
+        "bytes": 70993726,
+        "modifiedTime": "2026-12-24T18:22:32.543Z"
+      },
+      "first_chunk": "chunk_00000.npz",
+      "last_chunk": "chunk_00023.npz"
+    },
+    "llavaguard": {
+      "status": "completed",
+      "rows_done": 5466,
+      "n_chunks": 4,
+      "chunks_bytes": 13711170,
+      "elapsed_sec": 3063.452,
+      "ips": 1.78,
+      "gpus": [
+        "T4"
+      ],
+      "redacted": false,
+      "drive_folder_id": "1NLMbAS4oGCz2Pc4eDtGZwIlGm9OvfZIR",
+      "merged_file": {
+        "id": "1_leK7nFXplEAZUl2JPuEdtwx0YDFN04k",
+        "bytes": 13547364,
+        "modifiedTime": "2026-12-23T16:48:03.782Z"
+      },
+      "first_chunk": "chunk_00000.npz",
+      "last_chunk": "chunk_00003.npz"
+    },
+    "m4fc": {
+      "status": "completed",
+      "rows_done": 4982,
+      "n_chunks": 4,
+      "chunks_bytes": 14151874,
+      "elapsed_sec": 774.096,
+      "ips": 6.44,
+      "gpus": [
+        "T4"
+      ],
+      "redacted": false,
+      "drive_folder_id": "1b1JFZVCKq9uPUdS-xyIxo2qo_TxAxMQD",
+      "merged_file": {
+        "id": "1iRDhixboyMQr1kQbR64F2qlXaDY_cI3v",
+        "bytes": 14001620,
+        "modifiedTime": "2026-12-23T13:48:14.969Z"
+      },
+      "first_chunk": "chunk_00000.npz",
+      "last_chunk": "chunk_00003.npz"
+    },
+    "medic": {
+      "status": "completed",
+      "rows_done": 71198,
+      "n_chunks": 49,
+      "chunks_bytes": 46789782,
+      "elapsed_sec": 7711.222,
+      "ips": 9.23,
+      "gpus": [
+        "GCP-L4-Spot",
+        "T4"
+      ],
+      "redacted": false,
+      "drive_folder_id": "1im6W5Ee41fbDLtq0_a__255lf-8cAl1g",
+      "merged_file": null,
+      "merged_stale_warning": "Drive merged file 1cwgawNFKHOSmior95aQMfiQZHfgUOG-M has only 11,198 rows (8,255,200 B, ratio 0.176 vs 46,789,782 B across 49 chunks); use chunks/ until re-merged.",
+      "first_chunk": "chunk_00000.npz",
+      "last_chunk": "chunk_00048.npz"
+    },
+    "meme_safety_bench": {
+      "status": "completed",
+      "rows_done": 50430,
+      "n_chunks": 21,
+      "chunks_bytes": 66531834,
+      "elapsed_sec": 10561.427,
+      "ips": 4.77,
+      "gpus": [
+        "T4"
+      ],
+      "redacted": false,
+      "drive_folder_id": "18a1Vb5FF17sq5qB_ObNku0wbXpFbvSyf",
+      "merged_file": {
+        "id": "1IQYuB9SMoVMeiONmDb9Wr-_e16kMpjzR",
+        "bytes": 65654628,
+        "modifiedTime": "2026-12-24T08:50:42.224Z"
+      },
+      "first_chunk": "chunk_00000.npz",
+      "last_chunk": "chunk_00020.npz"
+    },
+    "memelens": {
+      "status": "completed",
+      "rows_done": 271835,
+      "n_chunks": 55,
+      "chunks_bytes": 269716487,
+      "elapsed_sec": 34194.186,
+      "ips": 7.95,
+      "gpus": [
+        "GCP-L4-Spot",
+        "T4"
+      ],
+      "redacted": true,
+      "drive_folder_id": "1xLxAHJ8YmQx7WqIWZmXdwEe1z5U4saZ1",
+      "merged_file": null,
+      "first_chunk": "chunk_00000.npz",
+      "last_chunk": "chunk_00054.npz"
+    },
+    "mirage_news": {
+      "status": "completed",
+      "rows_done": 15000,
+      "n_chunks": 3,
+      "chunks_bytes": 13125512,
+      "elapsed_sec": 1619.332,
+      "ips": 9.26,
+      "gpus": [
+        "GCP-L4-Spot"
+      ],
+      "redacted": false,
+      "drive_folder_id": "15XLpO4EebMvuqln-cj4_oq-7lll3uQ8s",
+      "merged_file": {
+        "id": "1mpZ1KaR3vkBvAThPS-pI34qYO94z4li4",
+        "bytes": 13098258,
+        "modifiedTime": "2026-12-19T17:09:07.615Z"
+      },
+      "first_chunk": "chunk_00000.npz",
+      "last_chunk": "chunk_00002.npz"
+    },
+    "misviz": {
+      "status": "completed",
+      "rows_done": 2604,
+      "n_chunks": 2,
+      "chunks_bytes": 1890496,
+      "elapsed_sec": 461.156,
+      "ips": 5.65,
+      "gpus": [
+        "T4"
+      ],
+      "redacted": false,
+      "drive_folder_id": "1O_8dg8fpmn6pWGPZcQXTgUhN1xig1L8G",
+      "merged_file": {
+        "id": "1cmRa-8HPue5i-PG32pnr7E1qbYHhjaAN",
+        "bytes": 1841314,
+        "modifiedTime": "2026-12-23T18:30:51.623Z"
+      },
+      "first_chunk": "chunk_00000.npz",
+      "last_chunk": "chunk_00001.npz"
+    },
+    "mm_safetybench": {
+      "status": "completed",
+      "rows_done": 5040,
+      "n_chunks": 3,
+      "chunks_bytes": 4689632,
+      "elapsed_sec": 1104.597,
+      "ips": 4.56,
+      "gpus": [
+        "T4"
+      ],
+      "redacted": true,
+      "drive_folder_id": "16Vb8cGqkTgGHv4OwrBvEHPFHZWsQUVQW",
+      "merged_file": {
+        "id": "1Kq6ZoNuaIjWssWyXIeE6VE6TcZHJWE_b",
+        "bytes": 4302378,
+        "modifiedTime": "2026-12-19T20:31:48.646Z"
+      },
+      "first_chunk": "chunk_00000.npz",
+      "last_chunk": "chunk_00002.npz"
+    },
+    "mmfakebench": {
+      "status": "completed",
+      "rows_done": 11000,
+      "n_chunks": 8,
+      "chunks_bytes": 15825212,
+      "elapsed_sec": 2118.936,
+      "ips": 5.19,
+      "gpus": [
+        "T4"
+      ],
+      "redacted": false,
+      "drive_folder_id": "1ov-DOcx7cX2WPg_LRBjRRMQjx2jtHZg4",
+      "merged_file": {
+        "id": "1yQs6Gghaj5RvBcecIUwBspf6oYI_JjuT",
+        "bytes": 15492438,
+        "modifiedTime": "2026-12-23T18:11:01.008Z"
+      },
+      "first_chunk": "chunk_00000.npz",
+      "last_chunk": "chunk_00007.npz"
+    },
+    "mmimdb": {
+      "status": "completed",
+      "rows_done": 15552,
+      "n_chunks": 7,
+      "chunks_bytes": 14648900,
+      "elapsed_sec": 4080.815,
+      "ips": 3.81,
+      "gpus": [
+        "T4"
+      ],
+      "redacted": false,
+      "drive_folder_id": "1ToAlWlDYXm5Y6fzI5CaoLB94kdbVQR22",
+      "merged_file": {
+        "id": "10i_-W_wO0LKRaBNhQW_JT_S2xZWfyPw-",
+        "bytes": 14192174,
+        "modifiedTime": "2026-12-22T01:01:38.828Z"
+      },
+      "first_chunk": "chunk_00000.npz",
+      "last_chunk": "chunk_00006.npz"
+    },
+    "mmsd2": {
+      "status": "completed",
+      "rows_done": 24635,
+      "n_chunks": 18,
+      "chunks_bytes": 21325275,
+      "elapsed_sec": 3399.457,
+      "ips": 7.25,
+      "gpus": [
+        "GCP-L4-Spot",
+        "T4"
+      ],
+      "redacted": false,
+      "drive_folder_id": "1HTNyjc_wVHwIzvHzBTaO1F88y5etDpct",
+      "merged_file": {
+        "id": "14-9fdH5pmCJSa9S36Ue1KCdO5y_KAkkt",
+        "bytes": 23184793,
+        "modifiedTime": "2026-12-22T00:07:24.145Z"
+      },
+      "first_chunk": "chunk_00000.npz",
+      "last_chunk": "chunk_00017.npz"
+    },
+    "multibully": {
+      "status": "completed",
+      "rows_done": 5865,
+      "n_chunks": 4,
+      "chunks_bytes": 10085073,
+      "elapsed_sec": 910.916,
+      "ips": 6.44,
+      "gpus": [
+        "T4"
+      ],
+      "redacted": false,
+      "drive_folder_id": "1UL_iI6CuqbiOIXby5whAj4CdU1fOrTgu",
+      "merged_file": {
+        "id": "1q3aocp2rKjcctTGPrGjUiI3KLTGgJ36O",
+        "bytes": 9910095,
+        "modifiedTime": "2026-12-23T13:05:46.321Z"
+      },
+      "first_chunk": "chunk_00000.npz",
+      "last_chunk": "chunk_00003.npz"
+    },
+    "phishpedia": {
+      "status": "completed",
+      "rows_done": 29496,
+      "n_chunks": 6,
+      "chunks_bytes": 75293664,
+      "elapsed_sec": 5600.517,
+      "ips": 5.27,
+      "gpus": [
+        "T4"
+      ],
+      "redacted": false,
+      "drive_folder_id": "1YE1exQE8t2koZlzIPNDeQrR4i2uf5O4b",
+      "merged_file": null,
+      "first_chunk": "chunk_00000.npz",
+      "last_chunk": "chunk_00005.npz"
+    },
+    "pridemm": {
+      "status": "completed",
+      "rows_done": 5063,
+      "n_chunks": 4,
+      "chunks_bytes": 5898631,
+      "elapsed_sec": 1336.234,
+      "ips": 3.79,
+      "gpus": [
+        "T4"
+      ],
+      "redacted": false,
+      "drive_folder_id": "1AETKD9XjqsQFSVE_xpwwFArteIxjCeqp",
+      "merged_file": {
+        "id": "1qxrVnhgRUXyHhI7h8_RnQ4QSY79_EQkk",
+        "bytes": 5746109,
+        "modifiedTime": "2026-12-23T11:36:27.598Z"
+      },
+      "first_chunk": "chunk_00000.npz",
+      "last_chunk": "chunk_00003.npz"
+    },
+    "rico_widget_captioning": {
+      "status": "completed",
+      "rows_done": 48325,
+      "n_chunks": 11,
+      "chunks_bytes": 43998777,
+      "elapsed_sec": 9470.166,
+      "ips": 5.1,
+      "gpus": [
+        "GCP-L4-Spot"
+      ],
+      "redacted": false,
+      "drive_folder_id": "1Xt_hX2BnLNCZ0In7xtFJjNZU1EHKxjLZ",
+      "merged_file": {
+        "id": "1yIwWROImE53U65z8yXJ7kCfSubtETyYd",
+        "bytes": 47842783,
+        "modifiedTime": "2026-12-22T11:16:13.914Z"
+      },
+      "first_chunk": "chunk_00000.npz",
+      "last_chunk": "chunk_00010.npz"
+    },
+    "rvl_cdip": {
+      "status": "in_progress",
+      "rows_done": 18000,
+      "n_chunks": 12,
+      "chunks_bytes": 6168240,
+      "elapsed_sec": 2017.99,
+      "ips": 8.92,
+      "gpus": [
+        "T4"
+      ],
+      "redacted": false,
+      "drive_folder_id": "1p1GgSivPuHQ6nS40Qf1DwgUd45OCit_Q",
+      "merged_file": null,
+      "first_chunk": "chunk_00000.npz",
+      "last_chunk": "chunk_00011.npz"
+    },
+    "safeatlas_vl": {
+      "status": "in_progress",
+      "rows_done": 5000,
+      "n_chunks": 1,
+      "chunks_bytes": 48562576,
+      "elapsed_sec": 522.649,
+      "ips": 9.57,
+      "gpus": [
+        "T4"
+      ],
+      "redacted": false,
+      "drive_folder_id": "1KWeyOgLErOb0bR1G1nHTnu2LtRwRRIyW",
+      "merged_file": null,
+      "first_chunk": "chunk_00000.npz",
+      "last_chunk": "chunk_00000.npz"
+    },
+    "scienceqa_mm": {
+      "status": "completed",
+      "rows_done": 21208,
+      "n_chunks": 16,
+      "chunks_bytes": 21990356,
+      "elapsed_sec": 2408.393,
+      "ips": 8.81,
+      "gpus": [
+        "GCP-L4-Spot",
+        "T4"
+      ],
+      "redacted": false,
+      "drive_folder_id": "1nH_-_1dkhFPCE0B7_wQPyjdPAp-PBJ4A",
+      "merged_file": {
+        "id": "1w8Nu4Xi0E6wewpQunKHrNE57kdNx-BkR",
+        "bytes": 23527014,
+        "modifiedTime": "2026-12-22T00:08:53.556Z"
+      },
+      "first_chunk": "chunk_00000.npz",
+      "last_chunk": "chunk_00015.npz"
+    },
+    "shopify_product_catalogue": {
+      "status": "completed",
+      "rows_done": 48289,
+      "n_chunks": 10,
+      "chunks_bytes": 70939129,
+      "elapsed_sec": 7062.734,
+      "ips": 6.84,
+      "gpus": [
+        "GCP-L4-Spot"
+      ],
+      "redacted": false,
+      "drive_folder_id": "1w6rG0X4bZKWx8OBcRtgtx5C3cqUpQnkL",
+      "merged_file": {
+        "id": "1KWYy9vmV3HnYMkU4EMdaaB4BY63WD_7p",
+        "bytes": 69588411,
+        "modifiedTime": "2026-12-19T20:17:00.851Z"
+      },
+      "first_chunk": "chunk_00000.npz",
+      "last_chunk": "chunk_00009.npz"
+    },
+    "thruvislies_covid19": {
+      "status": "completed",
+      "rows_done": 2336,
+      "n_chunks": 1,
+      "chunks_bytes": 2047504,
+      "elapsed_sec": 429.073,
+      "ips": 5.44,
+      "gpus": [
+        "T4"
+      ],
+      "redacted": false,
+      "drive_folder_id": "1pofJHqiYJTyzwk5Dh8obj55h7iwMfaYo",
+      "merged_file": {
+        "id": "1YB8gYhU6dMjaoyHUVz-xB-h8l9yvhG3-",
+        "bytes": 1981850,
+        "modifiedTime": "2026-12-19T12:41:05.759Z"
+      },
+      "first_chunk": "chunk_00000.npz",
+      "last_chunk": "chunk_00000.npz"
+    },
+    "toxictags": {
+      "status": "completed",
+      "rows_done": 6300,
+      "n_chunks": 2,
+      "chunks_bytes": 6564924,
+      "elapsed_sec": 736.644,
+      "ips": 8.55,
+      "gpus": [
+        "GCP-L4-Spot"
+      ],
+      "redacted": true,
+      "drive_folder_id": "1F1-wQbgnEA-7_0M9v4rpR20US-dT_01a",
+      "merged_file": {
+        "id": "1Yt2CK8Y2LeCltlAQu426-FJeYF8_WCek",
+        "bytes": 6384774,
+        "modifiedTime": "2026-12-19T17:09:25.837Z"
+      },
+      "first_chunk": "chunk_00000.npz",
+      "last_chunk": "chunk_00001.npz"
+    },
+    "unsafebench": {
+      "status": "completed",
+      "rows_done": 10146,
+      "n_chunks": 7,
+      "chunks_bytes": 11591250,
+      "elapsed_sec": 1681.191,
+      "ips": 6.04,
+      "gpus": [
+        "T4"
+      ],
+      "redacted": false,
+      "drive_folder_id": "1IT5_gd_45GIuzK4e5CEXc3f0er2DRLFn",
+      "merged_file": {
+        "id": "14PHMqD8ZJGvC2dqyz6o78PVVg3aLvltT",
+        "bytes": 11290476,
+        "modifiedTime": "2026-12-23T17:05:28.643Z"
+      },
+      "first_chunk": "chunk_00000.npz",
+      "last_chunk": "chunk_00006.npz"
+    },
+    "vlguard": {
+      "status": "completed",
+      "rows_done": 3000,
+      "n_chunks": 2,
+      "chunks_bytes": 4345764,
+      "elapsed_sec": 515.95,
+      "ips": 5.81,
+      "gpus": [
+        "T4"
+      ],
+      "redacted": false,
+      "drive_folder_id": "15jcsi37ejUN2yMrSfe4WSvkxPgMAO8EA",
+      "merged_file": {
+        "id": "1hV1Ktj65JezJn7YjNb5izlT7Y92R3yB_",
+        "bytes": 4258014,
+        "modifiedTime": "2026-12-23T16:07:40.856Z"
+      },
+      "first_chunk": "chunk_00000.npz",
+      "last_chunk": "chunk_00001.npz"
+    },
+    "vlsbench": {
+      "status": "completed",
+      "rows_done": 2241,
+      "n_chunks": 1,
+      "chunks_bytes": 2530785,
+      "elapsed_sec": 445.465,
+      "ips": 5.03,
+      "gpus": [
+        "L4"
+      ],
+      "redacted": true,
+      "drive_folder_id": "1HcKCseMqngdRccbQkuMmQwTB0l8Sr7HQ",
+      "merged_file": {
+        "id": "1ixdjo--f-Gv0uLmZgISeZmAQqTBfT9fr",
+        "bytes": 2467791,
+        "modifiedTime": "2026-12-19T12:31:30.826Z"
+      },
+      "first_chunk": "chunk_00000.npz",
+      "last_chunk": "chunk_00000.npz"
+    }
+  }
+}
