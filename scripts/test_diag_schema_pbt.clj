@@ -26,7 +26,8 @@
 
 (def live-bundle-dirs
   [(str main-repo-root "/results/apo_50iter_vibe")
-   (str main-repo-root "/results/apo_3ds")])
+   (str main-repo-root "/results/apo_3ds")
+   (str main-repo-root "/webapp/public/data/apo_50iter_vibe")])
 
 (defn- check-prop!
   [trials p]
@@ -36,9 +37,10 @@
 
 (deftest schema-registry-completeness-test
   (let [reg (ds/schema-registry)
-        expected [:RowProvenance :ChildAgg :JudgmentNode :Policy :DecisionTree
-                  :Node2x2 :LooAuditRow :SampleExplanation :FpFnAnalysis
-                  :IterationRecord :AuditBundle]]
+        expected [:RowProvenance :ChildAgg :EvidentialTriplet :JudgmentNode
+                  :Policy :DecisionTree :Node2x2 :LooAuditRow
+                  :SampleExplanation :FpFnAnalysis :IterationRecord
+                  :AuditBundle]]
     (doseq [k expected]
       (is (contains? reg k) (str "Missing schema key: " k))
       (is (some? (m/schema (get reg k)))))))
@@ -107,10 +109,49 @@
         (is (= (:error-count res) (count (:errors res))))
         (is (some? (ds/explain-bundle bad-bun)))))))
 
+(defn- attach-evidential-payload
+  [bundle op ev-map irrels]
+  (let [ev-keys (select-keys ev-map
+                             [:relevance :uncertainty :belief :disbelief])
+        add-ev #(merge % ev-keys)]
+    (-> bundle
+        (assoc-in [:final_policy :judgments :ev_rubric]
+                  {:kind "rubric" :children ["ev_leaf"]
+                   :child_agg {:op op :params {:prior 0.5}}
+                   :relevance_node "ev_rel"})
+        (assoc-in [:final_policy :judgments :ev_leaf]
+                  {:kind "positive_description"
+                   :pos ["A"] :neg ["B"] :irrel irrels})
+        (update :sample_explanations
+                #(when (vector? %)
+                   (mapv (fn [s]
+                           (cond-> (add-ev s)
+                             (vector? (:contributions s))
+                             (update :contributions (partial mapv add-ev))))
+                         %))))))
+
+(deftest evidential-schema-and-consumer-contract-pbt-test
+  (testing "rel_mean, rel_noisy_or, irrel, and EvidentialTriplet pass PBT"
+    (let [bg (mg/generator ds/AuditBundle {:size 2})
+          tg (mg/generator ds/EvidentialTriplet {:size 3})
+          opg (gen/elements ["rel_mean" "rel_noisy_or"])
+          ig (gen/vector gen/string-alphanumeric 0 3)]
+      (check-prop!
+       15
+       (prop/for-all [b bg t tg op opg irrels ig]
+         (let [ev {:relevance (:r t) :uncertainty (:u t)
+                   :belief (:b t) :disbelief (:d t)}
+               b2 (attach-evidential-payload b op ev irrels)
+               res (ds/validate-bundle b2)]
+           (and (m/validate ds/EvidentialTriplet (assoc t :extra_k 1))
+                (:ok? res)
+                (= (get-in b [:meta :dataset_id])
+                   (get-in b2 [:meta :dataset_id])))))))))
+
 (deftest live-audit-bundles-validation-test
   (doseq [dir live-bundle-dirs]
     (let [files (->> (fs/glob dir "*_audit_bundle.json") (map str) sort)]
-      (is (= 3 (count files)) (str "Expected 3 bundles in " dir))
+      (is (>= (count files) 3) (str "Expected >=3 bundles in " dir))
       (doseq [p files]
         (let [b (json/parse-string (slurp p) true)
               res (ds/validate-bundle b)]

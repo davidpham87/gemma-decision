@@ -35,8 +35,18 @@
 (def ChildAgg
   [:map {:closed false}
    [:op [:enum "mean" "max" "min" "logsumexp"
-         "noisy_or" "top_k_mean" "linear"]]
+         "noisy_or" "top_k_mean" "linear"
+         "rel_mean" "rel_noisy_or"]]
    [:params {:optional true} [:maybe OpenMap]]])
+
+(def EvidentialTriplet
+  [:map {:closed false}
+   [:p {:optional true} [:maybe FiniteNum]]
+   [:r {:optional true} [:maybe FiniteNum]]
+   [:u {:optional true} [:maybe FiniteNum]]
+   [:b {:optional true} [:maybe FiniteNum]]
+   [:d {:optional true} [:maybe FiniteNum]]
+   [:p_hat {:optional true} [:maybe FiniteNum]]])
 
 (def JudgmentNode
   [:map {:closed false}
@@ -47,6 +57,8 @@
    [:formula {:optional true} [:maybe :string]]
    [:pos {:optional true} [:maybe [:vector :string]]]
    [:neg {:optional true} [:maybe [:vector :string]]]
+   [:irrel {:optional true} [:maybe [:vector :string]]]
+   [:relevance_node {:optional true} [:maybe :string]]
    [:pos_label {:optional true} [:maybe :string]]
    [:neg_label {:optional true} [:maybe :string]]
    [:temperature {:optional true} [:maybe FiniteNum]]
@@ -113,7 +125,11 @@
    [:score FiniteNum]
    [:train_median {:optional true} [:maybe FiniteNum]]
    [:ablation_delta_logit {:optional true} [:maybe FiniteNum]]
-   [:ablation_delta_prob {:optional true} [:maybe FiniteNum]]])
+   [:ablation_delta_prob {:optional true} [:maybe FiniteNum]]
+   [:relevance {:optional true} [:maybe FiniteNum]]
+   [:uncertainty {:optional true} [:maybe FiniteNum]]
+   [:belief {:optional true} [:maybe FiniteNum]]
+   [:disbelief {:optional true} [:maybe FiniteNum]]])
 
 (def TreePathStep
   [:map {:closed false}
@@ -154,6 +170,10 @@
    [:prob {:optional true} [:maybe FiniteNum]]
    [:tau {:optional true} [:maybe FiniteNum]]
    [:logit {:optional true} [:maybe FiniteNum]]
+   [:relevance {:optional true} [:maybe FiniteNum]]
+   [:uncertainty {:optional true} [:maybe FiniteNum]]
+   [:belief {:optional true} [:maybe FiniteNum]]
+   [:disbelief {:optional true} [:maybe FiniteNum]]
    [:contributions {:optional true} [:maybe [:vector ContributionRow]]]
    [:tree_traces {:optional true} [:maybe [:vector TreeTrace]]]
    [:cel_trace {:optional true} [:maybe [:vector CelClause]]]])
@@ -224,6 +244,7 @@
 (def registry-map
   {:RowProvenance RowProvenance
    :ChildAgg ChildAgg
+   :EvidentialTriplet EvidentialTriplet
    :JudgmentNode JudgmentNode
    :Policy Policy
    :DecisionTree DecisionTree

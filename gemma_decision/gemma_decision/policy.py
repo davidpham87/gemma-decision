@@ -22,14 +22,13 @@ import numpy as np
 from cytoolz import valmap
 
 from ._math import normalize_l2
+from .evidential import (
+    agg_rel_mean,
+    agg_rel_noisy_or,
+    score_evidential_pos_desc_2d,
+)
 
 VALID_KINDS = frozenset({"positive_description", "contrastive_head", "rubric"})
-
-
-def _stable_softmax(logits: np.ndarray) -> np.ndarray:
-    shifted = logits - np.max(logits, axis=-1, keepdims=True)
-    exps = np.exp(shifted)
-    return (exps / np.sum(exps, axis=-1, keepdims=True)).astype(np.float32)
 
 
 def _sigmoid(z: np.ndarray) -> np.ndarray:
@@ -76,7 +75,10 @@ _AGG_DISPATCH: dict[str, Callable[[np.ndarray, Mapping[str, Any]], np.ndarray]] 
     "top_k_mean": _agg_top_k,
     "logsumexp": _agg_logsumexp,
     "linear": _agg_linear,
+    "rel_mean": lambda v, p: agg_rel_mean(v, np.ones_like(v), p)[0],
+    "rel_noisy_or": lambda v, p: agg_rel_noisy_or(v, np.ones_like(v), p)[0],
 }
+_EVIDENTIAL_AGG = {"rel_mean": agg_rel_mean, "rel_noisy_or": agg_rel_noisy_or}
 VALID_AGG_OPS = frozenset(_AGG_DISPATCH.keys())
 
 
@@ -96,6 +98,33 @@ def aggregate_matrix(
     return fn(vals, spec.get("params") or {}).astype(np.float32)
 
 
+def aggregate_evidential(
+    scores_2d: np.ndarray,
+    rels_2d: np.ndarray,
+    agg_spec: Mapping[str, Any] | None = None,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Aggregate [N, C] scores & relevances into (p_agg, r_agg) float32."""
+    vals = np.asarray(scores_2d, dtype=np.float32)
+    rels = np.asarray(rels_2d, dtype=np.float32)
+    if vals.ndim == 1:
+        return vals, rels
+    spec = agg_spec or {"op": "mean", "params": {}}
+    op = str(spec.get("op", "mean"))
+    if op in _EVIDENTIAL_AGG:
+        return _EVIDENTIAL_AGG[op](vals, rels, spec.get("params") or {})
+    p_agg = aggregate_matrix(vals, spec)
+    r_agg = np.mean(np.clip(rels, 0.0, 1.0), axis=1).astype(np.float32)
+    return p_agg, r_agg
+
+
+def _node_deps(node: Mapping[str, Any]) -> list[str]:
+    deps = list(node.get("children", ()))
+    rel_nid = node.get("relevance_node")
+    if rel_nid:
+        deps.append(rel_nid)
+    return deps
+
+
 def _topo_visit(
     nid: str,
     judgments: Mapping[str, Mapping[str, Any]],
@@ -109,7 +138,7 @@ def _topo_visit(
         errors.append(f"Cycle detected at judgment '{nid}'")
         return
     state[nid] = 1
-    for cid in judgments[nid].get("children", ()):
+    for cid in _node_deps(judgments[nid]):
         if cid not in judgments:
             errors.append(f"Judgment '{nid}' references missing child '{cid}'")
         else:
@@ -166,38 +195,32 @@ def validate_policy(policy: Mapping[str, Any]) -> dict[str, Any]:
     return {"ok": len(errors) == 0, "errors": errors, "order": order}
 
 
+def _optional_evidential_fields(node: Mapping[str, Any]) -> dict[str, Any]:
+    extra: dict[str, Any] = {}
+    if node.get("irrel"):
+        extra["irrel"] = list(node["irrel"])
+    if node.get("relevance_node"):
+        extra["relevance_node"] = node["relevance_node"]
+    return extra
+
+
 def canonical_judgment_key(
-    node_id: str,
-    node: Mapping[str, Any],
-    child_keys: Sequence[str],
-    dataset_tag: str = "default",
+    node_id: str, node: Mapping[str, Any],
+    child_keys: Sequence[str], dataset_tag: str = "default",
 ) -> str:
-    """Content-addressed SHA-256 key for pure-function SoA column memoization."""
+    """Content-addressed SHA-256 key for SoA column memoization."""
     kind = node.get("kind")
-    payload = {
+    payload: dict[str, Any] = {
         "dataset": dataset_tag, "kind": kind,
         "id": node_id if kind == "contrastive_head" else None,
         "pos": list(node.get("pos", ())), "neg": list(node.get("neg", ())),
         "temperature": float(node.get("temperature", 0.05)),
         "pos_label": node.get("pos_label"), "neg_label": node.get("neg_label"),
         "chunk_agg": node.get("chunk_agg"), "child_agg": node.get("child_agg"),
-        "child_keys": list(child_keys),
+        "child_keys": list(child_keys), **_optional_evidential_fields(node),
     }
     raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
     return hashlib.sha256(raw).hexdigest()[:24]
-
-
-def _score_pos_desc_2d(
-    X2d: np.ndarray,
-    node: Mapping[str, Any],
-    prompt_lookup: Mapping[str, np.ndarray],
-) -> np.ndarray:
-    wp = normalize_l2(np.stack([prompt_lookup[s] for s in node["pos"]], axis=0))
-    wn = normalize_l2(np.stack([prompt_lookup[s] for s in node["neg"]], axis=0))
-    W = np.vstack([wp, wn]).astype(np.float32)
-    temp = max(1e-4, float(node.get("temperature", 0.05)))
-    probs = _stable_softmax((X2d @ W.T) / temp)
-    return np.sum(probs[:, : len(wp)], axis=1).astype(np.float32)
 
 
 def _score_head_2d(
@@ -211,53 +234,57 @@ def _score_head_2d(
 
 
 def _eval_leaf_soa(
-    nid: str,
-    node: Mapping[str, Any],
-    X: np.ndarray,
+    nid: str, node: Mapping[str, Any], X: np.ndarray,
     prompt_lookup: Mapping[str, np.ndarray],
     head_lookup: Mapping[str, Mapping[str, Any]],
-) -> np.ndarray:
+) -> tuple[np.ndarray, np.ndarray]:
     is_chunked = X.ndim == 3
     X2d = X.reshape(-1, X.shape[-1]) if is_chunked else X
-    flat = (
-        _score_pos_desc_2d(X2d, node, prompt_lookup)
-        if node["kind"] == "positive_description"
-        else _score_head_2d(X2d, nid, head_lookup)
-    )
+    if node["kind"] == "positive_description":
+        p_flat, r_flat = score_evidential_pos_desc_2d(X2d, node, prompt_lookup)
+    else:
+        p_flat = _score_head_2d(X2d, nid, head_lookup)
+        r_flat = np.ones_like(p_flat, dtype=np.float32)
     if not is_chunked:
-        return flat.astype(np.float32)
-    return aggregate_matrix(flat.reshape(X.shape[0], X.shape[1]), node.get("chunk_agg"))
+        return p_flat.astype(np.float32), r_flat.astype(np.float32)
+    shape = (X.shape[0], X.shape[1])
+    return aggregate_evidential(
+        p_flat.reshape(shape), r_flat.reshape(shape), node.get("chunk_agg"),
+    )
 
 
 def _eval_one_node(
-    nid: str,
-    node: Mapping[str, Any],
-    X_f32: np.ndarray,
-    cols: Mapping[str, np.ndarray],
-    prompt_lookup: Mapping[str, np.ndarray],
-    head_lookup: Mapping[str, Mapping[str, Any]],
-) -> np.ndarray:
+    nid: str, node: Mapping[str, Any], ctx: Mapping[str, Any],
+) -> tuple[np.ndarray, np.ndarray]:
     if node["kind"] == "rubric":
-        child_mat = np.column_stack([cols[c] for c in node["children"]])
-        return aggregate_matrix(child_mat, node.get("child_agg"))
-    return _eval_leaf_soa(nid, node, X_f32, prompt_lookup, head_lookup)
+        c_p = np.column_stack([ctx["cols"][c] for c in node["children"]])
+        c_r = np.column_stack([ctx["rels"][c] for c in node["children"]])
+        p, r = aggregate_evidential(c_p, c_r, node.get("child_agg"))
+    else:
+        p, r = _eval_leaf_soa(
+            nid, node, ctx["X"], ctx["prompts"], ctx["heads"],
+        )
+    rel_nid = node.get("relevance_node")
+    if rel_nid:
+        r = np.clip(r * ctx["cols"][rel_nid], 0.0, 1.0).astype(np.float32)
+    return p, r
 
 
 def _resolve_node_col(
     nid: str, node: Mapping[str, Any], ctx: dict[str, Any],
 ) -> bool:
-    cols, keys, cache = ctx["cols"], ctx["keys"], ctx["cache"]
-    ckeys = [keys[c] for c in node.get("children", ())]
+    cols, rels, keys, cache = ctx["cols"], ctx["rels"], ctx["keys"], ctx["cache"]
+    ckeys = [keys[c] for c in _node_deps(node)]
     key = canonical_judgment_key(nid, node, ckeys, ctx["tag"])
     keys[nid] = key
     if key in cache:
         cols[nid] = cache[key]
+        rels[nid] = cache.get(f"{key}:r", np.ones_like(cols[nid], dtype=np.float32))
         return True
-    col = _eval_one_node(
-        nid, node, ctx["X"], cols, ctx["prompts"], ctx["heads"],
-    )
+    col, rel = _eval_one_node(nid, node, ctx)
     cache[key] = col
-    cols[nid] = col
+    cache[f"{key}:r"] = rel
+    cols[nid], rels[nid] = col, rel
     return False
 
 
@@ -273,12 +300,13 @@ def evaluate_policy_soa(
         raise ValueError(f"Invalid policy: {val['errors']}")
     ctx = {
         "X": np.ascontiguousarray(X, dtype=np.float32), "prompts": prompt_lookup,
-        "heads": head_lookup, "cols": {}, "keys": {},
+        "heads": head_lookup, "cols": {}, "rels": {}, "keys": {},
         "cache": memo if memo is not None else {}, "tag": dataset_tag,
     }
     hits = sum(int(_resolve_node_col(nid, policy["judgments"][nid], ctx)) for nid in val["order"])
-    return {"columns": ctx["cols"], "keys": ctx["keys"], "hits": hits,
-            "misses": len(val["order"]) - hits,
+    unc = valmap(lambda r: np.clip(1.0 - r, 0.0, 1.0).astype(np.float32), ctx["rels"])
+    return {"columns": ctx["cols"], "relevance": ctx["rels"], "uncertainty": unc,
+            "keys": ctx["keys"], "hits": hits, "misses": len(val["order"]) - hits,
             "eval_ms": round((time.perf_counter() - t0) * 1000.0, 3)}
 
 
@@ -287,12 +315,16 @@ def _compile_pos_spec(
 ) -> dict[str, Any]:
     wp = normalize_l2(np.stack([prompt_lookup[s] for s in node["pos"]]))
     wn = normalize_l2(np.stack([prompt_lookup[s] for s in node["neg"]]))
-    W = np.vstack([wp, wn]).astype(np.float32)
-    cnames = tuple([f"pos_{i}" for i in range(len(wp))]
-                   + [f"neg_{j}" for j in range(len(wn))])
+    mats = [wp, wn]
+    cnames = [f"pos_{i}" for i in range(len(wp))] + [f"neg_{j}" for j in range(len(wn))]
+    if node.get("irrel"):
+        wi = normalize_l2(np.stack([prompt_lookup[s] for s in node["irrel"]]))
+        mats.append(wi)
+        cnames.extend(f"irrel_{k}" for k in range(len(wi)))
+    W = np.vstack(mats).astype(np.float32)
     return {
         "name": nid, "kind": "choice", "prompt_mode": "cls",
-        "W": W, "b": np.zeros(len(W), np.float32), "class_names": cnames,
+        "W": W, "b": np.zeros(len(W), np.float32), "class_names": tuple(cnames),
         "temperature": float(node.get("temperature", 0.05)),
         "threshold": 0.5, "is_zeroshot": True,
     }
