@@ -194,9 +194,11 @@ def _iter_tier2_slice_rows(
     rows, meta = load_tier2_chunk(ds_id, start=start, chunk_size=end - start)
     state["eof"] = bool(meta.get("eof_reached"))
     for i, row in enumerate(rows):
-        sp = str(row.get("split", "train"))
-        sidx = int(row.get("split_idx", start + i))
-        yield _record_yielded_row(row, start + i, "default", sp, state, sp_idx=sidx)
+        cfg = str(row.get("config") or "default").strip() or "default"
+        sp = str(row.get("split") or "train").strip() or "train"
+        raw_sidx = row.get("split_idx")
+        sidx = (start + i) if raw_sidx is None else int(raw_sidx)
+        yield _record_yielded_row(row, start + i, cfg, sp, state, sp_idx=sidx)
 
 
 def _iter_hf_slice_rows(spec: dict[str, Any], state: dict[str, Any]) -> Iterator[dict[str, Any]]:
@@ -222,8 +224,10 @@ def _iter_hf_slice_rows(spec: dict[str, Any], state: dict[str, Any]) -> Iterator
 
 
 def _iter_slice_rows(spec: dict[str, Any], state: dict[str, Any]) -> Iterator[dict[str, Any]]:
-    from _embed_tier2_adapter import TIER2_ADAPTERS
-
+    try:
+        from _embed_tier2_adapter import TIER2_ADAPTERS
+    except ImportError:
+        TIER2_ADAPTERS = ()
     if spec.get("dataset_id") in TIER2_ADAPTERS:
         yield from _iter_tier2_slice_rows(spec, state)
         return

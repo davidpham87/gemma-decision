@@ -70,8 +70,35 @@ def test_codec_hash_and_id_parity_with_row_index() -> None:
     assert _CODEC.extract_native_id(row, split="val", split_idx=4) == (
         _RI.extract_native_id(row, split="val", split_idx=4)
     )
-    assert _CODEC.hash_row_content(text="abc", image_bytes=b"xy") == (
-        _RI.hash_row_content(text="abc", image_bytes=b"xy")
-    )
-    assert _CODEC.hash_row_content(text="", image_bytes=None) == ""
+    for txt, img in (("abc", b"xy"), ("", None), (None, None)):
+        assert _CODEC.hash_row_content(text=txt, image_bytes=img) == (
+            _RI.hash_row_content(text=txt, image_bytes=img)
+        )
     assert _CODEC.raw_image_bytes({"bytes": b"\x89PNG"}) == b"\x89PNG"
+
+
+def test_pass2_collision_and_bad_scalars() -> None:
+    """Pass-2 disambiguation stays unique even with adversarial IDs."""
+    raw = ["foo", "foo", "c:s:foo", "c:s:0:foo"]
+    cfgs, sps, sidxs = ["c"] * 4, ["s"] * 4, [0, 1, 2, 3]
+    u_c = _CODEC.ensure_unique_native_ids(raw, cfgs, sps, sidxs)
+    u_r = _RI.ensure_unique_native_ids(raw, cfgs, sps, sidxs)
+    assert len(set(u_c)) == 4 and u_c == u_r
+    for bad in (float("nan"), float("inf"), np.bool_(True), {1}, np.array([1])):
+        assert _CODEC.extract_native_id({"id": bad}, split="t", split_idx=2) == ("default:t:2", "positional")
+        assert _RI.extract_native_id({"id": bad}, split="t", split_idx=2) == ("default:t:2", "positional")
+
+
+def test_image_text_and_empty_chunk_payload() -> None:
+    """Worker handles image+text and n=0 chunks cleanly."""
+    pl_mm = _WORKER._build_npz_payload(
+        _build_meta(["a", "b"], ["train", "test"]), "image+text",
+        np.ones((2, 256), np.float32), np.ones((2, 256), np.float32), np.ones((2, 256), np.float32),
+    )
+    assert {"txt_i8", "mm_i8", "native_ids"} <= set(pl_mm.keys())
+    assert _RI.RowKeyMap.from_arrays(pl_mm).verify_against_embeddings(pl_mm)["ok"]
+    pl0 = _WORKER._build_npz_payload(
+        _build_meta([], []), "image-only", np.zeros((0, 256), np.float32), None, None,
+    )
+    assert len(_RI.RowKeyMap.from_arrays(pl0)) == 0
+

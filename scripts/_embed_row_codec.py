@@ -201,8 +201,16 @@ COMMON_ID_COLS = (
 
 
 def _valid_id_scalar(val: Any) -> bool:
-    if val is None or isinstance(val, (bool, bytes, dict, list, tuple)):
+    import math
+
+    if val is None or isinstance(val, (bool, bytes, dict, list, tuple, set)):
         return False
+    tname = type(val).__name__
+    if tname in ("bool", "bool_", "ndarray"):
+        return False
+    if isinstance(val, float) or tname.startswith("float"):
+        if not math.isfinite(float(val)):
+            return False
     return bool(str(val).strip())
 
 
@@ -229,22 +237,39 @@ def _dup_strings(values: list[str]) -> set[str]:
     return dups
 
 
+def _resolve_unique(cands: list[str], raw: list[str], cs: list[tuple[str, str, int]]) -> list[str]:
+    dups, used, out = _dup_strings(cands), set(cands), []
+    for cand, r, (c, s, i) in zip(cands, raw, cs):
+        if cand not in dups:
+            out.append(cand)
+            continue
+        alt, k = f"{c}:{s}:{i}:{r}", 0
+        while alt in used:
+            k += 1
+            alt = f"{c}:{s}:{i}:{k}:{r}"
+        used.add(alt)
+        out.append(alt)
+    return out
+
+
 def ensure_unique_native_ids(
     raw_ids: list[str], configs: list[str], splits: list[str], split_idxs: list[int],
 ) -> list[str]:
-    """Disambiguate colliding raw IDs cleanly with config/split/index prefixes."""
+    """Validate lengths/triples/blanks and return strictly unique native_ids."""
+    n = len(raw_ids)
+    if not (len(configs) == len(splits) == len(split_idxs) == n):
+        raise ValueError("Length mismatch across id/config/split/split_idx.")
+    triples = [(str(c), str(s), int(i)) for c, s, i in zip(configs, splits, split_idxs)]
+    if len(set(triples)) != n:
+        raise ValueError("Duplicate (config, split, split_idx) coordinate triple.")
     cleaned = [str(v).strip() for v in raw_ids]
+    if any(not v for v in cleaned):
+        raise ValueError("Empty native_id encountered.")
     dups = _dup_strings(cleaned)
     if not dups:
         return cleaned
     out = [f"{c}:{s}:{r}" if r in dups else r for r, c, s in zip(cleaned, configs, splits)]
-    dups2 = _dup_strings(out)
-    if not dups2:
-        return out
-    return [
-        f"{c}:{s}:{int(i)}:{r}" if o in dups2 else o
-        for o, r, c, s, i in zip(out, cleaned, configs, splits, split_idxs)
-    ]
+    return _resolve_unique(out, cleaned, triples)
 
 
 def raw_image_bytes(raw: Any) -> bytes | None:
@@ -256,15 +281,15 @@ def raw_image_bytes(raw: Any) -> bytes | None:
 
 
 def hash_row_content(
-    text: str | None = None, image_bytes: bytes | None = None, prefix_len: int = 16,
+    text: str | None = None, image_bytes: bytes | None = None, *, prefix_len: int = 16,
 ) -> str:
-    """Compute a redacted-safe SHA-256 hex prefix (no raw content stored)."""
+    """Compute a redacted-safe SHA-256 hex prefix (exact parity with row_index.py)."""
     import hashlib
 
-    if not text and image_bytes is None:
+    if text is None and image_bytes is None:
         return ""
     h = hashlib.sha256()
-    if text:
+    if text is not None:
         h.update(text.encode("utf-8"))
     h.update(b"\x00")
     if image_bytes is not None:
