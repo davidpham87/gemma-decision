@@ -27,7 +27,7 @@ from scripts._apo_v2_engine import _NEG_WORD_RE, _NON_PFX_RE, check_positive_cho
 JUDGE_MODEL_LABEL = "mistral-5-flash (vibe --thinking high)"
 VALID_ACTIONS = ("add_error_slice_head", "select_prompt_pair", "refine_rubric_agg")
 VALID_MODALITIES = ("mm", "img", "txt")
-VALID_AGG_OPS = ("mean", "max", "logsumexp", "k_of_n")
+VALID_AGG_OPS = ("mean", "max", "logsumexp", "top_k_mean")
 _ABSTR_CLEAN_RE = re.compile(r"(https?://\S+|#\w+|@\w+|\b(?:19|20)\d{2}\b)")
 
 _PROMPT_SCHEMA_SUFFIX = (
@@ -37,7 +37,7 @@ _PROMPT_SCHEMA_SUFFIX = (
     '"action": "add_error_slice_head"|"select_prompt_pair"|"refine_rubric_agg", '
     '"target_rubric": str, "modality": "mm"|"img"|"txt", '
     '"error_focus": "fp"|"fn"|"both", "prompt_pair_id": str, '
-    '"agg_op": "mean"|"max"|"logsumexp"|"k_of_n", '
+    '"agg_op": "mean"|"max"|"logsumexp"|"top_k_mean", '
     '"semantic_label": str, "question": str, "pos_label": str, "neg_label": str}}\n'
     "STRICT RULES: Use ONLY strictly affirmative wording in semantic_label, "
     "question, pos_label, neg_label. NEVER use negation words (no, not, never, "
@@ -318,8 +318,9 @@ def audit_policy_lint(pol: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def _run_vibe_cli(prompt: str, time_limit: int = 120, cwd: str | None = None) -> tuple[int, str, str]:
+    thinking = os.environ.get("VIBE_THINKING", "high")
     cmd = [
-        "vibe", "-p", prompt, "--thinking", "high",
+        "vibe", "-p", prompt, "--thinking", thinking,
         "--enabled-tools", "read_file", "--max-turns", "4",
         "--time-limit", str(time_limit), "--output", "text", "--trust",
     ]

@@ -75,10 +75,11 @@ from scripts.run_apo_3ds import (
     _update_emb_basis,
 )
 
+import os
 MAIN_REPO = Path("/home/antigravity/davidpham87/gemma-decision")
 MAIN_DATA_DIR = MAIN_REPO / "data" / "embed_vt140"
 DATA_DIR = (_ROOT / "data" / "embed_vt140") if (_ROOT / "data" / "embed_vt140").exists() else MAIN_DATA_DIR
-OUT_DIR = MAIN_REPO / "results" / "apo_10iter_vibe"
+OUT_DIR = Path(os.environ.get("APO_VIBE_OUT_DIR", str(MAIN_REPO / "results" / "apo_10iter_vibe")))
 POL_DIR = _ROOT / "policies"
 DATASETS = ("thruvislies_covid19", "crisismmd", "shopify_product_catalogue")
 
@@ -112,7 +113,7 @@ def _apply_rubric_agg(pol: Mapping[str, Any], target_rubric: str, agg_op: str) -
     nxt = copy.deepcopy(dict(pol))
     nxt["version"], nxt["parent_version"] = int(pol["version"]) + 1, int(pol["version"])
     nd = nxt["judgments"][target_rubric]
-    params = {"tau": 0.25} if agg_op == "logsumexp" else ({"k": 2} if agg_op == "k_of_n" else {})
+    params = {"tau": 0.25} if agg_op == "logsumexp" else ({"k": 2} if agg_op == "top_k_mean" else {})
     nd["child_agg"] = {"op": agg_op, "params": params}
     nd["formula"] = f"{agg_op}(children)" + (f" [{params}]" if params else "")
     return nxt
@@ -289,23 +290,53 @@ def _log_iter_progress(ds_id: str, it: int, n_iters: int, rec: Mapping[str, Any]
           f"test_auc={ev['m_te']['roc_auc']:.5f} test_f1={ev['m_te']['f1']:.5f} trees={n_trees}")
 
 
+def _ckpt_path(ds_id: str) -> Path:
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    return OUT_DIR / f".ckpt_{ds_id}.pkl"
+
+
+def _load_or_init_loop(
+    ds: Mapping[str, Any], prompt_embs: Mapping[str, np.ndarray],
+) -> dict[str, Any]:
+    import pickle
+    cp = _ckpt_path(ds["dataset_id"])
+    if os.environ.get("APO_VIBE_RESUME") == "1" and cp.exists():
+        st = pickle.loads(cp.read_bytes())
+        print(f"  [{ds['dataset_id']}] Resumed checkpoint at iter {len(st['iters']) - 1}", flush=True)
+        return st
+    pol, heads = build_v0_bundle(ds)
+    memo, v0_pol = {}, copy.deepcopy(pol)
+    ev_cur = _init_v0_eval(pol, heads, ds, memo, prompt_embs)
+    it0 = _pack_iter_record(0, "init_v0", pol["policy_id"], True, pol, pol, ev_cur, ev_cur["p"], ev_cur["tau"], ds)
+    return {"v0_pol": v0_pol, "pol": pol, "heads": heads, "step_cfgs": [], "ev": ev_cur,
+            "iters": [it0], "orth_log": [], "hits": ev_cur["stats"]["hits"], "misses": ev_cur["stats"]["misses"]}
+
+
+def _save_ckpt(ds_id: str, st: Mapping[str, Any]) -> None:
+    import pickle
+    _ckpt_path(ds_id).write_bytes(pickle.dumps(st))
+
+
 def _run_vibe_loop(
     ds: Mapping[str, Any], prompt_embs: Mapping[str, np.ndarray],
     n_iters: int = 10, use_vibe: bool = True,
 ) -> dict[str, Any]:
-    pol, heads = build_v0_bundle(ds)
-    memo, step_cfgs, v0_pol = {}, [], copy.deepcopy(pol)
-    ev_cur = _init_v0_eval(pol, heads, ds, memo, prompt_embs)
-    iters = [_pack_iter_record(0, "init_v0", pol["policy_id"], True, pol, pol, ev_cur, ev_cur["p"], ev_cur["tau"], ds)]
-    ctx = {"ds": ds, "memo": memo, "prompt_embs": prompt_embs, "use_vibe": use_vibe,
-           "prompt_pool": list(get_prompt_bank(ds["dataset_id"])), "orth_log": []}
-    hits, misses = ev_cur["stats"]["hits"], ev_cur["stats"]["misses"]
-    for it in range(1, n_iters + 1):
+    st = _load_or_init_loop(ds, prompt_embs)
+    pol, heads, step_cfgs, ev_cur = st["pol"], st["heads"], st["step_cfgs"], st["ev"]
+    iters, hits, misses = st["iters"], st["hits"], st["misses"]
+    ctx = {"ds": ds, "memo": {}, "prompt_embs": prompt_embs, "use_vibe": use_vibe,
+           "prompt_pool": list(get_prompt_bank(ds["dataset_id"])), "orth_log": st["orth_log"]}
+    start_it = len(iters)
+    wave_cap = int(os.environ.get("APO_VIBE_WAVE_STEPS", "0") or 0)
+    end_it = min(n_iters, start_it + wave_cap - 1) if wave_cap > 0 else n_iters
+    for it in range(start_it, end_it + 1):
         pol, step_cfgs, ev_cur, rec = _apply_vibe_step(it, pol, heads, step_cfgs, ev_cur, ctx)
         hits, misses = hits + rec["cache"]["hits"], misses + rec["cache"]["misses"]
         iters.append(rec)
         _log_iter_progress(ds["dataset_id"], it, n_iters, rec, ev_cur, len(step_cfgs))
-    return {"v0_policy": v0_pol, "final_policy": pol, "heads": heads, "step_cfgs": step_cfgs,
+        _save_ckpt(ds["dataset_id"], {"v0_pol": st["v0_pol"], "pol": pol, "heads": heads, "step_cfgs": step_cfgs,
+                                      "ev": ev_cur, "iters": iters, "orth_log": ctx["orth_log"], "hits": hits, "misses": misses})
+    return {"v0_policy": st["v0_pol"], "final_policy": pol, "heads": heads, "step_cfgs": step_cfgs,
             "ev": ev_cur, "iterations": iters, "orth_log": ctx["orth_log"],
             "cache_summary": {"hits": hits, "misses": misses, "hit_rate": round(hits / max(hits + misses, 1), 4)}}
 
