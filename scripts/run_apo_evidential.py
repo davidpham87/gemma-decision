@@ -230,6 +230,7 @@ def _submit_async_review(
     status, immediate = reviewer.submit(
         job["cache_key"], {"job": job},
         lambda: run_reviewer_cmd(spec, job["sys_prompt"], job["user_prompt"], ctx["vibe_timeout"], ctx["cache_dir"]),
+        max_pending=1,
     )
     if status == "hit" and immediate is not None:
         return finalize_human_review_result(job, immediate["raw"], immediate["reason"], immediate["usage"], immediate["cache_source"], immediate["local_cache_hit"], False, 0.0)

@@ -189,25 +189,35 @@ class AsyncVibeReviewer:
             "usage": usage, "meta": dict(meta), "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2),
         }
 
+    def _dispatch_locked(
+        self, key: str, meta: Mapping[str, Any],
+        runner_fn: Callable[[], tuple[dict[str, Any] | None, str, dict[str, Any]]],
+        max_pending: int | None,
+    ) -> tuple[str, dict[str, Any] | None]:
+        if key in self._ready:
+            return "hit", self._ready.pop(key)
+        if key in self._in_flight:
+            self.stats["dedup_hits"] += 1
+            return "dedup", None
+        if max_pending is not None and len(self._in_flight) >= max_pending:
+            return "busy", None
+        self.stats["live_calls"] += 1
+        self._in_flight[key] = self._pool.submit(self._run_and_cache, key, runner_fn, meta)
+        return "pending", None
+
     def submit(
         self, key: str, meta: Mapping[str, Any],
         runner_fn: Callable[[], tuple[dict[str, Any] | None, str, dict[str, Any]]],
+        max_pending: int | None = None,
     ) -> tuple[str, dict[str, Any] | None]:
-        """Submit review non-blockingly; returns ('hit', res) or ('pending'|'dedup', None)."""
+        """Submit review non-blockingly; returns ('hit', res) or ('pending'|'dedup'|'busy', None)."""
         cached = read_local_cache(self.cache_dir, key)
         if cached is not None:
             with self._lock:
                 self.stats["local_hits"] += 1
             return "hit", _wrap_cache_hit(cached, key, meta)
         with self._lock:
-            if key in self._ready:
-                return "hit", self._ready.pop(key)
-            if key in self._in_flight:
-                self.stats["dedup_hits"] += 1
-                return "dedup", None
-            self.stats["live_calls"] += 1
-            self._in_flight[key] = self._pool.submit(self._run_and_cache, key, runner_fn, meta)
-            return "pending", None
+            return self._dispatch_locked(key, meta, runner_fn, max_pending)
 
     def collect_ready(self) -> list[dict[str, Any]]:
         """Non-blockingly harvest all completed background review results."""

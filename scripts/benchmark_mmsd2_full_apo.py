@@ -42,7 +42,7 @@ from scripts._mmsd2_tree_cel import (
 )
 
 DATA_DIR = ROOT / "data" / "mmsd2_full_256d_int8"
-OUT_JSON = ROOT / "results" / "benchmark_mmsd2_full_apo.json"
+OUT_JSON = Path(os.environ.get("MMSD2_OUT_JSON", str(ROOT / "results" / "benchmark_mmsd2_full_apo.json")))
 
 
 def load_mmsd2_bundle(data_dir: Path = DATA_DIR) -> dict[str, Any]:
