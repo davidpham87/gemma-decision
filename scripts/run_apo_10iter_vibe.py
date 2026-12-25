@@ -274,7 +274,7 @@ def _apply_vibe_step(
     step_cfgs: list[dict[str, Any]], ev_cur: dict[str, Any], ctx: dict[str, Any],
 ) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any], dict[str, Any]]:
     ds = ctx["ds"]
-    fp_fn = collect_train_fp_fn_samples(ds, pol, ev_cur["cols"], ev_cur["base"], ev_cur["trees"], ev_cur["p"], ev_cur["tau"], top_k=5)
+    fp_fn = collect_train_fp_fn_samples(ds, pol, ev_cur["cols"], ev_cur["base"], ev_cur["trees"], ev_cur["p"], ev_cur["tau"], top_k=20)
     unused = [p for p in ctx["prompt_pool"] if str(p["id"]) not in pol["judgments"]]
     analysis = invoke_vibe_judge(ds["dataset_id"], DATASET_META[ds["dataset_id"]], it, pol, fp_fn, unused, use_vibe=ctx["use_vibe"], cwd=str(_ROOT))
     basis = _update_emb_basis(pol, heads, ctx["prompt_embs"])
@@ -326,8 +326,7 @@ def _run_vibe_loop(
     iters, hits, misses = st["iters"], st["hits"], st["misses"]
     ctx = {"ds": ds, "memo": {}, "prompt_embs": prompt_embs, "use_vibe": use_vibe,
            "prompt_pool": list(get_prompt_bank(ds["dataset_id"])), "orth_log": st["orth_log"]}
-    start_it = len(iters)
-    wave_cap = int(os.environ.get("APO_VIBE_WAVE_STEPS", "0") or 0)
+    start_it, wave_cap = len(iters), int(os.environ.get("APO_VIBE_WAVE_STEPS", "0") or 0)
     end_it = min(n_iters, start_it + wave_cap - 1) if wave_cap > 0 else n_iters
     for it in range(start_it, end_it + 1):
         pol, step_cfgs, ev_cur, rec = _apply_vibe_step(it, pol, heads, step_cfgs, ev_cur, ctx)
@@ -336,9 +335,8 @@ def _run_vibe_loop(
         _log_iter_progress(ds["dataset_id"], it, n_iters, rec, ev_cur, len(step_cfgs))
         _save_ckpt(ds["dataset_id"], {"v0_pol": st["v0_pol"], "pol": pol, "heads": heads, "step_cfgs": step_cfgs,
                                       "ev": ev_cur, "iters": iters, "orth_log": ctx["orth_log"], "hits": hits, "misses": misses})
-    return {"v0_policy": st["v0_pol"], "final_policy": pol, "heads": heads, "step_cfgs": step_cfgs,
-            "ev": ev_cur, "iterations": iters, "orth_log": ctx["orth_log"],
-            "cache_summary": {"hits": hits, "misses": misses, "hit_rate": round(hits / max(hits + misses, 1), 4)}}
+    return {"v0_policy": st["v0_pol"], "final_policy": pol, "heads": heads, "step_cfgs": step_cfgs, "ev": ev_cur,
+            "iterations": iters, "orth_log": ctx["orth_log"], "cache_summary": {"hits": hits, "misses": misses, "hit_rate": round(hits / max(hits + misses, 1), 4)}}
 
 
 def _build_meta(

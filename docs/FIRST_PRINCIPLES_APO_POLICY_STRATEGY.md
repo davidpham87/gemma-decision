@@ -293,6 +293,39 @@ Each exported web audit bundle must expose:
    node computation formulas, and per-decision question contributions load and
    render cleanly with zero console or runtime errors.
 
+## 4.4 False-Prediction Review Protocol & Question-ID Abbreviation Glossary
+
+Every APO refinement iteration **must** retrieve the **top-20 train False
+Positives** (`y=0, pred=1`, highest confidence) and **top-20 train False
+Negatives** (`y=1, pred=0`, lowest probability) strictly on `train` (`sp == 0`,
+hash-verified via `RowKeyMap` and `retrieve_original_records(..., train_only=True,
+verify_hash=True)`). The reviewer (human or `vibe-cli`) inspects those 40
+original datapoints alongside the misfiring questions, `+`/`-` criteria, and
+active tree paths, cites specific `native_id`s, and proposes strictly
+affirmative policy, question, or rubric refinements.
+
+To ensure every question and node ID in policies, decision trees, CLI outputs,
+and the CLJS Diagnostic Studio is immediately human-understandable, all
+abbreviations used in question/node IDs **must** conform to the glossary below
+(and any newly introduced abbreviation must be added here and expanded in the
+node's `semantic_label` and `question`):
+
+| Abbreviation / Prefix | Expansion | Meaning / Role in Policy DAG |
+| :--- | :--- | :--- |
+| `pd_<ds>_<slug>` | **P**ositive **D**escription | Zero-shot affirmative contrary-choice prompt pair (`pos` vs `neg`, temperature `T`) |
+| `h_<mod>_primary` | **H**ead (Primary) | Train-only linear head on primary modality (`img`, `txt`, or `mm`) |
+| `h_img_txt_delta` | **H**ead (`img - txt` **Delta**) | Linear head on normalized cross-modal difference `norm(x_img - x_txt)` |
+| `h_sub_<slug>` | **H**ead (**Sub**-label) | Train-only atomic sub-label head (e.g., `error_*`, `humanitarian_label`, `damage_label`) |
+| `h_cat_<idx>_<slug>` | **H**ead (**Cat**egory) | Train-only product taxonomy sibling head (e.g., Shopify top-level branch) |
+| `h_vibe_<mod>_it<N>` | **H**ead (**Vibe** iter `N`) | Vibe-diagnosed error-slice contrastive head proposed at iteration `N` |
+| `ch_<fn\|fp>_r<N>_c<K>` | **C**luster **H**ead (`fn`/`fp`) | RowKeyMap-grounded error-cluster head at round `N`, cluster `K` |
+| `ch_orth_<mod>_s<N>` | **C**andidate **H**ead (**Orth**ogonal) | Gram-Schmidt orthogonal residual head on modality `<mod>`, step `N` |
+| `q_cross_modal_cos` | **Q**uery (**Cross-Modal Cos**ine) | Normalized cosine agreement `(cos(x_img, x_txt) + 1) / 2` |
+| `rubric_<slug>` | **Rubric** (Composite Node) | Aggregator over child questions (`mean`, `max`, `logsumexp`, `top_k_mean`, `noisy_or`) |
+| `tvl` / `cmd` / `shp` | **T**hru**V**is**L**ies / **C**risis**MM**D / **Sh**o**p**ify | Dataset domain codes in prompt-pair IDs (`pd_tvl_*`, `pd_cmd_*`, `pd_shp_*`) |
+| `img` / `txt` / `mm` | **Im**a**g**e / **T**e**xt** / **M**ulti**m**odal | Input embedding channel (`X_img`, `X_txt`, joint `X_mm`) |
+| `op.*` | **Op**erating-Point Parameter | Tuned threshold variable in compiled ParameterizedCEL (e.g., `op.t_top`, `op.t_a`) |
+
 ## 5. Computational Efficiency: SoA Evaluation & Pure Memoization
 
 During a 50-iteration APO search, naive AoS evaluation recomputes every

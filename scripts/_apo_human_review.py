@@ -98,9 +98,9 @@ def _select_error_gidxs(ds: Mapping[str, Any], p_all: np.ndarray, tau: float, k_
 
 def collect_human_fp_fn_packet(
     ds: Mapping[str, Any], pol: Mapping[str, Any], cols: Mapping[str, np.ndarray],
-    p_all: np.ndarray, tau: float, k_each: int = 5,
+    p_all: np.ndarray, tau: float, k_each: int = 20,
 ) -> dict[str, Any]:
-    """Collect hash-verified train-only FP & FN records with misfiring criteria."""
+    """Collect hash-verified train-only FP & FN records (default 20 each) with misfiring criteria."""
     fp_g, fn_g, n_fp, n_fn = _select_error_gidxs(ds, p_all, tau, k_each)
     feats = list(pol["decisions"]["features"])
     meds = {f: float(np.median(cols[f][ds["tr"]])) for f in feats}
@@ -116,8 +116,8 @@ def collect_human_fp_fn_packet(
 def _sample_lines(samples: Sequence[Mapping[str, Any]]) -> str:
     lines = []
     for s in samples:
-        drv = "; ".join(f"{d['node_id']}({d['side']}{d['score']:.2f}: {d['matched_criterion'][:45]})" for d in s["top_drivers"][:3])
-        lines.append(f"- id={s['native_id']} p={s['prob']} tags={s['sublabels']} text=\"{s['sample_text'][:130]}\" | misfired=[{drv}]")
+        drv = "; ".join(f"{d['node_id']}({d['side']}{d['score']:.2f}: {d['matched_criterion'][:38]})" for d in s["top_drivers"][:2])
+        lines.append(f"- id={s['native_id']} p={s['prob']} tags={s['sublabels'][:2]} text=\"{s['sample_text'][:105]}\" | misfired=[{drv}]")
     return "\n".join(lines) or "- (none)"
 
 

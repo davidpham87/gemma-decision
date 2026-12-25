@@ -174,7 +174,7 @@ def _step_human_review(
     ev_cur: dict[str, Any], ctx: dict[str, Any],
 ) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any], dict[str, Any]]:
     ds, unused = ctx["ds"], [p for p in ctx["prompt_pool"] if p["id"] not in pol["judgments"]]
-    pkt = collect_human_fp_fn_packet(ds, pol, ev_cur["cols"], ev_cur["p"], ev_cur["tau"], k_each=5)
+    pkt = collect_human_fp_fn_packet(ds, pol, ev_cur["cols"], ev_cur["p"], ev_cur["tau"], k_each=int(ctx.get("k_each", 20)))
     analysis = invoke_human_policy_reviewer(ds["dataset_id"], it, pol, pkt, unused, use_vibe=ctx["use_vibe"])
     props = _build_human_proposals(it, analysis["vibe_diagnosis"]["proposed_refinement"], pol, unused)
     (ll, auc, _, _), op, tgt, cp = min(
@@ -237,14 +237,15 @@ def _finalize_bundle(
             "trees": len(ev["trees"]), "cel_diff": cel_info["verify_exact_diff"], "lint": lint_res["n_violations"], "elapsed_sec": meta["elapsed_sec"]}
 
 
-def run_dataset(ds_id: str, n_iters: int = 12, use_vibe: bool = True) -> dict[str, Any]:
+def run_dataset(ds_id: str, n_iters: int = 12, use_vibe: bool = True, k_each: int = 20) -> dict[str, Any]:
     """Run human-understandable FP/FN policy-review APO for one dataset."""
     t0, prompt_embs, ds = time.perf_counter(), load_prompt_lookup(), load_cached_dataset(ds_id)
     pol, heads = build_v0_bundle(ds)
     v0_pol, memo, step_cfgs = copy.deepcopy(pol), {}, []
     ev_cur = _init_v0_eval(pol, heads, ds, memo, prompt_embs)
     iters = [_pack_iter_rec(0, "init_v0", pol["policy_id"], True, pol, pol, ev_cur, ev_cur["p"], ev_cur["tau"], ds)]
-    ctx = {"ds": ds, "memo": memo, "prompt_embs": prompt_embs, "use_vibe": use_vibe, "prompt_pool": list(get_prompt_bank(ds_id))}
+    ctx = {"ds": ds, "memo": memo, "prompt_embs": prompt_embs, "use_vibe": use_vibe,
+           "k_each": k_each, "prompt_pool": list(get_prompt_bank(ds_id))}
     hits, misses = ev_cur["stats"]["hits"], ev_cur["stats"]["misses"]
     for it in range(1, n_iters + 1):
         pol, step_cfgs, ev_cur, rec = _step_human_review(it, pol, heads, step_cfgs, ev_cur, ctx)
@@ -256,10 +257,11 @@ def run_dataset(ds_id: str, n_iters: int = 12, use_vibe: bool = True) -> dict[st
 def main() -> None:
     ap = argparse.ArgumentParser(description="Run human-understandable FP/FN policy-review APO.")
     ap.add_argument("--n-iters", type=int, default=12)
+    ap.add_argument("--k-each", type=int, default=20, help="Top-K train FPs and FNs per iteration (default: 20)")
     ap.add_argument("--datasets", nargs="*", default=list(DATASETS))
     ap.add_argument("--no-vibe", action="store_true")
     args = ap.parse_args()
-    rows = [run_dataset(d, n_iters=args.n_iters, use_vibe=not args.no_vibe) for d in args.datasets]
+    rows = [run_dataset(d, n_iters=args.n_iters, use_vibe=not args.no_vibe, k_each=args.k_each) for d in args.datasets]
     for r in rows:
         print(f"[OK] {r['dataset_id']}: AUC {r['v0_test']['roc_auc']}->{r['final_test']['roc_auc']} "
               f"| F1 {r['v0_test']['f1']}->{r['final_test']['f1']} | LL {r['v0_test']['log_loss']}->{r['final_test']['log_loss']} "

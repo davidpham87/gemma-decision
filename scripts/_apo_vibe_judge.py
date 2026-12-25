@@ -116,7 +116,7 @@ def collect_train_fp_fn_samples(
     ds: Mapping[str, Any], pol: Mapping[str, Any],
     cols: Mapping[str, np.ndarray], base: Mapping[str, Any],
     trees: Sequence[Mapping[str, Any]], p_all: np.ndarray,
-    tau: float, top_k: int = 5,
+    tau: float, top_k: int = 20,
 ) -> dict[str, Any]:
     """Extract top-K train-only (`sp == 0`) FP and FN examples with full context."""
     n_fp, n_fn, fp_g, fn_g = _select_error_globals(ds, p_all, tau, top_k)
