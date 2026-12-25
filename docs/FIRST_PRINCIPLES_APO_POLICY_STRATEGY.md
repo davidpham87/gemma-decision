@@ -122,6 +122,8 @@ $s_{i,1}, \dots, s_{i,C} \in [0, 1]$:
 | **`top_k_mean`** | $\frac{1}{k}\sum_{j=1}^k s_{(j)}$ | **Sustained peak intensity**: average of the top-$k$ strongest chunks. | Long-form emotion/policy auditing where 2–3 chunks matter without 1-chunk noise. | Requires choosing $k$ (defaults to `min(k, C)`). |
 | **`logsumexp`** | $\tau \log\!\left(\frac{1}{C}\sum_c e^{s_c/\tau}\right)$ | **Smooth interpolation** between `mean` ($\tau \to \infty$) and `max` ($\tau \to 0^+$). | Differentiable/calibrated pooling when neither pure `max` nor pure `mean` fits. | Output range shifts slightly with $\tau$; clip or center to `[0, 1]`. |
 | **`linear`** | $\sigma\!\left(b + \sum_j w_j s_j\right)$ or $\text{clip}(\sum_j w_j s_j)$ | **Calibrated evidence weighting**: combines positive signals and counter-evidence (negative weights). | Parent rubrics combining heterogeneous child sub-questions (e.g. `+fury - banter - sympathy`). | Requires fitting `weights` strictly on `train` (or explicit domain weights). |
+| **`rel_mean`** | $\frac{\sum_j r_j p_j + \varepsilon \cdot \text{prior}}{\sum_j r_j + \varepsilon}$ | **Relevance-weighted average**: on-topic children ($r_j > 0$) steer the rubric; off-topic children shrink smoothly toward `prior=0.5`. | Multi-aspect rubrics where individual sub-questions may be inapplicable or `insufficient` on a sample. | If all children are irrelevant ($\sum_j r_j \approx 0$), falls back to `prior`; pair with $r_{\text{rubric}} = \text{mean}(R)$. |
+| **`rel_noisy_or`** | $1 - \prod_j (1 - \text{clip}(\alpha r_j p_j, 0, 1))$ | **Belief-mass existential accumulation** ($b_j = r_j p_j$): only relevant positive evidence compounds; irrelevant nodes ($b_j = 0$) are multiplicative identities. | Hazard/violation rubrics with optional domain or modality clauses that are frequently out-of-scope. | Saturates on many moderately relevant children unless scaled by $\alpha$; track $r_{\text{rubric}} = 1 - \prod_j (1 - r_j)$. |
 
 ### Rule of Thumb for Policy Authors
 1. Start **chunk aggregation** (`chunk_agg`) with `max` for violation/burst
@@ -325,6 +327,115 @@ node's `semantic_label` and `question`):
 | `tvl` / `cmd` / `shp` | **T**hru**V**is**L**ies / **C**risis**MM**D / **Sh**o**p**ify | Dataset domain codes in prompt-pair IDs (`pd_tvl_*`, `pd_cmd_*`, `pd_shp_*`) |
 | `img` / `txt` / `mm` | **Im**a**g**e / **T**e**xt** / **M**ulti**m**odal | Input embedding channel (`X_img`, `X_txt`, joint `X_mm`) |
 | `op.*` | **Op**erating-Point Parameter | Tuned threshold variable in compiled ParameterizedCEL (e.g., `op.t_top`, `op.t_a`) |
+
+## 4.5 Evidential Scoring (p_j, r_j, u_j) & MediaPipe DecisionMaker Equivalence
+
+A binary probability $p_j \in [0, 1]$ conflates two distinct epistemic states:
+**balanced conflicting evidence** ($b_j = 0.5, d_j = 0.5, u_j = 0$) and
+**absence of relevant evidence** ($b_j = 0, d_j = 0, u_j = 1$). Following
+Jøsang's Subjective Logic and MediaPipe `DecisionMaker` 3-way verification,
+every judgment $j$ can carry an explicit **evidential triplet** $(p_j, r_j, u_j)$
+by open-map accretion, separating **conditional polarity** ($p_j$) from
+**relevance** ($r_j$) and **epistemic uncertainty** ($u_j$).
+
+### 1. Exact 3-Way Subjective Logic / Simplex Bijection
+
+MediaPipe `DecisionMaker` 3-way verification outputs a probability triple on the
+2-simplex $\Delta^2$:
+
+$$b_j = P(\text{supported}), \quad d_j = P(\text{contradicted}), \quad u_j = P(\text{insufficient}), \quad b_j + d_j + u_j = 1$$
+
+This simplex stands in **exact bijection** with our evidential tuple
+$(p_j, r_j, u_j)$ (for $r_j > \varepsilon$, with $\varepsilon = 10^{-6}$):
+
+- **Forward map** $(b_j, d_j, u_j) \mapsto (p_j, r_j, u_j, \hat{p}_j)$:
+  - $u_j = P(\text{insufficient}) \in [0, 1]$ (irrelevance / uncertainty mass)
+  - $r_j = 1 - u_j = b_j + d_j \in [0, 1]$ (relevance / total evidence mass)
+  - $p_j = \begin{cases} b_j / r_j & \text{if } r_j > \varepsilon \\ 0.5 & \text{if } r_j \le \varepsilon \end{cases}$ (conditional polarity given relevance)
+  - Projected probability (uniform base rate $0.5$):
+    $$\hat{p}_j = b_j + 0.5 \cdot u_j = r_j \cdot p_j + 0.5 \cdot (1 - r_j)$$
+- **Inverse map** $(p_j, r_j) \mapsto (b_j, d_j, u_j)$:
+  - $b_j = r_j \cdot p_j$ (belief mass / `supported`)
+  - $d_j = r_j \cdot (1 - p_j)$ (disbelief mass / `contradicted`)
+  - $u_j = 1 - r_j$ (uncertainty mass / `insufficient`)
+  - Conservation identity: $b_j + d_j + u_j = r_j p_j + r_j (1 - p_j) + (1 - r_j) = 1$.
+- **Legacy 2-Way Collapse (100% Backward Compatible by Accretion):**
+  When a judgment defines no `irrel` / `insufficient` prompts (and no paired
+  `relevance_node`), the system sets $u_j = 0$ and $r_j = 1$, giving
+  $b_j = p_j$, $d_j = 1 - p_j$, and $\hat{p}_j = p_j$. All existing 2-way
+  policies, compiled CEL rules, and replay bundles remain bit-for-bit identical.
+
+### 2. Equivalence Across All 3 MediaPipe `DecisionMaker` Uncertainty Mechanisms
+
+Our evidential representation unifies all three MediaPipe `DecisionMaker`
+uncertainty and abstention mechanisms into one canonical $(p_j, r_j, u_j)$
+contract:
+
+| Mechanism | MediaPipe `DecisionMaker` Pattern | Mapping to $(p_j, r_j, u_j)$ | Extra Embedding Cost |
+| :--- | :--- | :--- | :--- |
+| **(A) 3-Way Verification** | Compiler-recognized 3-way `ChoiceQuestion` (`supported` / `contradicted` / `insufficient`) with neutral centroid subtraction across the 3 poles. | Softmax outputs $(b_j, d_j, u_j)$ directly; apply forward bijection $r_j = 1 - u_j$, $p_j = b_j / r_j$. | `0` (reuses $X$) |
+| **(B) Catch-All + Prior Norm** | Explicit catch-all option (`other_general`) + `normalize_prior=True` (`0 ms` null-context baseline subtraction computed at prewarm). | Catch-all probability gives $u_j$; remaining non-catch-all mass gives $r_j = 1 - u_j$ and conditional $p_j$. | `0` (prewarmed baseline) |
+| **(C) 2-Way + Native Gate or Paired Relevance** | 2-way `ChoiceQuestion` / `BooleanQuestion` + native `confidence` (margin + entropy) / `prediction_set` (90% conformal set), **or** a paired relevance `BooleanQuestion` (`relevance_node`). | Native confidence/conformal set gates $r_j$ (abstain when $|\text{set}| \neq 1$), or paired `relevance_node` outputs $r_j$ directly with $u_j = 1 - r_j$. | `0` (reuses $X$ in SoA) |
+
+Because Stage-1 embeddings $X \in \mathbb{R}^{N \times D}$ are computed once
+and shared across all nodes in SoA layout (§5), all three mechanisms incur
+**zero additional embedding cost** and compile to the same downstream
+$(p_j, r_j, u_j)$ columns.
+
+### 3. Relevance-Weighted Rubric Aggregators (`rel_mean` & `rel_noisy_or`)
+
+Composite rubrics (`kind: "rubric"`) consume child polarity vector
+$P = (p_1, \dots, p_m)$ and child relevance vector $R = (r_1, \dots, r_m)$,
+producing both an aggregated rubric polarity $p_{\text{rubric}}$ and an
+aggregated rubric relevance $r_{\text{rubric}}$ ($u_{\text{rubric}} = 1 - r_{\text{rubric}}$):
+
+1. **`rel_mean`** (relevance-weighted posterior mean):
+   $$\text{rel\_mean}(P, R;\; \text{prior}=0.5,\; \varepsilon=10^{-6}) = \frac{\sum_{j=1}^{m} r_j \cdot p_j + \varepsilon \cdot \text{prior}}{\sum_{j=1}^{m} r_j + \varepsilon}$$
+   with rubric relevance:
+   $$r_{\text{rubric}} = \text{mean}(R) = \frac{1}{m}\sum_{j=1}^{m} r_j$$
+   Off-topic children ($r_j \approx 0$) have negligible weight; if every child
+   is irrelevant ($\sum_j r_j \to 0$), the score shrinks cleanly to `prior=0.5`
+   while $r_{\text{rubric}} \to 0$ signals downstream abstention.
+
+2. **`rel_noisy_or`** (belief-mass noisy-OR):
+   $$\text{rel\_noisy\_or}(P, R;\; \alpha=1.0) = 1 - \prod_{j=1}^{m} \left(1 - \text{clip}(\alpha \cdot r_j \cdot p_j,\; 0,\; 1)\right)$$
+   noting that $r_j \cdot p_j = b_j$ is exact Subjective Logic **belief mass**,
+   with rubric relevance:
+   $$r_{\text{rubric}} = 1 - \prod_{j=1}^{m} (1 - r_j)$$
+   An irrelevant child ($r_j = 0 \Rightarrow b_j = 0$) contributes a factor of
+   $1 - 0 = 1$ (multiplicative identity) and cannot trigger false positives.
+   When $R = \mathbf{1}$ (legacy 2-way), `rel_noisy_or` collapses identically
+   to `noisy_or`, and `rel_mean` collapses to `mean` within $O(\varepsilon)$.
+
+### 4. CLJS Diagnostic Inspector Wireframe (Evidential Bar)
+
+In the CLJS Diagnostic Studio, each inspected judgment renders its stacked
+$(b_j, u_j, d_j)$ simplex bar alongside numeric $(p, r, u, \hat{p})$ badges,
+optional `irrel` prompt pills, and a `LOW RELEVANCE (u>=0.5)` alert when
+uncertainty dominates:
+
+```text
++----------------------------------------------------------------------------+
+| CLJS DIAGNOSTIC INSPECTOR -- EVIDENTIAL (p_j, r_j, u_j) VIEW               |
++----------------------------------------------------------------------------+
+| Node: pd_cmd_infra_damage   [p: 0.82] [r: 0.75] [u: 0.25] [p_hat: 0.74]    |
+|                                                                            |
+| Evidence Simplex (b_j + u_j + d_j = 1.00):                                 |
+| +------------------------------------+--------------+-----------+          |
+| | ######### Belief b=0.62 ########## | :: Unc 0.25::| -- d=0.13 |          |
+| +------------------------------------+--------------+-----------+          |
+|   [green: supported]                   [amber: u]     [red: contradicted]  |
+|                                                                            |
+| Irrel / Insufficient Criteria Pills:                                       |
+|   [irrel: "General commentary unrelated to physical infrastructure."]      |
+|   [irrel: "Unclear photo with no visible buildings, roads, or bridges."]   |
+|                                                                            |
+| Upstream Children (rubric_damage_severity, child_agg: rel_noisy_or):       |
+|   1. pd_cmd_infra_damage   p=0.82  r=0.75  u=0.25  b=0.62  [ON-TOPIC]      |
+|   2. pd_cmd_medical_aid    p=0.51  r=0.18  u=0.82  b=0.09  [LOW RELEVANCE] |
+|                                                            (u >= 0.50)     |
++----------------------------------------------------------------------------+
+```
 
 ## 5. Computational Efficiency: SoA Evaluation & Pure Memoization
 
