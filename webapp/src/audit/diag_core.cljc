@@ -315,13 +315,13 @@
 (defn- filter-fp-fn-entry
   [it kind]
   (let [an (:fp_fn_analysis it)]
-    {:iteration (:iteration it) :version (:version it)
-     :op (:op it) :target (:target it) :accepted (:accepted it)
-     :metrics (:metrics it) :judge_model (:judge_model an)
-     :n_fp_train (:n_fp_train an) :n_fn_train (:n_fn_train an)
+    {:iteration (:iteration it) :version (:version it) :op (:op it)
+     :target (:target it) :accepted (:accepted it) :metrics (:metrics it)
+     :judge_model (:judge_model an) :n_fp_train (:n_fp_train an)
+     :n_fn_train (:n_fn_train an) :vibe_diagnosis (:vibe_diagnosis an)
+     :round_reviews (vec (:round_reviews an)) :round_summary (:round_summary an)
      :fp_samples (if (= kind "fn") [] (vec (:fp_samples an)))
-     :fn_samples (if (= kind "fp") [] (vec (:fn_samples an)))
-     :vibe_diagnosis (:vibe_diagnosis an)}))
+     :fn_samples (if (= kind "fp") [] (vec (:fn_samples an)))}))
 
 (defn- match-error-kind?
   [kind ex]
@@ -402,7 +402,7 @@
      :v0_policy v0 :final_policy pol :policy_diff (policy-diff v0 pol)
      :node_2x2 (vec (:node_2x2 bundle)) :loo_audit (vec (:loo_audit bundle))
      :residual_trees (vec (:residual_trees bundle)) :cel (:cel bundle)
-     :fp_fn_timeline (:iterations errs)
+     :xgb_benchmarks (:xgb_benchmarks bundle) :fp_fn_timeline (:iterations errs)
      :samples (mapv #(enrich-sample % judgments r-order)
                     (:sample_explanations bundle))}))
 

@@ -1,38 +1,16 @@
 (ns audit.diag-panel
-  "Reagent diagnostic studio for 50-iter Vibe APO decision models & examples.
+  "Reagent diagnostic studio for 20x20 Vibe APO decision models & examples.
    Powered by pure CLJC audit.diag-core, audit.diag-inputs, audit.nav-select."
   (:require [audit.diag-core :as dc]
             [audit.diag-inputs :as di]
             [audit.diag-schema :as ds]
             [audit.evidential-view :as ev]
             [audit.nav-select :as nav]
+            [audit.vibe-rounds-view :as vr]
             [clojure.string :as str]))
 
-(defn- fetch-json!
-  [url on-ok]
-  (when (exists? js/fetch)
-    (-> (js/fetch url)
-        (.then (fn [^js r] (when (.-ok r) (.json r))))
-        (.then (fn [raw]
-                 (when raw (on-ok (js->clj raw :keywordize-keys true)))))
-        (.catch (fn [_] nil)))))
-
-(defn load-diag-manifest!
-  "Loads 50-iter Vibe APO bundles from data/apo_50iter_vibe/manifest.json."
-  [app-state]
-  (fetch-json!
-   "./data/apo_50iter_vibe/manifest.json"
-   (fn [manifest]
-     (let [models (vec (:models manifest))]
-       (swap! app-state assoc :diag-manifest models)
-       (doseq [{:keys [id url]} models :when (and id url)]
-         (fetch-json!
-          (str "./" url)
-          (fn [bundle]
-            (swap! app-state
-                   #(-> %
-                        (assoc-in [:diag-bundles id] bundle)
-                        (update :diag-model-id (fn [cur] (or cur id))))))))))))
+(def ensure-diag-bundle! vr/ensure-diag-bundle!)
+(def load-diag-manifest! vr/load-diag-manifest!)
 
 (defn- read-bundle-file!
   [file on-loaded]
@@ -98,10 +76,9 @@
    [metric-box "CEL Exact Diff" (str (or (:cel_diff m) 0))]])
 
 (defn- model-banner
-  [bundles active-id view on-select-model on-upload]
+  [manifest bundles active-id view on-select-model on-upload]
   (let [m (:meta view)
-        opts (mapv (fn [[k b]] [k (or (get-in b [:meta :title]) (name k))])
-                   (sort-by first bundles))]
+        opts (vr/model-options manifest bundles)]
     [:section.panel-card {:aria-label "Decision Model Diagnostics Summary"}
      [:div.panel-header
       [:h2.panel-title (str "Decision Model Diagnostics · " (or (:title m) active-id))]
@@ -410,8 +387,8 @@
     (let [tv (vec tl) idx (min (or vibe-idx 0) (dec (count tv))) it (nth tv idx)]
       [:section.panel-card {:aria-label "Per-Iteration FP/FN and Vibe Diagnosis"}
        [:div.panel-header
-        [:h2.panel-title "Per-Iteration FP/FN Original-Datapoint Timeline"]
-        [nav/adaptive-choice {:id "diag-vibe-iter" :label "Iter" :value idx
+        [:h2.panel-title "Per-Round FP/FN Original-Datapoint & 20x20 Vibe Timeline"]
+        [nav/adaptive-choice {:id "diag-vibe-iter" :label "Round" :value idx
                               :options (di/vibe-iter-options tv)
                               :on-change #(on-update :vibe-idx %)}]]
        [:div.header-meta
@@ -421,6 +398,7 @@
         [:span.badge.badge-fn (str "Train FN: " (:n_fn_train it))]
         [:span.badge (str "Judge: " (or (:judge_model it) "vibe"))]]
        [vibe-diagnosis-box (:vibe_diagnosis it)]
+       [vr/round-reviews-panel it]
        [:div.panels-grid.diag-mt
         [:div [:h3.diag-subhead "FP Train Examples"] (for [s (:fp_samples it)] ^{:key (str "FP-" (:row_idx s))} [fp-fn-sample-card s])]
         [:div [:h3.diag-subhead "FN Train Examples"] (for [s (:fn_samples it)] ^{:key (str "FN-" (:row_idx s))} [fp-fn-sample-card s])]]])))
@@ -462,26 +440,45 @@
           (for [id (sort (keys jm))]
             ^{:key id} [policy-card id (dc/node-criteria id (get jm id)) nil on-sel]))])]))
 
+(defn- diag-studio-body
+  [manifest bundles bid bundle state on-select-model on-update-state on-upload]
+  (let [view (dc/build-dataset-view bundle)
+        slice (di/active-sample-slice view state)
+        mres (ds/validate-bundle bundle)]
+    [:div
+     [model-banner manifest bundles bid view on-select-model on-upload]
+     [:div.header-meta {:style {:margin-bottom "8px"}}
+      [:span.badge {:class (if (:ok? mres) "badge-tp" "badge-fp")}
+       (str "Malli v" (:schema-version mres) ": "
+            (if (:ok? mres) "VALID (0 errors)"
+                (str (:error-count mres) " errors")))]]
+     [vr/xgb-benchmark-card view]
+     [decision-tree-section view state (:trace slice) on-update-state]
+     [node-diag-drawer bundle view (:diag-node state) (:sample slice)
+      #(on-update-state :diag-node %)]
+     [example-reader-section slice state on-update-state]
+     [vibe-fp-fn-section view state on-update-state]
+     [policy-section view state on-update-state]]))
+
 (defn diag-studio
-  "Top-level Reagent studio for inspecting decision model collections."
-  [{:keys [bundles active-id state on-select-model on-update-state on-upload]}]
-  (if-let [bundle (get bundles (or active-id (first (sort (keys bundles)))))]
-    (let [bid (or active-id (first (sort (keys bundles))))
-          view (dc/build-dataset-view bundle)
-          slice (di/active-sample-slice view state)
-          mres (ds/validate-bundle bundle)]
-      [:div
-       [model-banner bundles bid view on-select-model on-upload]
-       [:div.header-meta {:style {:margin-bottom "8px"}}
-        [:span.badge {:class (if (:ok? mres) "badge-tp" "badge-fp")}
-         (str "Malli v" (:schema-version mres) ": " (if (:ok? mres) "VALID (0 errors)" (str (:error-count mres) " errors")))]]
-       [decision-tree-section view state (:trace slice) on-update-state]
-       [node-diag-drawer bundle view (:diag-node state) (:sample slice) #(on-update-state :diag-node %)]
-       [example-reader-section slice state on-update-state]
-       [vibe-fp-fn-section view state on-update-state]
-       [policy-section view state on-update-state]])
-    [:section.panel-card [:div.panel-header [:h2.panel-title "Decision Model Diagnostics"] [bundle-upload-btn on-upload]]
-     [:p "Loading 50-iter Vibe APO bundles, or load any bundle JSON above."]]))
+  "Top-level Reagent studio for inspecting 10-dataset 20x20 decision models."
+  [{:keys [manifest bundles active-id state error on-select-model
+           on-update-state on-upload]}]
+  (let [bid (or active-id (first (sort (keys bundles))))
+        bundle (get bundles bid)]
+    [:div
+     (when (map? manifest)
+       [vr/benchmark-overview-panel manifest bid on-select-model])
+     (if bundle
+       [diag-studio-body manifest bundles bid bundle state
+        on-select-model on-update-state on-upload]
+       [:section.panel-card
+        [:div.panel-header [:h2.panel-title "Decision Model Diagnostics"]
+         [bundle-upload-btn on-upload]]
+        (if error
+          [:p.badge.badge-fp {:role "alert"} (str "Load error: " error)]
+          [:p (str "Loading " (or bid "20x20 Vibe APO")
+                   " audit bundle, or load any bundle JSON above.")])])]))
 
 (defn diag-tab-view
   "Thin tab wrapper connecting app-state atom to diag-studio."
@@ -489,8 +486,11 @@
   (let [s @app-state]
     [:main
      [diag-studio
-      {:bundles (:diag-bundles s) :active-id (:diag-model-id s) :state (:diag-state s)
+      {:manifest (:diag-manifest s) :bundles (:diag-bundles s)
+       :active-id (:diag-model-id s) :state (:diag-state s)
+       :error (:diag-error s)
        :on-select-model #(do (swap! app-state assoc :diag-model-id % :diag-state {})
+                             (ensure-diag-bundle! app-state %)
                              (sync-route-meta! true))
        :on-upload (fn [id bundle]
                     (swap! app-state #(-> % (assoc-in [:diag-bundles id] bundle)

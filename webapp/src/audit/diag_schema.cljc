@@ -195,6 +195,43 @@
    [:refinement_rationale {:optional true} [:maybe :string]]
    [:proposed_refinement {:optional true} [:maybe [:or :string OpenMap]]]])
 
+(def RoundReviewSlot
+  [:map {:closed false}
+   [:slot_idx :int]
+   [:cache_key {:optional true} [:maybe :string]]
+   [:cache_source {:optional true} [:maybe :string]]
+   [:input_tokens {:optional true} [:maybe :int]]
+   [:cached_input_tokens {:optional true} [:maybe :int]]
+   [:cost_usd {:optional true} [:maybe FiniteNum]]
+   [:action {:optional true} [:maybe :string]]
+   [:target_node {:optional true} [:maybe :string]]
+   [:target_rubric {:optional true} [:maybe :string]]
+   [:prompt_pair_id {:optional true} [:maybe :string]]
+   [:cited_native_ids {:optional true} [:maybe [:vector :string]]]
+   [:rationale {:optional true} [:maybe :string]]])
+
+(def RoundSummary
+  [:map {:closed false}
+   [:round_idx :int]
+   [:n_reviews :int]
+   [:n_live_or_cached {:optional true} [:maybe :int]]
+   [:n_unique_proposals {:optional true} [:maybe :int]]
+   [:winner_slot {:optional true} [:maybe :int]]
+   [:kv_hit_pct {:optional true} [:maybe FiniteNum]]
+   [:cost_usd {:optional true} [:maybe FiniteNum]]])
+
+(def XgbStageBench
+  [:map {:closed false}
+   [:n_features {:optional true} [:maybe :int]]
+   [:val {:optional true} [:maybe OpenMap]]
+   [:test {:optional true} [:maybe OpenMap]]])
+
+(def XgbBenchmarks
+  [:map {:closed false}
+   [:xgb_embeddings {:optional true} [:maybe XgbStageBench]]
+   [:xgb_questions {:optional true} [:maybe XgbStageBench]]
+   [:xgb_prompt_only {:optional true} [:maybe XgbStageBench]]])
+
 (def FpFnAnalysis
   [:map {:closed false}
    [:judge_model {:optional true} [:maybe :string]]
@@ -202,7 +239,9 @@
    [:n_fn_train {:optional true} [:maybe :int]]
    [:fp_samples {:optional true} [:maybe [:vector FpFnSample]]]
    [:fn_samples {:optional true} [:maybe [:vector FpFnSample]]]
-   [:vibe_diagnosis {:optional true} [:maybe VibeDiagnosis]]])
+   [:vibe_diagnosis {:optional true} [:maybe VibeDiagnosis]]
+   [:round_reviews {:optional true} [:maybe [:vector RoundReviewSlot]]]
+   [:round_summary {:optional true} [:maybe RoundSummary]]])
 
 (def IterationRecord
   [:map {:closed false}
@@ -220,7 +259,10 @@
    [:title {:optional true} [:maybe :string]]
    [:domain {:optional true} [:maybe :string]]
    [:n_iters {:optional true} [:maybe :int]]
-   [:n_accepted_iters {:optional true} [:maybe :int]]])
+   [:n_accepted_iters {:optional true} [:maybe :int]]
+   [:vibe_reviews_completed {:optional true} [:maybe :int]]
+   [:obs_verification {:optional true} [:maybe OpenMap]]
+   [:vibe_cache_summary {:optional true} [:maybe OpenMap]]])
 
 (def CelSpec
   [:map {:closed false}
@@ -235,6 +277,7 @@
    [:final_policy Policy]
    [:residual_trees {:optional true} [:maybe [:vector DecisionTree]]]
    [:cel {:optional true} [:maybe CelSpec]]
+   [:xgb_benchmarks {:optional true} [:maybe XgbBenchmarks]]
    [:node_2x2 {:optional true} [:maybe [:vector Node2x2]]]
    [:loo_audit {:optional true} [:maybe [:vector LooAuditRow]]]
    [:iterations {:optional true} [:maybe [:vector IterationRecord]]]
@@ -258,6 +301,10 @@
    :SampleExplanation SampleExplanation
    :FpFnSample FpFnSample
    :VibeDiagnosis VibeDiagnosis
+   :RoundReviewSlot RoundReviewSlot
+   :RoundSummary RoundSummary
+   :XgbStageBench XgbStageBench
+   :XgbBenchmarks XgbBenchmarks
    :FpFnAnalysis FpFnAnalysis
    :IterationRecord IterationRecord
    :BundleMeta BundleMeta

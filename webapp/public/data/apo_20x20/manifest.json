@@ -1,0 +1,568 @@
+{
+  "title" : "10-Dataset 20x20 Evidential + Vibe APO Benchmark",
+  "generated_from" : "results/apo_all10_vibe_20x20",
+  "totals" : {
+    "xgb_q_1x20" : {
+      "auc" : 0.9324,
+      "f1" : 0.77
+    },
+    "xgb_questions" : {
+      "auc" : 0.9334,
+      "f1" : 0.7766
+    },
+    "total_rounds" : 201,
+    "total_obs_verified" : 7889,
+    "total_obs_total" : 7889,
+    "xgb_embeddings" : {
+      "auc" : 0.9318,
+      "f1" : 0.754
+    },
+    "total_reviews" : 4019,
+    "total_cost_usd" : 8.3914,
+    "apo_1x20" : {
+      "auc" : 0.9265,
+      "f1" : 0.7545
+    },
+    "apo" : {
+      "auc" : 0.9263,
+      "f1" : 0.7536
+    },
+    "n_datasets" : 10,
+    "xgb_prompt_only" : {
+      "auc" : 0.8937,
+      "f1" : 0.6924
+    },
+    "mean_kv_hit_pct" : 96.222
+  },
+  "models" : [ {
+    "id" : "ag_news",
+    "dataset_id" : "ag_news",
+    "title" : "AG News (Sci/Tech Topic Routing) (Evidential in-domain 20-iter)",
+    "domain" : "news_topic_routing",
+    "n_iters" : 20,
+    "url" : "data/apo_20x20/ag_news_audit_bundle.json",
+    "summary" : {
+      "obs_verified" : 800,
+      "obs_total" : 800,
+      "xgb_q_1x20" : {
+        "auc" : 0.9772,
+        "f1" : 0.8784,
+        "pr_auc" : 0.9295,
+        "n_features" : 8
+      },
+      "xgb_questions" : {
+        "auc" : 0.9774,
+        "f1" : 0.8791,
+        "pr_auc" : 0.9309,
+        "n_features" : 8
+      },
+      "kv_hit_pct" : 94.76,
+      "xgb_embeddings" : {
+        "auc" : 0.9808,
+        "f1" : 0.885,
+        "pr_auc" : 0.9392,
+        "n_features" : 256
+      },
+      "n_accepted" : 11,
+      "n_trees" : 10,
+      "apo_1x20" : {
+        "auc" : 0.9761,
+        "f1" : 0.8734,
+        "pr_auc" : 0.9268,
+        "log_loss" : 0.1675
+      },
+      "apo" : {
+        "auc" : 0.9762,
+        "f1" : 0.8721,
+        "pr_auc" : 0.9273,
+        "log_loss" : 0.168
+      },
+      "xgb_prompt_only" : {
+        "auc" : 0.931,
+        "f1" : 0.7617,
+        "pr_auc" : 0.8242,
+        "n_features" : 8
+      },
+      "n_judgments" : 8,
+      "cost_usd" : 0.773486,
+      "vibe_reviews" : 400
+    }
+  }, {
+    "id" : "banking77",
+    "dataset_id" : "banking77",
+    "title" : "Banking77 (Top-10 Intent Routing) (Evidential in-domain 20-iter)",
+    "domain" : "banking_intent_routing",
+    "n_iters" : 20,
+    "url" : "data/apo_20x20/banking77_audit_bundle.json",
+    "summary" : {
+      "obs_verified" : 800,
+      "obs_total" : 800,
+      "xgb_q_1x20" : {
+        "auc" : 0.9855,
+        "f1" : 0.8683,
+        "pr_auc" : 0.932,
+        "n_features" : 9
+      },
+      "xgb_questions" : {
+        "auc" : 0.9893,
+        "f1" : 0.8817,
+        "pr_auc" : 0.9463,
+        "n_features" : 13
+      },
+      "kv_hit_pct" : 96.39,
+      "xgb_embeddings" : {
+        "auc" : 0.9961,
+        "f1" : 0.9291,
+        "pr_auc" : 0.9728,
+        "n_features" : 256
+      },
+      "n_accepted" : 19,
+      "n_trees" : 10,
+      "apo_1x20" : {
+        "auc" : 0.985,
+        "f1" : 0.8561,
+        "pr_auc" : 0.9229,
+        "log_loss" : 0.1027
+      },
+      "apo" : {
+        "auc" : 0.9828,
+        "f1" : 0.8624,
+        "pr_auc" : 0.9222,
+        "log_loss" : 0.1039
+      },
+      "xgb_prompt_only" : {
+        "auc" : 0.9877,
+        "f1" : 0.8774,
+        "pr_auc" : 0.9479,
+        "n_features" : 18
+      },
+      "n_judgments" : 13,
+      "cost_usd" : 0.997766,
+      "vibe_reviews" : 400
+    }
+  }, {
+    "id" : "crisismmd",
+    "dataset_id" : "crisismmd",
+    "title" : "QCRI/CrisisMMD (Evidential in-domain 20-iter)",
+    "domain" : "Humanitarian Crisis Triage Policy",
+    "n_iters" : 20,
+    "url" : "data/apo_20x20/crisismmd_audit_bundle.json",
+    "summary" : {
+      "obs_verified" : 800,
+      "obs_total" : 800,
+      "xgb_q_1x20" : {
+        "auc" : 0.873,
+        "f1" : 0.8307,
+        "pr_auc" : 0.9126,
+        "n_features" : 24
+      },
+      "xgb_questions" : {
+        "auc" : 0.8728,
+        "f1" : 0.8325,
+        "pr_auc" : 0.9128,
+        "n_features" : 26
+      },
+      "kv_hit_pct" : 96.81,
+      "xgb_embeddings" : {
+        "auc" : 0.8718,
+        "f1" : 0.8371,
+        "pr_auc" : 0.9112,
+        "n_features" : 768
+      },
+      "n_accepted" : 14,
+      "n_trees" : 8,
+      "apo_1x20" : {
+        "auc" : 0.8713,
+        "f1" : 0.8225,
+        "pr_auc" : 0.9086,
+        "log_loss" : 0.4342
+      },
+      "apo" : {
+        "auc" : 0.8724,
+        "f1" : 0.8282,
+        "pr_auc" : 0.9107,
+        "log_loss" : 0.4328
+      },
+      "xgb_prompt_only" : {
+        "auc" : 0.8465,
+        "f1" : 0.8278,
+        "pr_auc" : 0.8938,
+        "n_features" : 16
+      },
+      "n_judgments" : 26,
+      "cost_usd" : 0.762305,
+      "vibe_reviews" : 400
+    }
+  }, {
+    "id" : "goemotions",
+    "dataset_id" : "goemotions",
+    "title" : "GoEmotions (Anger Detection) (Evidential in-domain 20-iter)",
+    "domain" : "emotion_classification",
+    "n_iters" : 20,
+    "url" : "data/apo_20x20/goemotions_audit_bundle.json",
+    "summary" : {
+      "obs_verified" : 800,
+      "obs_total" : 800,
+      "xgb_q_1x20" : {
+        "auc" : 0.9127,
+        "f1" : 0.38,
+        "pr_auc" : 0.3831,
+        "n_features" : 8
+      },
+      "xgb_questions" : {
+        "auc" : 0.9114,
+        "f1" : 0.4041,
+        "pr_auc" : 0.3791,
+        "n_features" : 10
+      },
+      "kv_hit_pct" : 95.54,
+      "xgb_embeddings" : {
+        "auc" : 0.905,
+        "f1" : 0.3736,
+        "pr_auc" : 0.3372,
+        "n_features" : 256
+      },
+      "n_accepted" : 11,
+      "n_trees" : 10,
+      "apo_1x20" : {
+        "auc" : 0.8936,
+        "f1" : 0.3822,
+        "pr_auc" : 0.3708,
+        "log_loss" : 0.1064
+      },
+      "apo" : {
+        "auc" : 0.8964,
+        "f1" : 0.3877,
+        "pr_auc" : 0.3643,
+        "log_loss" : 0.1062
+      },
+      "xgb_prompt_only" : {
+        "auc" : 0.8872,
+        "f1" : 0.33,
+        "pr_auc" : 0.2915,
+        "n_features" : 12
+      },
+      "n_judgments" : 10,
+      "cost_usd" : 0.878126,
+      "vibe_reviews" : 400
+    }
+  }, {
+    "id" : "jigsaw",
+    "dataset_id" : "jigsaw",
+    "title" : "Jigsaw Toxic Comments (Evidential in-domain 20-iter)",
+    "domain" : "toxicity_moderation",
+    "n_iters" : 20,
+    "url" : "data/apo_20x20/jigsaw_audit_bundle.json",
+    "summary" : {
+      "obs_verified" : 800,
+      "obs_total" : 800,
+      "xgb_q_1x20" : {
+        "auc" : 0.9765,
+        "f1" : 0.7814,
+        "pr_auc" : 0.8689,
+        "n_features" : 8
+      },
+      "xgb_questions" : {
+        "auc" : 0.9767,
+        "f1" : 0.7814,
+        "pr_auc" : 0.8698,
+        "n_features" : 9
+      },
+      "kv_hit_pct" : 97.03,
+      "xgb_embeddings" : {
+        "auc" : 0.9764,
+        "f1" : 0.7736,
+        "pr_auc" : 0.8679,
+        "n_features" : 256
+      },
+      "n_accepted" : 11,
+      "n_trees" : 10,
+      "apo_1x20" : {
+        "auc" : 0.9744,
+        "f1" : 0.7805,
+        "pr_auc" : 0.8649,
+        "log_loss" : 0.1125
+      },
+      "apo" : {
+        "auc" : 0.9744,
+        "f1" : 0.7792,
+        "pr_auc" : 0.8668,
+        "log_loss" : 0.112
+      },
+      "xgb_prompt_only" : {
+        "auc" : 0.9563,
+        "f1" : 0.7109,
+        "pr_auc" : 0.7855,
+        "n_features" : 10
+      },
+      "n_judgments" : 9,
+      "cost_usd" : 1.085913,
+      "vibe_reviews" : 400
+    }
+  }, {
+    "id" : "mmsd2",
+    "dataset_id" : "mmsd2",
+    "title" : "MMSD2.0 Multimodal Sarcasm (Evidential in-domain 20-iter)",
+    "domain" : "multimodal_sarcasm",
+    "n_iters" : 20,
+    "url" : "data/apo_20x20/mmsd2_audit_bundle.json",
+    "summary" : {
+      "obs_verified" : 800,
+      "obs_total" : 800,
+      "xgb_q_1x20" : {
+        "auc" : 0.8729,
+        "f1" : 0.7791,
+        "pr_auc" : 0.7972,
+        "n_features" : 12
+      },
+      "xgb_questions" : {
+        "auc" : 0.8749,
+        "f1" : 0.7807,
+        "pr_auc" : 0.8006,
+        "n_features" : 13
+      },
+      "kv_hit_pct" : 96.49,
+      "xgb_embeddings" : {
+        "auc" : 0.8794,
+        "f1" : 0.7874,
+        "pr_auc" : 0.7931,
+        "n_features" : 768
+      },
+      "n_accepted" : 4,
+      "n_trees" : 3,
+      "apo_1x20" : {
+        "auc" : 0.8746,
+        "f1" : 0.7827,
+        "pr_auc" : 0.8028,
+        "log_loss" : 0.4551
+      },
+      "apo" : {
+        "auc" : 0.8747,
+        "f1" : 0.7857,
+        "pr_auc" : 0.8031,
+        "log_loss" : 0.455
+      },
+      "xgb_prompt_only" : {
+        "auc" : 0.7661,
+        "f1" : 0.684,
+        "pr_auc" : 0.6702,
+        "n_features" : 10
+      },
+      "n_judgments" : 13,
+      "cost_usd" : 0.69841,
+      "vibe_reviews" : 400
+    }
+  }, {
+    "id" : "scienceqa_mm",
+    "dataset_id" : "scienceqa_mm",
+    "title" : "ScienceQA Multimodal (Natural Science) (Evidential in-domain 20-iter)",
+    "domain" : "multimodal_science_routing",
+    "n_iters" : 21,
+    "url" : "data/apo_20x20/scienceqa_mm_audit_bundle.json",
+    "summary" : {
+      "obs_verified" : 689,
+      "obs_total" : 689,
+      "xgb_q_1x20" : {
+        "auc" : 0.999,
+        "f1" : 0.9926,
+        "pr_auc" : 0.9993,
+        "n_features" : 14
+      },
+      "xgb_questions" : {
+        "auc" : 0.9993,
+        "f1" : 0.9942,
+        "pr_auc" : 0.9995,
+        "n_features" : 16
+      },
+      "kv_hit_pct" : 96.01,
+      "xgb_embeddings" : {
+        "auc" : 0.9999,
+        "f1" : 0.9934,
+        "pr_auc" : 0.9999,
+        "n_features" : 768
+      },
+      "n_accepted" : 14,
+      "n_trees" : 2,
+      "apo_1x20" : {
+        "auc" : 0.999,
+        "f1" : 0.9897,
+        "pr_auc" : 0.9993,
+        "log_loss" : 0.0388
+      },
+      "apo" : {
+        "auc" : 0.9989,
+        "f1" : 0.9905,
+        "pr_auc" : 0.9992,
+        "log_loss" : 0.0377
+      },
+      "xgb_prompt_only" : {
+        "auc" : 0.9956,
+        "f1" : 0.9877,
+        "pr_auc" : 0.9963,
+        "n_features" : 16
+      },
+      "n_judgments" : 16,
+      "cost_usd" : 0.939268,
+      "vibe_reviews" : 419
+    }
+  }, {
+    "id" : "shopify_product_catalogue",
+    "dataset_id" : "shopify_product_catalogue",
+    "title" : "Shopify/product-catalogue (Evidential in-domain 20-iter)",
+    "domain" : "Marketplace Condition Policy (0.75% rare)",
+    "n_iters" : 20,
+    "url" : "data/apo_20x20/shopify_product_catalogue_audit_bundle.json",
+    "summary" : {
+      "obs_verified" : 800,
+      "obs_total" : 800,
+      "xgb_q_1x20" : {
+        "auc" : 0.9575,
+        "f1" : 0.5556,
+        "pr_auc" : 0.5125,
+        "n_features" : 19
+      },
+      "xgb_questions" : {
+        "auc" : 0.9605,
+        "f1" : 0.5672,
+        "pr_auc" : 0.5539,
+        "n_features" : 20
+      },
+      "kv_hit_pct" : 96.83,
+      "xgb_embeddings" : {
+        "auc" : 0.931,
+        "f1" : 0.329,
+        "pr_auc" : 0.2942,
+        "n_features" : 768
+      },
+      "n_accepted" : 11,
+      "n_trees" : 10,
+      "apo_1x20" : {
+        "auc" : 0.9427,
+        "f1" : 0.4602,
+        "pr_auc" : 0.461,
+        "log_loss" : 0.0234
+      },
+      "apo" : {
+        "auc" : 0.9426,
+        "f1" : 0.5,
+        "pr_auc" : 0.475,
+        "log_loss" : 0.0231
+      },
+      "xgb_prompt_only" : {
+        "auc" : 0.9217,
+        "f1" : 0.1897,
+        "pr_auc" : 0.1398,
+        "n_features" : 12
+      },
+      "n_judgments" : 20,
+      "cost_usd" : 0.756914,
+      "vibe_reviews" : 400
+    }
+  }, {
+    "id" : "sst2",
+    "dataset_id" : "sst2",
+    "title" : "SST-2 Movie Sentiment (Evidential in-domain 20-iter)",
+    "domain" : "sentiment_analysis",
+    "n_iters" : 20,
+    "url" : "data/apo_20x20/sst2_audit_bundle.json",
+    "summary" : {
+      "obs_verified" : 800,
+      "obs_total" : 800,
+      "xgb_q_1x20" : {
+        "auc" : 0.9309,
+        "f1" : 0.8677,
+        "pr_auc" : 0.9321,
+        "n_features" : 8
+      },
+      "xgb_questions" : {
+        "auc" : 0.9304,
+        "f1" : 0.8639,
+        "pr_auc" : 0.9303,
+        "n_features" : 8
+      },
+      "kv_hit_pct" : 95.59,
+      "xgb_embeddings" : {
+        "auc" : 0.9295,
+        "f1" : 0.8682,
+        "pr_auc" : 0.93,
+        "n_features" : 256
+      },
+      "n_accepted" : 10,
+      "n_trees" : 10,
+      "apo_1x20" : {
+        "auc" : 0.9327,
+        "f1" : 0.8645,
+        "pr_auc" : 0.9358,
+        "log_loss" : 0.3487
+      },
+      "apo" : {
+        "auc" : 0.9325,
+        "f1" : 0.8633,
+        "pr_auc" : 0.9346,
+        "log_loss" : 0.3499
+      },
+      "xgb_prompt_only" : {
+        "auc" : 0.9233,
+        "f1" : 0.8583,
+        "pr_auc" : 0.9258,
+        "n_features" : 8
+      },
+      "n_judgments" : 8,
+      "cost_usd" : 0.668411,
+      "vibe_reviews" : 400
+    }
+  }, {
+    "id" : "thruvislies_covid19",
+    "dataset_id" : "thruvislies_covid19",
+    "title" : "ThruVisLies-COVID19 (Evidential in-domain 20-iter)",
+    "domain" : "Visual Chart Misinformation Policy",
+    "n_iters" : 20,
+    "url" : "data/apo_20x20/thruvislies_covid19_audit_bundle.json",
+    "summary" : {
+      "obs_verified" : 800,
+      "obs_total" : 800,
+      "xgb_q_1x20" : {
+        "auc" : 0.8385,
+        "f1" : 0.7658,
+        "pr_auc" : 0.8497,
+        "n_features" : 26
+      },
+      "xgb_questions" : {
+        "auc" : 0.8416,
+        "f1" : 0.7815,
+        "pr_auc" : 0.8476,
+        "n_features" : 31
+      },
+      "kv_hit_pct" : 96.77,
+      "xgb_embeddings" : {
+        "auc" : 0.8478,
+        "f1" : 0.764,
+        "pr_auc" : 0.8508,
+        "n_features" : 768
+      },
+      "n_accepted" : 14,
+      "n_trees" : 1,
+      "apo_1x20" : {
+        "auc" : 0.8154,
+        "f1" : 0.7331,
+        "pr_auc" : 0.8383,
+        "log_loss" : 0.5333
+      },
+      "apo" : {
+        "auc" : 0.8117,
+        "f1" : 0.6667,
+        "pr_auc" : 0.8341,
+        "log_loss" : 0.5391
+      },
+      "xgb_prompt_only" : {
+        "auc" : 0.7215,
+        "f1" : 0.696,
+        "pr_auc" : 0.7355,
+        "n_features" : 24
+      },
+      "n_judgments" : 31,
+      "cost_usd" : 0.830836,
+      "vibe_reviews" : 400
+    }
+  } ]
+}
