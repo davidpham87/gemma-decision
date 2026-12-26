@@ -255,6 +255,10 @@ def _evid_metric_rows(
     rows = [_metric_row(run_id, s, sp, m) for s, sp, m in pairs]
     for mode, md in (bundle.get("modes_test") or {}).items():
         rows.append(_metric_row(run_id, f"mode_{mode}", "test", md))
+    for xb_name, xb in (bundle.get("xgb_benchmarks") or {}).items():
+        if isinstance(xb, Mapping):
+            for sp in ("val", "test"):
+                rows.append(_metric_row(run_id, xb_name, sp, xb.get(sp)))
     return [r for r in rows if r is not None]
 
 
@@ -448,9 +452,10 @@ def write_sqlite_db(
 def collect_payloads(scratch_dir: Path) -> list[dict[str, Any]]:
     """Load all available APO scratch reports from evidential, 1k, and mmsd2."""
     payloads: list[dict[str, Any]] = []
-    ev_dir = scratch_dir / "evidential_3ds"
-    for p in sorted(ev_dir.glob("*_audit_bundle.json")) if ev_dir.exists() else []:
-        payloads.append(extract_evidential_bundle(json.loads(p.read_text("utf-8")), p))
+    for ev_dir in (scratch_dir, scratch_dir / "evidential_3ds"):
+        if ev_dir.exists():
+            for p in sorted(ev_dir.glob("*_audit_bundle.json")):
+                payloads.append(extract_evidential_bundle(json.loads(p.read_text("utf-8")), p))
     md_dir = scratch_dir / "multidataset_1k"
     for p in sorted(md_dir.glob("*/final_report.json")) if md_dir.exists() else []:
         payloads.append(extract_multidataset_report(json.loads(p.read_text("utf-8")), p))

@@ -41,15 +41,15 @@ from scripts._apo_3ds_common import (
 from scripts._apo_3ds_evolve import (
     _prior_preserving_subset, is_better_ll_auc, newton_step_cfg, val_ll_auc,
 )
-from scripts._apo_3ds_prompts import get_prompt_bank
-from scripts._apo_3ds_specs import DATASET_META, build_v0_bundle
+from scripts._apo_all10_data import ALL10_DATASETS, load_any_dataset
+from scripts._apo_all10_specs import (
+    ALL10_META, any_irrel_anchors, any_irrel_provenance, build_any_v0_bundle,
+    get_any_prompt_bank, load_any_prompt_lookup,
+)
 from scripts._apo_evidential import (
-    EVIDENTIAL_AGG_OPS, attach_evidential_to_policy,
-    enrich_explanations_evidential, eval_evidential_columns,
+    EVIDENTIAL_AGG_OPS, enrich_explanations_evidential, eval_evidential_columns,
     eval_evidential_newton_step, evidential_node_formula,
-    irrel_anchors_for_dataset, irrel_provenance_tag,
-    load_evidential_prompt_lookup, summarize_evidential_stats,
-    summarize_speed_benchmark,
+    summarize_evidential_stats, summarize_speed_benchmark,
 )
 from scripts._apo_human_review import (
     collect_human_fp_fn_packet, finalize_human_review_result,
@@ -60,6 +60,7 @@ from scripts._apo_vibe_cache import (
     summarize_vibe_telemetry,
 )
 from scripts._apo_vibe_judge import audit_policy_lint
+from scripts._apo_xgb_bench import run_dual_xgb_benchmarks
 from scripts._reviewer_backend import (
     REVIEWER_PRESETS, load_reviewer_spec, reviewer_available,
     reviewer_meta_summary, run_reviewer_cmd,
@@ -93,8 +94,8 @@ def _attach_evid_prompt(
 ) -> tuple[str, dict[str, Any]]:
     cand = _make_prompt_cand(spec, 1.0, it)
     nd = cand["node"]
-    nd["irrel"] = irrel_anchors_for_dataset(ds_id, irrel_mode)
-    nd["irrel_provenance"] = irrel_provenance_tag(irrel_mode)
+    nd["irrel"] = any_irrel_anchors(ds_id, irrel_mode)
+    nd["irrel_provenance"] = any_irrel_provenance(ds_id, irrel_mode)
     nd["source"] = "vibe_evidential_prompt"
     if q_override:
         nd["question"] = q_override
@@ -300,18 +301,29 @@ def _record_rejection(ctx: dict[str, Any], analysis: Any, accepted: bool, op: st
         ctx["rejected_notes"] = [*ctx["rejected_notes"], f"#{ctx['n_rejected']} {op}:{tgt}"][-12:]
 
 
+def _maybe_prepare_and_submit(
+    it: int, pol: Mapping[str, Any], ev_cur: Mapping[str, Any],
+    unused: Sequence[Mapping[str, Any]], ctx: Mapping[str, Any], reviewer: AsyncVibeReviewer,
+) -> tuple[dict[str, Any] | None, dict[str, Any] | None, float]:
+    if ctx["async_vibe"] and reviewer.pending_count() >= 1:
+        return None, None, 0.0
+    t0, ds = time.perf_counter(), ctx["ds"]
+    pkt = collect_human_fp_fn_packet(ds, pol, ev_cur["cols"], ev_cur["p"], ev_cur["tau"], ctx["k_each"])
+    pkt_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+    job = prepare_human_review_job(ds["dataset_id"], it, pol, pkt, unused, ctx["prompt_pool"], reviewer_spec=ctx["reviewer_spec"], rejected_notes=ctx["rejected_notes"])
+    analysis = _submit_async_review(reviewer, job, ctx) if ctx["async_vibe"] else None
+    return job, analysis, pkt_ms
+
+
 def _step_evidential(
     it: int, pol: dict[str, Any], heads: dict[str, Any], step_cfgs: list[dict[str, Any]],
     ev_cur: dict[str, Any], ctx: dict[str, Any], reviewer: AsyncVibeReviewer, wait_last: bool,
 ) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any], dict[str, Any]]:
     t_all, ds, pol_prev, prev_p, prev_tau = time.perf_counter(), ctx["ds"], pol, ev_cur["p"], ev_cur["tau"]
     unused = [p for p in ctx["prompt_pool"] if p["id"] not in pol["judgments"]]
-    ctx["unused_cur"], t0 = unused, time.perf_counter()
-    pkt = collect_human_fp_fn_packet(ds, pol, ev_cur["cols"], prev_p, prev_tau, ctx["k_each"])
-    pkt_ms = round((time.perf_counter() - t0) * 1000.0, 2)
-    job = prepare_human_review_job(ds["dataset_id"], it, pol, pkt, unused, ctx["prompt_pool"], reviewer_spec=ctx["reviewer_spec"], rejected_notes=ctx["rejected_notes"])
-    analysis, vibe_ms = (_submit_async_review(reviewer, job, ctx), 0.0) if ctx["async_vibe"] else (None, 0.0)
-    analysis, vibe_ms = _harvest_review(reviewer, job, ctx, wait_last) if analysis is None else (analysis, vibe_ms)
+    ctx["unused_cur"] = unused
+    job, analysis, pkt_ms = _maybe_prepare_and_submit(it, pol, ev_cur, unused, ctx, reviewer)
+    analysis, vibe_ms = _harvest_review(reviewer, job or {}, ctx, wait_last) if analysis is None else (analysis, 0.0)
     props = _build_evid_proposals(it, analysis["vibe_diagnosis"]["proposed_refinement"] if analysis else None, pol, unused, ds["dataset_id"], ctx["irrel_mode"])
     pol, step_cfgs, ev_cur, op, tgt, acc, tree_acc, cp, scr_ms, eval_ms, tree_ms = _apply_screen_and_tree(it, pol, heads, step_cfgs, ev_cur, props, ctx)
     _record_rejection(ctx, analysis, acc or tree_acc, op, tgt)
@@ -327,41 +339,52 @@ def _save_ckpt(out_dir: Path, ds_id: str, v0_pol: dict[str, Any], pol: dict[str,
     (out_dir / f"{ds_id}_ckpt.json").write_text(json.dumps(ckpt))
 
 
-def _load_or_init(out_dir: Path, ds_id: str, ds: Mapping[str, Any], heads: Mapping[str, Any], memo: dict[str, Any], prompt_embs: Mapping[str, np.ndarray], irrel_mode: str, resume: bool) -> tuple[Any, ...]:
+def _load_or_init(out_dir: Path, ds_id: str, ds: Mapping[str, Any], v0_default: dict[str, Any], heads: Mapping[str, Any], memo: dict[str, Any], prompt_embs: Mapping[str, np.ndarray], resume: bool) -> tuple[Any, ...]:
     ckpt_p = out_dir / f"{ds_id}_ckpt.json"
     if resume and ckpt_p.exists():
         ck = json.loads(ckpt_p.read_text())
         ev_cur = _eval_evid_candidate(ck["pol"], heads, ck["step_cfgs"], ds, memo, prompt_embs)
         return ck["v0_policy"], ck["pol"], ck["step_cfgs"], ev_cur, ck["iters"], int(ck["hits"]), int(ck["misses"]), float(ck["elapsed"])
-    pol = attach_evidential_to_policy(build_v0_bundle(ds)[0], ds_id, irrel_mode)
+    pol = copy.deepcopy(v0_default)
     ev_cur = _eval_evid_candidate(pol, heads, [], ds, memo, prompt_embs)
     iters = [_pack_iter_rec(0, "init_v0_evid", pol["policy_id"], True, pol, pol, ev_cur, ev_cur["p"], ev_cur["tau"], ds)]
     return copy.deepcopy(pol), pol, [], ev_cur, iters, ev_cur["stats"]["hits"], ev_cur["stats"]["misses"], 0.0
 
 
+def _obs_verify_stats(iters: Sequence[Mapping[str, Any]]) -> dict[str, int]:
+    total, verified = 0, 0
+    for rec in iters[1:]:
+        an = rec.get("fp_fn_analysis") or {}
+        for s in (*(an.get("fp_samples") or ()), *(an.get("fn_samples") or ())):
+            total += 1
+            verified += int(bool(s.get("hash_verified")))
+    return {"reviewed_obs_total": total, "reviewed_obs_hash_verified": verified}
+
+
 def _build_evid_meta(ds_id: str, ds: Mapping[str, Any], iters: Sequence[Mapping[str, Any]], max_diff: float, lint_n: int, n_iters: int, elapsed: float, evid_stats: Mapping[str, Any], irrel_mode: str, async_vibe: bool, reviewer_spec: Mapping[str, Any] | None = None, min_vibe_reviews: int = 0) -> dict[str, Any]:
-    te, tag = ds["te"], "in-domain" if irrel_mode == "in_domain" else "cross-domain"
-    vibe_done = count_vibe_reviews(iters)
+    te, tag, dmeta = ds["te"], ("in-domain" if irrel_mode == "in_domain" else "cross-domain"), ALL10_META[ds_id]
     return {
-        **DATASET_META[ds_id], "dataset_id": ds_id, "elapsed_sec": round(elapsed, 2),
-        "title": f"{DATASET_META[ds_id]['title']} (Evidential {tag} {n_iters}-iter)",
+        **dmeta, "dataset_id": ds_id, "elapsed_sec": round(elapsed, 2),
+        "title": f"{dmeta['title']} (Evidential {tag} {n_iters}-iter)",
         "n_iters": int(len(iters) - 1), "target_iters": int(n_iters), "min_vibe_reviews": int(min_vibe_reviews),
-        "vibe_reviews_completed": vibe_done, "n_total": len(ds["y"]), "n_train": len(ds["tr"]), "n_val": len(ds["va"]), "n_test": len(te),
+        "vibe_reviews_completed": count_vibe_reviews(iters), "obs_verification": _obs_verify_stats(iters),
+        "n_total": len(ds["y"]), "n_train": len(ds["tr"]), "n_val": len(ds["va"]), "n_test": len(te),
         "n_pos_train": int(ds["y"][ds["tr"]].sum()), "n_pos_val": int(ds["y"][ds["va"]].sum()), "n_pos_test": int(ds["y"][te].sum()),
-        "pos_rate_test": round(float(ds["y"][te].mean()), 4), "embedding_model": "google/embeddinggemma-2 (vt=140, 256d int8)",
-        "modalities": ["img", "txt", "mm"], "replay_max_diff": max_diff, "lint_violations": lint_n,
+        "pos_rate_test": round(float(ds["y"][te].mean()), 4), "embedding_model": "google/embeddinggemma-2 (256d int8)",
+        "modalities": sorted(ds["modalities"].keys()), "replay_max_diff": max_diff, "lint_violations": lint_n,
         "reviewer_ready": bool(max_diff < 5e-5 and lint_n == 0), "n_accepted_iters": sum(1 for r in iters[1:] if r["accepted"]),
-        "policy_mode": f"evidential_pru_{irrel_mode}", "irrel_provenance": irrel_provenance_tag(irrel_mode),
+        "policy_mode": f"evidential_pru_{irrel_mode}", "irrel_provenance": any_irrel_provenance(ds_id, irrel_mode),
         "async_vibe": bool(async_vibe), "evidential_summary": evid_stats,
         "reviewer": reviewer_meta_summary(reviewer_spec or load_reviewer_spec()),
         "speed_benchmark": summarize_speed_benchmark(iters), "vibe_cache_summary": summarize_vibe_telemetry(iters),
     }
 
 
-def _pack_evid_bundle(meta: Mapping[str, Any], v0_pol: dict[str, Any], pol: dict[str, Any], ev: dict[str, Any], cel_info: dict[str, Any], iters: list[dict[str, Any]], step_cfgs: list[dict[str, Any]], ds: Mapping[str, Any], explanations: list[dict[str, Any]], hits: int, misses: int) -> dict[str, Any]:
+def _pack_evid_bundle(meta: Mapping[str, Any], v0_pol: dict[str, Any], pol: dict[str, Any], ev: dict[str, Any], cel_info: dict[str, Any], iters: list[dict[str, Any]], step_cfgs: list[dict[str, Any]], ds: Mapping[str, Any], explanations: list[dict[str, Any]], hits: int, misses: int, xgb_bench: Mapping[str, Any]) -> dict[str, Any]:
     return {
         "meta": meta, "v0_policy": v0_pol, "final_policy": pol, "base_model": ev["base"], "residual_trees": ev["trees"],
-        "cel": cel_info, "modes_test": _eval_modes_test(pol, ev, ds), "iterations": iters, "cluster_snapshots": [], "orth_log": [],
+        "cel": cel_info, "modes_test": _eval_modes_test(pol, ev, ds), "xgb_benchmarks": dict(xgb_bench),
+        "iterations": iters, "cluster_snapshots": [], "orth_log": [],
         "cache_summary": {"hits": hits, "misses": misses, "hit_rate": round(hits / max(hits + misses, 1), 4)},
         "node_2x2": compute_node_2x2_diagnostics(pol, ev["cols"], ds), "loo_audit": run_loo_audit(pol, ev["cols"], step_cfgs, ds),
         "sample_explanations": explanations,
@@ -375,24 +398,24 @@ def _finalize_evid_bundle(out_dir: Path, ds_id: str, ds: Mapping[str, Any], v0_p
     cel_info = compile_and_verify_cel(pol, ev["cols"], ds)
     explanations, max_diff = build_sample_explanations(pol, ev["cols"], ds, ev["base"], ev["trees"], ev["tau"], 0.15, cel_info)
     enrich_explanations_evidential(explanations, pol, ev["cols"], ev["rels"], ds)
-    evid_stats = summarize_evidential_stats(pol, ev["rels"], ds["te"])
-    meta = _build_evid_meta(ds_id, ds, iters, max_diff, lint_res["n_violations"], n_iters, elapsed, evid_stats, irrel_mode, async_vibe, reviewer_spec, min_vibe_reviews)
+    xgb_bench = run_dual_xgb_benchmarks(pol, ev["cols"], ev["rels"], ds)
+    meta = _build_evid_meta(ds_id, ds, iters, max_diff, lint_res["n_violations"], n_iters, elapsed, summarize_evidential_stats(pol, ev["rels"], ds["te"]), irrel_mode, async_vibe, reviewer_spec, min_vibe_reviews)
     out_dir.mkdir(parents=True, exist_ok=True)
     POL_DIR.mkdir(parents=True, exist_ok=True)
-    (out_dir / f"{ds_id}_audit_bundle.json").write_text(json.dumps(_pack_evid_bundle(meta, v0_pol, pol, ev, cel_info, iters, step_cfgs, ds, explanations, hits, misses), indent=2))
+    (out_dir / f"{ds_id}_audit_bundle.json").write_text(json.dumps(_pack_evid_bundle(meta, v0_pol, pol, ev, cel_info, iters, step_cfgs, ds, explanations, hits, misses, xgb_bench), indent=2))
     (POL_DIR / f"{ds_id}_apo_evidential_{irrel_mode}_{n_iters}.json").write_text(json.dumps(pol, indent=2))
-    return {"dataset_id": ds_id, "v0_test": iters[0]["metrics"]["test"], "final_test": iters[-1]["metrics"]["test"], "accepted": meta["n_accepted_iters"], "trees": len(ev["trees"]), "cel_diff": cel_info["verify_exact_diff"], "lint": lint_res["n_violations"], "elapsed_sec": meta["elapsed_sec"], "vibe_reviews_completed": meta["vibe_reviews_completed"], "speed_benchmark": meta["speed_benchmark"], "vibe_cache_summary": meta["vibe_cache_summary"]}
+    return {"dataset_id": ds_id, "v0_test": iters[0]["metrics"]["test"], "final_test": iters[-1]["metrics"]["test"], "xgb_benchmarks": xgb_bench, "accepted": meta["n_accepted_iters"], "trees": len(ev["trees"]), "cel_diff": cel_info["verify_exact_diff"], "lint": lint_res["n_violations"], "elapsed_sec": meta["elapsed_sec"], "vibe_reviews_completed": meta["vibe_reviews_completed"], "speed_benchmark": meta["speed_benchmark"], "vibe_cache_summary": meta["vibe_cache_summary"]}
 
 
 def run_dataset(ds_id: str, n_iters: int, use_vibe: bool, k_each: int, irrel_mode: str, out_dir: Path, resume: bool, chunk_iters: int, vibe_timeout: int, async_vibe: bool = True, cache_dir: Path = DEFAULT_CACHE_DIR, reviewer_spec: Mapping[str, Any] | None = None, min_vibe_reviews: int = 20) -> dict[str, Any]:
-    """Run resumable Evidential APO until both n_iters and min_vibe_reviews are met."""
-    t0, prompt_embs, ds = time.perf_counter(), load_evidential_prompt_lookup(irrel_mode), load_cached_dataset(ds_id)
-    _, heads = build_v0_bundle(ds)
+    """Run resumable Evidential APO + Dual-XGBoost benchmark on any of the 10 datasets."""
+    t0, prompt_embs, ds = time.perf_counter(), load_any_prompt_lookup(ds_id, irrel_mode), load_any_dataset(ds_id)
+    v0_default, heads = build_any_v0_bundle(ds, irrel_mode)
     spec, memo, eff_min = dict(reviewer_spec or load_reviewer_spec()), {}, (min_vibe_reviews if use_vibe else 0)
-    v0_pol, pol, step_cfgs, ev_cur, iters, hits, misses, prev_el = _load_or_init(out_dir, ds_id, ds, heads, memo, prompt_embs, irrel_mode, resume)
+    v0_pol, pol, step_cfgs, ev_cur, iters, hits, misses, prev_el = _load_or_init(out_dir, ds_id, ds, v0_default, heads, memo, prompt_embs, resume)
     it, max_iters = len(iters), n_iters + max(eff_min * 3, 20)
     chunk_end = (it + chunk_iters - 1) if chunk_iters > 0 else max_iters
-    ctx = {"ds": ds, "memo": memo, "prompt_embs": prompt_embs, "use_vibe": use_vibe, "k_each": k_each, "irrel_mode": irrel_mode, "vibe_timeout": vibe_timeout, "async_vibe": async_vibe, "cache_dir": cache_dir, "reviewer_spec": spec, "prompt_pool": list(get_prompt_bank(ds_id)), "rejected_notes": [], "n_rejected": len(iters)}
+    ctx = {"ds": ds, "memo": memo, "prompt_embs": prompt_embs, "use_vibe": use_vibe, "k_each": k_each, "irrel_mode": irrel_mode, "vibe_timeout": vibe_timeout, "async_vibe": async_vibe, "cache_dir": cache_dir, "reviewer_spec": spec, "prompt_pool": get_any_prompt_bank(ds_id), "rejected_notes": [], "n_rejected": len(iters)}
     with AsyncVibeReviewer(cache_dir=cache_dir, max_workers=1) as reviewer:
         while it <= chunk_end and should_continue_evid(it, n_iters, use_vibe, count_vibe_reviews(iters), eff_min, max_iters):
             wait_now = (it > n_iters) or (chunk_iters > 0 and it == chunk_end)
@@ -401,7 +424,7 @@ def run_dataset(ds_id: str, n_iters: int, use_vibe: bool, k_each: int, irrel_mod
             iters.append(rec)
             _save_ckpt(out_dir, ds_id, v0_pol, pol, step_cfgs, iters, hits, misses, prev_el + (time.perf_counter() - t0))
     if should_continue_evid(it, n_iters, use_vibe, count_vibe_reviews(iters), eff_min, max_iters):
-        return {"dataset_id": ds_id, "partial": True, "done_iters": len(iters) - 1, "n_iters": n_iters}
+        return {"dataset_id": ds_id, "partial": True, "done_iters": len(iters) - 1, "n_iters": n_iters, "vibe_reviews_completed": count_vibe_reviews(iters)}
     return _finalize_evid_bundle(out_dir, ds_id, ds, v0_pol, pol, step_cfgs, ev_cur, iters, hits, misses, n_iters, prev_el + (time.perf_counter() - t0), irrel_mode, async_vibe, spec, eff_min)
 
 
@@ -429,10 +452,16 @@ def _parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = _parse_args()
+    ds_list = list(ALL10_DATASETS) if args.datasets == ["all"] else args.datasets
     spec = load_reviewer_spec(args.reviewer_spec, args.reviewer_preset, args.reviewer_cmd, args.reviewer_model, args.reviewer_thinking)
-    for d in args.datasets:
+    for d in ds_list:
         r = run_dataset(d, args.n_iters, not args.no_vibe, args.k_each, args.irrel_mode, args.out_dir, args.resume, args.chunk_iters, args.vibe_timeout, not args.sync_vibe, args.vibe_cache_dir, spec, args.min_vibe_reviews)
-        print(f"[PARTIAL] {d}: saved {r['done_iters']}/{r['n_iters']}" if r.get("partial") else f"[OK] {d}: AUC={r['final_test']['roc_auc']} F1={r['final_test']['f1']} LL={r['final_test']['log_loss']} t={r['elapsed_sec']}s reviews={r['vibe_reviews_completed']} kv_hit={r['vibe_cache_summary']['provider_cache_hit_pct']}% local_hit={r['vibe_cache_summary']['local_cache_hit_pct']}%", flush=True)
+        if r.get("partial"):
+            print(f"[PARTIAL] {d}: saved it={r['done_iters']} reviews={r['vibe_reviews_completed']}", flush=True)
+            continue
+        xb = r["xgb_benchmarks"]
+        xe, xq = xb["xgb_embeddings"]["test"], xb["xgb_questions"]["test"]
+        print(f"[OK] {d}: APO(AUC={r['final_test']['roc_auc']} F1={r['final_test']['f1']}) XGB-Emb(AUC={xe['roc_auc']} F1={xe['f1']}) XGB-Q(AUC={xq['roc_auc']} F1={xq['f1']}) t={r['elapsed_sec']}s rev={r['vibe_reviews_completed']} kv={r['vibe_cache_summary']['provider_cache_hit_pct']}%", flush=True)
 
 
 if __name__ == "__main__":

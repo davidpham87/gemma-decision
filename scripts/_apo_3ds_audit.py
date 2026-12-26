@@ -278,19 +278,26 @@ def _pick_sample_indices(y_te: np.ndarray, p_te: np.ndarray, tau: float, k_each:
     return picked
 
 
+def _sample_obs_evidence(ds: Mapping[str, Any], g_idx: int) -> dict[str, Any]:
+    from scripts._apo_3ds_sidecar import extract_sample_evidence
+    from scripts._apo_3ds_specs import DATASET_META
+    side, resolver = ds.get("sidecar") or [], ds.get("obs_resolver")
+    if resolver is not None and not side:
+        return resolver.fetch_many([g_idx])[g_idx]
+    row = side[g_idx] if (side and not DATASET_META.get(ds["dataset_id"], {}).get("redacted", True)) else None
+    return extract_sample_evidence(ds["dataset_id"], row)
+
+
 def _sample_verdict_meta(
     ds: Mapping[str, Any], g_idx: int, p_orig: float, tau: float, c_min: float,
 ) -> dict[str, Any]:
-    from scripts._apo_3ds_sidecar import extract_sample_evidence
-    from scripts._apo_3ds_specs import DATASET_META
     y_true, pred = int(ds["y"][g_idx]), int(p_orig >= tau)
     conf = float(np.clip(abs(p_orig - tau) / max(tau, 1.0 - tau, 1e-6), 0.0, 1.0))
     verdict = ("ACCEPT_POS" if pred == 1 else "ACCEPT_NEG") if conf >= c_min else "ABSTAIN_ESCALATE"
     status = {(1, 1): "TP", (0, 0): "TN", (0, 1): "FP", (1, 0): "FN"}[(y_true, pred)]
     meta = (f"cat={ds['top_cats'][g_idx]}" if ds["top_cats"]
             else f"seq_len={int(ds['seq_lens'][g_idx])}, img={int(ds['img_widths'][g_idx])}x{int(ds['img_heights'][g_idx])}")
-    side, rk = ds.get("sidecar") or [], ds.get("row_keys")
-    ev = extract_sample_evidence(ds["dataset_id"], side[g_idx] if (side and not DATASET_META.get(ds["dataset_id"], {}).get("redacted", True)) else None)
+    rk, ev = ds.get("row_keys"), _sample_obs_evidence(ds, g_idx)
     return {
         "row_idx": int(ds["row_indices"][g_idx]),
         "native_id": str(rk.native_ids[g_idx]) if rk is not None else str(int(ds["row_indices"][g_idx])),

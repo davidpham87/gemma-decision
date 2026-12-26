@@ -190,13 +190,49 @@
                      "dataset" "it" "acc" "AUC" "PR" "F1" "LL" "sec")]
     (str/join "\n" (concat [rule hdr rule] (map fmt-row board) [rule]))))
 
+(defn q-xgb-comparison [db]
+  (->> (d/q '[:find ?ds ?a-auc ?a-f1 ?e-auc ?e-f1 ?q-auc ?q-f1
+              :where
+              [?d :ds/id ?ds] [?r :run/ds ?d]
+              [?ma :metric/run ?r] [?ma :metric/stage "final"]
+              [?ma :metric/split "test"]
+              [?ma :metric/auc ?a-auc] [?ma :metric/f1 ?a-f1]
+              [?me :metric/run ?r] [?me :metric/stage "xgb_embeddings"]
+              [?me :metric/split "test"]
+              [?me :metric/auc ?e-auc] [?me :metric/f1 ?e-f1]
+              [?mq :metric/run ?r] [?mq :metric/stage "xgb_questions"]
+              [?mq :metric/split "test"]
+              [?mq :metric/auc ?q-auc] [?mq :metric/f1 ?q-f1]]
+            db)
+       (map (fn [[ds aa af ea ef qa qf]]
+              {:dataset ds :apo-auc aa :apo-f1 af
+               :xgb-emb-auc ea :xgb-emb-f1 ef
+               :xgb-q-auc qa :xgb-q-f1 qf}))
+       (sort-by :dataset)
+       vec))
+
+(defn- fmt-xgb-row [r]
+  (let [ds (subs (:dataset r) 0 (min 18 (count (:dataset r))))]
+    (format "%-18s %6s %6s | %6s %6s | %6s %6s"
+            ds (fmt-num (:apo-auc r) 6 4) (fmt-num (:apo-f1 r) 6 4)
+            (fmt-num (:xgb-emb-auc r) 6 4) (fmt-num (:xgb-emb-f1 r) 6 4)
+            (fmt-num (:xgb-q-auc r) 6 4) (fmt-num (:xgb-q-f1 r) 6 4))))
+
+(defn format-xgb-table [rows]
+  (let [rule (apply str (repeat 78 "-"))
+        hdr  (format "%-18s %6s %6s | %6s %6s | %6s %6s"
+                     "dataset" "APO_A" "APO_F1"
+                     "XEmb_A" "XEmbF1" "XQ_AUC" "XQ_F1")]
+    (str/join "\n" (concat [rule hdr rule] (map fmt-xgb-row rows) [rule]))))
+
 (defn build-summary [db]
   (let [board (q-leaderboard db)]
-    {:n-datasets   (count board)
-     :leaderboard  board
-     :group-stats  (q-group-stats board)
-     :agg-freqs    (q-agg-freqs db)
-     :vibe-summary (q-vibe-summary db)}))
+    {:n-datasets     (count board)
+     :leaderboard    board
+     :xgb-comparison (q-xgb-comparison db)
+     :group-stats    (q-group-stats board)
+     :agg-freqs      (q-agg-freqs db)
+     :vibe-summary   (q-vibe-summary db)}))
 
 (defn -main [& args]
   (let [db-path  (or (first args)
@@ -208,6 +244,8 @@
     (io/make-parents out-path)
     (spit out-path (pr-str summary))
     (println (format-ascii-table (:leaderboard summary)))
+    (when (seq (:xgb-comparison summary))
+      (println (format-xgb-table (:xgb-comparison summary))))
     (println (str "Groups: " (pr-str (:group-stats summary))))
     (println (str "Aggregators: " (pr-str (:agg-freqs summary))))
     (println (str "Vibe: " (pr-str (:vibe-summary summary))))

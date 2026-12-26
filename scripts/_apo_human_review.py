@@ -152,7 +152,8 @@ def build_static_review_system_prompt(
     ds_id: str, prompt_bank: Sequence[Mapping[str, Any]] = (),
 ) -> str:
     """Build invariant per-dataset system prompt for Layer 1 KV prefix caching."""
-    meta = DATASET_META.get(ds_id, {})
+    from scripts._apo_all10_specs import ALL10_META
+    meta = ALL10_META.get(ds_id) or DATASET_META.get(ds_id, {})
     bank_txt = _bank_lines(prompt_bank) if prompt_bank else "- (provided in user turn)"
     return (
         f"You review HUMAN-UNDERSTANDABLE decision policies for {meta.get('title', ds_id)} "

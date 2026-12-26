@@ -352,24 +352,44 @@ def _resolve_one_record(
     }
 
 
-def retrieve_original_records(
-    ds: Mapping[str, Any],
-    row_indices: Sequence[int] | np.ndarray,
-    *,
-    train_only: bool = True,
-    verify_hash: bool = True,
+def _resolve_via_fetcher(
+    rk: Any, resolver: Any, sp: np.ndarray,
+    row_indices: Sequence[int] | np.ndarray, train_only: bool,
 ) -> list[dict[str, Any]]:
-    """Resolve embedding row_idx -> RowKeyMap -> verified sidecar records."""
+    metas = [rk.record_meta(int(raw_idx)) for raw_idx in row_indices]
+    for m in metas:
+        if train_only and int(sp[m["row_idx"]]) != 0:
+            raise AssertionError(f"Leakage guard: row {m['row_idx']} has sp={int(sp[m['row_idx']])}")
+    fetched = resolver.fetch_many([m["row_idx"] for m in metas])
+    return [
+        {
+            "row_idx": m["row_idx"], "native_id": m["native_id"],
+            "source_key": m["source_key"], "content_hash": m["content_hash"],
+            "split": m["split"], "sample_text": fetched[m["row_idx"]]["sample_text"],
+            "sublabels": fetched[m["row_idx"]]["sublabels"],
+            "hash_verified": bool(fetched[m["row_idx"]]["hash_verified"]),
+        }
+        for m in metas
+    ]
+
+
+def retrieve_original_records(
+    ds: Mapping[str, Any], row_indices: Sequence[int] | np.ndarray, *,
+    train_only: bool = True, verify_hash: bool = True,
+) -> list[dict[str, Any]]:
+    """Resolve embedding row_idx -> RowKeyMap -> verified original observations."""
     rk = ds.get("row_keys")
     if rk is None:
         raise ValueError("Dataset dict missing required 'row_keys' RowKeyMap.")
+    resolver = ds.get("obs_resolver")
+    if resolver is not None and not ds.get("sidecar"):
+        return _resolve_via_fetcher(rk, resolver, ds["sp"], row_indices, train_only)
     ds_id, side, sp = str(ds["dataset_id"]), ds.get("sidecar") or [], ds["sp"]
     out: list[dict[str, Any]] = []
     for raw_idx in row_indices:
         meta = rk.record_meta(int(raw_idx))
-        idx = meta["row_idx"]
-        if train_only and int(sp[idx]) != 0:
-            raise AssertionError(f"Leakage guard: row {idx} has sp={int(sp[idx])}")
+        if train_only and int(sp[meta["row_idx"]]) != 0:
+            raise AssertionError(f"Leakage guard: row {meta['row_idx']} has sp={int(sp[meta['row_idx']])}")
         out.append(_resolve_one_record(ds_id, rk, side, meta, verify_hash))
     return out
 

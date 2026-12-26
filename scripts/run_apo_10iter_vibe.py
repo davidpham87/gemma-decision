@@ -358,13 +358,21 @@ def _build_meta(
     }
 
 
+_DEFAULT_DECISION_MODES = {
+    "balanced": {"threshold": 0.5, "confidence_threshold": 0.15, "on_low_confidence": "abstain"},
+    "high_precision": {"threshold": 0.75, "confidence_threshold": 0.25, "on_low_confidence": "escalate"},
+    "high_recall": {"threshold": 0.25, "confidence_threshold": 0.10, "on_low_confidence": "escalate"},
+}
+
+
 def _eval_modes_test(pol: Mapping[str, Any], ev: Mapping[str, Any], ds: Mapping[str, Any]) -> dict[str, Any]:
     te, skip = ds["te"], ("decisions", "confidence", "accepted_mask")
+    modes = pol["decisions"].get("modes") or _DEFAULT_DECISION_MODES
     return {
         mk: {k: v for k, v in apply_decision_mode(
             ev["p"][te], {**ms, "threshold": ev["tau"] if mk == "balanced" else ms["threshold"]}, ds["y"][te],
         ).items() if k not in skip}
-        for mk, ms in pol["decisions"]["modes"].items()
+        for mk, ms in modes.items()
     }
 
 
