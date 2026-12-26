@@ -61,7 +61,9 @@ _REVIEW_SCHEMA_PROMPT = (
     '"refined_question": str, "semantic_label": str}}\n'
     "RULES: Only human-understandable policy/question/criteria edits (NO opaque heads). "
     "Use strictly affirmative wording (NEVER use no, not, never, without, non-, none, "
-    "lack, absent, avoid, cannot) and end refined_question with '?'."
+    "lack, absent, avoid, cannot) and end refined_question with '?'. "
+    "CONCISE: <=2 short bullets (<=15 words each) for fp/fn_root_causes, <=25 words for "
+    "policy_review_notes and refinement_rationale, <=5 cited_native_ids."
 )
 
 
@@ -169,17 +171,22 @@ def build_canonical_policy_block(pol: Mapping[str, Any]) -> str:
     return "\n".join(_node_criteria_brief(k, v) for k, v in items)
 
 
-def build_cacheable_user_prompt(
-    pol: Mapping[str, Any], packet: Mapping[str, Any], unused_ids: Sequence[str],
-    rejected_notes: Sequence[str] = (),
-) -> str:
-    """Build iteration-independent user prompt: stable policy first, errors last."""
-    pol_block = build_canonical_policy_block(pol)
-    rem_ids = ", ".join(sorted(str(x) for x in unused_ids)[:12]) or "(none remaining)"
+def _volatile_tail(rejected_notes: Sequence[str], slot_note: str) -> str:
     tail = ""
     if rejected_notes:
-        items = "\n".join(f"- {note}" for note in rejected_notes[-12:])
-        tail = f"RECENT REJECTED REFINEMENTS (propose a distinct alternative):\n{items}\n"
+        items = "\n".join(f"- {note}" for note in rejected_notes[-16:])
+        tail += f"RECENT REJECTED REFINEMENTS (propose a distinct alternative):\n{items}\n"
+    return f"{tail}REVIEW FOCUS: {slot_note}\n" if slot_note else tail
+
+
+def build_cacheable_user_prompt(
+    pol: Mapping[str, Any], packet: Mapping[str, Any], unused_ids: Sequence[str],
+    rejected_notes: Sequence[str] = (), slot_note: str = "",
+) -> str:
+    """Build iteration-independent user prompt: stable policy first, volatile tail last."""
+    pol_block = build_canonical_policy_block(pol)
+    rem_ids = ", ".join(sorted(str(x) for x in unused_ids)[:12]) or "(none remaining)"
+    tail = _volatile_tail(rejected_notes, slot_note)
     return (
         f"CURRENT POLICY (canonically sorted):\n{pol_block}\n"
         f"UNUSED PROMPT IDS: {rem_ids}\n"
@@ -204,7 +211,7 @@ def prepare_human_review_job(
     ds_id: str, it: int, pol: Mapping[str, Any], packet: Mapping[str, Any],
     unused_prompts: Sequence[Mapping[str, Any]], prompt_bank: Sequence[Mapping[str, Any]] | None = None,
     thinking: str | None = None, model: str = "mistral-5-flash",
-    reviewer_spec: Mapping[str, Any] | None = None, rejected_notes: Sequence[str] = (),
+    reviewer_spec: Mapping[str, Any] | None = None, rejected_notes: Sequence[str] = (), slot_note: str = "",
 ) -> dict[str, Any]:
     """Purely assemble cacheable prompts, SHA-256 key, prefix hash, and `ReviewerSpec`."""
     eff_think = thinking or os.environ.get("VIBE_THINKING", "low")
@@ -212,10 +219,10 @@ def prepare_human_review_job(
     eff_model, eff_think = str(spec.get("model") or model), str(spec.get("thinking") if reviewer_spec is not None else eff_think)
     unused_ids = sorted(str(p["id"]) for p in unused_prompts)
     sys_prompt = build_static_review_system_prompt(ds_id, prompt_bank if prompt_bank is not None else unused_prompts)
-    user_prompt = build_cacheable_user_prompt(pol, packet, unused_ids, rejected_notes=rejected_notes)
+    user_prompt = build_cacheable_user_prompt(pol, packet, unused_ids, rejected_notes=rejected_notes, slot_note=slot_note)
     return {
-        "ds_id": ds_id, "it": int(it), "model": eff_model, "thinking": eff_think,
-        "unused_ids": unused_ids, "sys_prompt": sys_prompt, "user_prompt": user_prompt,
+        "ds_id": ds_id, "it": int(it), "model": eff_model, "thinking": eff_think, "unused_ids": unused_ids,
+        "sys_prompt": sys_prompt, "user_prompt": user_prompt,
         "cache_key": build_cache_key(reviewer_cache_namespace(spec), eff_think, sys_prompt, user_prompt),
         "prefix_hash": compute_prefix_hash(sys_prompt, build_canonical_policy_block(pol)),
         "packet": packet, "pol_snapshot": pol, "reviewer_spec": spec,

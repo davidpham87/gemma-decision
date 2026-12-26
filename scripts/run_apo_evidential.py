@@ -197,9 +197,9 @@ def _build_evid_proposals(
 
 def _maybe_evid_tree_step(
     it: int, pol: Mapping[str, Any], step_cfgs: list[dict[str, Any]],
-    ev_cur: dict[str, Any], ds: Mapping[str, Any],
+    ev_cur: dict[str, Any], ds: Mapping[str, Any], tree_every: int = 4,
 ) -> tuple[list[dict[str, Any]], dict[str, Any], bool]:
-    if it % 4 != 0 or len(step_cfgs) >= MAX_TREES:
+    if it % max(1, tree_every) != 0 or len(step_cfgs) >= MAX_TREES:
         return step_cfgs, ev_cur, False
     cfg = newton_step_cfg(len(step_cfgs), it)
     cfg["max_depth"] = min(int(cfg["max_depth"]), 3)
@@ -255,12 +255,14 @@ def _harvest_review(reviewer: AsyncVibeReviewer, job: Mapping[str, Any], ctx: Ma
 
 
 def count_vibe_reviews(iters: Sequence[Mapping[str, Any]]) -> int:
-    """Count distinct completed non-fallback Vibe review rounds by cache_key."""
-    keys = set()
+    """Count distinct completed non-fallback Vibe reviews by cache_key."""
+    keys: set[str] = set()
     for rec in iters[1:]:
-        tel = ((rec.get("fp_fn_analysis") or {}).get("vibe_telemetry")) or {}
-        if tel.get("cache_source") in ("live_vibe", "local_exact") and tel.get("cache_key"):
-            keys.add(str(tel["cache_key"]))
+        an = rec.get("fp_fn_analysis") or {}
+        rows = an.get("round_reviews") or [an.get("vibe_telemetry") or {}]
+        for tel in rows:
+            if isinstance(tel, Mapping) and tel.get("cache_source") in ("live_vibe", "local_exact") and tel.get("cache_key"):
+                keys.add(str(tel["cache_key"]))
     return len(keys)
 
 
@@ -291,7 +293,7 @@ def _apply_screen_and_tree(
     if acc:
         pol, ev_cur = cp, _eval_evid_candidate(cp, heads, step_cfgs, ctx["ds"], ctx["memo"], ctx["prompt_embs"], ev_cur["p"], ev_cur["tau"])
     eval_ms, t3 = (round((time.perf_counter() - t2) * 1000.0, 2) if acc else 0.0), time.perf_counter()
-    step_cfgs, ev_cur, tree_acc = _maybe_evid_tree_step(it, pol, step_cfgs, ev_cur, ctx["ds"])
+    step_cfgs, ev_cur, tree_acc = _maybe_evid_tree_step(it, pol, step_cfgs, ev_cur, ctx["ds"], int(ctx.get("tree_every", 4)))
     return pol, step_cfgs, ev_cur, op, tgt, acc, tree_acc, cp, scr_ms, eval_ms, round((time.perf_counter() - t3) * 1000.0, 2)
 
 
@@ -407,25 +409,51 @@ def _finalize_evid_bundle(out_dir: Path, ds_id: str, ds: Mapping[str, Any], v0_p
     return {"dataset_id": ds_id, "v0_test": iters[0]["metrics"]["test"], "final_test": iters[-1]["metrics"]["test"], "xgb_benchmarks": xgb_bench, "accepted": meta["n_accepted_iters"], "trees": len(ev["trees"]), "cel_diff": cel_info["verify_exact_diff"], "lint": lint_res["n_violations"], "elapsed_sec": meta["elapsed_sec"], "vibe_reviews_completed": meta["vibe_reviews_completed"], "speed_benchmark": meta["speed_benchmark"], "vibe_cache_summary": meta["vibe_cache_summary"]}
 
 
-def run_dataset(ds_id: str, n_iters: int, use_vibe: bool, k_each: int, irrel_mode: str, out_dir: Path, resume: bool, chunk_iters: int, vibe_timeout: int, async_vibe: bool = True, cache_dir: Path = DEFAULT_CACHE_DIR, reviewer_spec: Mapping[str, Any] | None = None, min_vibe_reviews: int = 20) -> dict[str, Any]:
+def _run_loop(
+    out_dir: Path, ds_id: str, v0_pol: dict[str, Any], pol: dict[str, Any], heads: dict[str, Any],
+    step_cfgs: list[dict[str, Any]], ev_cur: dict[str, Any], iters: list[dict[str, Any]],
+    hits: int, misses: int, prev_el: float, t0: float, ctx: dict[str, Any],
+    n_iters: int, eff_min: int, max_iters: int, chunk_iters: int,
+) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any], int, int, int]:
+    from scripts._apo_vibe_rounds import step_vibe_round
+    it, chunk_end = len(iters), ((len(iters) + chunk_iters - 1) if chunk_iters > 0 else max_iters)
+    hooks = {"build_props": _build_evid_proposals, "apply_screen": _apply_screen_and_tree, "pack_rec": _pack_iter_rec}
+    with AsyncVibeReviewer(cache_dir=ctx["cache_dir"], max_workers=1) as reviewer:
+        while it <= chunk_end and should_continue_evid(it, n_iters, ctx["use_vibe"], count_vibe_reviews(iters), eff_min, max_iters):
+            if int(ctx.get("reviews_per_round", 1)) > 1:
+                pol, step_cfgs, ev_cur, rec = step_vibe_round(it, pol, heads, step_cfgs, ev_cur, ctx, hooks)
+            else:
+                pol, step_cfgs, ev_cur, rec = _step_evidential(it, pol, heads, step_cfgs, ev_cur, ctx, reviewer, wait_last=(it > n_iters) or (chunk_iters > 0 and it == chunk_end))
+            hits, misses, it = hits + rec["cache"]["hits"], misses + rec["cache"]["misses"], it + 1
+            iters.append(rec)
+            _save_ckpt(out_dir, ds_id, v0_pol, pol, step_cfgs, iters, hits, misses, prev_el + (time.perf_counter() - t0))
+    return pol, step_cfgs, ev_cur, hits, misses, it
+
+
+def run_dataset(ds_id: str, n_iters: int, use_vibe: bool, k_each: int, irrel_mode: str, out_dir: Path, resume: bool, chunk_iters: int, vibe_timeout: int, async_vibe: bool = True, cache_dir: Path = DEFAULT_CACHE_DIR, reviewer_spec: Mapping[str, Any] | None = None, min_vibe_reviews: int = 20, reviews_per_round: int = 1, round_workers: int = 10, retry_failed: int = 1) -> dict[str, Any]:
     """Run resumable Evidential APO + Dual-XGBoost benchmark on any of the 10 datasets."""
     t0, prompt_embs, ds = time.perf_counter(), load_any_prompt_lookup(ds_id, irrel_mode), load_any_dataset(ds_id)
     v0_default, heads = build_any_v0_bundle(ds, irrel_mode)
     spec, memo, eff_min = dict(reviewer_spec or load_reviewer_spec()), {}, (min_vibe_reviews if use_vibe else 0)
     v0_pol, pol, step_cfgs, ev_cur, iters, hits, misses, prev_el = _load_or_init(out_dir, ds_id, ds, v0_default, heads, memo, prompt_embs, resume)
-    it, max_iters = len(iters), n_iters + max(eff_min * 3, 20)
-    chunk_end = (it + chunk_iters - 1) if chunk_iters > 0 else max_iters
-    ctx = {"ds": ds, "memo": memo, "prompt_embs": prompt_embs, "use_vibe": use_vibe, "k_each": k_each, "irrel_mode": irrel_mode, "vibe_timeout": vibe_timeout, "async_vibe": async_vibe, "cache_dir": cache_dir, "reviewer_spec": spec, "prompt_pool": get_any_prompt_bank(ds_id), "rejected_notes": [], "n_rejected": len(iters)}
-    with AsyncVibeReviewer(cache_dir=cache_dir, max_workers=1) as reviewer:
-        while it <= chunk_end and should_continue_evid(it, n_iters, use_vibe, count_vibe_reviews(iters), eff_min, max_iters):
-            wait_now = (it > n_iters) or (chunk_iters > 0 and it == chunk_end)
-            pol, step_cfgs, ev_cur, rec = _step_evidential(it, pol, heads, step_cfgs, ev_cur, ctx, reviewer, wait_last=wait_now)
-            hits, misses, it = hits + rec["cache"]["hits"], misses + rec["cache"]["misses"], it + 1
-            iters.append(rec)
-            _save_ckpt(out_dir, ds_id, v0_pol, pol, step_cfgs, iters, hits, misses, prev_el + (time.perf_counter() - t0))
+    rpr = max(1, int(reviews_per_round))
+    max_iters = (n_iters + max(5, eff_min // rpr)) if rpr > 1 else (n_iters + max(eff_min * 3, 20))
+    ctx = {"ds": ds, "memo": memo, "prompt_embs": prompt_embs, "use_vibe": use_vibe, "k_each": k_each, "irrel_mode": irrel_mode, "vibe_timeout": vibe_timeout, "async_vibe": async_vibe, "cache_dir": cache_dir, "reviewer_spec": spec, "prompt_pool": get_any_prompt_bank(ds_id), "rejected_notes": [], "n_rejected": len(iters), "reviews_per_round": rpr, "round_workers": max(1, int(round_workers)), "retry_failed": max(0, int(retry_failed)), "tree_every": (2 if rpr > 1 else 4)}
+    pol, step_cfgs, ev_cur, hits, misses, it = _run_loop(out_dir, ds_id, v0_pol, pol, heads, step_cfgs, ev_cur, iters, hits, misses, prev_el, t0, ctx, n_iters, eff_min, max_iters, chunk_iters)
     if should_continue_evid(it, n_iters, use_vibe, count_vibe_reviews(iters), eff_min, max_iters):
         return {"dataset_id": ds_id, "partial": True, "done_iters": len(iters) - 1, "n_iters": n_iters, "vibe_reviews_completed": count_vibe_reviews(iters)}
     return _finalize_evid_bundle(out_dir, ds_id, ds, v0_pol, pol, step_cfgs, ev_cur, iters, hits, misses, n_iters, prev_el + (time.perf_counter() - t0), irrel_mode, async_vibe, spec, eff_min)
+
+
+def _add_reviewer_args(ap: argparse.ArgumentParser) -> None:
+    ap.add_argument("--reviewer-preset", choices=tuple(REVIEWER_PRESETS), default="vibe")
+    ap.add_argument("--reviewer-cmd", type=str, default=None, help="Custom headless binary template.")
+    ap.add_argument("--reviewer-spec", type=Path, default=None, help="JSON file defining ReviewerSpec.")
+    ap.add_argument("--reviewer-model", type=str, default=None)
+    ap.add_argument("--reviewer-thinking", type=str, default=None)
+    ap.add_argument("--reviews-per-round", type=int, default=1)
+    ap.add_argument("--round-workers", type=int, default=10)
+    ap.add_argument("--retry-failed", type=int, default=1)
 
 
 def _parse_args() -> argparse.Namespace:
@@ -436,17 +464,13 @@ def _parse_args() -> argparse.Namespace:
     ap.add_argument("--irrel-mode", choices=("in_domain", "cross_domain"), default="in_domain")
     ap.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
     ap.add_argument("--vibe-cache-dir", type=Path, default=DEFAULT_CACHE_DIR)
-    ap.add_argument("--reviewer-preset", choices=tuple(REVIEWER_PRESETS), default="vibe")
-    ap.add_argument("--reviewer-cmd", type=str, default=None, help="Custom headless binary template.")
-    ap.add_argument("--reviewer-spec", type=Path, default=None, help="JSON file defining ReviewerSpec.")
-    ap.add_argument("--reviewer-model", type=str, default=None)
-    ap.add_argument("--reviewer-thinking", type=str, default=None)
     ap.add_argument("--chunk-iters", type=int, default=0)
     ap.add_argument("--vibe-timeout", type=int, default=60)
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--sync-vibe", action="store_true")
     ap.add_argument("--datasets", nargs="*", default=list(DATASETS))
     ap.add_argument("--no-vibe", action="store_true")
+    _add_reviewer_args(ap)
     return ap.parse_args()
 
 
@@ -455,7 +479,7 @@ def main() -> None:
     ds_list = list(ALL10_DATASETS) if args.datasets == ["all"] else args.datasets
     spec = load_reviewer_spec(args.reviewer_spec, args.reviewer_preset, args.reviewer_cmd, args.reviewer_model, args.reviewer_thinking)
     for d in ds_list:
-        r = run_dataset(d, args.n_iters, not args.no_vibe, args.k_each, args.irrel_mode, args.out_dir, args.resume, args.chunk_iters, args.vibe_timeout, not args.sync_vibe, args.vibe_cache_dir, spec, args.min_vibe_reviews)
+        r = run_dataset(d, args.n_iters, not args.no_vibe, args.k_each, args.irrel_mode, args.out_dir, args.resume, args.chunk_iters, args.vibe_timeout, not args.sync_vibe, args.vibe_cache_dir, spec, args.min_vibe_reviews, args.reviews_per_round, args.round_workers, args.retry_failed)
         if r.get("partial"):
             print(f"[PARTIAL] {d}: saved it={r['done_iters']} reviews={r['vibe_reviews_completed']}", flush=True)
             continue

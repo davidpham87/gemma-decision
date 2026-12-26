@@ -123,10 +123,23 @@ def _sum_tel(rows: Sequence[Mapping[str, Any]], key: str) -> float:
     return float(sum(float(r.get(key) or 0.0) for r in rows))
 
 
+def _collect_telemetry_rows(iters: Sequence[Mapping[str, Any]]) -> list[Mapping[str, Any]]:
+    rows: list[Mapping[str, Any]] = []
+    for rec in iters[1:]:
+        an = rec.get("fp_fn_analysis")
+        if not isinstance(an, Mapping):
+            continue
+        rr = an.get("round_reviews")
+        if isinstance(rr, Sequence) and not isinstance(rr, (str, bytes)) and rr:
+            rows.extend(r for r in rr if isinstance(r, Mapping))
+        else:
+            rows.append(an.get("vibe_telemetry") or {})
+    return rows
+
+
 def summarize_vibe_telemetry(iters: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     """Summarize Layer 1 (provider KV) + Layer 2 (local exact) cache metrics."""
-    analyses = [r["fp_fn_analysis"] for r in iters[1:] if isinstance(r.get("fp_fn_analysis"), Mapping)]
-    tels = [a.get("vibe_telemetry") or {} for a in analyses]
+    tels = _collect_telemetry_rows(iters)
     local_hits = sum(1 for t in tels if t.get("local_cache_hit"))
     dedup_hits = sum(1 for t in tels if t.get("dedup_hit"))
     live_calls = sum(1 for t in tels if t.get("cache_source") == "live_vibe")
