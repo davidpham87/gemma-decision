@@ -306,6 +306,19 @@ original datapoints alongside the misfiring questions, `+`/`-` criteria, and
 active tree paths, cites specific `native_id`s, and proposes strictly
 affirmative policy, question, or rubric refinements.
 
+**Minimum Vibe Review Gate (Stopping Rule):** When Vibe review is enabled,
+training **must not stop** until **at least 20 distinct completed Vibe review
+rounds** (`--min-vibe-reviews 20`, counting non-fallback, non-disabled reviews
+by unique `cache_key`) have finished and been evaluated. Iterations `1..n_iters`
+run with async double-buffering (`max_pending=1`) to overlap local compute; if
+fewer than `min_vibe_reviews` distinct reviews completed by `it == n_iters`,
+the loop enters a Vibe-waiting extension phase (`it > n_iters`) blocking on one
+review per step until `vibe_reviews_completed >= min_vibe_reviews` (bounded by
+safety cap `n_iters + max(min_vibe_reviews * 3, 20)` against backend failures).
+Rejected proposals are appended to the **volatile tail** of the user prompt
+(after the canonical sorted policy prefix and FP/FN packet) so Layer 1 KV
+prefix caching stays hot while forcing genuinely distinct subsequent diagnoses.
+
 To ensure every question and node ID in policies, decision trees, CLI outputs,
 and the CLJS Diagnostic Studio is immediately human-understandable, all
 abbreviations used in question/node IDs **must** conform to the glossary below
