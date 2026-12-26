@@ -1,0 +1,324 @@
+{
+  "policy_id": "banking77_evidential_v0",
+  "version": 17,
+  "parent_version": 16,
+  "description": "Evidential affirmative policy for Banking77 (Top-10 Intent Routing).",
+  "judgments": {
+    "h_txt_primary": {
+      "kind": "contrastive_head",
+      "modality": "txt",
+      "source": "linear_head",
+      "dimension": "txt_primary_signal",
+      "question": "Does the txt representation indicate Top-10 High-Volume Intent?",
+      "semantic_label": "Primary txt head for Top-10 High-Volume Intent",
+      "pos_label": "Clear Top-10 High-Volume Intent evidence",
+      "neg_label": "Clear Long-Tail Banking Intent baseline",
+      "formula": "sigmoid(scale * (w \u00b7 x_txt + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_bk7_facet_transfer_fail": {
+      "kind": "positive_description",
+      "modality": "txt",
+      "dimension": "facet_transfer_fail",
+      "question": "Does this item exhibit clear facet transfer fail evidence?",
+      "semantic_label": "Affirmative criterion: facet transfer fail",
+      "pos": [
+        "Failed, pending, or missing bank transfer."
+      ],
+      "neg": [
+        "Card delivery, FX rate, or account profile."
+      ],
+      "irrel": [
+        "Cross-domain neutral anchor (balanced centroid): banking77"
+      ],
+      "irrel_provenance": "cross_domain_cached_eg2_balanced_centroid",
+      "temperature": 0.05,
+      "source": "v0_evidential_prompt",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_txt\u00b7pos, x_txt\u00b7neg, x_txt\u00b7irrel]/0.05)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_bk7_facet_fee_dispute": {
+      "kind": "positive_description",
+      "modality": "txt",
+      "dimension": "facet_fee_dispute",
+      "question": "Does this item exhibit clear facet fee dispute evidence?",
+      "semantic_label": "Affirmative criterion: facet fee dispute",
+      "pos": [
+        "Unexpected fee, bad FX rate, or double charge."
+      ],
+      "neg": [
+        "Balance check, PIN change, or app login."
+      ],
+      "irrel": [
+        "Cross-domain neutral anchor (balanced centroid): banking77"
+      ],
+      "irrel_provenance": "cross_domain_cached_eg2_balanced_centroid",
+      "temperature": 0.02,
+      "source": "v0_evidential_prompt",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_txt\u00b7pos, x_txt\u00b7neg, x_txt\u00b7irrel]/0.02)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_bk7_facet_kyc_verify": {
+      "kind": "positive_description",
+      "modality": "txt",
+      "dimension": "facet_kyc_verify",
+      "question": "Does this item exhibit clear facet kyc verify evidence?",
+      "semantic_label": "Affirmative criterion: facet kyc verify",
+      "pos": [
+        "ID check, passport upload, or source of funds."
+      ],
+      "neg": [
+        "ATM cash, direct debit, or card order."
+      ],
+      "irrel": [
+        "Cross-domain neutral anchor (balanced centroid): banking77"
+      ],
+      "irrel_provenance": "cross_domain_cached_eg2_balanced_centroid",
+      "temperature": 0.05,
+      "source": "v0_evidential_prompt",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_txt\u00b7pos, x_txt\u00b7neg, x_txt\u00b7irrel]/0.05)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_bk7_veto_general_info": {
+      "kind": "positive_description",
+      "modality": "txt",
+      "dimension": "veto_general_info",
+      "question": "Does this item exhibit clear veto general info evidence?",
+      "semantic_label": "Affirmative criterion: veto general info",
+      "pos": [
+        "FAQ on supported currencies or card limits."
+      ],
+      "neg": [
+        "Broken payment, missing funds, or fraud."
+      ],
+      "irrel": [
+        "Cross-domain neutral anchor (balanced centroid): banking77"
+      ],
+      "irrel_provenance": "cross_domain_cached_eg2_balanced_centroid",
+      "temperature": 0.05,
+      "source": "v0_evidential_prompt",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_txt\u00b7pos, x_txt\u00b7neg, x_txt\u00b7irrel]/0.05)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_bk7_mc_bk_charge_dispute": {
+      "kind": "positive_description",
+      "modality": "txt",
+      "dimension": "mc_bk_charge_dispute",
+      "pos": [
+        "Unrecognized merchant charge, duplicate billing, or missing refund dispute."
+      ],
+      "neg": [
+        "Checking account balance, opening a joint account, or updating home address."
+      ],
+      "temperature": 0.02,
+      "question": "Does this item describe an unrecognized merchant charge, a card payment fee, or a duplicate billing charge?",
+      "semantic_label": "Affirmative criterion: mc bk charge dispute",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_txt\u00b7pos, x_txt\u00b7neg, x_txt\u00b7irrel]/0.02)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "irrel": [
+        "Cross-domain neutral anchor (balanced centroid): banking77"
+      ],
+      "irrel_provenance": "cross_domain_cached_eg2_balanced_centroid",
+      "source": "vibe_evidential_prompt"
+    },
+    "pd_bk7_mc_bk_card_trouble": {
+      "kind": "positive_description",
+      "modality": "txt",
+      "dimension": "mc_bk_card_trouble",
+      "pos": [
+        "Declined card payment, lost or stolen card freeze, or frozen account access."
+      ],
+      "neg": [
+        "General inquiry about supported currencies, branch hours, or app profile settings."
+      ],
+      "temperature": 0.02,
+      "question": "Does this item describe a failed or pending bank transfer to a recipient, with ATM cash withdrawal status inquiries treated as long-tail baseline?",
+      "semantic_label": "Affirmative criterion: mc bk card trouble",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_txt\u00b7pos, x_txt\u00b7neg, x_txt\u00b7irrel]/0.02)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "irrel": [
+        "Cross-domain neutral anchor (balanced centroid): banking77"
+      ],
+      "irrel_provenance": "cross_domain_cached_eg2_balanced_centroid",
+      "source": "vibe_evidential_prompt"
+    },
+    "pd_bk7_mut_card_pin": {
+      "kind": "positive_description",
+      "modality": "txt",
+      "dimension": "mut_card_pin",
+      "pos": [
+        "Blocked PIN, forgotten passcode, or locked card."
+      ],
+      "neg": [
+        "Transfer timing, FX rate, or fee question."
+      ],
+      "temperature": 0.05,
+      "question": "Does this item exhibit clear mut card pin evidence?",
+      "semantic_label": "Affirmative criterion: mut card pin",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_txt\u00b7pos, x_txt\u00b7neg, x_txt\u00b7irrel]/0.05)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "irrel": [
+        "Cross-domain neutral anchor (balanced centroid): banking77"
+      ],
+      "irrel_provenance": "cross_domain_cached_eg2_balanced_centroid",
+      "source": "vibe_evidential_prompt"
+    },
+    "pd_bk7_mc_bk_transfer_delay": {
+      "kind": "positive_description",
+      "modality": "txt",
+      "dimension": "mc_bk_transfer_delay",
+      "pos": [
+        "Pending bank transfer, missing deposit, or delayed incoming wire funds."
+      ],
+      "neg": [
+        "Apple Pay setup, virtual card creation, or PIN reminder request."
+      ],
+      "temperature": 0.05,
+      "question": "Does this item describe an unrecognized account payment, a disputed seller transaction, or a pending transfer awaiting the recipient?",
+      "semantic_label": "Affirmative criterion: mc bk transfer delay",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_txt\u00b7pos, x_txt\u00b7neg, x_txt\u00b7irrel]/0.05)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "irrel": [
+        "Cross-domain neutral anchor (balanced centroid): banking77"
+      ],
+      "irrel_provenance": "cross_domain_cached_eg2_balanced_centroid",
+      "source": "vibe_evidential_prompt"
+    },
+    "pd_bk7_mut_refund_wait": {
+      "kind": "positive_description",
+      "modality": "txt",
+      "dimension": "mut_refund_wait",
+      "pos": [
+        "Merchant refund missing or cancelled order."
+      ],
+      "neg": [
+        "New signup, Apple Pay, or virtual card."
+      ],
+      "temperature": 0.05,
+      "question": "Does this item exhibit clear mut refund wait evidence?",
+      "semantic_label": "Affirmative criterion: mut refund wait",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_txt\u00b7pos, x_txt\u00b7neg, x_txt\u00b7irrel]/0.05)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "irrel": [
+        "Cross-domain neutral anchor (balanced centroid): banking77"
+      ],
+      "irrel_provenance": "cross_domain_cached_eg2_balanced_centroid",
+      "source": "vibe_evidential_prompt"
+    },
+    "rubric_prompt_signals": {
+      "kind": "rubric",
+      "dimension": "prompt_signals",
+      "question": "Do explicit domain prompt criteria flag Top-10 High-Volume Intent?",
+      "semantic_label": "Aggregated zero-shot affirmative prompt signals",
+      "children": [
+        "pd_bk7_facet_transfer_fail",
+        "pd_bk7_facet_fee_dispute",
+        "pd_bk7_mc_bk_charge_dispute",
+        "pd_bk7_mc_bk_transfer_delay",
+        "pd_bk7_mc_bk_card_trouble"
+      ],
+      "child_agg": {
+        "op": "rel_mean",
+        "params": {}
+      },
+      "formula": "rel_mean(children, rels)"
+    },
+    "rubric_modality_evidence": {
+      "kind": "rubric",
+      "dimension": "modality_evidence",
+      "question": "Do modality representations indicate Top-10 High-Volume Intent?",
+      "semantic_label": "Aggregated primary modality evidence",
+      "children": [
+        "h_txt_primary",
+        "pd_bk7_facet_transfer_fail",
+        "pd_bk7_facet_fee_dispute",
+        "pd_bk7_mc_bk_card_trouble"
+      ],
+      "child_agg": {
+        "op": "rel_noisy_or",
+        "params": {}
+      },
+      "formula": "rel_noisy_or(children, rels)"
+    },
+    "rubric_top10_intents_policy": {
+      "kind": "rubric",
+      "dimension": "top10_intents_policy",
+      "question": "Overall, does this item meet the Top-10 High-Volume Intent policy?",
+      "semantic_label": "Top-level Top-10 High-Volume Intent decision rubric",
+      "children": [
+        "rubric_prompt_signals",
+        "rubric_modality_evidence"
+      ],
+      "child_agg": {
+        "op": "noisy_or",
+        "params": {}
+      },
+      "formula": "noisy_or(children)"
+    }
+  },
+  "decisions": {
+    "features": [
+      "h_txt_primary",
+      "pd_bk7_facet_transfer_fail",
+      "pd_bk7_facet_fee_dispute",
+      "pd_bk7_facet_kyc_verify",
+      "pd_bk7_veto_general_info",
+      "rubric_prompt_signals",
+      "rubric_modality_evidence",
+      "rubric_top10_intents_policy",
+      "pd_bk7_mc_bk_charge_dispute",
+      "pd_bk7_mc_bk_card_trouble",
+      "pd_bk7_mut_card_pin",
+      "pd_bk7_mc_bk_transfer_delay",
+      "pd_bk7_mut_refund_wait"
+    ],
+    "mode": "stacked_evidential",
+    "modes": {
+      "balanced": {
+        "threshold": 0.5,
+        "confidence_threshold": 0.15,
+        "on_low_confidence": "abstain"
+      },
+      "high_precision": {
+        "threshold": 0.75,
+        "confidence_threshold": 0.25,
+        "on_low_confidence": "escalate"
+      },
+      "high_recall": {
+        "threshold": 0.25,
+        "confidence_threshold": 0.1,
+        "on_low_confidence": "escalate"
+      }
+    }
+  }
+}

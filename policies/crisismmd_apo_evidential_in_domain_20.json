@@ -1,0 +1,555 @@
+{
+  "policy_id": "crisismmd_apo_policy",
+  "version": 10,
+  "parent_version": 9,
+  "description": "Decomplected multimodal policy DAG for QCRI/CrisisMMD (informative_crisis_post).",
+  "judgments": {
+    "h_img_primary": {
+      "kind": "contrastive_head",
+      "modality": "img",
+      "source": "linear_head",
+      "dimension": "visual_crisis_evidence",
+      "question": "Does the photo depict observable disaster damage, affected people, or emergency response?",
+      "semantic_label": "Image-only humanitarian crisis evidence",
+      "pos_label": "Observable disaster damage or rescue scene photo",
+      "neg_label": "Promotional graphic or everyday lifestyle photo",
+      "formula": "sigmoid(scale * (w \u00b7 x + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "h_txt_primary": {
+      "kind": "contrastive_head",
+      "modality": "txt",
+      "source": "linear_head",
+      "dimension": "tweet_report_signal",
+      "question": "Does the tweet report concrete crisis conditions, locations, or humanitarian needs?",
+      "semantic_label": "Text-only crisis informativeness score",
+      "pos_label": "Concrete eyewitness crisis report or relief need",
+      "neg_label": "General sympathy message or routine commentary",
+      "formula": "sigmoid(scale * (w \u00b7 x + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "h_mm_primary": {
+      "kind": "contrastive_head",
+      "modality": "mm",
+      "source": "linear_head",
+      "dimension": "joint_crisis_informative",
+      "question": "Does the combined tweet text and photo provide actionable humanitarian crisis information?",
+      "semantic_label": "Joint multimodal crisis informativeness",
+      "pos_label": "Actionable multimodal crisis field report",
+      "neg_label": "Off-topic promotional or general reaction post",
+      "formula": "sigmoid(scale * (w \u00b7 x + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "h_img_txt_delta": {
+      "kind": "contrastive_head",
+      "modality": "img_minus_txt",
+      "source": "linear_head",
+      "dimension": "modality_gap_crisis",
+      "question": "Does the contrast between photo and tweet indicate genuine field reporting versus commentary?",
+      "semantic_label": "Image-minus-text crisis discrepancy head",
+      "pos_label": "Field disaster photo stronger than caption",
+      "neg_label": "General commentary stronger than attached photo",
+      "formula": "sigmoid(scale * (w \u00b7 norm(x_img - x_txt) + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "q_cross_modal_cos": {
+      "kind": "contrastive_head",
+      "modality": "img+txt",
+      "source": "cross_modal_cos",
+      "dimension": "cross_modal_alignment",
+      "question": "How closely does the attached disaster photo match the meaning of the tweet text?",
+      "semantic_label": "Normalized cosine agreement between image and text embeddings",
+      "pos_label": "Semantically aligned image and text",
+      "neg_label": "Semantically divergent image and text",
+      "formula": "(cos(x_img, x_txt) + 1) / 2",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_cmd_collapsed_bldg": {
+      "kind": "positive_description",
+      "modality": "img",
+      "source": "positive_description_prompt",
+      "dimension": "collapsed_buildings",
+      "group": "atomic_facet",
+      "pos": [
+        "Field photo of collapsed buildings, shattered walls, crumbled concrete rubble, or ruined homes"
+      ],
+      "neg": [
+        "Polished promotional flyer, event poster, or graphic text banner with clean typography"
+      ],
+      "temperature": 0.05,
+      "question": "Which description better matches this disaster social post: \"Field photo of collapsed buildings, shattered walls, crumbled concrete rubble, or ruined homes\" or \"Polished promotional flyer, event poster, or graphic text banner with clean typography\"?",
+      "semantic_label": "Field photo of collapsed buildings and shattered concrete rubble",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_img\u00b7pos, x_img\u00b7neg, x_img\u00b7irrel]/0.05)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "irrel": [
+        "In-domain neutral anchor (balanced centroid): Promotional graphic banner, fundraising logo, hashtag campaign card, or digital awareness flyer with stylized typography"
+      ],
+      "irrel_provenance": "in_domain_eg2_colab_cpu_balanced_centroid"
+    },
+    "pd_cmd_flooded_roads": {
+      "kind": "positive_description",
+      "modality": "img",
+      "source": "positive_description_prompt",
+      "dimension": "flooded_streets",
+      "group": "atomic_facet",
+      "pos": [
+        "Street-level photograph of submerged highways, flooded neighborhoods, stranded cars, or raging floodwaters"
+      ],
+      "neg": [
+        "Everyday lifestyle photograph, scenic travel snapshot, or studio portrait in dry calm weather"
+      ],
+      "temperature": 0.02,
+      "question": "Which description better matches this disaster social post: \"Street-level photograph of submerged highways, flooded neighborhoods, stranded cars, or raging floodwaters\" or \"Everyday lifestyle photograph, scenic travel snapshot, or studio portrait in dry calm weather\"?",
+      "semantic_label": "Street photo of submerged highways and flooded neighborhoods",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_img\u00b7pos, x_img\u00b7neg, x_img\u00b7irrel]/0.02)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "irrel": [
+        "In-domain neutral anchor (balanced centroid): Promotional graphic banner, fundraising logo, hashtag campaign card, or digital awareness flyer with stylized typography"
+      ],
+      "irrel_provenance": "in_domain_eg2_colab_cpu_balanced_centroid"
+    },
+    "pd_cmd_urgent_relief": {
+      "kind": "positive_description",
+      "modality": "txt",
+      "source": "positive_description_prompt",
+      "dimension": "urgent_relief_request",
+      "group": "atomic_facet",
+      "pos": [
+        "Urgent tweet requesting emergency rescue, shelter locations, medical supplies, or verified donation drop-offs"
+      ],
+      "neg": [
+        "Generic thoughts-and-prayers condolence message or broad inspirational sympathy quote"
+      ],
+      "temperature": 0.05,
+      "question": "Which description better matches this disaster social post: \"Urgent tweet requesting emergency rescue, shelter locations, medical supplies, or verified donation drop-offs\" or \"Generic thoughts-and-prayers condolence message or broad inspirational sympathy quote\"?",
+      "semantic_label": "Urgent tweet requesting rescue, shelter, or medical supplies",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_txt\u00b7pos, x_txt\u00b7neg, x_txt\u00b7irrel]/0.05)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "irrel": [
+        "In-domain neutral anchor (balanced centroid): Promotional graphic banner, fundraising logo, hashtag campaign card, or digital awareness flyer with stylized typography"
+      ],
+      "irrel_provenance": "in_domain_eg2_colab_cpu_balanced_centroid"
+    },
+    "pd_cmd_casualty_report": {
+      "kind": "positive_description",
+      "modality": "txt",
+      "source": "positive_description_prompt",
+      "dimension": "concrete_damage_report",
+      "group": "atomic_facet",
+      "pos": [
+        "Concrete field report citing specific injured counts, affected neighborhoods, blocked bridges, or outage zones"
+      ],
+      "neg": [
+        "General political opinion, philosophical reflection, or routine media commentary about disasters"
+      ],
+      "temperature": 0.02,
+      "question": "Which description better matches this disaster social post: \"Concrete field report citing specific injured counts, affected neighborhoods, blocked bridges, or outage zones\" or \"General political opinion, philosophical reflection, or routine media commentary about disasters\"?",
+      "semantic_label": "Concrete field report citing casualties, outages, or zones",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_txt\u00b7pos, x_txt\u00b7neg, x_txt\u00b7irrel]/0.02)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "irrel": [
+        "In-domain neutral anchor (balanced centroid): Promotional graphic banner, fundraising logo, hashtag campaign card, or digital awareness flyer with stylized typography"
+      ],
+      "irrel_provenance": "in_domain_eg2_colab_cpu_balanced_centroid"
+    },
+    "pd_cmd_infra_damage": {
+      "kind": "positive_description",
+      "modality": "mm",
+      "source": "positive_description_prompt",
+      "dimension": "infrastructure_damage",
+      "group": "atomic_facet",
+      "pos": [
+        "Photo and caption documenting downed power lines, washed-out bridges, wildfire smoke plumes, or debris-blocked streets"
+      ],
+      "neg": [
+        "Brand marketing post, commercial advertisement, or off-topic product promotion"
+      ],
+      "temperature": 0.05,
+      "question": "Which description better matches this disaster social post: \"Photo and caption documenting downed power lines, washed-out bridges, wildfire smoke plumes, or debris-blocked streets\" or \"Brand marketing post, commercial advertisement, or off-topic product promotion\"?",
+      "semantic_label": "Photo and caption documenting downed power lines or debris",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_mm\u00b7pos, x_mm\u00b7neg, x_mm\u00b7irrel]/0.05)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "irrel": [
+        "In-domain neutral anchor (balanced centroid): Promotional graphic banner, fundraising logo, hashtag campaign card, or digital awareness flyer with stylized typography"
+      ],
+      "irrel_provenance": "in_domain_eg2_colab_cpu_balanced_centroid"
+    },
+    "h_sub_infra_damage": {
+      "kind": "contrastive_head",
+      "dimension": "infrastructure_damage_report",
+      "modality": "mm",
+      "question": "Does the crisis post report damaged buildings, roads, bridges, or power lines?",
+      "semantic_label": "Atomic sub-label head: infrastructure and utility damage",
+      "pos_label": "Report of damaged buildings, bridges, roads, or power grids",
+      "neg_label": "General commentary or intact everyday scenery",
+      "formula": "sigmoid(scale * (w \u00b7 x_mm + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "source": "sidecar_sublabel_head"
+    },
+    "h_sub_rescue_relief": {
+      "kind": "contrastive_head",
+      "dimension": "rescue_and_relief_effort",
+      "modality": "mm",
+      "question": "Does the crisis post coordinate rescue crews, volunteering, or relief donations?",
+      "semantic_label": "Atomic sub-label head: rescue, volunteering, or donation effort",
+      "pos_label": "Active rescue deployment, volunteering, or relief supply drive",
+      "neg_label": "Routine personal chatter or promotional marketing post",
+      "formula": "sigmoid(scale * (w \u00b7 x_mm + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "source": "sidecar_sublabel_head"
+    },
+    "h_sub_affected_people": {
+      "kind": "contrastive_head",
+      "dimension": "affected_civilians_report",
+      "modality": "mm",
+      "question": "Does the crisis post report displaced, stranded, or directly affected civilians?",
+      "semantic_label": "Atomic sub-label head: affected individuals",
+      "pos_label": "Eyewitness report of displaced, stranded, or sheltered civilians",
+      "neg_label": "General commentary unrelated to affected civilians",
+      "formula": "sigmoid(scale * (w \u00b7 x_mm + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "source": "sidecar_sublabel_head"
+    },
+    "h_sub_casualties": {
+      "kind": "contrastive_head",
+      "dimension": "casualties_and_injuries",
+      "modality": "mm",
+      "question": "Does the crisis post document physical injuries or fatalities from the disaster?",
+      "semantic_label": "Atomic sub-label head: injured or deceased individuals",
+      "pos_label": "Verified report of disaster injuries, casualties, or fatalities",
+      "neg_label": "Routine post covering everyday topics or promotions",
+      "formula": "sigmoid(scale * (w \u00b7 x_mm + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "source": "sidecar_sublabel_head"
+    },
+    "h_sub_vehicle_damage": {
+      "kind": "contrastive_head",
+      "dimension": "vehicle_damage_report",
+      "modality": "mm",
+      "question": "Does the crisis post show submerged, crushed, or stranded vehicles in the disaster?",
+      "semantic_label": "Atomic sub-label head: vehicle damage",
+      "pos_label": "Disaster scene depicting flooded, crushed, or overturned vehicles",
+      "neg_label": "Everyday street scene or promotional product graphic",
+      "formula": "sigmoid(scale * (w \u00b7 x_mm + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "source": "sidecar_sublabel_head"
+    },
+    "h_sub_relevant_alert": {
+      "kind": "contrastive_head",
+      "dimension": "actionable_crisis_update",
+      "modality": "mm",
+      "question": "Does the crisis post share official alerts, weather advisories, or situation updates?",
+      "semantic_label": "Atomic sub-label head: actionable crisis alert or update",
+      "pos_label": "Official hazard advisory, evacuation alert, or situation update",
+      "neg_label": "Personal opinion, meme, or promotional social post",
+      "formula": "sigmoid(scale * (w \u00b7 x_mm + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "source": "sidecar_sublabel_head"
+    },
+    "h_sub_severe_damage": {
+      "kind": "contrastive_head",
+      "dimension": "severe_visual_damage",
+      "modality": "img",
+      "question": "Does the attached photo depict severe structural collapse or major flood destruction?",
+      "semantic_label": "Atomic sub-label head: severe visual damage",
+      "pos_label": "Severe building collapse, submerged streets, or heavy wreckage",
+      "neg_label": "Intact environment, clean graphic, or routine portrait",
+      "formula": "sigmoid(scale * (w \u00b7 x_img + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "source": "sidecar_sublabel_head"
+    },
+    "h_sub_mild_damage": {
+      "kind": "contrastive_head",
+      "dimension": "moderate_visual_damage",
+      "modality": "img",
+      "question": "Does the attached photo depict localized debris, fallen limbs, or moderate damage?",
+      "semantic_label": "Atomic sub-label head: mild visual damage",
+      "pos_label": "Localized storm debris, downed branches, or moderate wear",
+      "neg_label": "Intact environment, studio graphic, or routine portrait",
+      "formula": "sigmoid(scale * (w \u00b7 x_img + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "source": "sidecar_sublabel_head"
+    },
+    "pd_cmd_rescue_response": {
+      "kind": "positive_description",
+      "modality": "img",
+      "dimension": "rescue_responders",
+      "pos": [
+        "Emergency responders, rescue boats, ambulances, or fire crews actively evacuating disaster survivors"
+      ],
+      "neg": [
+        "Casual entertainment photo, celebrity appearance, or sports highlight image"
+      ],
+      "temperature": 0.05,
+      "question": "Which description better matches this disaster social post: \"Emergency responders, rescue boats, ambulances, or fire crews actively evacuating disaster survivors\" or \"Casual entertainment photo, celebrity appearance, or sports highlight image\"?",
+      "semantic_label": "Emergency responders actively evacuating disaster survivors",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_img\u00b7pos, x_img\u00b7neg, x_img\u00b7irrel]/0.05)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "irrel": [
+        "In-domain neutral anchor (balanced centroid): Promotional graphic banner, fundraising logo, hashtag campaign card, or digital awareness flyer with stylized typography"
+      ],
+      "irrel_provenance": "in_domain_eg2_colab_cpu_balanced_centroid",
+      "source": "vibe_evidential_prompt"
+    },
+    "pd_cmd_actionable_spec": {
+      "kind": "positive_description",
+      "modality": "mm",
+      "dimension": "geotagged_need_vs_reaction",
+      "pos": [
+        "Specific geotagged humanitarian report naming exact streets, shelters, and immediate community needs"
+      ],
+      "neg": [
+        "Broad emotional reaction or general awareness slogan referencing a disaster at a distance"
+      ],
+      "temperature": 0.05,
+      "question": "Which description better matches this disaster social post: \"Specific geotagged humanitarian report naming exact streets, shelters, and immediate community needs\" or \"Broad emotional reaction or general awareness slogan referencing a disaster at a distance\"?",
+      "semantic_label": "Specific geotagged humanitarian need versus broad reaction",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_mm\u00b7pos, x_mm\u00b7neg, x_mm\u00b7irrel]/0.05)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "irrel": [
+        "In-domain neutral anchor (balanced centroid): Promotional graphic banner, fundraising logo, hashtag campaign card, or digital awareness flyer with stylized typography"
+      ],
+      "irrel_provenance": "in_domain_eg2_colab_cpu_balanced_centroid",
+      "source": "vibe_evidential_prompt"
+    },
+    "pd_cmd_map_vs_scene": {
+      "kind": "positive_description",
+      "modality": "mm",
+      "dimension": "affected_street_vs_forecast",
+      "pos": [
+        "Live local damage update pairing a real affected street photo with specific location details"
+      ],
+      "neg": [
+        "Abstract regional map graphic or broad weather forecast headline with general commentary"
+      ],
+      "temperature": 0.05,
+      "question": "Which description better matches this disaster social post: \"Live local damage update pairing a real affected street photo with specific location details\" or \"Abstract regional map graphic or broad weather forecast headline with general commentary\"?",
+      "semantic_label": "Affected street damage update versus general weather forecast",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_mm\u00b7pos, x_mm\u00b7neg, x_mm\u00b7irrel]/0.05)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "irrel": [
+        "In-domain neutral anchor (balanced centroid): Promotional graphic banner, fundraising logo, hashtag campaign card, or digital awareness flyer with stylized typography"
+      ],
+      "irrel_provenance": "in_domain_eg2_colab_cpu_balanced_centroid",
+      "source": "vibe_evidential_prompt"
+    },
+    "rubric_prompt_signals": {
+      "kind": "rubric",
+      "dimension": "prompt_crisis_signals",
+      "question": "Do the explicit disaster-impact prompts flag observable crisis damage or urgent needs?",
+      "semantic_label": "Aggregated positive-description crisis impact cues",
+      "children": [
+        "pd_cmd_collapsed_bldg",
+        "pd_cmd_flooded_roads",
+        "pd_cmd_urgent_relief",
+        "pd_cmd_casualty_report",
+        "pd_cmd_infra_damage"
+      ],
+      "child_agg": {
+        "op": "top_k_mean",
+        "params": {
+          "k": 2
+        }
+      },
+      "formula": "top_k_mean(children) [{'k': 2}]"
+    },
+    "rubric_visual_crisis": {
+      "kind": "rubric",
+      "dimension": "visual_crisis",
+      "question": "Does visual inspection confirm crisis relevance from the photo or joint context?",
+      "semantic_label": "Aggregated visual and multimodal crisis signal",
+      "children": [
+        "h_img_primary",
+        "h_mm_primary",
+        "pd_cmd_collapsed_bldg",
+        "pd_cmd_rescue_response"
+      ],
+      "child_agg": {
+        "op": "rel_noisy_or",
+        "params": {}
+      },
+      "formula": "rel_noisy_or(children, rels)"
+    },
+    "rubric_text_corroboration": {
+      "kind": "rubric",
+      "dimension": "text_corroboration",
+      "question": "Do the tweet content and image-text relationship corroborate an informative report?",
+      "semantic_label": "Aggregated text and alignment corroboration",
+      "children": [
+        "h_txt_primary",
+        "h_img_txt_delta",
+        "q_cross_modal_cos",
+        "pd_cmd_urgent_relief",
+        "pd_cmd_actionable_spec",
+        "pd_cmd_map_vs_scene"
+      ],
+      "child_agg": {
+        "op": "rel_mean",
+        "params": {}
+      },
+      "formula": "rel_mean(children, rels)"
+    },
+    "rubric_atomic_sublabels": {
+      "kind": "rubric",
+      "dimension": "atomic_sublabel_evidence",
+      "question": "Do any atomic humanitarian-category or physical-damage sub-labels trigger on this crisis post?",
+      "semantic_label": "Aggregated train-only humanitarian and damage sub-label heads",
+      "children": [
+        "h_sub_infra_damage",
+        "h_sub_rescue_relief",
+        "h_sub_affected_people",
+        "h_sub_casualties",
+        "h_sub_vehicle_damage",
+        "h_sub_relevant_alert",
+        "h_sub_severe_damage",
+        "h_sub_mild_damage"
+      ],
+      "child_agg": {
+        "op": "rel_noisy_or",
+        "params": {}
+      },
+      "formula": "rel_noisy_or(children, rels)"
+    },
+    "rubric_informative_policy": {
+      "kind": "rubric",
+      "dimension": "informative_policy",
+      "question": "Overall, should this crisis post be routed as informative for humanitarian triage?",
+      "semantic_label": "Top-level crisis informativeness rubric",
+      "children": [
+        "rubric_visual_crisis",
+        "rubric_text_corroboration",
+        "rubric_prompt_signals",
+        "rubric_atomic_sublabels"
+      ],
+      "child_agg": {
+        "op": "top_k_mean",
+        "params": {
+          "k": 2
+        }
+      },
+      "formula": "top_k_mean(children) [{'k': 2}]"
+    }
+  },
+  "decisions": {
+    "features": [
+      "h_img_primary",
+      "h_txt_primary",
+      "h_mm_primary",
+      "h_img_txt_delta",
+      "q_cross_modal_cos",
+      "pd_cmd_collapsed_bldg",
+      "pd_cmd_flooded_roads",
+      "pd_cmd_urgent_relief",
+      "pd_cmd_casualty_report",
+      "pd_cmd_infra_damage",
+      "rubric_prompt_signals",
+      "rubric_visual_crisis",
+      "rubric_text_corroboration",
+      "h_sub_infra_damage",
+      "h_sub_rescue_relief",
+      "h_sub_affected_people",
+      "h_sub_casualties",
+      "h_sub_vehicle_damage",
+      "h_sub_relevant_alert",
+      "h_sub_severe_damage",
+      "h_sub_mild_damage",
+      "rubric_atomic_sublabels",
+      "rubric_informative_policy",
+      "pd_cmd_rescue_response",
+      "pd_cmd_actionable_spec",
+      "pd_cmd_map_vs_scene"
+    ],
+    "aggregate_rubrics": [
+      "rubric_prompt_signals",
+      "rubric_visual_crisis",
+      "rubric_text_corroboration",
+      "rubric_atomic_sublabels",
+      "rubric_informative_policy"
+    ],
+    "tree": {
+      "max_depth": 3,
+      "min_samples_leaf": 30,
+      "nodes": []
+    },
+    "modes": {
+      "balanced": {
+        "threshold": 0.5,
+        "confidence_threshold": 0.15,
+        "on_low_confidence": "abstain"
+      },
+      "high_precision": {
+        "threshold": 0.75,
+        "confidence_threshold": 0.25,
+        "on_low_confidence": "escalate"
+      },
+      "high_recall": {
+        "threshold": 0.25,
+        "confidence_threshold": 0.1,
+        "on_low_confidence": "escalate"
+      }
+    }
+  }
+}

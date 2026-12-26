@@ -1,0 +1,197 @@
+{
+  "policy_id": "sst2_evidential_v0",
+  "version": 1,
+  "parent_version": 0,
+  "description": "Evidential affirmative policy for SST-2 Movie Sentiment.",
+  "judgments": {
+    "h_txt_primary": {
+      "kind": "contrastive_head",
+      "modality": "txt",
+      "source": "linear_head",
+      "dimension": "txt_primary_signal",
+      "question": "Does the txt representation indicate Positive Review?",
+      "semantic_label": "Primary txt head for Positive Review",
+      "pos_label": "Clear Positive Review evidence",
+      "neg_label": "Clear Critical Review baseline",
+      "formula": "sigmoid(scale * (w \u00b7 x_txt + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_sst_rubric_sentiment_polar": {
+      "kind": "positive_description",
+      "modality": "txt",
+      "dimension": "rubric_sentiment_polar",
+      "question": "Does this item exhibit clear rubric sentiment polar evidence?",
+      "semantic_label": "Affirmative criterion: rubric sentiment polar",
+      "pos": [
+        "Rave acclaim calling the film brilliant."
+      ],
+      "neg": [
+        "Scathing pan calling the film unwatchable."
+      ],
+      "irrel": [
+        "Cross-domain neutral anchor (balanced centroid): sst2"
+      ],
+      "irrel_provenance": "cross_domain_cached_eg2_balanced_centroid",
+      "temperature": 0.05,
+      "source": "v0_evidential_prompt",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_txt\u00b7pos, x_txt\u00b7neg, x_txt\u00b7irrel]/0.05)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_sst_facet_praise_craft": {
+      "kind": "positive_description",
+      "modality": "txt",
+      "dimension": "facet_praise_craft",
+      "question": "Does this item exhibit clear facet praise craft evidence?",
+      "semantic_label": "Affirmative criterion: facet praise craft",
+      "pos": [
+        "Compelling acting, sharp wit, or moving film."
+      ],
+      "neg": [
+        "Lifeless script, flat acting, or dull cliche."
+      ],
+      "irrel": [
+        "Cross-domain neutral anchor (balanced centroid): sst2"
+      ],
+      "irrel_provenance": "cross_domain_cached_eg2_balanced_centroid",
+      "temperature": 0.05,
+      "source": "v0_evidential_prompt",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_txt\u00b7pos, x_txt\u00b7neg, x_txt\u00b7irrel]/0.05)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_sst_facet_critique_bore": {
+      "kind": "positive_description",
+      "modality": "txt",
+      "dimension": "facet_critique_bore",
+      "question": "Does this item exhibit clear facet critique bore evidence?",
+      "semantic_label": "Affirmative criterion: facet critique bore",
+      "pos": [
+        "Boring, disjointed, or total waste of time."
+      ],
+      "neg": [
+        "Engaging, heartfelt, funny, or captivating."
+      ],
+      "irrel": [
+        "Cross-domain neutral anchor (balanced centroid): sst2"
+      ],
+      "irrel_provenance": "cross_domain_cached_eg2_balanced_centroid",
+      "temperature": 0.02,
+      "source": "v0_evidential_prompt",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_txt\u00b7pos, x_txt\u00b7neg, x_txt\u00b7irrel]/0.02)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_sst_veto_ironic_praise": {
+      "kind": "positive_description",
+      "modality": "txt",
+      "dimension": "veto_ironic_praise",
+      "question": "Does this item exhibit clear veto ironic praise evidence?",
+      "semantic_label": "Affirmative criterion: veto ironic praise",
+      "pos": [
+        "Sarcastic backhanded praise mocking a bad film."
+      ],
+      "neg": [
+        "Sincere recommendation of a great movie."
+      ],
+      "irrel": [
+        "Cross-domain neutral anchor (balanced centroid): sst2"
+      ],
+      "irrel_provenance": "cross_domain_cached_eg2_balanced_centroid",
+      "temperature": 0.05,
+      "source": "v0_evidential_prompt",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_txt\u00b7pos, x_txt\u00b7neg, x_txt\u00b7irrel]/0.05)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "rubric_prompt_signals": {
+      "kind": "rubric",
+      "dimension": "prompt_signals",
+      "question": "Do explicit domain prompt criteria flag Positive Review?",
+      "semantic_label": "Aggregated zero-shot affirmative prompt signals",
+      "children": [
+        "pd_sst_rubric_sentiment_polar",
+        "pd_sst_facet_praise_craft",
+        "pd_sst_facet_critique_bore",
+        "pd_sst_veto_ironic_praise"
+      ],
+      "child_agg": {
+        "op": "rel_mean",
+        "params": {}
+      },
+      "formula": "rel_mean(children, rels)"
+    },
+    "rubric_modality_evidence": {
+      "kind": "rubric",
+      "dimension": "modality_evidence",
+      "question": "Do modality representations indicate Positive Review?",
+      "semantic_label": "Aggregated primary modality evidence",
+      "children": [
+        "h_txt_primary",
+        "pd_sst_rubric_sentiment_polar",
+        "pd_sst_facet_praise_craft"
+      ],
+      "child_agg": {
+        "op": "rel_noisy_or",
+        "params": {}
+      },
+      "formula": "rel_noisy_or(children, rels)"
+    },
+    "rubric_positive_policy": {
+      "kind": "rubric",
+      "dimension": "positive_policy",
+      "question": "Overall, does this item meet the Positive Review policy?",
+      "semantic_label": "Top-level Positive Review decision rubric",
+      "children": [
+        "rubric_prompt_signals",
+        "rubric_modality_evidence"
+      ],
+      "child_agg": {
+        "op": "rel_mean",
+        "params": {}
+      },
+      "formula": "rel_mean(children, rels)"
+    }
+  },
+  "decisions": {
+    "features": [
+      "h_txt_primary",
+      "pd_sst_rubric_sentiment_polar",
+      "pd_sst_facet_praise_craft",
+      "pd_sst_facet_critique_bore",
+      "pd_sst_veto_ironic_praise",
+      "rubric_prompt_signals",
+      "rubric_modality_evidence",
+      "rubric_positive_policy"
+    ],
+    "mode": "stacked_evidential",
+    "modes": {
+      "balanced": {
+        "threshold": 0.5,
+        "confidence_threshold": 0.15,
+        "on_low_confidence": "abstain"
+      },
+      "high_precision": {
+        "threshold": 0.75,
+        "confidence_threshold": 0.25,
+        "on_low_confidence": "escalate"
+      },
+      "high_recall": {
+        "threshold": 0.25,
+        "confidence_threshold": 0.1,
+        "on_low_confidence": "escalate"
+      }
+    }
+  }
+}

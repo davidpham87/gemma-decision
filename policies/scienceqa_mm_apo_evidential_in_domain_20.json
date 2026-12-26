@@ -1,0 +1,369 @@
+{
+  "policy_id": "scienceqa_mm_evidential_v0",
+  "version": 14,
+  "parent_version": 13,
+  "description": "Evidential affirmative policy for ScienceQA Multimodal (Natural Science).",
+  "judgments": {
+    "h_txt_primary": {
+      "kind": "contrastive_head",
+      "modality": "txt",
+      "source": "linear_head",
+      "dimension": "txt_primary_signal",
+      "question": "Does the txt representation indicate Natural Science?",
+      "semantic_label": "Primary txt head for Natural Science",
+      "pos_label": "Clear Natural Science evidence",
+      "neg_label": "Clear Social or Language Science baseline",
+      "formula": "sigmoid(scale * (w \u00b7 x_txt + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "h_img_primary": {
+      "kind": "contrastive_head",
+      "modality": "img",
+      "source": "linear_head",
+      "dimension": "img_primary_signal",
+      "question": "Does the img representation indicate Natural Science?",
+      "semantic_label": "Primary img head for Natural Science",
+      "pos_label": "Clear Natural Science evidence",
+      "neg_label": "Clear Social or Language Science baseline",
+      "formula": "sigmoid(scale * (w \u00b7 x_img + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "h_mm_primary": {
+      "kind": "contrastive_head",
+      "modality": "mm",
+      "source": "linear_head",
+      "dimension": "mm_primary_signal",
+      "question": "Does the mm representation indicate Natural Science?",
+      "semantic_label": "Primary mm head for Natural Science",
+      "pos_label": "Clear Natural Science evidence",
+      "neg_label": "Clear Social or Language Science baseline",
+      "formula": "sigmoid(scale * (w \u00b7 x_mm + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "h_img_txt_delta": {
+      "kind": "contrastive_head",
+      "modality": "img_minus_txt",
+      "source": "delta_head",
+      "dimension": "img_minus_txt_primary_signal",
+      "question": "Does the img_minus_txt representation indicate Natural Science?",
+      "semantic_label": "Primary img_minus_txt head for Natural Science",
+      "pos_label": "Clear Natural Science evidence",
+      "neg_label": "Clear Social or Language Science baseline",
+      "formula": "sigmoid(scale * (w \u00b7 x_img_minus_txt + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "q_cross_modal_cos": {
+      "kind": "contrastive_head",
+      "modality": "mm",
+      "source": "cross_modal_cos",
+      "dimension": "cross_modal_alignment",
+      "question": "Do the image and text embeddings strongly align semantically?",
+      "semantic_label": "Normalized image-text cosine agreement",
+      "pos_label": "Tightly aligned image and text semantics",
+      "neg_label": "Divergent image and text semantics",
+      "formula": "(cos(x_img, x_txt) + 1) / 2",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_sqa_facet_natural_science": {
+      "kind": "positive_description",
+      "modality": "mm",
+      "dimension": "facet_natural_science",
+      "question": "Does this item exhibit clear facet natural science evidence?",
+      "semantic_label": "Affirmative criterion: facet natural science",
+      "pos": [
+        "Biology, physics, chemistry, or space figure."
+      ],
+      "neg": [
+        "Historical map, state capital, or grammar."
+      ],
+      "irrel": [
+        "Cross-domain neutral anchor (balanced centroid): scienceqa_mm"
+      ],
+      "irrel_provenance": "cross_domain_cached_eg2_balanced_centroid",
+      "temperature": 0.02,
+      "source": "v0_evidential_prompt",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_mm\u00b7pos, x_mm\u00b7neg, x_mm\u00b7irrel]/0.02)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_sqa_facet_social_science": {
+      "kind": "positive_description",
+      "modality": "mm",
+      "dimension": "facet_social_science",
+      "question": "Does this item exhibit clear facet social science evidence?",
+      "semantic_label": "Affirmative criterion: facet social science",
+      "pos": [
+        "US geography map, civics, or history."
+      ],
+      "neg": [
+        "Food web, plant cell, or chemical reaction."
+      ],
+      "irrel": [
+        "Cross-domain neutral anchor (balanced centroid): scienceqa_mm"
+      ],
+      "irrel_provenance": "cross_domain_cached_eg2_balanced_centroid",
+      "temperature": 0.05,
+      "source": "v0_evidential_prompt",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_mm\u00b7pos, x_mm\u00b7neg, x_mm\u00b7irrel]/0.05)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_sqa_facet_language_arts": {
+      "kind": "positive_description",
+      "modality": "mm",
+      "dimension": "facet_language_arts",
+      "question": "Does this item exhibit clear facet language arts evidence?",
+      "semantic_label": "Affirmative criterion: facet language arts",
+      "pos": [
+        "Reading comprehension, grammar, or literature."
+      ],
+      "neg": [
+        "Lab measurement, circuit, or map quiz."
+      ],
+      "irrel": [
+        "Cross-domain neutral anchor (balanced centroid): scienceqa_mm"
+      ],
+      "irrel_provenance": "cross_domain_cached_eg2_balanced_centroid",
+      "temperature": 0.02,
+      "source": "v0_evidential_prompt",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_mm\u00b7pos, x_mm\u00b7neg, x_mm\u00b7irrel]/0.02)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_sqa_veto_map_geography": {
+      "kind": "positive_description",
+      "modality": "mm",
+      "dimension": "veto_map_geography",
+      "question": "Does this item exhibit clear veto map geography evidence?",
+      "semantic_label": "Affirmative criterion: veto map geography",
+      "pos": [
+        "Political map of states, nations, or capitals."
+      ],
+      "neg": [
+        "Organism, weather chart, or physics lab."
+      ],
+      "irrel": [
+        "Cross-domain neutral anchor (balanced centroid): scienceqa_mm"
+      ],
+      "irrel_provenance": "cross_domain_cached_eg2_balanced_centroid",
+      "temperature": 0.05,
+      "source": "v0_evidential_prompt",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_mm\u00b7pos, x_mm\u00b7neg, x_mm\u00b7irrel]/0.05)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_sqa_mc_sqa_lang": {
+      "kind": "positive_description",
+      "modality": "mm",
+      "dimension": "mc_sqa_lang",
+      "pos": [
+        "Reading comprehension, spelling, pronoun usage, synonym, or literary tone analysis."
+      ],
+      "neg": [
+        "Force and motion graph, rock cycle, or circuit diagram."
+      ],
+      "temperature": 0.05,
+      "question": "Does this item assess vocabulary, reading comprehension, or writing strategies as the primary skill?",
+      "semantic_label": "Affirmative criterion: mc sqa lang",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_mm\u00b7pos, x_mm\u00b7neg, x_mm\u00b7irrel]/0.05)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "irrel": [
+        "Cross-domain neutral anchor (balanced centroid): scienceqa_mm"
+      ],
+      "irrel_provenance": "cross_domain_cached_eg2_balanced_centroid",
+      "source": "vibe_evidential_prompt"
+    },
+    "pd_sqa_mc_sqa_img_geo": {
+      "kind": "positive_description",
+      "modality": "mm",
+      "dimension": "mc_sqa_img_geo",
+      "pos": [
+        "Highlighted geographic map of continents, states, oceans, or historical portrait."
+      ],
+      "neg": [
+        "Labeled biology organism, physics pulley, or molecular diagram."
+      ],
+      "temperature": 0.05,
+      "question": "Does this item require applying science concepts as the primary assessed skill?",
+      "semantic_label": "Affirmative criterion: mc sqa img geo",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_mm\u00b7pos, x_mm\u00b7neg, x_mm\u00b7irrel]/0.05)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "irrel": [
+        "Cross-domain neutral anchor (balanced centroid): scienceqa_mm"
+      ],
+      "irrel_provenance": "cross_domain_cached_eg2_balanced_centroid",
+      "source": "vibe_evidential_prompt"
+    },
+    "pd_sqa_mut_bio_ecology": {
+      "kind": "positive_description",
+      "modality": "mm",
+      "dimension": "mut_bio_ecology",
+      "pos": [
+        "Food web, organism trait, cell, or habitat."
+      ],
+      "neg": [
+        "Map quiz, history event, or grammar."
+      ],
+      "temperature": 0.05,
+      "question": "Does this item exhibit clear mut bio ecology evidence?",
+      "semantic_label": "Affirmative criterion: mut bio ecology",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_mm\u00b7pos, x_mm\u00b7neg, x_mm\u00b7irrel]/0.05)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "irrel": [
+        "Cross-domain neutral anchor (balanced centroid): scienceqa_mm"
+      ],
+      "irrel_provenance": "cross_domain_cached_eg2_balanced_centroid",
+      "source": "vibe_evidential_prompt"
+    },
+    "pd_sqa_mut_physics_chem": {
+      "kind": "positive_description",
+      "modality": "mm",
+      "dimension": "mut_physics_chem",
+      "pos": [
+        "Magnet, circuit, states of matter, or force."
+      ],
+      "neg": [
+        "Geography map, economics table, or poetry."
+      ],
+      "temperature": 0.05,
+      "question": "Does this item exhibit clear mut physics chem evidence?",
+      "semantic_label": "Affirmative criterion: mut physics chem",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_mm\u00b7pos, x_mm\u00b7neg, x_mm\u00b7irrel]/0.05)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "irrel": [
+        "Cross-domain neutral anchor (balanced centroid): scienceqa_mm"
+      ],
+      "irrel_provenance": "cross_domain_cached_eg2_balanced_centroid",
+      "source": "vibe_evidential_prompt"
+    },
+    "rubric_prompt_signals": {
+      "kind": "rubric",
+      "dimension": "prompt_signals",
+      "question": "Do explicit domain prompt criteria flag Natural Science?",
+      "semantic_label": "Aggregated zero-shot affirmative prompt signals",
+      "children": [
+        "pd_sqa_facet_natural_science",
+        "pd_sqa_veto_map_geography",
+        "pd_sqa_mc_sqa_lang",
+        "pd_sqa_mut_physics_chem"
+      ],
+      "child_agg": {
+        "op": "top_k_mean",
+        "params": {
+          "k": 2
+        }
+      },
+      "formula": "top_k_mean(children) [{'k': 2}]"
+    },
+    "rubric_modality_evidence": {
+      "kind": "rubric",
+      "dimension": "modality_evidence",
+      "question": "Do modality representations indicate Natural Science?",
+      "semantic_label": "Aggregated primary modality evidence",
+      "children": [
+        "h_txt_primary",
+        "h_img_primary",
+        "h_mm_primary",
+        "h_img_txt_delta",
+        "q_cross_modal_cos",
+        "pd_sqa_facet_natural_science",
+        "pd_sqa_facet_social_science"
+      ],
+      "child_agg": {
+        "op": "rel_mean",
+        "params": {}
+      },
+      "formula": "rel_mean(children)"
+    },
+    "rubric_natural_science_policy": {
+      "kind": "rubric",
+      "dimension": "natural_science_policy",
+      "question": "Overall, does this item meet the Natural Science policy?",
+      "semantic_label": "Top-level Natural Science decision rubric",
+      "children": [
+        "rubric_prompt_signals",
+        "rubric_modality_evidence",
+        "pd_sqa_mc_sqa_lang",
+        "pd_sqa_mut_bio_ecology"
+      ],
+      "child_agg": {
+        "op": "rel_mean",
+        "params": {}
+      },
+      "formula": "rel_mean(children)"
+    }
+  },
+  "decisions": {
+    "features": [
+      "h_txt_primary",
+      "h_img_primary",
+      "h_mm_primary",
+      "h_img_txt_delta",
+      "q_cross_modal_cos",
+      "pd_sqa_facet_natural_science",
+      "pd_sqa_facet_social_science",
+      "pd_sqa_facet_language_arts",
+      "pd_sqa_veto_map_geography",
+      "rubric_prompt_signals",
+      "rubric_modality_evidence",
+      "rubric_natural_science_policy",
+      "pd_sqa_mc_sqa_lang",
+      "pd_sqa_mc_sqa_img_geo",
+      "pd_sqa_mut_bio_ecology",
+      "pd_sqa_mut_physics_chem"
+    ],
+    "mode": "stacked_evidential",
+    "modes": {
+      "balanced": {
+        "threshold": 0.5,
+        "confidence_threshold": 0.15,
+        "on_low_confidence": "abstain"
+      },
+      "high_precision": {
+        "threshold": 0.75,
+        "confidence_threshold": 0.25,
+        "on_low_confidence": "escalate"
+      },
+      "high_recall": {
+        "threshold": 0.25,
+        "confidence_threshold": 0.1,
+        "on_low_confidence": "escalate"
+      }
+    }
+  }
+}

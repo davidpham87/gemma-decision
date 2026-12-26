@@ -1,0 +1,199 @@
+{
+  "policy_id": "ag_news_evidential_v0",
+  "version": 2,
+  "parent_version": 1,
+  "description": "Evidential affirmative policy for AG News (Sci/Tech Topic Routing).",
+  "judgments": {
+    "h_txt_primary": {
+      "kind": "contrastive_head",
+      "modality": "txt",
+      "source": "linear_head",
+      "dimension": "txt_primary_signal",
+      "question": "Does the txt representation indicate Sci/Tech News?",
+      "semantic_label": "Primary txt head for Sci/Tech News",
+      "pos_label": "Clear Sci/Tech News evidence",
+      "neg_label": "Clear World/Sports/Business News baseline",
+      "formula": "sigmoid(scale * (w \u00b7 x_txt + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_agn_rubric_tech_depth": {
+      "kind": "positive_description",
+      "modality": "txt",
+      "dimension": "rubric_tech_depth",
+      "question": "Does this item exhibit clear rubric tech depth evidence?",
+      "semantic_label": "Affirmative criterion: rubric tech depth",
+      "pos": [
+        "Deep scientific discovery, AI, or biotech."
+      ],
+      "neg": [
+        "Sports match, election, or quarterly stock news."
+      ],
+      "irrel": [
+        "Cross-domain neutral anchor (balanced centroid): ag_news"
+      ],
+      "irrel_provenance": "cross_domain_cached_eg2_balanced_centroid",
+      "temperature": 0.05,
+      "source": "v0_evidential_prompt",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_txt\u00b7pos, x_txt\u00b7neg, x_txt\u00b7irrel]/0.05)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_agn_facet_world_politics": {
+      "kind": "positive_description",
+      "modality": "txt",
+      "dimension": "facet_world_politics",
+      "question": "Does this item exhibit clear facet world politics evidence?",
+      "semantic_label": "Affirmative criterion: facet world politics",
+      "pos": [
+        "Treaty, UN summit, election, or conflict."
+      ],
+      "neg": [
+        "Playoff game, stock ticker, or software bug."
+      ],
+      "irrel": [
+        "Cross-domain neutral anchor (balanced centroid): ag_news"
+      ],
+      "irrel_provenance": "cross_domain_cached_eg2_balanced_centroid",
+      "temperature": 0.05,
+      "source": "v0_evidential_prompt",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_txt\u00b7pos, x_txt\u00b7neg, x_txt\u00b7irrel]/0.05)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_agn_facet_sports_match": {
+      "kind": "positive_description",
+      "modality": "txt",
+      "dimension": "facet_sports_match",
+      "question": "Does this item exhibit clear facet sports match evidence?",
+      "semantic_label": "Affirmative criterion: facet sports match",
+      "pos": [
+        "Scoreboard, playoff win, coach, or stadium."
+      ],
+      "neg": [
+        "Central bank rate, merger, or Mars rover."
+      ],
+      "irrel": [
+        "Cross-domain neutral anchor (balanced centroid): ag_news"
+      ],
+      "irrel_provenance": "cross_domain_cached_eg2_balanced_centroid",
+      "temperature": 0.05,
+      "source": "v0_evidential_prompt",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_txt\u00b7pos, x_txt\u00b7neg, x_txt\u00b7irrel]/0.05)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_agn_facet_business_mkt": {
+      "kind": "positive_description",
+      "modality": "txt",
+      "dimension": "facet_business_mkt",
+      "question": "Does this item exhibit clear facet business mkt evidence?",
+      "semantic_label": "Affirmative criterion: facet business mkt",
+      "pos": [
+        "Quarterly earnings, IPO, oil price, or merger."
+      ],
+      "neg": [
+        "Olympic medal, treaty, or Linux kernel."
+      ],
+      "irrel": [
+        "Cross-domain neutral anchor (balanced centroid): ag_news"
+      ],
+      "irrel_provenance": "cross_domain_cached_eg2_balanced_centroid",
+      "temperature": 0.05,
+      "source": "v0_evidential_prompt",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_txt\u00b7pos, x_txt\u00b7neg, x_txt\u00b7irrel]/0.05)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "rubric_prompt_signals": {
+      "kind": "rubric",
+      "dimension": "prompt_signals",
+      "question": "Do explicit domain prompt criteria flag Sci/Tech News?",
+      "semantic_label": "Aggregated zero-shot affirmative prompt signals",
+      "children": [
+        "pd_agn_rubric_tech_depth",
+        "pd_agn_facet_world_politics",
+        "pd_agn_facet_sports_match",
+        "pd_agn_facet_business_mkt"
+      ],
+      "child_agg": {
+        "op": "rel_mean",
+        "params": {}
+      },
+      "formula": "rel_mean(children, rels)"
+    },
+    "rubric_modality_evidence": {
+      "kind": "rubric",
+      "dimension": "modality_evidence",
+      "question": "Do modality representations indicate Sci/Tech News?",
+      "semantic_label": "Aggregated primary modality evidence",
+      "children": [
+        "h_txt_primary",
+        "pd_agn_rubric_tech_depth",
+        "pd_agn_facet_world_politics"
+      ],
+      "child_agg": {
+        "op": "logsumexp",
+        "params": {
+          "tau": 0.25
+        }
+      },
+      "formula": "logsumexp(children) [{'tau': 0.25}]"
+    },
+    "rubric_sci_tech_policy": {
+      "kind": "rubric",
+      "dimension": "sci_tech_policy",
+      "question": "Overall, does this item meet the Sci/Tech News policy?",
+      "semantic_label": "Top-level Sci/Tech News decision rubric",
+      "children": [
+        "rubric_prompt_signals",
+        "rubric_modality_evidence"
+      ],
+      "child_agg": {
+        "op": "max",
+        "params": {}
+      },
+      "formula": "max(children)"
+    }
+  },
+  "decisions": {
+    "features": [
+      "h_txt_primary",
+      "pd_agn_rubric_tech_depth",
+      "pd_agn_facet_world_politics",
+      "pd_agn_facet_sports_match",
+      "pd_agn_facet_business_mkt",
+      "rubric_prompt_signals",
+      "rubric_modality_evidence",
+      "rubric_sci_tech_policy"
+    ],
+    "mode": "stacked_evidential",
+    "modes": {
+      "balanced": {
+        "threshold": 0.5,
+        "confidence_threshold": 0.15,
+        "on_low_confidence": "abstain"
+      },
+      "high_precision": {
+        "threshold": 0.75,
+        "confidence_threshold": 0.25,
+        "on_low_confidence": "escalate"
+      },
+      "high_recall": {
+        "threshold": 0.25,
+        "confidence_threshold": 0.1,
+        "on_low_confidence": "escalate"
+      }
+    }
+  }
+}

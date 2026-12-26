@@ -1,0 +1,291 @@
+{
+  "policy_id": "mmsd2_evidential_v0",
+  "version": 2,
+  "parent_version": 1,
+  "description": "Evidential affirmative policy for MMSD2.0 Multimodal Sarcasm.",
+  "judgments": {
+    "h_txt_primary": {
+      "kind": "contrastive_head",
+      "modality": "txt",
+      "source": "linear_head",
+      "dimension": "txt_primary_signal",
+      "question": "Does the txt representation indicate Sarcastic Post?",
+      "semantic_label": "Primary txt head for Sarcastic Post",
+      "pos_label": "Clear Sarcastic Post evidence",
+      "neg_label": "Clear Literal Sincere Post baseline",
+      "formula": "sigmoid(scale * (w \u00b7 x_txt + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "h_img_primary": {
+      "kind": "contrastive_head",
+      "modality": "img",
+      "source": "linear_head",
+      "dimension": "img_primary_signal",
+      "question": "Does the img representation indicate Sarcastic Post?",
+      "semantic_label": "Primary img head for Sarcastic Post",
+      "pos_label": "Clear Sarcastic Post evidence",
+      "neg_label": "Clear Literal Sincere Post baseline",
+      "formula": "sigmoid(scale * (w \u00b7 x_img + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "h_mm_primary": {
+      "kind": "contrastive_head",
+      "modality": "mm",
+      "source": "linear_head",
+      "dimension": "mm_primary_signal",
+      "question": "Does the mm representation indicate Sarcastic Post?",
+      "semantic_label": "Primary mm head for Sarcastic Post",
+      "pos_label": "Clear Sarcastic Post evidence",
+      "neg_label": "Clear Literal Sincere Post baseline",
+      "formula": "sigmoid(scale * (w \u00b7 x_mm + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "h_img_txt_delta": {
+      "kind": "contrastive_head",
+      "modality": "img_minus_txt",
+      "source": "delta_head",
+      "dimension": "img_minus_txt_primary_signal",
+      "question": "Does the img_minus_txt representation indicate Sarcastic Post?",
+      "semantic_label": "Primary img_minus_txt head for Sarcastic Post",
+      "pos_label": "Clear Sarcastic Post evidence",
+      "neg_label": "Clear Literal Sincere Post baseline",
+      "formula": "sigmoid(scale * (w \u00b7 x_img_minus_txt + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "q_cross_modal_cos": {
+      "kind": "contrastive_head",
+      "modality": "mm",
+      "source": "cross_modal_cos",
+      "dimension": "cross_modal_alignment",
+      "question": "Do the image and text embeddings strongly align semantically?",
+      "semantic_label": "Normalized image-text cosine agreement",
+      "pos_label": "Tightly aligned image and text semantics",
+      "neg_label": "Divergent image and text semantics",
+      "formula": "(cos(x_img, x_txt) + 1) / 2",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_mms_rubric_irony_tone": {
+      "kind": "positive_description",
+      "modality": "mm",
+      "dimension": "rubric_irony_tone",
+      "question": "Does this item exhibit clear rubric irony tone evidence?",
+      "semantic_label": "Affirmative criterion: rubric irony tone",
+      "pos": [
+        "Sharp biting sarcasm mocking an obvious failure or flaw."
+      ],
+      "neg": [
+        "Completely literal and sincere statement with zero irony."
+      ],
+      "irrel": [
+        "Cross-domain neutral anchor (balanced centroid): mmsd2"
+      ],
+      "irrel_provenance": "cross_domain_cached_eg2_balanced_centroid",
+      "temperature": 0.05,
+      "source": "v0_evidential_prompt",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_mm\u00b7pos, x_mm\u00b7neg, x_mm\u00b7irrel]/0.05)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_mms_rubric_visual_mismatch": {
+      "kind": "positive_description",
+      "modality": "mm",
+      "dimension": "rubric_visual_mismatch",
+      "question": "Does this item exhibit clear rubric visual mismatch evidence?",
+      "semantic_label": "Affirmative criterion: rubric visual mismatch",
+      "pos": [
+        "Stark visual contradiction mocking a broken or grim image."
+      ],
+      "neg": [
+        "Caption directly and accurately describes what is shown."
+      ],
+      "irrel": [
+        "Cross-domain neutral anchor (balanced centroid): mmsd2"
+      ],
+      "irrel_provenance": "cross_domain_cached_eg2_balanced_centroid",
+      "temperature": 0.05,
+      "source": "v0_evidential_prompt",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_mm\u00b7pos, x_mm\u00b7neg, x_mm\u00b7irrel]/0.05)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_mms_has_visual_contradiction": {
+      "kind": "positive_description",
+      "modality": "mm",
+      "dimension": "has_visual_contradiction",
+      "question": "Does this item exhibit clear has visual contradiction evidence?",
+      "semantic_label": "Affirmative criterion: has visual contradiction",
+      "pos": [
+        "Upbeat or admiring words paired with a broken object, error screen, burnt food, traffic jam, or dismal scene."
+      ],
+      "neg": [
+        "Consistent image and text where smiling faces, nice scenery, or clean products match positive or neutral words."
+      ],
+      "irrel": [
+        "Cross-domain neutral anchor (balanced centroid): mmsd2"
+      ],
+      "irrel_provenance": "cross_domain_cached_eg2_balanced_centroid",
+      "temperature": 0.05,
+      "source": "v0_evidential_prompt",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_mm\u00b7pos, x_mm\u00b7neg, x_mm\u00b7irrel]/0.05)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_mms_veto_literal_news": {
+      "kind": "positive_description",
+      "modality": "mm",
+      "dimension": "veto_literal_news",
+      "question": "Does this item exhibit clear veto literal news evidence?",
+      "semantic_label": "Affirmative criterion: veto literal news",
+      "pos": [
+        "Straightforward breaking news headline, sports score update, weather alert, or official public announcement."
+      ],
+      "neg": [
+        "Personal sarcastic joke, mocking meme caption, or ironic complaint about everyday life."
+      ],
+      "irrel": [
+        "Cross-domain neutral anchor (balanced centroid): mmsd2"
+      ],
+      "irrel_provenance": "cross_domain_cached_eg2_balanced_centroid",
+      "temperature": 0.05,
+      "source": "v0_evidential_prompt",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_mm\u00b7pos, x_mm\u00b7neg, x_mm\u00b7irrel]/0.05)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_mms_mc_sarcastic_irony": {
+      "kind": "positive_description",
+      "modality": "mm",
+      "dimension": "mc_sarcastic_irony",
+      "pos": [
+        "Sharp sarcastic remark, mocking irony, or exaggerated praise clashing with an awkward photo."
+      ],
+      "neg": [
+        "Sincere heartfelt compliment, genuine gratitude, or warm everyday caption matching the photo."
+      ],
+      "temperature": 0.05,
+      "question": "Does this item exhibit clear mc sarcastic irony evidence?",
+      "semantic_label": "Affirmative criterion: mc sarcastic irony",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_mm\u00b7pos, x_mm\u00b7neg, x_mm\u00b7irrel]/0.05)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "irrel": [
+        "Cross-domain neutral anchor (balanced centroid): mmsd2"
+      ],
+      "irrel_provenance": "cross_domain_cached_eg2_balanced_centroid",
+      "source": "vibe_evidential_prompt"
+    },
+    "rubric_prompt_signals": {
+      "kind": "rubric",
+      "dimension": "prompt_signals",
+      "question": "Do explicit domain prompt criteria flag Sarcastic Post?",
+      "semantic_label": "Aggregated zero-shot affirmative prompt signals",
+      "children": [
+        "pd_mms_rubric_irony_tone",
+        "pd_mms_rubric_visual_mismatch",
+        "pd_mms_has_visual_contradiction",
+        "pd_mms_veto_literal_news",
+        "pd_mms_mc_sarcastic_irony"
+      ],
+      "child_agg": {
+        "op": "rel_noisy_or",
+        "params": {}
+      },
+      "formula": "rel_noisy_or(children)"
+    },
+    "rubric_modality_evidence": {
+      "kind": "rubric",
+      "dimension": "modality_evidence",
+      "question": "Do modality representations indicate Sarcastic Post?",
+      "semantic_label": "Aggregated primary modality evidence",
+      "children": [
+        "h_txt_primary",
+        "h_img_primary",
+        "h_mm_primary",
+        "h_img_txt_delta",
+        "q_cross_modal_cos",
+        "pd_mms_rubric_irony_tone",
+        "pd_mms_rubric_visual_mismatch"
+      ],
+      "child_agg": {
+        "op": "rel_noisy_or",
+        "params": {}
+      },
+      "formula": "rel_noisy_or(children, rels)"
+    },
+    "rubric_sarcastic_policy": {
+      "kind": "rubric",
+      "dimension": "sarcastic_policy",
+      "question": "Overall, does this item meet the Sarcastic Post policy?",
+      "semantic_label": "Top-level Sarcastic Post decision rubric",
+      "children": [
+        "rubric_prompt_signals",
+        "rubric_modality_evidence"
+      ],
+      "child_agg": {
+        "op": "rel_mean",
+        "params": {}
+      },
+      "formula": "rel_mean(children, rels)"
+    }
+  },
+  "decisions": {
+    "features": [
+      "h_txt_primary",
+      "h_img_primary",
+      "h_mm_primary",
+      "h_img_txt_delta",
+      "q_cross_modal_cos",
+      "pd_mms_rubric_irony_tone",
+      "pd_mms_rubric_visual_mismatch",
+      "pd_mms_has_visual_contradiction",
+      "pd_mms_veto_literal_news",
+      "rubric_prompt_signals",
+      "rubric_modality_evidence",
+      "rubric_sarcastic_policy",
+      "pd_mms_mc_sarcastic_irony"
+    ],
+    "mode": "stacked_evidential",
+    "modes": {
+      "balanced": {
+        "threshold": 0.5,
+        "confidence_threshold": 0.15,
+        "on_low_confidence": "abstain"
+      },
+      "high_precision": {
+        "threshold": 0.75,
+        "confidence_threshold": 0.25,
+        "on_low_confidence": "escalate"
+      },
+      "high_recall": {
+        "threshold": 0.25,
+        "confidence_threshold": 0.1,
+        "on_low_confidence": "escalate"
+      }
+    }
+  }
+}

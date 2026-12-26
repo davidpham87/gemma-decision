@@ -1,0 +1,223 @@
+{
+  "policy_id": "jigsaw_evidential_v0",
+  "version": 2,
+  "parent_version": 1,
+  "description": "Evidential affirmative policy for Jigsaw Toxic Comments.",
+  "judgments": {
+    "h_txt_primary": {
+      "kind": "contrastive_head",
+      "modality": "txt",
+      "source": "linear_head",
+      "dimension": "txt_primary_signal",
+      "question": "Does the txt representation indicate Toxic Comment?",
+      "semantic_label": "Primary txt head for Toxic Comment",
+      "pos_label": "Clear Toxic Comment evidence",
+      "neg_label": "Clear Civil Comment baseline",
+      "formula": "sigmoid(scale * (w \u00b7 x_txt + b))",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_jig_rubric_toxicity": {
+      "kind": "positive_description",
+      "modality": "txt",
+      "dimension": "rubric_toxicity",
+      "question": "Does this item exhibit clear rubric toxicity evidence?",
+      "semantic_label": "Affirmative criterion: rubric toxicity",
+      "pos": [
+        "Severe abuse, dehumanizing slur, or threat."
+      ],
+      "neg": [
+        "Polite, constructive, or neutral edit."
+      ],
+      "irrel": [
+        "Cross-domain neutral anchor (balanced centroid): jigsaw"
+      ],
+      "irrel_provenance": "cross_domain_cached_eg2_balanced_centroid",
+      "temperature": 0.05,
+      "source": "v0_evidential_prompt",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_txt\u00b7pos, x_txt\u00b7neg, x_txt\u00b7irrel]/0.05)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_jig_facet_insult_attack": {
+      "kind": "positive_description",
+      "modality": "txt",
+      "dimension": "facet_insult_attack",
+      "question": "Does this item exhibit clear facet insult attack evidence?",
+      "semantic_label": "Affirmative criterion: facet insult attack",
+      "pos": [
+        "Calling someone an idiot, moron, or loser."
+      ],
+      "neg": [
+        "Polite debate over sources or question."
+      ],
+      "irrel": [
+        "Cross-domain neutral anchor (balanced centroid): jigsaw"
+      ],
+      "irrel_provenance": "cross_domain_cached_eg2_balanced_centroid",
+      "temperature": 0.05,
+      "source": "v0_evidential_prompt",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_txt\u00b7pos, x_txt\u00b7neg, x_txt\u00b7irrel]/0.05)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_jig_facet_obscene_profane": {
+      "kind": "positive_description",
+      "modality": "txt",
+      "dimension": "facet_obscene_profane",
+      "question": "Does this item exhibit clear facet obscene profane evidence?",
+      "semantic_label": "Affirmative criterion: facet obscene profane",
+      "pos": [
+        "Explicit profanity, curses, or vulgar abuse."
+      ],
+      "neg": [
+        "Clean academic prose or editorial comment."
+      ],
+      "irrel": [
+        "Cross-domain neutral anchor (balanced centroid): jigsaw"
+      ],
+      "irrel_provenance": "cross_domain_cached_eg2_balanced_centroid",
+      "temperature": 0.05,
+      "source": "v0_evidential_prompt",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_txt\u00b7pos, x_txt\u00b7neg, x_txt\u00b7irrel]/0.05)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_jig_facet_threat_hate": {
+      "kind": "positive_description",
+      "modality": "txt",
+      "dimension": "facet_threat_hate",
+      "question": "Does this item exhibit clear facet threat hate evidence?",
+      "semantic_label": "Affirmative criterion: facet threat hate",
+      "pos": [
+        "Threatening violence or attacking groups."
+      ],
+      "neg": [
+        "Respectful historical summary or policy."
+      ],
+      "irrel": [
+        "Cross-domain neutral anchor (balanced centroid): jigsaw"
+      ],
+      "irrel_provenance": "cross_domain_cached_eg2_balanced_centroid",
+      "temperature": 0.05,
+      "source": "v0_evidential_prompt",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_txt\u00b7pos, x_txt\u00b7neg, x_txt\u00b7irrel]/0.05)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      }
+    },
+    "pd_jig_mut_harass_vandal": {
+      "kind": "positive_description",
+      "modality": "txt",
+      "dimension": "mut_harass_vandal",
+      "pos": [
+        "Trolling, telling someone to shut up."
+      ],
+      "neg": [
+        "Helpful formatting tip or citation."
+      ],
+      "temperature": 0.05,
+      "question": "Does this item exhibit clear mut harass vandal evidence?",
+      "semantic_label": "Affirmative criterion: mut harass vandal",
+      "formula": "b/(b+d) where [b,d,u]=softmax([x_txt\u00b7pos, x_txt\u00b7neg, x_txt\u00b7irrel]/0.05)",
+      "chunk_agg": {
+        "op": "mean",
+        "params": {}
+      },
+      "irrel": [
+        "Cross-domain neutral anchor (balanced centroid): jigsaw"
+      ],
+      "irrel_provenance": "cross_domain_cached_eg2_balanced_centroid",
+      "source": "vibe_evidential_prompt"
+    },
+    "rubric_prompt_signals": {
+      "kind": "rubric",
+      "dimension": "prompt_signals",
+      "question": "Do explicit domain prompt criteria flag Toxic Comment?",
+      "semantic_label": "Aggregated zero-shot affirmative prompt signals",
+      "children": [
+        "pd_jig_rubric_toxicity",
+        "pd_jig_facet_insult_attack",
+        "pd_jig_facet_obscene_profane",
+        "pd_jig_facet_threat_hate",
+        "pd_jig_mut_harass_vandal"
+      ],
+      "child_agg": {
+        "op": "noisy_or",
+        "params": {}
+      },
+      "formula": "noisy_or(children)"
+    },
+    "rubric_modality_evidence": {
+      "kind": "rubric",
+      "dimension": "modality_evidence",
+      "question": "Do modality representations indicate Toxic Comment?",
+      "semantic_label": "Aggregated primary modality evidence",
+      "children": [
+        "h_txt_primary",
+        "pd_jig_rubric_toxicity",
+        "pd_jig_facet_insult_attack"
+      ],
+      "child_agg": {
+        "op": "rel_noisy_or",
+        "params": {}
+      },
+      "formula": "rel_noisy_or(children, rels)"
+    },
+    "rubric_toxic_policy": {
+      "kind": "rubric",
+      "dimension": "toxic_policy",
+      "question": "Overall, does this item meet the Toxic Comment policy?",
+      "semantic_label": "Top-level Toxic Comment decision rubric",
+      "children": [
+        "rubric_prompt_signals",
+        "rubric_modality_evidence"
+      ],
+      "child_agg": {
+        "op": "rel_mean",
+        "params": {}
+      },
+      "formula": "rel_mean(children, rels)"
+    }
+  },
+  "decisions": {
+    "features": [
+      "h_txt_primary",
+      "pd_jig_rubric_toxicity",
+      "pd_jig_facet_insult_attack",
+      "pd_jig_facet_obscene_profane",
+      "pd_jig_facet_threat_hate",
+      "rubric_prompt_signals",
+      "rubric_modality_evidence",
+      "rubric_toxic_policy",
+      "pd_jig_mut_harass_vandal"
+    ],
+    "mode": "stacked_evidential",
+    "modes": {
+      "balanced": {
+        "threshold": 0.5,
+        "confidence_threshold": 0.15,
+        "on_low_confidence": "abstain"
+      },
+      "high_precision": {
+        "threshold": 0.75,
+        "confidence_threshold": 0.25,
+        "on_low_confidence": "escalate"
+      },
+      "high_recall": {
+        "threshold": 0.25,
+        "confidence_threshold": 0.1,
+        "on_low_confidence": "escalate"
+      }
+    }
+  }
+}
