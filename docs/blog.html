@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const s = localStorage.getItem('color-scheme');
+      if (s === 'light' || s === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = s;
+      }
+    } catch {}
+  </script>
+  <title>Engineering Blog &amp; Reading Index | gemma-decision</title>
+  <meta name="description" content="Complete index of all engineering blog posts, APO experiment reports, interactive ClojureScript diagnostic tools, and technical specifications for gemma-decision.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Engineering Blog & Reading Index | gemma-decision">
+  <meta property="og:description" content="Read every gemma-decision essay, benchmark report, video script, and interactive diagnostic studio in one place.">
+  <meta property="og:url" content="https://davidpham87.github.io/gemma-decision/blog.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%231e3a5f'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Georgia,serif' font-size='38' font-weight='bold' fill='%23f8fafc'%3Eg%3C/text%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
+  <link rel="stylesheet" href="https://unpkg.com/latex.css@1.14.0/style.min.css">
+  <link rel="stylesheet" href="paper.css">
+  <script defer src="paper.js"></script>
+
+  <style>
+    /* Page-local styles for the Reading Index (never modifies paper.css) */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      margin: 1.4rem 0 1.6rem;
+    }
+
+    .filter-btn {
+      padding: 0.32rem 0.82rem;
+      border-radius: 999px;
+      border: 1px solid var(--surface-border);
+      background: var(--surface-subtle);
+      color: var(--body-color);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      line-height: 1.3;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--accent-color);
+    }
+
+    .filter-btn[aria-pressed="true"] {
+      background: var(--cta-bg);
+      color: var(--cta-fg);
+      border-color: var(--cta-bg);
+    }
+
+    .post-list {
+      display: grid;
+      gap: 1.15rem;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .post-card {
+      padding: 1.1rem 1.25rem;
+      background: var(--surface-subtle);
+      border: 1px solid var(--surface-border);
+      border-left: 4px solid var(--surface-border);
+      border-radius: 0 5px 5px 0;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .post-card:hover {
+      border-left-color: var(--accent-color);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .post-card.is-featured {
+      border-left-color: var(--accent-color);
+      background: var(--row-highlight);
+    }
+
+    .post-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem 0.7rem;
+      font-size: 0.8rem;
+      color: var(--muted-color);
+      margin-bottom: 0.35rem;
+    }
+
+    .post-tag {
+      display: inline-block;
+      padding: 0.08rem 0.5rem;
+      border-radius: 999px;
+      background: var(--body-bg-color);
+      border: 1px solid var(--surface-border);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-size: 0.72rem;
+      color: var(--accent-color);
+    }
+
+    .post-tag-new {
+      background: var(--cta-bg);
+      color: var(--cta-fg);
+      border-color: transparent;
+    }
+
+    .post-card h2 {
+      margin: 0.15rem 0 0.45rem;
+      font-size: 1.22rem;
+      line-height: 1.3;
+      border: none;
+      padding: 0;
+    }
+
+    .post-card h2 a {
+      text-decoration: none;
+    }
+
+    .post-card h2 a:hover {
+      text-decoration: underline;
+    }
+
+    .post-summary {
+      margin: 0 0 0.7rem !important;
+      font-size: 0.94rem !important;
+      line-height: 1.58 !important;
+      color: var(--body-color);
+      text-align: left !important;
+    }
+
+    .post-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+      font-size: 0.83rem;
+      color: var(--muted-color);
+    }
+
+    .post-stats {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+    }
+
+    .post-read-link {
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .post-read-link:hover {
+      text-decoration: underline;
+    }
+
+    .section-divider {
+      margin: 2.3rem 0 1rem;
+      font-size: 1.25rem;
+      padding-bottom: 0.3rem;
+      border-bottom: 1px solid var(--surface-border);
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+      gap: 0.8rem;
+      list-style: none;
+      padding: 0;
+      margin: 0.8rem 0 0;
+    }
+
+    .spec-grid li {
+      min-width: 0;
+      padding: 0.75rem 0.9rem;
+      background: var(--surface-subtle);
+      border: 1px solid var(--surface-border);
+      border-radius: 4px;
+      font-size: 0.88rem;
+      line-height: 1.48;
+    }
+
+    .spec-grid li a {
+      display: block;
+      font-weight: 700;
+      text-decoration: none;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .spec-grid li a code {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--muted-color);
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .spec-grid li a:hover {
+      text-decoration: underline;
+    }
+
+    .spec-grid li p {
+      margin: 0.3rem 0 0 !important;
+      font-size: 0.83rem !important;
+      color: var(--muted-color);
+    }
+
+    .filter-status {
+      font-size: 0.83rem;
+      color: var(--muted-color);
+      margin-inline-start: auto;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+</head>
+<body class="blog-post">
+  <a href="#paper-title" class="skip-link visually-hidden">Skip to main content</a>
+
+  <nav class="paper-toolbar" aria-label="Site navigation and display controls">
+    <div class="paper-toolbar-links">
+      <span><strong>gemma-decision</strong> &middot; Reading Index</span>
+      <a href="blog.html" aria-current="page" class="toolbar-cta">All Posts</a>
+      <a href="index.html">Main Essay</a>
+      <a href="distill-and-rulefit.html">Distill &amp; RuleFit</a>
+      <a href="webapp/#diag">CLJS Studio</a>
+      <a href="https://github.com/davidpham87/gemma-decision" rel="noopener">GitHub</a>
+    </div>
+    <div class="paper-toolbar-actions">
+      <button type="button" id="print-paper-btn" class="toolbar-btn">Print / PDF</button>
+      <button type="button" id="theme-toggle" class="toolbar-btn theme-toggle">
+        <span class="label-to-dark">Dark Mode</span>
+        <span class="label-to-light">Light Mode</span>
+      </button>
+    </div>
+  </nav>
+
+  <header class="blog-header">
+    <p class="blog-kicker">gemma-decision &middot; Complete Publication Archive</p>
+    <h1 id="paper-title" tabindex="-1">Engineering Blog, Reports &amp; Interactive Tools</h1>
+    <p class="blog-standfirst">
+      Every essay, experiment report, interactive ClojureScript diagnostic studio, and architecture spec in <code>davidpham87/gemma-decision</code> &mdash; sorted newest first so you can read them all in one place.
+    </p>
+    <div class="blog-byline">
+      <span>By <strong>David Pham</strong></span>
+      <span>&middot;</span>
+      <span>8 published pages + 4 technical specifications</span>
+    </div>
+  </header>
+
+  <main id="content">
+    <div class="filter-bar no-print" role="group" aria-label="Filter publications by category">
+      <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All (8)</button>
+      <button type="button" class="filter-btn" data-filter="blog" aria-pressed="false">Engineering Blogs (4)</button>
+      <button type="button" class="filter-btn" data-filter="report" aria-pressed="false">APO &amp; Reports (2)</button>
+      <button type="button" class="filter-btn" data-filter="tool" aria-pressed="false">Interactive &amp; Video (2)</button>
+      <span id="filter-status" class="filter-status" aria-live="polite">Showing 8 of 8 publications</span>
+    </div>
+
+    <ul class="post-list" id="post-list">
+      <!-- 1. NEW: Distill & RuleFit -->
+      <li class="post-card is-featured" data-category="blog">
+        <div class="post-meta">
+          <span class="post-tag post-tag-new">New</span>
+          <span class="post-tag">Engineering Blog</span>
+          <span>Dec 28, 2026</span>
+          <span>&middot;</span>
+          <span>8 min read</span>
+        </div>
+        <h2><a href="distill-and-rulefit.html">Two Hundred Trees Walk Into a Policy: Distilling <code>XGB-Questions</code> into 11 Plain-English Rules</a></h2>
+        <p class="post-summary">
+          Compresses a 200-tree XGBoost committee on semantic questions into 15 shallow flowcharts (logit distillation) or a short L1-sparse RuleFit CEL checklist. Includes a step-by-step vintage-turntable walkthrough for non-specialists plus locked-test benchmarks across all 10 datasets.
+        </p>
+        <div class="post-footer">
+          <span class="post-stats">RF&lt;=15: 0.7689 Mean F1 (6.9 avg rules) &middot; D15: 0.9302 AUC</span>
+          <a href="distill-and-rulefit.html" class="post-read-link">Read post &rarr;</a>
+        </div>
+      </li>
+
+      <!-- 2. Interactive CLJS Diagnostic Studio -->
+      <li class="post-card" data-category="tool">
+        <div class="post-meta">
+          <span class="post-tag">Interactive WebApp</span>
+          <span>Dec 26, 2026</span>
+          <span>&middot;</span>
+          <span>ClojureScript + Malli</span>
+        </div>
+        <h2><a href="webapp/#diag">CLJS 20&times;20 Evidential APO Diagnostic Studio</a></h2>
+        <p class="post-summary">
+          Interactive browser auditor for all 10 datasets and 4,019 live Vibe proposal reviews. Inspect decision trees, evidential <code>(p_j, r_j, u_j)</code> relevance scores, rubric paths, and 7,889 SHA-256 verified original text &amp; multimodal observations.
+        </p>
+        <div class="post-footer">
+          <span class="post-stats">10/10 Malli-valid bundles &middot; 96.26% KV cache hit rate</span>
+          <a href="webapp/#diag" class="post-read-link">Launch studio &rarr;</a>
+        </div>
+      </li>
+
+      <!-- 3. Orthogonality -->
+      <li class="post-card" data-category="blog">
+        <div class="post-meta">
+          <span class="post-tag">Engineering Blog</span>
+          <span>Dec 23, 2026</span>
+          <span>&middot;</span>
+          <span>6 min read</span>
+        </div>
+        <h2><a href="orthogonality.html">Stop Shining Three Flashlights Down the Same Hallway: A Practical Guide to Orthogonality</a></h2>
+        <p class="post-summary">
+          Why duplicate prompts waste compute, how two-line Gram-Schmidt shadow subtraction finds genuinely new semantic axes, and how Newton-damped residual updates preserve 99.98% of working predictions across 54,263 GoEmotions comments.
+        </p>
+        <div class="post-footer">
+          <span class="post-stats">orth=0.921 worked example &middot; 124 &rarr; 2&ndash;3 regressions</span>
+          <a href="orthogonality.html" class="post-read-link">Read post &rarr;</a>
+        </div>
+      </li>
+
+      <!-- 4. 10-Round APO Report -->
+      <li class="post-card" data-category="report">
+        <div class="post-meta">
+          <span class="post-tag">Experiment Report</span>
+          <span>Dec 18, 2026</span>
+          <span>&middot;</span>
+          <span>3-Tier Beginner &rarr; Expert</span>
+        </div>
+        <h2><a href="apo-10round-report.html">Ten Rounds, Zero Negations: Full 7-Dataset Positive-Choice APO &amp; Wave 4 Report</a></h2>
+        <p class="post-summary">
+          Full three-tier empirical report across 7 datasets, 8 tasks, and 457,691 rows: 8/8 linear APO wins, 17/17 monotonic Track B cosine climbs, affirmative negative-pole TNR lifts, and Wave 4 pure atomic-fact C99 CEL trees up to 113.93M docs/s.
+        </p>
+        <div class="post-footer">
+          <span class="post-stats">457,691 rows &middot; 8/8 wins &middot; 113.93M docs/s C99 CEL</span>
+          <a href="apo-10round-report.html" class="post-read-link">Read report &rarr;</a>
+        </div>
+      </li>
+
+      <!-- 5. APO Strategy -->
+      <li class="post-card" data-category="report">
+        <div class="post-meta">
+          <span class="post-tag">Strategy Spec</span>
+          <span>Dec 18, 2026</span>
+          <span>&middot;</span>
+          <span>3-Tier Beginner &rarr; Expert</span>
+        </div>
+        <h2><a href="apo-strategy.html">No Pink Elephants: The 10-Round Positive-Choice APO Strategy</a></h2>
+        <p class="post-summary">
+          Why negation words poison embedding prompts (&ldquo;don&rsquo;t think of a pink elephant&rdquo;), how to write affirmative contrary poles for true-negative recall, and the full Track A + Track B optimization specification.
+        </p>
+        <div class="post-footer">
+          <span class="post-stats">Zero-negation prompts &middot; Track A + Track B &middot; Wave 4 trees</span>
+          <a href="apo-strategy.html" class="post-read-link">Read spec &rarr;</a>
+        </div>
+      </li>
+
+      <!-- 6. AoS vs SoA -->
+      <li class="post-card" data-category="blog">
+        <div class="post-meta">
+          <span class="post-tag">Engineering Blog</span>
+          <span>Dec 16, 2026</span>
+          <span>&middot;</span>
+          <span>6 min read</span>
+        </div>
+        <h2><a href="aos-vs-soa.html">Rows vs. Columns: Why One Loop Flip Makes Decision Schemas 16&times; Faster</a></h2>
+        <p class="post-summary">
+          Flipping from Array of Maps (AoS) to Map of Arrays (SoA) skips 400,000 tiny Python dicts, packs all questions into one OpenBLAS SGEMM, runs Stage-2 CEL at 135.8M docs/s, and catches a real OpenBLAS vs. libgomp thread fight.
+        </p>
+        <div class="post-footer">
+          <span class="post-stats">15.8&times; speedup &middot; 345.4k docs/s Stage-2a &middot; 135.8M/s CEL</span>
+          <a href="aos-vs-soa.html" class="post-read-link">Read post &rarr;</a>
+        </div>
+      </li>
+
+      <!-- 7. Flagship Main Essay -->
+      <li class="post-card" data-category="blog">
+        <div class="post-meta">
+          <span class="post-tag">Flagship Essay</span>
+          <span>Dec 13, 2026</span>
+          <span>&middot;</span>
+          <span>7 min read + 15-Table Appendix</span>
+        </div>
+        <h2><a href="index.html">Why I Stopped Asking LLMs 40 Yes/No Questions (And Compiled My Decisions to C99 Instead)</a></h2>
+        <p class="post-summary">
+          The founding story of <code>gemma-decision</code> across 534 experiments and 422,537 real-world documents: embed once into 260 bytes, split composite rules into atomic checks + vetoes, and score 500,000 cached documents in 110 milliseconds on CPU.
+        </p>
+        <div class="post-footer">
+          <span class="post-stats">534 experiments &middot; 422,537 docs &middot; 15-table appendix</span>
+          <a href="index.html" class="post-read-link">Read essay &rarr;</a>
+        </div>
+      </li>
+
+      <!-- 8. 90s Video Script -->
+      <li class="post-card" data-category="tool">
+        <div class="post-meta">
+          <span class="post-tag">Video Script</span>
+          <span>Dec 13, 2026</span>
+          <span>&middot;</span>
+          <span>90-second teleprompter</span>
+        </div>
+        <h2><a href="video-script.html">90-Second Video Script &amp; Storyboard (210 WPM)</a></h2>
+        <p class="post-summary">
+          Rapid-fire 315-word satirical walkthrough of <code>gemma-decision</code> with beat-by-beat visuals, animated GIFs, built-in 90-second rehearsal timer, and a verified fact-check card linked to the Technical Appendix.
+        </p>
+        <div class="post-footer">
+          <span class="post-stats">315 words &middot; 210 WPM &middot; live countdown timer</span>
+          <a href="video-script.html" class="post-read-link">Open storyboard &rarr;</a>
+        </div>
+      </li>
+    </ul>
+
+    <h2 class="section-divider">Technical Reference Specs (Markdown on GitHub)</h2>
+    <ul class="spec-grid">
+      <li>
+        <a href="https://github.com/davidpham87/gemma-decision/blob/main/docs/FIRST_PRINCIPLES_APO_POLICY_STRATEGY.md" rel="noopener">
+          First-Principles APO Policy Strategy<br>
+          <code>FIRST_PRINCIPLES_APO_POLICY_STRATEGY.md</code>
+        </a>
+        <p>Canonical evidential <code>(p_j, r_j, u_j)</code> formulation, 20&times;20 Vibe review loop (&sect;4.4), and Malli schema governance.</p>
+      </li>
+      <li>
+        <a href="https://github.com/davidpham87/gemma-decision/blob/main/docs/XGBOOST_ON_SCHEMAS_TO_CEL.md" rel="noopener">
+          XGBoost on Schemas to CEL<br>
+          <code>XGBOOST_ON_SCHEMAS_TO_CEL.md</code>
+        </a>
+        <p>Compiling tree ensembles trained over Stage-1 semantic schemas into deterministic C99 CEL expressions.</p>
+      </li>
+      <li>
+        <a href="https://github.com/davidpham87/gemma-decision/blob/main/docs/MULTIMODAL_CACHE_DECISION_TREES.md" rel="noopener">
+          Multimodal Cache Decision Trees<br>
+          <code>MULTIMODAL_CACHE_DECISION_TREES.md</code>
+        </a>
+        <p>Cached text + image decision trees with EmbeddingGemma 2 440M across sarcasm, crisis, and catalog tasks.</p>
+      </li>
+      <li>
+        <a href="https://github.com/davidpham87/gemma-decision/blob/main/docs/EMBEDDED_DATASETS_LICENSES.md" rel="noopener">
+          Embedded Datasets &amp; Licenses<br>
+          <code>EMBEDDED_DATASETS_LICENSES.md</code>
+        </a>
+        <p>Dataset provenance, split checksums, redaction rules, and licensing inventory for all cached benchmarks.</p>
+      </li>
+    </ul>
+  </main>
+
+  <footer class="paper-footer">
+    Typeset with <a href="https://latex.vercel.app/" rel="noopener">LaTeX.css</a> &middot; <a href="index.html">Main Essay</a> &middot; <a href="distill-and-rulefit.html">Latest Post</a> &middot; <a href="webapp/#diag">CLJS Studio</a> &middot; Published from <a href="https://github.com/davidpham87/gemma-decision" rel="noopener">davidpham87/gemma-decision</a>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const buttons = Array.from(document.querySelectorAll('.filter-btn'));
+      const cards = Array.from(document.querySelectorAll('#post-list > .post-card'));
+      const status = document.getElementById('filter-status');
+
+      const applyFilter = (cat) => {
+        let visible = 0;
+        cards.forEach((card) => {
+          const show = cat === 'all' || card.dataset.category === cat;
+          card.hidden = !show;
+          if (show) visible += 1;
+        });
+        buttons.forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.filter === cat));
+        });
+        if (status) {
+          status.textContent = `Showing ${visible} of ${cards.length} publications`;
+        }
+      };
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => applyFilter(btn.dataset.filter || 'all'));
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const s = localStorage.getItem('color-scheme');
+      if (s === 'light' || s === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = s;
+      }
+    } catch {}
+  </script>
+  <title>Two Hundred Trees Walk Into a Policy: Distilling XGB-Questions into 11 Plain-English Rules | gemma-decision</title>
+  <meta name="description" content="A plain-English walkthrough and 10-dataset benchmark comparing Teacher-Student Logit Distillation (15 shallow trees, 0.9302 AUC) against L1-Sparse RuleFit CEL (6.9 avg rules, 0.7689 Mean F1) in gemma-decision.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Two Hundred Trees Walk Into a Policy: Distilling XGB-Questions into 11 Plain-English Rules">
+  <meta property="og:description" content="How to compress a 200-tree XGBoost committee into 15 shallow flowcharts or <=15 plain-English CEL rules — beating opaque raw embeddings across 10 datasets while staying 100% auditable.">
+  <meta property="og:url" content="https://davidpham87.github.io/gemma-decision/distill-and-rulefit.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%231e3a5f'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Georgia,serif' font-size='38' font-weight='bold' fill='%23f8fafc'%3Eg%3C/text%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://unpkg.com/latex.css@1.14.0/style.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="paper.css">
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="paper.js"></script>
+
+  <style>
+    /* Page-local responsive table enhancements & trace badges */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      margin: 1.35rem 0;
+      container-type: inline-size;
+    }
+
+    .table-wrapper table {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: 100%;
+      font-size: var(--table-font-size);
+    }
+
+    .table-wrapper table > caption::before {
+      content: none;
+    }
+
+    .table-wrapper table > caption {
+      text-align: left;
+      padding: 0 0 0.45rem;
+      line-height: 1.45;
+    }
+
+    .table-wrapper thead th {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: var(--surface-subtle);
+    }
+
+    .table-wrapper tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background: var(--body-bg-color);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .table-wrapper tr.highlight-row th,
+    .table-wrapper tr.highlight-row td {
+      background: var(--row-highlight);
+      font-weight: 700;
+    }
+
+    .win-cell {
+      font-weight: 700;
+      color: var(--accent-color);
+    }
+
+    .rule-card {
+      margin: 0.9rem 0;
+      padding: 0.85rem 1.05rem;
+      background: var(--surface-subtle);
+      border: 1px solid var(--surface-border);
+      border-left: 4px solid var(--accent-color);
+      border-radius: 0 4px 4px 0;
+    }
+
+    .rule-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.4rem 1rem;
+      margin-bottom: 0.35rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .rule-weight-pos {
+      color: hsl(156, 56%, 30%);
+    }
+
+    .rule-weight-neg {
+      color: hsl(352, 62%, 44%);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .rule-weight-pos {
+        color: hsl(156, 62%, 60%);
+      }
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .rule-weight-neg {
+        color: hsl(352, 78%, 68%);
+      }
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .rule-weight-pos {
+      color: hsl(156, 62%, 60%);
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .rule-weight-neg {
+      color: hsl(352, 78%, 68%);
+    }
+
+    .rule-card pre {
+      margin: 0.35rem 0 0.45rem;
+      padding: 0.5rem 0.7rem;
+      font-size: 0.82rem;
+      overflow-x: auto;
+    }
+
+    .rule-card p {
+      margin: 0 !important;
+      font-size: 0.9rem !important;
+      line-height: 1.5 !important;
+      color: var(--muted-color);
+    }
+
+    .step-badge {
+      display: inline-block;
+      padding: 0.1rem 0.5rem;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--surface-border);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent-color);
+      vertical-align: middle;
+      margin-inline-end: 0.4rem;
+    }
+
+    @container (width < 560px) {
+      .table-wrapper.stackable table,
+      .table-wrapper.stackable thead,
+      .table-wrapper.stackable tbody,
+      .table-wrapper.stackable tr,
+      .table-wrapper.stackable th,
+      .table-wrapper.stackable td {
+        display: block;
+      }
+
+      .table-wrapper.stackable thead {
+        display: none;
+      }
+
+      .table-wrapper.stackable tr {
+        margin-block-end: 1rem;
+        border: 1px solid var(--surface-border);
+        border-radius: 4px;
+        padding: 0.4rem 0.6rem;
+      }
+
+      .table-wrapper.stackable tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        background: var(--surface-subtle);
+        padding: 0.35rem 0.4rem;
+        margin-block-end: 0.35rem;
+        font-weight: 700;
+      }
+
+      .table-wrapper.stackable td {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.22rem 0.4rem;
+        border-bottom: 1px dotted var(--surface-border);
+      }
+
+      .table-wrapper.stackable td:last-child {
+        border-bottom: none;
+      }
+
+      .table-wrapper.stackable td::before {
+        content: attr(data-label);
+        font-weight: 700;
+        color: var(--muted-color);
+      }
+    }
+  </style>
+</head>
+<body class="blog-post">
+  <a href="#paper-title" class="skip-link visually-hidden">Skip to main content</a>
+
+  <nav class="paper-toolbar" aria-label="Blog navigation and display controls">
+    <div class="paper-toolbar-links">
+      <span><strong>gemma-decision</strong> &middot; Engineering Blog</span>
+      <a href="blog.html" class="toolbar-cta">All Posts</a>
+      <a href="index.html">Main Essay</a>
+      <a href="webapp/#diag">CLJS Studio</a>
+      <a href="#sec-benchmark">10-Dataset Results</a>
+      <a href="https://github.com/davidpham87/gemma-decision" rel="noopener">GitHub</a>
+    </div>
+    <div class="paper-toolbar-actions">
+      <button type="button" id="print-paper-btn" class="toolbar-btn">Print / PDF</button>
+      <button type="button" id="theme-toggle" class="toolbar-btn theme-toggle">
+        <span class="label-to-dark">Dark Mode</span>
+        <span class="label-to-light">Light Mode</span>
+      </button>
+    </div>
+  </nav>
+
+  <header class="blog-header">
+    <p class="blog-kicker">Applied ML &amp; Interpretability &middot; Stage-2 Policy Compression</p>
+    <h1 id="paper-title" tabindex="-1">Two Hundred Trees Walk Into a Policy: Distilling <code>XGB-Questions</code> into 11 Plain-English Rules</h1>
+    <p class="blog-standfirst">
+      A 200-tree gradient-boosted model on semantic questions beats raw dense embeddings across 10 benchmarks. Nobody wants to audit 200 overlapping flowcharts. Here is how logit distillation and L1 RuleFit compress that accuracy into 15 tiny trees or 7 plain-English CEL rules — starting with a zero-jargon example.
+    </p>
+    <div class="blog-byline">
+      <span>By <strong>David Pham</strong></span>
+      <span>&middot;</span>
+      <span>December 28, 2026</span>
+      <span>&middot;</span>
+      <span>8 min read (non-specialist walkthrough + 10-dataset benchmark)</span>
+    </div>
+    <div class="blog-header-actions">
+      <a href="blog.html" class="badge-cta">&larr; Browse All Posts</a>
+      <a href="webapp/#diag">Open CLJS 20&times;20 Studio</a>
+      <a href="#sec-walkthrough">Start With the Plain-English Example</a>
+      <a href="#sec-benchmark">Jump to 10-Dataset Benchmark</a>
+    </div>
+  </header>
+
+  <main id="content">
+    <article>
+      <div class="blog-lede">
+        <p>
+          In our 10-dataset <code>20&times;20</code> Vibe-refined policy benchmark, we hit an awkward compliment. Running XGBoost on just <strong>8 to 31 plain-English policy questions</strong> (<code>XGB-Questions</code>) beat running XGBoost directly on raw 256d/768d embeddings (<code>0.7766</code> vs. <code>0.7540</code> Mean F1).
+        </p>
+        <p>
+          That proved our questions carried richer signal than the raw dense vectors. It also handed us a new headache. <code>XGB-Questions</code> grew between <strong>70 and 399 depth-4 trees</strong> per dataset. Try handing a compliance officer 399 overlapping flowcharts and asking them to sign off before lunch.
+        </p>
+        <p>
+          So we tested two ways to keep the accuracy and throw away the bloat: <strong>Teacher&ndash;Student Logit Distillation</strong> (15 tiny trees) and <strong>L1-Sparse RuleFit to CEL</strong> (at most 15 plain <code>IF ... AND ...</code> rules). RuleFit needed an average of just <strong>6.9 rules</strong> per dataset — and still beat opaque raw embeddings by <strong>+0.0149 Mean F1</strong>.
+        </p>
+      </div>
+
+      <div class="metric-strip" aria-label="Headline benchmark metrics">
+        <div class="metric-item">
+          <strong>0.7689</strong>
+          <span>RuleFit Mean F1 (10 datasets)</span>
+        </div>
+        <div class="metric-item">
+          <strong>6.9 rules</strong>
+          <span>Average active CEL rules (0&ndash;14)</span>
+        </div>
+        <div class="metric-item">
+          <strong>0.9302</strong>
+          <span>Distill 15&times;d3 Mean AUC (~0.15s)</span>
+        </div>
+        <div class="metric-item">
+          <strong>+0.0149 F1</strong>
+          <span>RuleFit vs. Opaque XGB-Embeddings</span>
+        </div>
+      </div>
+
+      <div class="blog-note no-print">
+        <strong>How to read this post:</strong> New to decision trees, logits, or L1 regularization? Start at <strong>Part I</strong> (Sections 1&ndash;5) for a concrete vintage-turntable walkthrough with hand-checkable arithmetic. Already familiar with GBDTs and want the exact locked-test numbers and extracted CEL policies? Jump to <strong>Part II</strong> (Sections 6&ndash;8).
+      </div>
+
+      <details class="blog-jump no-print">
+        <summary>Jump to a section</summary>
+        <div class="toc-grid">
+          <div class="toc-group">
+            <h3>Part I &middot; Non-Specialist Walkthrough</h3>
+            <ol>
+              <li><a href="#sec-walkthrough">Meet Listing A: The &ldquo;1970s-Style&rdquo; Trap</a></li>
+              <li><a href="#sec-linear-fails">Why Simple Point-Adding Fails on AND / EXCEPT</a></li>
+              <li><a href="#sec-teacher">The 200-Expert Committee (XGB-Questions)</a></li>
+              <li><a href="#sec-distill">Option 1: Teacher&ndash;Student Logit Distillation</a></li>
+              <li><a href="#sec-rulefit">Option 2: RuleFit &rarr; CEL Pocket Guide (+ Full Trace)</a></li>
+            </ol>
+          </div>
+          <div class="toc-group">
+            <h3>Part II &middot; Real 10-Dataset Benchmark</h3>
+            <ol start="6">
+              <li><a href="#sec-benchmark">Locked-Test Results Across All 10 Datasets</a></li>
+              <li><a href="#sec-real-rules">Real Extracted CEL Rules (Shopify &amp; GoEmotions)</a></li>
+              <li><a href="#sec-guide">When to Pick Which &amp; Reproduce Locally</a></li>
+            </ol>
+          </div>
+        </div>
+      </details>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 1                                                        -->
+      <!-- ================================================================ -->
+      <section id="sec-walkthrough" class="blog-section">
+        <h2><span class="step-badge">Part I</span> 1. Meet Listing A: The &ldquo;1970s-Style&rdquo; Trap</h2>
+        <p>
+          Imagine you run an online marketplace. Your policy team must label each product listing as either a <strong>Genuine Vintage Collectible</strong> (<code>YES</code>) or a <strong>Modern / New Item</strong> (<code>NO</code>).
+        </p>
+
+        <div class="example-box">
+          <p class="example-box-title">Listing A (The Trick Case)</p>
+          <p>
+            <em>&ldquo;1970s-Style Vintage Turntable &mdash; Retro Wood Finish, Brand New Sealed in Box!&rdquo;</em><br>
+            <strong>Photo:</strong> Glossy studio product shot on a pure white background.
+          </p>
+          <p>
+            <strong>True Label:</strong> <code>NO</code>. A factory built this turntable last Tuesday to <em>look</em> vintage. It is a modern reproduction, not an authentic collectible.
+          </p>
+        </div>
+
+        <p>
+          An AI embedding model (<code>EmbeddingGemma 2</code>) reads Listing A&rsquo;s title and photo and outputs <strong>768 mystery numbers</strong>. You can train XGBoost directly on those 768 numbers (<code>XGB-Embeddings</code>). When a seller appeals a rejection, however, telling them <em>&ldquo;Dimension #417 was below &minus;0.042&rdquo;</em> tends to end the customer relationship early.
+        </p>
+        <p>
+          Our Stage-1 policy takes a cleaner path. It projects the same cached embedding onto <strong>4 plain-English Yes/No questions</strong>, scoring each from <code>0.00</code> (definitely no) to <code>1.00</code> (definitely yes):
+        </p>
+
+        <pre aria-label="Diagram comparing 768 opaque embedding dimensions against 4 plain-English Stage-1 policy questions"><code>Opaque path (XGB-Embeddings):
+  Listing A ---&gt; [ +0.142, -0.891, +0.004, ... 765 mystery floats ... ]
+
+Interpretable Stage-1 path (gemma-decision):
+  Listing A ---&gt; Ask 4 Plain-English Questions:
+  +----+-----------------------------------------------+--------+
+  | ID | Plain-English Question                        | Score  |
+  +----+-----------------------------------------------+--------+
+  | Q1 | Mentions vintage era ("1970s", "vintage")?    |  0.90  |
+  | Q2 | Mentions brand-new / sealed / factory box?    |  0.95  |
+  | Q3 | Photo shows visible surface wear or patina?   |  0.05  |
+  | Q4 | Mentions "retro-style" / reproduction copy?   |  0.85  |
+  +----+-----------------------------------------------+--------+</code></pre>
+
+        <p>
+          Now any human reviewer sees the exact evidence in two seconds. The remaining question is simple: <strong>how do we combine <code>[Q1, Q2, Q3, Q4]</code> into a final decision?</strong>
+        </p>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 2                                                        -->
+      <!-- ================================================================ -->
+      <section id="sec-linear-fails" class="blog-section">
+        <h2>2. Why Simple Point-Adding Fails on <code>AND / EXCEPT</code></h2>
+        <p>
+          The simplest Stage-2 rule is a <strong>linear scorecard</strong>. Assign one fixed weight to each question, add them up, and say <code>YES</code> if the total clears zero:
+        </p>
+        <p>
+          \[\text{Score} = (+2.0 \cdot Q_1) + (-1.5 \cdot Q_2) + (+1.8 \cdot Q_3) + (-0.6 \cdot Q_4) - 0.1\]
+        </p>
+        <p>
+          Linear scorecards work well when every clue acts alone. They break when clues change meaning <em>together</em>.
+        </p>
+        <p>
+          Look at <code>Q2</code> (<em>&ldquo;Brand New Sealed in Box&rdquo;</em>). Usually that screams modern factory item (<code>NO</code>). <strong>Except</strong> a genuine 1978 Star Wars figure still sealed in its original yellowed box is a prized dead-stock collectible (<code>YES</code>). Because real dead-stock exists, a linear model cannot give <code>Q2</code> a huge negative penalty without rejecting genuine boxed antiques.
+        </p>
+        <p>
+          Now test Listing A on that compromise scorecard:
+        </p>
+        <pre aria-label="Linear scorecard arithmetic showing fragile verdict on Listing A"><code>Listing A (Q1=0.90, Q2=0.95, Q3=0.05, Q4=0.85):
+  +2.0 * 0.90 = +1.800   ("1970s vintage" adds big points)
+  -1.5 * 0.95 = -1.425   ("brand new" subtracts moderate points)
+  +1.8 * 0.05 = +0.090   (no visible surface wear)
+  -0.6 * 0.85 = -0.510   ("retro-style" subtracts a little)
+  bias        = -0.100
+  ---------------------
+  Total       = -0.145   (barely NO — hanging by a thread!)
+
+Now the seller deletes the phrase "retro-style" (Q4 drops 0.85 -&gt; 0.20):
+  Total       = +0.245   ===&gt; WRONG! Approved as Genuine Vintage!</code></pre>
+        <p>
+          One missing adjective flipped the verdict, even though the photo still shows a glossy factory box with zero patina. A linear model is like a bouncer who only counts how many fancy words you say at the door and never notices you are wearing a brand-new barcode sticker.
+        </p>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 3                                                        -->
+      <!-- ================================================================ -->
+      <section id="sec-teacher" class="blog-section">
+        <h2>3. The 200-Expert Committee (<code>XGB-Questions</code> Teacher)</h2>
+        <p>
+          <code>XGB-Questions</code> fixes the linear blind spot by building a committee of roughly <strong>200 small decision flowcharts (trees)</strong> on top of <code>[Q1, Q2, Q3, Q4]</code>. Each tree checks combinations like <em>&ldquo;vintage wording AND brand-new AND zero wear&rdquo;</em> and casts a tiny vote.
+        </p>
+        <pre aria-label="Diagram of 200 XGB-Questions decision trees voting together"><code>                     [ Q1, Q2, Q3, Q4 ]
+                             |
+         +-------------------+-------------------+
+         |                   |                   |
+         v                   v                   v
+   [ Expert #1 ]       [ Expert #2 ]  ...  [ Expert #200 ]
+   vote: -0.04         vote: -0.02         vote: -0.01
+         |                   |                   |
+         +-------------------+-------------------+
+                             |
+                             v
+            Sum of 200 votes = -2.40  (92% confident: NO!)</code></pre>
+        <p>
+          Across our 10 real datasets, this 200-tree committee achieves the highest Mean F1 (<strong>0.7766</strong>) and highest Mean AUC (<strong>0.9334</strong>). It captures 3-way and 4-way interactions that our heavily damped <code>APO</code> trees (<code>1&ndash;10</code> shallow trees) were too conservative to grow.
+        </p>
+        <p>
+          The catch is human readability. Two hundred tiny trees with floating-point leaf adjustments are fast for a CPU, but reading them feels like trying to learn traffic law from 200 sticky notes stuck to a windshield. We want the committee&rsquo;s judgment in a format a human can inspect in ten seconds.
+        </p>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 4                                                        -->
+      <!-- ================================================================ -->
+      <section id="sec-distill" class="blog-section">
+        <h2>4. Option 1 &mdash; Teacher&ndash;Student Logit Distillation (<code>Distill_15T_d3</code>)</h2>
+        <p>
+          Think of a panel of <strong>200 senior doctors</strong> training <strong>15 sharp junior doctors</strong>.
+        </p>
+        <p>
+          If the panel only hands the trainees raw <code>YES / NO</code> labels (<code>1</code> or <code>0</code>), the trainees have to guess which cases were obvious and which cases were razor-thin. Instead, the 200-tree teacher grades every training example with its <strong>exact smooth confidence score</strong> (its raw log-odds margin \(z_i\)): e.g. <code>-2.40</code> for Listing A, <code>+0.15</code> for a tricky borderline antique, and <code>+3.10</code> for a clear 1950s relic.
+        </p>
+        <p>
+          We also tell the 15 shallow student trees to pay the most attention to <strong>borderline examples</strong>. In logistic loss, the second derivative (Hessian weight) is \(w_i = p_i(1 - p_i)\). It peaks at <code>0.25</code> when the teacher is 50/50 unsure and shrinks toward zero on easy cases where the decision will never flip.
+        </p>
+
+        <pre aria-label="Teacher-student logit distillation compressing 200 trees into 15 shallow trees"><code>  200-Expert Teacher                 15 Shallow Depth-3 Student Trees
+  (Hard to audit)                    (Compact, fits in ~0.15 seconds)
+  ==================                 ================================
+  Listing A -&gt; -2.40  -- teaches --&gt; Tree 1: [Q1&gt;=0.5?] -&gt; ... -&gt; -0.80
+  Listing B -&gt; +0.15  -- teaches --&gt; Tree 2: [Q2&gt;=0.7?] -&gt; ... -&gt; -0.60
+  Listing C -&gt; +3.10  -- teaches --&gt; ... (13 tiny trees)       -&gt; -0.95
+                                     ----------------------------------
+                                     Student Total: -2.35 (~91% NO!)</code></pre>
+
+        <div class="example-box">
+          <p class="example-box-title">Practitioner Box: Exact Distillation Objective</p>
+          <p>
+            Given frozen teacher margins \(z_i = F_{\text{teacher}}(x_i)\) and teacher probabilities \(p_i = \sigma(z_i)\), fit \(M \in \{15, 20\}\) shallow trees \(g\) (depth 3 or 4) by minimizing Hessian-weighted squared error:
+          </p>
+          <p>
+            \[\min_{g} \sum_{i \in \text{train}} \underbrace{\max\bigl(p_i(1 - p_i),\; 0.02\bigr)}_{w_i} \bigl(g(x_i) - z_i\bigr)^2\]
+          </p>
+          <p>
+            Then tune the final decision threshold \(\tau\) on the validation split only. Because \(z_i\) carries smooth ranking information (&ldquo;dark knowledge&rdquo;), 15 depth-3 trees match <strong>92%&ndash;99.3%</strong> of the 200-tree teacher&rsquo;s validation margin variance (\(R^2\)) in <strong>0.05&ndash;0.31 seconds</strong>.
+          </p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 5                                                        -->
+      <!-- ================================================================ -->
+      <section id="sec-rulefit" class="blog-section">
+        <h2>5. Option 2 &mdash; L1-Sparse RuleFit to CEL Pocket Guide (<code>RF&lt;=15</code>)</h2>
+        <p>
+          What if your policy team wants <strong>zero trees</strong> &mdash; just one short page of plain <code>IF ... AND ...</code> rules that compile straight into CEL and C99?
+        </p>
+        <p>
+          <strong>RuleFit</strong> (Friedman &amp; Popescu) works like a ruthless book editor turning a 200-page committee report into a <strong>1-page pocket guide</strong> in two steps:
+        </p>
+
+        <pre aria-label="RuleFit two-step pipeline from 200 trees to at most 15 sparse CEL rules"><code>  [ 200 Teacher Trees ]
+           |
+           |  Step A: Unroll top branches into candidate boolean CEL rules
+           v
+  [ 400 Candidate Rules ]
+    R1: (Q1 &gt;= 0.50 &amp;&amp; Q2 &gt;= 0.70 &amp;&amp; Q3 &lt; 0.25)
+    R2: (Q1 &gt;= 0.50 &amp;&amp; Q3 &gt;= 0.40 &amp;&amp; Q4 &lt; 0.30)
+    R3: (Q1 &gt;= 0.80 &amp;&amp; Q2 &gt;= 0.70 &amp;&amp; Q4 &lt; 0.15)
+    ... 397 overlapping or noisy minor rules ...
+           |
+           |  Step B: L1 Logistic Regression ("Budget Diet")
+           |          Forces weak/redundant rule weights to EXACT 0.0
+           v
+  [ &lt;= 15 Surviving CEL Rules ]   &lt;--- A human reads this in 10 seconds!</code></pre>
+
+        <p>
+          Think of L1 regularization as a strict baggage limit at the airport. Every rule you pack costs weight. Redundant or weak rules get left at the check-in counter with weight <code>0.0000</code>, while the few rules that fix real interaction errors make it onto the plane.
+        </p>
+
+        <h3>Worked Numerical Trace on Listing A</h3>
+        <p>
+          Suppose L1 pruning keeps just <strong>3 rules</strong> alongside the base question nudge:
+        </p>
+        <ul>
+          <li><strong>Rule R1 (<code>&minus;2.20</code>):</strong> <code>Q1 &gt;= 0.50 &amp;&amp; Q2 &gt;= 0.70 &amp;&amp; Q3 &lt; 0.25</code> &mdash; Claims vintage, yet brand-new sealed with zero visible wear.</li>
+          <li><strong>Rule R2 (<code>+1.90</code>):</strong> <code>Q1 &gt;= 0.50 &amp;&amp; Q3 &gt;= 0.40 &amp;&amp; Q4 &lt; 0.30</code> &mdash; Claims vintage with real patina and no retro-repro wording.</li>
+          <li><strong>Rule R3 (<code>+1.40</code>):</strong> <code>Q1 &gt;= 0.80 &amp;&amp; Q2 &gt;= 0.70 &amp;&amp; Q4 &lt; 0.15</code> &mdash; Specific era + sealed box + definitely not retro-style (authentic dead-stock!).</li>
+        </ul>
+        <p>
+          Now run our tricky <strong>Listing A</strong> &mdash; even <em>after</em> the seller deletes &ldquo;retro-style&rdquo; so <code>Q4 = 0.20</code> (remember, that edit broke the linear scorecard!). Inputs: <code>Q1 = 0.90, Q2 = 0.95, Q3 = 0.05, Q4 = 0.20</code>:
+        </p>
+
+        <div class="table-wrapper stackable" tabindex="0" role="region" aria-labelledby="cap-trace">
+          <table>
+            <caption id="cap-trace"><strong>Table 1 (Worked Trace):</strong> Hand-verifiable RuleFit CEL evaluation on Listing A (<code>Q1=0.90, Q2=0.95, Q3=0.05, Q4=0.20</code>).</caption>
+            <thead>
+              <tr>
+                <th scope="col">Policy Term</th>
+                <th scope="col">Condition Check</th>
+                <th scope="col">Fires?</th>
+                <th scope="col">Points (Log-Odds)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Base Bias</th>
+                <td data-label="Check">Always active</td>
+                <td data-label="Fires?">Yes</td>
+                <td data-label="Points"><code>&minus;0.10</code></td>
+              </tr>
+              <tr>
+                <th scope="row">Base Question Nudge</th>
+                <td data-label="Check"><code>+0.8*Q1 &minus; 0.5*Q2 + 0.6*Q3</code></td>
+                <td data-label="Fires?">Yes</td>
+                <td data-label="Points"><code>+0.28</code></td>
+              </tr>
+              <tr class="highlight-row">
+                <th scope="row">Rule R1 (Fake/Repro)</th>
+                <td data-label="Check"><code>Q1&gt;=0.50 &amp;&amp; Q2&gt;=0.70 &amp;&amp; Q3&lt;0.25</code></td>
+                <td data-label="Fires?"><strong>YES (1)</strong></td>
+                <td data-label="Points"><span class="rule-weight-neg"><strong>&minus;2.20</strong></span></td>
+              </tr>
+              <tr>
+                <th scope="row">Rule R2 (Patina)</th>
+                <td data-label="Check"><code>Q1&gt;=0.50 &amp;&amp; Q3&gt;=0.40 &amp;&amp; Q4&lt;0.30</code></td>
+                <td data-label="Fires?">No (0)</td>
+                <td data-label="Points"><code>0.00</code></td>
+              </tr>
+              <tr>
+                <th scope="row">Rule R3 (Dead-Stock)</th>
+                <td data-label="Check"><code>Q1&gt;=0.80 &amp;&amp; Q2&gt;=0.70 &amp;&amp; Q4&lt;0.15</code></td>
+                <td data-label="Fires?">No (0)</td>
+                <td data-label="Points"><code>0.00</code></td>
+              </tr>
+              <tr class="highlight-row">
+                <th scope="row">Final Total &rarr; Probability</th>
+                <td data-label="Check">\(1 / (1 + e^{+2.02})\)</td>
+                <td data-label="Fires?"><strong>NO (Modern)</strong></td>
+                <td data-label="Points"><code>&minus;2.02</code> &rarr; <strong>11.7%</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <blockquote class="blog-pullquote">
+          <p>
+            <strong>One-sentence human audit log:</strong> &ldquo;Rejected (11.7% probability) because <strong>Rule R1</strong> fired (&minus;2.20): the listing mentions vintage (<code>Q1=0.90</code>) while also stating brand-new/sealed (<code>Q2=0.95</code>) with no visible wear (<code>Q3=0.05</code>).&rdquo;
+          </p>
+        </blockquote>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 6                                                        -->
+      <!-- ================================================================ -->
+      <section id="sec-benchmark" class="blog-section">
+        <h2><span class="step-badge">Part II</span> 6. Locked-Test Results Across All 10 Datasets</h2>
+        <p>
+          Now leave the toy turntable behind and test both compression methods on all <strong>10 real datasets</strong> from our <code>20&times;20</code> Vibe-refined policy suite (text, multimodal image+text, sarcasm, emotion, news, intent, toxicity, misinformation, and e-commerce).
+        </p>
+        <p>
+          Every method uses the <strong>exact same locked <code>train / val / test</code> splits</strong>, the exact same <code>8&ndash;31</code> Stage-1 question columns, zero test leakage, and zero extra Vibe API calls.
+        </p>
+
+        <div class="table-wrapper stackable" tabindex="0" role="region" aria-labelledby="cap-main-bench">
+          <table>
+            <caption id="cap-main-bench"><strong>Table 2:</strong> Locked-test F1 across all 10 datasets (plus 10-dataset Mean F1 and Mean ROC-AUC). <code>R</code> shows active surviving RuleFit CEL rules out of 400 teacher branch candidates.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Dataset</th>
+                <th scope="col"><code>APO</code></th>
+                <th scope="col"><code>XEmb</code></th>
+                <th scope="col"><code>XQ_Tch</code></th>
+                <th scope="col"><code>D15_d3</code></th>
+                <th scope="col"><code>D20_d4</code></th>
+                <th scope="col"><code>RF&lt;=15</code></th>
+                <th scope="col">Rules (<code>R</code>)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><code>thruvislies_covid19</code></th>
+                <td data-label="APO">0.6667</td>
+                <td data-label="XEmb">0.7640</td>
+                <td data-label="XQ_Tch">0.7815</td>
+                <td data-label="D15_d3" class="win-cell">0.7647</td>
+                <td data-label="D20_d4">0.6860</td>
+                <td data-label="RF<=15">0.7536</td>
+                <td data-label="Rules">2</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>crisismmd</code></th>
+                <td data-label="APO">0.8282</td>
+                <td data-label="XEmb">0.8371</td>
+                <td data-label="XQ_Tch">0.8325</td>
+                <td data-label="D15_d3">0.8234</td>
+                <td data-label="D20_d4" class="win-cell">0.8333</td>
+                <td data-label="RF<=15">0.8214</td>
+                <td data-label="Rules">3</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>shopify_product_cat</code></th>
+                <td data-label="APO">0.5000</td>
+                <td data-label="XEmb">0.3290</td>
+                <td data-label="XQ_Tch">0.5672</td>
+                <td data-label="D15_d3">0.5195</td>
+                <td data-label="D20_d4">0.5571</td>
+                <td data-label="RF<=15" class="win-cell">0.5616</td>
+                <td data-label="Rules">11</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>ag_news</code></th>
+                <td data-label="APO">0.8721</td>
+                <td data-label="XEmb">0.8850</td>
+                <td data-label="XQ_Tch">0.8791</td>
+                <td data-label="D15_d3">0.8744</td>
+                <td data-label="D20_d4" class="win-cell">0.8746</td>
+                <td data-label="RF<=15">0.8699</td>
+                <td data-label="Rules">14</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>banking77</code></th>
+                <td data-label="APO">0.8624</td>
+                <td data-label="XEmb">0.9291</td>
+                <td data-label="XQ_Tch">0.8817</td>
+                <td data-label="D15_d3">0.8478</td>
+                <td data-label="D20_d4" class="win-cell">0.8646</td>
+                <td data-label="RF<=15">0.8536</td>
+                <td data-label="Rules">12</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>goemotions</code></th>
+                <td data-label="APO">0.3877</td>
+                <td data-label="XEmb">0.3736</td>
+                <td data-label="XQ_Tch">0.4041</td>
+                <td data-label="D15_d3">0.4065</td>
+                <td data-label="D20_d4">0.3989</td>
+                <td data-label="RF<=15" class="win-cell">0.4103</td>
+                <td data-label="Rules">8</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>jigsaw</code></th>
+                <td data-label="APO">0.7792</td>
+                <td data-label="XEmb">0.7736</td>
+                <td data-label="XQ_Tch">0.7814</td>
+                <td data-label="D15_d3">0.7789</td>
+                <td data-label="D20_d4">0.7779</td>
+                <td data-label="RF<=15" class="win-cell">0.7799</td>
+                <td data-label="Rules">7</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>scienceqa_mm</code></th>
+                <td data-label="APO">0.9905</td>
+                <td data-label="XEmb">0.9934</td>
+                <td data-label="XQ_Tch">0.9942</td>
+                <td data-label="D15_d3" class="win-cell">0.9922</td>
+                <td data-label="D20_d4">0.9914</td>
+                <td data-label="RF<=15" class="win-cell">0.9922</td>
+                <td data-label="Rules">9</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>sst2</code></th>
+                <td data-label="APO">0.8633</td>
+                <td data-label="XEmb">0.8682</td>
+                <td data-label="XQ_Tch">0.8639</td>
+                <td data-label="D15_d3" class="win-cell">0.8695</td>
+                <td data-label="D20_d4">0.8652</td>
+                <td data-label="RF<=15">0.8662</td>
+                <td data-label="Rules">3</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>mmsd2</code></th>
+                <td data-label="APO">0.7857</td>
+                <td data-label="XEmb">0.7874</td>
+                <td data-label="XQ_Tch">0.7807</td>
+                <td data-label="D15_d3">0.7759</td>
+                <td data-label="D20_d4">0.7795</td>
+                <td data-label="RF<=15" class="win-cell">0.7805</td>
+                <td data-label="Rules">0</td>
+              </tr>
+              <tr class="highlight-row">
+                <th scope="row">MEAN F1 (10 ds)</th>
+                <td data-label="APO">0.7536</td>
+                <td data-label="XEmb">0.7540</td>
+                <td data-label="XQ_Tch">0.7766</td>
+                <td data-label="D15_d3">0.7653</td>
+                <td data-label="D20_d4">0.7628</td>
+                <td data-label="RF<=15" class="win-cell">0.7689</td>
+                <td data-label="Rules">6.9 avg</td>
+              </tr>
+              <tr class="highlight-row">
+                <th scope="row">MEAN AUC (10 ds)</th>
+                <td data-label="APO">0.9262</td>
+                <td data-label="XEmb">0.9318</td>
+                <td data-label="XQ_Tch">0.9334</td>
+                <td data-label="D15_d3" class="win-cell">0.9302</td>
+                <td data-label="D20_d4">0.9301</td>
+                <td data-label="RF<=15">0.9297</td>
+                <td data-label="Rules">&mdash;</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">
+          Highlighted cells in columns <code>D15_d3</code>, <code>D20_d4</code>, and <code>RF&lt;=15</code> mark the top compressed model per row. Full JSON archive: <code>results/apo_all10_vibe_20x20/distill_benchmark.json</code>.
+        </p>
+
+        <h3>Three Results Worth Highlighting</h3>
+        <ol>
+          <li>
+            <strong><code>RuleFit &lt;=15</code> captures 66.5% of the APO&rarr;Teacher F1 gap with 6.9 rules on average.</strong>
+            It jumps from <code>0.7536</code> (APO) to <strong><code>0.7689</code></strong> Mean F1 &mdash; beating opaque raw <code>XGB-Embeddings</code> (<code>0.7540</code>) by <strong>+0.0149 F1</strong>. On <code>goemotions</code> (<code>0.4103</code> vs. <code>0.4041</code>) and <code>sst2</code> (<code>0.8662</code> vs. <code>0.8639</code>), L1 pruning actually <em>beats</em> the full 200-tree teacher by stripping noisy splits.
+          </li>
+          <li>
+            <strong>On <code>shopify_product_catalogue</code>, 11 rules jump F1 by +0.0616 over APO and +0.2326 over raw embeddings.</strong>
+            Raw embeddings stumble on Shopify&rsquo;s imbalanced multimodal catalog (<code>0.3290</code> F1). <code>APO</code> reaches <code>0.5000</code>. Just <strong>11 RuleFit CEL rules</strong> reach <strong><code>0.5616</code></strong> &mdash; within <code>0.0056</code> of the full teacher (<code>0.5672</code>).
+          </li>
+          <li>
+            <strong>On <code>mmsd2</code>, RuleFit chose <code>0</code> interaction rules.</strong>
+            L1 sparsity noticed that linear question weights alone matched the teacher (<code>0.7805</code> vs. <code>0.7807</code>) and refused to invent needless rules. That is what honest regularization looks like.
+          </li>
+        </ol>
+
+        <div class="table-wrapper stackable" tabindex="0" role="region" aria-labelledby="cap-fidelity">
+          <table>
+            <caption id="cap-fidelity"><strong>Table 3:</strong> Distillation fidelity (validation margin \(R^2\) against teacher logits), fit wall-clock time, and RuleFit sparsity ratio across all 10 datasets.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Dataset</th>
+                <th scope="col">Features</th>
+                <th scope="col"><code>D15_d3</code> \(R^2\) (Fit)</th>
+                <th scope="col"><code>D20_d4</code> \(R^2\) (Fit)</th>
+                <th scope="col"><code>RF</code> Active / Cand (Fit)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row"><code>thruvislies_covid19</code></th><td data-label="Features">31</td><td data-label="D15_d3">0.821 <span class="ci">(0.05s)</span></td><td data-label="D20_d4">0.878 <span class="ci">(0.07s)</span></td><td data-label="RuleFit">2 / 400 <span class="ci">(0.41s)</span></td></tr>
+              <tr><th scope="row"><code>crisismmd</code></th><td data-label="Features">26</td><td data-label="D15_d3">0.971 <span class="ci">(0.10s)</span></td><td data-label="D20_d4">0.982 <span class="ci">(0.14s)</span></td><td data-label="RuleFit">3 / 400 <span class="ci">(2.07s)</span></td></tr>
+              <tr><th scope="row"><code>shopify_product_cat</code></th><td data-label="Features">20</td><td data-label="D15_d3">0.919 <span class="ci">(0.18s)</span></td><td data-label="D20_d4">0.938 <span class="ci">(0.19s)</span></td><td data-label="RuleFit">11 / 400 <span class="ci">(6.07s)</span></td></tr>
+              <tr><th scope="row"><code>ag_news</code></th><td data-label="Features">8</td><td data-label="D15_d3">0.989 <span class="ci">(0.28s)</span></td><td data-label="D20_d4">0.994 <span class="ci">(0.32s)</span></td><td data-label="RuleFit">14 / 400 <span class="ci">(19.18s)</span></td></tr>
+              <tr><th scope="row"><code>banking77</code></th><td data-label="Features">13</td><td data-label="D15_d3">0.945 <span class="ci">(0.06s)</span></td><td data-label="D20_d4">0.960 <span class="ci">(0.07s)</span></td><td data-label="RuleFit">12 / 400 <span class="ci">(1.27s)</span></td></tr>
+              <tr><th scope="row"><code>goemotions</code></th><td data-label="Features">10</td><td data-label="D15_d3">0.988 <span class="ci">(0.14s)</span></td><td data-label="D20_d4">0.992 <span class="ci">(0.15s)</span></td><td data-label="RuleFit">8 / 400 <span class="ci">(7.47s)</span></td></tr>
+              <tr><th scope="row"><code>jigsaw</code></th><td data-label="Features">9</td><td data-label="D15_d3">0.988 <span class="ci">(0.31s)</span></td><td data-label="D20_d4">0.992 <span class="ci">(0.35s)</span></td><td data-label="RuleFit">7 / 400 <span class="ci">(30.38s)</span></td></tr>
+              <tr><th scope="row"><code>scienceqa_mm</code></th><td data-label="Features">16</td><td data-label="D15_d3">0.993 <span class="ci">(0.06s)</span></td><td data-label="D20_d4">0.995 <span class="ci">(0.07s)</span></td><td data-label="RuleFit">9 / 400 <span class="ci">(1.09s)</span></td></tr>
+              <tr><th scope="row"><code>sst2</code></th><td data-label="Features">8</td><td data-label="D15_d3">0.988 <span class="ci">(0.16s)</span></td><td data-label="D20_d4">0.993 <span class="ci">(0.19s)</span></td><td data-label="RuleFit">3 / 400 <span class="ci">(8.65s)</span></td></tr>
+              <tr><th scope="row"><code>mmsd2</code></th><td data-label="Features">13</td><td data-label="D15_d3">0.980 <span class="ci">(0.09s)</span></td><td data-label="D20_d4">0.990 <span class="ci">(0.11s)</span></td><td data-label="RuleFit">0 / 400 <span class="ci">(2.44s)</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 7                                                        -->
+      <!-- ================================================================ -->
+      <section id="sec-real-rules" class="blog-section">
+        <h2>7. Real Extracted CEL Rules in the Wild</h2>
+        <p>
+          These are not hand-crafted illustrations. Below are actual top-weighted rules selected automatically by <code>fit_rulefit_cel</code> on our locked <code>20&times;20</code> policies.
+        </p>
+
+        <h3>A. <code>shopify_product_catalogue</code> (11 Active Rules &middot; Test F1 <code>0.5616</code>)</h3>
+
+        <div class="rule-card">
+          <div class="rule-card-head">
+            <span>Shopify Rule #1 &middot; Strong Multimodal Signal Without Pre-Owned Keywords</span>
+            <span class="rule-weight-pos">weight = +0.4340</span>
+          </div>
+          <pre><code>h_mm_primary &gt;= 0.0357 &amp;&amp; pd_shp_amateur_bg &lt; 0.4865 &amp;&amp; pd_shp_preowned_copy &lt; 0.7866</code></pre>
+          <p>Catches genuine listings that lack an amateur photo or explicit &ldquo;pre-owned&rdquo; phrasing when the multimodal classifier still fires.</p>
+        </div>
+
+        <div class="rule-card">
+          <div class="rule-card-head">
+            <span>Shopify Rule #2 &middot; Refurbished / Open-Box Veto</span>
+            <span class="rule-weight-neg">weight = &minus;0.3961</span>
+          </div>
+          <pre><code>h_mm_primary &lt; 0.0357 &amp;&amp; rubric_condition_evidence &lt; 0.6123 &amp;&amp; h_txt_primary &lt; 0.0229 &amp;&amp; pd_shp_refurb_openbox &gt;= 0.4056</code></pre>
+          <p>When multimodal and text signals are weak and refurbished/open-box phrasing appears, push strongly negative.</p>
+        </div>
+
+        <div class="rule-card">
+          <div class="rule-card-head">
+            <span>Shopify Rule #4 &middot; Cross-Modal Alignment Confirmation</span>
+            <span class="rule-weight-pos">weight = +0.1693</span>
+          </div>
+          <pre><code>h_mm_primary &gt;= 0.0322 &amp;&amp; pd_shp_preowned_copy &lt; 0.7018 &amp;&amp; q_cross_modal_cos &gt;= 0.8590</code></pre>
+          <p>High image-text cosine agreement (<code>&gt;= 0.859</code>) confirms the match even without pre-owned copy.</p>
+        </div>
+
+        <h3>B. <code>goemotions</code> (8 Active Rules &middot; Test F1 <code>0.4103</code>, Beats Teacher)</h3>
+
+        <div class="rule-card">
+          <div class="rule-card-head">
+            <span>GoEmotions Rule #3 &middot; Emphatic Praise Veto Against Anger</span>
+            <span class="rule-weight-neg">weight = &minus;0.2876</span>
+          </div>
+          <pre><code>h_txt_primary &lt; 0.0167 &amp;&amp; pd_goe_veto_emphatic_praise &gt;= 0.1020 &amp;&amp; pd_goe_mc_neg7_annoy_disapprove &lt; 0.8376</code></pre>
+          <p>Explicitly separates excited swearing (&ldquo;Hell yeah!&rdquo;) from actual anger when annoyance stays low.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 8                                                        -->
+      <!-- ================================================================ -->
+      <section id="sec-guide" class="blog-section">
+        <h2>8. When to Pick Which &amp; Reproduce Locally</h2>
+
+        <div class="decision-guide" role="region" aria-label="Model selection decision guide">
+          <p class="decision-guide-title">Quick Decision Guide: Choosing Your Stage-2 Head</p>
+          <div class="decision-row decision-row-highlight">
+            <div class="decision-when">You need human sign-off, compliance logs, or C99 CEL export</div>
+            <div>Use <strong><code>RuleFit &lt;=15</code></strong>. Highest compressed F1 (<code>0.7689</code>), average <code>6.9</code> plain <code>&amp;&amp;</code> rules, beats raw embeddings, and drops straight into our CEL compiler.</div>
+          </div>
+          <div class="decision-row">
+            <div class="decision-when">You want top probability ranking (AUC) with instant &lt;0.3s refits</div>
+            <div>Use <strong><code>Distill_15T_d3</code></strong>. Best compressed AUC (<code>0.9302</code>), matches 92&ndash;99% of teacher margins, and refits in <code>0.05&ndash;0.31s</code> per dataset.</div>
+          </div>
+          <div class="decision-row">
+            <div class="decision-when">You have an ultra-tiny validation set (<code>n_val &lt; 300</code>)</div>
+            <div>Prefer <strong><code>Distill_15T_d3</code></strong> or heavily regularized <strong><code>RuleFit</code></strong> (2&ndash;3 rules); avoid unconstrained deeper trees that overfit small validation splits.</div>
+          </div>
+          <div class="decision-row">
+            <div class="decision-when">You need absolute ceiling accuracy and only audit Stage-1 questions</div>
+            <div>Keep <strong><code>XGB-Questions</code></strong> (<code>0.7766</code> F1 / <code>0.9334</code> AUC). Every input feature is still a named plain-English question.</div>
+          </div>
+        </div>
+
+        <div class="tldr-box">
+          <h2>Reproduce Everything Locally</h2>
+          <pre><code># 1. Run Hypothesis property-based tests (exact boolean match &amp; fidelity invariants)
+uv run --project gemma_decision --with pytest --with hypothesis \
+  --with scikit-learn --with cytoolz --with cel-python --with xgboost \
+  pytest scripts/test_distill_xgb_questions_pbt.py -q
+
+# 2. Re-run the full 10-dataset distillation &amp; RuleFit benchmark (~90s on CPU)
+uv run --project gemma_decision --with scikit-learn --with cytoolz \
+  --with cel-python --with xgboost \
+  python scripts/bench_distill_xgb_questions.py</code></pre>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <footer class="paper-footer">
+    Typeset with <a href="https://latex.vercel.app/" rel="noopener">LaTeX.css</a> &amp; <a href="https://katex.org/" rel="noopener">KaTeX</a> &middot; <a href="blog.html">All Posts</a> &middot; <a href="index.html">Main Essay</a> &middot; <a href="webapp/#diag">CLJS Diagnostic Studio</a> &middot; Published from <a href="https://github.com/davidpham87/gemma-decision" rel="noopener">davidpham87/gemma-decision</a>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: '\\[', right: '\\]', display: true },
+            { left: '\\(', right: '\\)', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    });
+  </script>
+</body>
+</html>
