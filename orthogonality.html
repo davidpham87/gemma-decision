@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const s = localStorage.getItem('color-scheme');
+      if (s === 'light' || s === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = s;
+      }
+    } catch {}
+  </script>
+  <title>Stop Shining Three Flashlights Down the Same Hallway: A Practical Guide to Orthogonality | gemma-decision</title>
+  <meta name="description" content="How Gram-Schmidt orthogonality fixes stubborn classifier blind spots, preserves 99.98% of working predictions via Newton damping, and stops your policy from asking the same question three times.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Stop Shining Three Flashlights Down the Same Hallway: A Practical Guide to Orthogonality">
+  <meta property="og:description" content="A practical, hand-verifiable guide to Gram-Schmidt residualization and Newton-damped orthogonal APO on 54,263 GoEmotions comments.">
+  <meta property="og:url" content="https://davidpham87.github.io/gemma-decision/orthogonality.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%231e3a5f'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Georgia,serif' font-size='38' font-weight='bold' fill='%23f8fafc'%3Eg%3C/text%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://unpkg.com/latex.css@1.14.0/style.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="paper.css">
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="paper.js"></script>
+</head>
+<body class="blog-post">
+  <a href="#paper-title" class="skip-link visually-hidden">Skip to main content</a>
+
+  <nav class="paper-toolbar" aria-label="Blog navigation and display controls">
+    <div class="paper-toolbar-links">
+      <span><strong>gemma-decision</strong> &middot; Engineering Blog</span>
+      <a href="blog.html" class="toolbar-cta">All Posts</a>
+      <a href="index.html">Main Essay</a>
+      <a href="distill-and-rulefit.html">Distill &amp; RuleFit</a>
+      <a href="https://github.com/davidpham87/gemma-decision/blob/main/docs/blog_orthogonality.md" rel="noopener">Markdown Source</a>
+    </div>
+    <div class="paper-toolbar-actions">
+      <button type="button" id="print-paper-btn" class="toolbar-btn">Print / PDF</button>
+      <button type="button" id="theme-toggle" class="toolbar-btn theme-toggle">
+        <span class="label-to-dark">Dark Mode</span>
+        <span class="label-to-light">Light Mode</span>
+      </button>
+    </div>
+  </nav>
+
+  <header class="blog-header">
+    <p class="blog-kicker">Geometry &amp; Optimization &middot; Orthogonal Residual APO</p>
+    <h1 id="paper-title" tabindex="-1">Stop Shining Three Flashlights Down the Same Hallway: A Practical Guide to Orthogonality</h1>
+    <p class="blog-standfirst">
+      How a 90-degree angle fixes stubborn classifier blind spots, keeps working predictions intact, and saves your policy from asking the same question three times in a trench coat.
+    </p>
+    <div class="blog-byline">
+      <span>By <strong>David Pham</strong></span>
+      <span>&middot;</span>
+      <span>December 23, 2026</span>
+      <span>&middot;</span>
+      <span>6 min read (+ napkin worked example &amp; 54k GoEmotions results)</span>
+    </div>
+    <div class="blog-header-actions">
+      <a href="blog.html" class="badge-cta">&larr; Browse All Posts</a>
+      <a href="#sec-worked-example">Napkin Worked Example</a>
+      <a href="#sec-real-data">54k GoEmotions Results</a>
+      <a href="https://github.com/davidpham87/gemma-decision/blob/main/docs/blog_orthogonality.md" rel="noopener">Read Raw Markdown</a>
+    </div>
+  </header>
+
+  <main id="content">
+    <article>
+      <div class="metric-strip" aria-label="Headline orthogonality metrics">
+        <div class="metric-item">
+          <strong>0.921</strong>
+          <span>Orthogonality ratio of new axis</span>
+        </div>
+        <div class="metric-item">
+          <strong>&minus;79%</strong>
+          <span>Worked-example log-loss drop</span>
+        </div>
+        <div class="metric-item">
+          <strong>99.98%</strong>
+          <span>Correct calls preserved (2&ndash;3 flips)</span>
+        </div>
+        <div class="metric-item">
+          <strong>118.7&times;</strong>
+          <span>SoA cache speedup (5.34 ms/iter)</span>
+        </div>
+      </div>
+
+      <section id="sec-what" class="blog-section">
+        <h2>1. What Is Orthogonality?</h2>
+        <p>
+          Two vectors are <strong>orthogonal</strong> when they meet at a 90-degree angle. In plain math, their dot product equals zero:
+        </p>
+        <p>
+          \[\mathbf{u} \cdot \mathbf{v} = \sum_{i=1}^{n} u_i v_i = 0\]
+        </p>
+        <p>
+          Think of a street map. North-South and East-West are orthogonal. Walking three blocks east does not change how far north you are. That independence is the whole superpower of orthogonality.
+        </p>
+        <p>
+          Now think about a machine-learning policy that scores text using semantic questions. Suppose your first question asks, <em>&ldquo;Does this comment contain a swear word?&rdquo;</em> Then your optimizer gets excited and adds two more questions: <em>&ldquo;Does this comment use vulgar language?&rdquo;</em> and <em>&ldquo;Does this comment include profanity?&rdquo;</em>
+        </p>
+        <p>
+          You now pay three times the compute to shine three flashlights down the exact same hallway. The hallway is bright enough to perform surgery. Meanwhile, every other room in the house stays pitch black.
+        </p>
+
+        <figure class="paper-figure" id="fig-1">
+          <button type="button" class="figure-frame" data-full-src="assets/orth_fig1_searchlights.png" data-caption-title="Figure 1: Collinear Questions vs. Orthogonal Axes">
+            <img src="assets/orth_fig1_searchlights.png" alt="Comparison of three collinear profanity flashlights shining down one axis versus rotating the second axis 90 degrees to Hostile Attack vs. Praise to separate four GoEmotions quadrants." loading="eager" decoding="async">
+          </button>
+          <figcaption>
+            <strong>Collinear questions vs. orthogonal axes:</strong> Three redundant profanity questions miss quiet hostility and misflag excited profanity. Rotating the second axis to 90 degrees splits intensity from intent.
+            <span class="figure-hint">(Click to zoom)</span>
+          </figcaption>
+        </figure>
+
+        <p>
+          Look at <strong>Figure 1</strong>. In Panel A, all three beams point in nearly the same direction. They flag <em>&ldquo;You are fucking retarded&rdquo;</em> as anger, which is right. They also flag <em>&ldquo;Hell yeah I got the 420 upvote&rdquo;</em> and <em>&ldquo;Fcking disgusting.&rdquo;</em> as anger, which is wrong. And they miss <em>&ldquo;Tell your husband. Its lies by omissions.&rdquo;</em> because it has zero swear words.
+        </p>
+        <p>
+          In Panel B, we rotate the second axis to 90 degrees: <strong>Hostile Attack vs. Praise</strong>. Suddenly the map splits into four clean quadrants. Profanity measures <strong>intensity</strong>. The perpendicular axis measures <strong>polarity and intent</strong>.
+        </p>
+      </section>
+
+      <section id="sec-gram-schmidt" class="blog-section">
+        <h2>2. How to Measure New Information: Subtract the Shadow</h2>
+        <p>
+          Real text questions are rarely born at a clean 90-degree angle. A new candidate question almost always overlaps a little with the questions you already ask.
+        </p>
+        <p>
+          We measure genuine new information with <strong>Gram-Schmidt orthogonalization</strong>. The name sounds like a German law firm, but the recipe takes two lines of arithmetic:
+        </p>
+        <ol>
+          <li><strong>Cast a shadow:</strong> Project the candidate vector \(\mathbf{v}\) onto your existing unit axis \(\mathbf{u}\): \(\operatorname{proj}_{\mathbf{u}}(\mathbf{v}) = (\mathbf{v} \cdot \mathbf{u})\,\mathbf{u}\).</li>
+          <li><strong>Subtract the shadow:</strong> Whatever survives stands strictly perpendicular to \(\mathbf{u}\): \(\mathbf{v}_{\perp} = \mathbf{v} - \operatorname{proj}_{\mathbf{u}}(\mathbf{v})\).</li>
+        </ol>
+        <p>
+          Divide the surviving length by the original length to get the <strong>orthogonality ratio</strong>:
+        </p>
+        <p>
+          \[\text{orth}(\mathbf{v}) = \frac{\|\mathbf{v}_{\perp}\|}{\|\mathbf{v}\|} \in [0, 1]\]
+        </p>
+
+        <figure class="paper-figure" id="fig-2">
+          <button type="button" class="figure-frame" data-full-src="assets/orth_fig2_gram_schmidt.png" data-caption-title="Figure 2: Gram-Schmidt Shadow Subtraction and Real GoEmotions Orthogonality Ratios">
+            <img src="assets/orth_fig2_gram_schmidt.png" alt="Gram-Schmidt projection diagram alongside measured orthogonality ratios on 43,410 GoEmotions training comments ranging from 0.033 for duplicate profanity to 0.900 for FN cluster heads." loading="lazy" decoding="async">
+          </button>
+          <figcaption>
+            <strong>Gram-Schmidt shadow subtraction:</strong> If \(\text{orth}(\mathbf{v}) \approx 0.03\), drop the duplicate. On 43,410 GoEmotions training comments, genuine prosocial/intent and FN cluster axes reach <code>0.546&ndash;0.900</code>.
+            <span class="figure-hint">(Click to zoom)</span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="sec-worked-example" class="blog-section">
+        <h2>3. A Complete Worked Example (Grab a Napkin)</h2>
+        <p>
+          Work through every number by hand on <strong>four real comments</strong> from our GoEmotions test split:
+        </p>
+
+        <div class="scroll-wrapper" role="region" tabindex="0" aria-labelledby="cap-goemo-4">
+          <table>
+            <caption id="cap-goemo-4">Four real GoEmotions comments scored by a single profanity question \(q_1\).</caption>
+            <thead>
+              <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Real GoEmotions Comment</th>
+                <th scope="col">Gold (\(y\))</th>
+                <th scope="col">Base \(q_1\) (\(\mathbf{f}_1\))</th>
+                <th scope="col">Base \(p_0\)</th>
+                <th scope="col">Residual \(r = y - p_0\)</th>
+                <th scope="col">Base Outcome</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">A</th><td><code>&ldquo;You are fucking retarded&rdquo;</code></td><td>1 (Anger)</td><td>0.90</td><td>0.70</td><td>+0.30</td><td>True Positive (Keep!)</td></tr>
+              <tr><th scope="row">B</th><td><code>&ldquo;Hell yeah I got the 420 upvote&rdquo;</code></td><td>0 (Excitement)</td><td>0.90</td><td>0.70</td><td>&minus;0.70</td><td><strong>False Positive</strong></td></tr>
+              <tr><th scope="row">C</th><td><code>&ldquo;Fcking disgusting.&rdquo;</code></td><td>0 (Disgust)</td><td>0.90</td><td>0.70</td><td>&minus;0.70</td><td><strong>False Positive</strong></td></tr>
+              <tr><th scope="row">D</th><td><code>&ldquo;Tell your husband. Its lies by omissions.&rdquo;</code></td><td>1 (Anger)</td><td>0.10</td><td>0.20</td><td>+0.80</td><td><strong>False Negative</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          Base log-loss across these four comments is \(\mathcal{L}_0 = \mathbf{1.093}\). Centering \(\mathbf{f}_1\) gives \(\tilde{\mathbf{f}}_1 = [+0.20, +0.20, +0.20, -0.60]\) with \(\|\tilde{\mathbf{f}}_1\|^2 = 0.48\).
+        </p>
+        <ul>
+          <li><strong>Redundant candidate \(q_{\text{dup}}\) (&ldquo;Vulgar language?&rdquo;):</strong> scores <code>[0.88, 0.85, 0.86, 0.12]</code> &rarr; \(\text{orth}(q_{\text{dup}}) = \mathbf{0.033}\). Rejected immediately.</li>
+          <li><strong>Orthogonal candidate \(q_2\) (&ldquo;Direct hostile attack vs. praise/revulsion&rdquo;):</strong> scores \(\mathbf{f}_2 = [0.90, 0.10, 0.20, 0.70]\). Subtracting its shadow (\(\alpha = -0.375\)) leaves \(\mathbf{f}_{2,\perp} = [+0.50, -0.30, -0.20, 0.00]\).</li>
+          <li><strong>Verify by hand:</strong> \(\mathbf{f}_{2,\perp} \cdot \tilde{\mathbf{f}}_1 = 0.10 - 0.06 - 0.04 + 0 = \mathbf{0.000}\) exact zero, with \(\text{orth}(q_2) = \mathbf{0.921}\) and residual alignment \(\mathbf{f}_{2,\perp} \cdot \mathbf{r} = \mathbf{+0.50}\).</li>
+        </ul>
+
+        <figure class="paper-figure" id="fig-3">
+          <button type="button" class="figure-frame" data-full-src="assets/orth_fig3_worked_example.png" data-caption-title="Figure 3: Step-by-Step 4-Comment Worked Example">
+            <img src="assets/orth_fig3_worked_example.png" alt="Step-by-step worked example showing probabilities shifting cleanly from 1.093 to 0.227 log-loss with zero regressions." loading="lazy" decoding="async">
+          </button>
+          <figcaption>
+            <strong>Stability-preserving update:</strong> Comment A stays True Positive (<code>0.70 &rarr; 0.91</code>), False Positives B and C flip cleanly to True Negatives (<code>0.19</code>, <code>0.24</code>), and False Negative D flips to True Positive (<code>0.72</code>). Log-loss drops <strong>79%</strong> (<code>1.093 &rarr; 0.227</code>).
+            <span class="figure-hint">(Click to zoom)</span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="sec-real-data" class="blog-section">
+        <h2>4. Why Orthogonality Alone Is Not Enough (54k GoEmotions Results)</h2>
+        <p>
+          A vector can be <strong>100% orthogonal</strong> to your policy and still be <strong>100% useless</strong>. Ask an anger classifier, <em>&ldquo;Does this comment mention a 1998 Honda Civic?&rdquo;</em> Its orthogonality ratio is ~<code>0.99</code>, and its correlation with anger residuals is <code>0.00</code>. You just found a perpendicular room full of empty cardboard boxes.
+        </p>
+        <p>
+          Effective Orthogonal Residual Optimization pairs three guards: (1) domain-scoped orthogonal projection, (2) residual alignment \(|\operatorname{corr}(\mathbf{f}_\perp, \mathbf{r})|\), and (3) Newton-damped log-odds updates (\(\eta = 0.30, \lambda = 15.0\)).
+        </p>
+
+        <figure class="paper-figure" id="fig-4">
+          <button type="button" class="figure-frame" data-full-src="assets/orth_fig4_real_goemotions.png" data-caption-title="Figure 4: Real GoEmotions 50-Iteration ROC-AUC and Stability Results">
+            <img src="assets/orth_fig4_real_goemotions.png" alt="50-iteration GoEmotions locked-test ROC-AUC climb from 0.90811 to 0.91263 and comparison showing Newton damping cuts regressions from 124 down to 2-3." loading="lazy" decoding="async">
+          </button>
+          <figcaption>
+            <strong>54,263 GoEmotions comments (<code>256d EmbeddingGemma-2</code>):</strong> Locked Test ROC-AUC climbs from <code>0.90811 &rarr; 0.91263</code>, SoA caching gives a <strong>118.7&times;</strong> median speedup (<code>5.34 ms/iter</code>), and Newton damping cuts test regressions from <strong>124</strong> down to <strong>2&ndash;3</strong> (preserving <strong>99.98%</strong> of correct predictions).
+            <span class="figure-hint">(Click to zoom)</span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="sec-takeaways" class="blog-section">
+        <h2>5. Three Rules to Take Back to Your Own Models</h2>
+        <ol>
+          <li><strong>Measure the shadow before adding a feature.</strong> Run Gram-Schmidt against active columns. If <code>orth &lt; 0.20</code>, drop the duplicate flashlight.</li>
+          <li><strong>Pair orthogonality with residual alignment.</strong> Require both high <code>orth</code> and real correlation with \(\mathbf{y} - \mathbf{p}\).</li>
+          <li><strong>Update gently so yesterday&rsquo;s wins survive.</strong> Use Newton-damped log-odds steps so one new axis never breaks 124 working calls.</li>
+        </ol>
+      </section>
+    </article>
+  </main>
+
+  <footer class="paper-footer">
+    Typeset with <a href="https://latex.vercel.app/" rel="noopener">LaTeX.css</a> &amp; <a href="https://katex.org/" rel="noopener">KaTeX</a> &middot; <a href="blog.html">All Posts</a> &middot; <a href="index.html">Main Essay</a> &middot; <a href="distill-and-rulefit.html">Distill &amp; RuleFit</a> &middot; Published from <a href="https://github.com/davidpham87/gemma-decision" rel="noopener">davidpham87/gemma-decision</a>
+  </footer>
+
+  <dialog id="figure-lightbox" class="figure-lightbox" closedby="any" aria-labelledby="lightbox-title">
+    <div class="lightbox-header">
+      <p id="lightbox-title" class="lightbox-title"></p>
+      <div class="lightbox-actions">
+        <a id="lightbox-full-link" href="#" target="_blank" rel="noopener" class="toolbar-btn">Open Image</a>
+        <form method="dialog" class="inline-form">
+          <button type="submit" class="toolbar-btn">Close</button>
+        </form>
+      </div>
+    </div>
+    <div class="lightbox-img-wrap">
+      <img id="lightbox-img" src="assets/orth_fig1_searchlights.png" alt="" fetchpriority="low" loading="lazy" decoding="async">
+    </div>
+  </dialog>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: '\\[', right: '\\]', display: true },
+            { left: '\\(', right: '\\)', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    });
+  </script>
+</body>
+</html>
