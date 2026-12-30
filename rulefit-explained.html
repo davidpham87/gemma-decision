@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const s = localStorage.getItem('color-scheme');
+      if (s === 'light' || s === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = s;
+      }
+    } catch {}
+  </script>
+  <title>How RuleFit Works: Turning a Forest of Trees into a Short List of Rules | gemma-decision</title>
+  <meta name="description" content="A first-principles guide to RuleFit (Friedman & Popescu, 2008): tree-branch rule harvesting, winsorized linear terms scaled by 0.4, L1 Lasso pruning, support-adjusted importance, a worked fraud-triage example, and how gemma-decision compiles RuleFit to CEL.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="How RuleFit Works: Turning a Forest of Trees into a Short List of Rules">
+  <meta property="og:description" content="Step-by-step explanation of Friedman & Popescu's RuleFit algorithm with worked arithmetic, the 0.4 scaling trick, support-adjusted importance, caveats, and production CEL export.">
+  <meta property="og:url" content="https://davidpham87.github.io/gemma-decision/rulefit-explained.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%231e3a5f'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Georgia,serif' font-size='38' font-weight='bold' fill='%23f8fafc'%3Eg%3C/text%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://unpkg.com/latex.css@1.14.0/style.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="paper.css">
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="paper.js"></script>
+
+  <style>
+    /* Page-local responsive tables & badges (never modifies paper.css) */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      margin: 1.35rem 0;
+      container-type: inline-size;
+    }
+
+    .table-wrapper table {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: 100%;
+      font-size: var(--table-font-size);
+    }
+
+    .table-wrapper table > caption::before {
+      content: none;
+    }
+
+    .table-wrapper table > caption {
+      text-align: left;
+      padding: 0 0 0.45rem;
+      line-height: 1.45;
+    }
+
+    .table-wrapper thead th {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: var(--surface-subtle);
+    }
+
+    .table-wrapper tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background: var(--body-bg-color);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .table-wrapper tr.highlight-row th,
+    .table-wrapper tr.highlight-row td {
+      background: var(--row-highlight);
+      font-weight: 700;
+    }
+
+    .pos-val {
+      color: hsl(156, 56%, 30%);
+      font-weight: 700;
+    }
+
+    .neg-val {
+      color: hsl(352, 62%, 44%);
+      font-weight: 700;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .pos-val {
+        color: hsl(156, 62%, 60%);
+      }
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .neg-val {
+        color: hsl(352, 78%, 68%);
+      }
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .pos-val {
+      color: hsl(156, 62%, 60%);
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .neg-val {
+      color: hsl(352, 78%, 68%);
+    }
+
+    .formula-card {
+      margin: 1.25rem 0;
+      padding: 0.95rem 1.15rem;
+      background: var(--surface-subtle);
+      border: 1px solid var(--surface-border);
+      border-left: 4px solid var(--accent-color);
+      border-radius: 0 4px 4px 0;
+      overflow-x: auto;
+    }
+
+    .formula-card-title {
+      margin: 0 0 0.35rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-color);
+    }
+
+    @container (width < 560px) {
+      .table-wrapper.stackable table,
+      .table-wrapper.stackable thead,
+      .table-wrapper.stackable tbody,
+      .table-wrapper.stackable tr,
+      .table-wrapper.stackable th,
+      .table-wrapper.stackable td {
+        display: block;
+      }
+
+      .table-wrapper.stackable thead {
+        display: none;
+      }
+
+      .table-wrapper.stackable tr {
+        margin-block-end: 1rem;
+        border: 1px solid var(--surface-border);
+        border-radius: 4px;
+        padding: 0.4rem 0.6rem;
+      }
+
+      .table-wrapper.stackable tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        background: var(--surface-subtle);
+        padding: 0.35rem 0.4rem;
+        margin-block-end: 0.35rem;
+        font-weight: 700;
+      }
+
+      .table-wrapper.stackable td {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.22rem 0.4rem;
+        border-bottom: 1px dotted var(--surface-border);
+      }
+
+      .table-wrapper.stackable td:last-child {
+        border-bottom: none;
+      }
+
+      .table-wrapper.stackable td::before {
+        content: attr(data-label);
+        font-weight: 700;
+        color: var(--muted-color);
+      }
+    }
+  </style>
+</head>
+<body class="blog-post">
+  <a href="#paper-title" class="skip-link visually-hidden">Skip to main content</a>
+
+  <nav class="paper-toolbar" aria-label="Blog navigation and display controls">
+    <div class="paper-toolbar-links">
+      <span><strong>gemma-decision</strong> &middot; Engineering Blog</span>
+      <a href="blog.html" class="toolbar-cta">All Posts</a>
+      <a href="distill-and-rulefit.html">Distill &amp; RuleFit Benchmark</a>
+      <a href="index.html">Main Essay</a>
+      <a href="webapp/#diag">CLJS Studio</a>
+      <a href="https://github.com/davidpham87/gemma-decision" rel="noopener">GitHub</a>
+    </div>
+    <div class="paper-toolbar-actions">
+      <button type="button" id="print-paper-btn" class="toolbar-btn">Print / PDF</button>
+      <button type="button" id="theme-toggle" class="toolbar-btn theme-toggle">
+        <span class="label-to-dark">Dark Mode</span>
+        <span class="label-to-light">Light Mode</span>
+      </button>
+    </div>
+  </nav>
+
+  <header class="blog-header">
+    <p class="blog-kicker">Algorithm Deep Dive &middot; Friedman &amp; Popescu (2008)</p>
+    <h1 id="paper-title" tabindex="-1">How RuleFit Works: Turning a Forest of Trees into a Short List of Rules</h1>
+    <p class="blog-standfirst">
+      Linear models are easy to read, but they miss <code>IF ... AND ...</code> interactions. Tree ensembles catch interactions, but nobody can read 300 overlapping trees. Jerome Friedman and Bogdan Popescu solved this split in 2008 with one clean trick: let trees propose candidate rules, then let L1 Lasso throw away 95% of them.
+    </p>
+    <div class="blog-byline">
+      <span>By <strong>David Pham</strong></span>
+      <span>&middot;</span>
+      <span>December 30, 2026</span>
+      <span>&middot;</span>
+      <span>9 min read (intuition + exact math + worked fraud example)</span>
+    </div>
+    <div class="blog-header-actions">
+      <a href="blog.html" class="badge-cta">&larr; Browse All Posts</a>
+      <a href="distill-and-rulefit.html">See Our 10-Dataset RuleFit Benchmark &rarr;</a>
+      <a href="#sec-worked-example">Jump to Worked Example</a>
+      <a href="#sec-gemma-decision">RuleFit in gemma-decision</a>
+    </div>
+  </header>
+
+  <main id="content">
+    <article>
+      <div class="blog-lede">
+        <p>
+          Every machine-learning team eventually hits the same fork in the road. Left turn: ship a <strong>linear model</strong>. It is easy to audit, fast to run, and blind to interactions like <em>&ldquo;new account AND expensive order.&rdquo;</em>
+        </p>
+        <p>
+          Right turn: ship <strong>gradient-boosted trees</strong>. Accuracy jumps, and your compliance team immediately asks why an ensemble of 300 trees rejected a customer. Explaining 300 overlapping decision trees in a meeting is a great way to watch a conference room quietly lose the will to live.
+        </p>
+        <p>
+          In 2008, Jerome Friedman and Bogdan Popescu published <strong>RuleFit</strong> (<em>Predictive Learning via Rule Ensembles</em>, Annals of Applied Statistics) [1]. Their idea is disarmingly simple. Use trees only as a <strong>rule generator</strong>, put the original linear features back in the room, and let <strong>L1 regularization (Lasso)</strong> keep only the handful of rules that actually earn their keep.
+        </p>
+      </div>
+
+      <div class="metric-strip" aria-label="RuleFit architectural summary">
+        <div class="metric-item">
+          <strong>2 Ingredients</strong>
+          <span>Linear features + tree rules</span>
+        </div>
+        <div class="metric-item">
+          <strong>0.4 Scale</strong>
+          <span>Matches linear std to binary rules</span>
+        </div>
+        <div class="metric-item">
+          <strong>L1 Lasso</strong>
+          <span>Zeros out 90&ndash;99% of weak rules</span>
+        </div>
+        <div class="metric-item">
+          <strong>0.7689 F1</strong>
+          <span>Our 10-dataset avg (6.9 CEL rules)</span>
+        </div>
+      </div>
+
+      <div class="blog-note no-print">
+        <strong>Looking for our empirical 10-dataset results?</strong> This post explains the <strong>RuleFit algorithm itself</strong> from first principles. For the locked-test comparison of RuleFit vs. Logit Distillation vs. XGBoost across our 10 <code>gemma-decision</code> benchmarks, read the companion post: <a href="distill-and-rulefit.html">Two Hundred Trees Walk Into a Policy</a>.
+      </div>
+
+      <details class="blog-jump no-print">
+        <summary>Jump to a section</summary>
+        <div class="toc-grid">
+          <div class="toc-group">
+            <h3>The Four-Step Algorithm</h3>
+            <ol>
+              <li><a href="#sec-blueprint">The One-Equation Blueprint</a></li>
+              <li><a href="#sec-harvest">Step 1: Harvest Binary Rules From Shallow Trees</a></li>
+              <li><a href="#sec-winsorize">Step 2: Winsorize &amp; Scale Linear Terms (Why 0.4?)</a></li>
+              <li><a href="#sec-lasso">Step 3: Let L1 Lasso Prune the Crowd</a></li>
+            </ol>
+          </div>
+          <div class="toc-group">
+            <h3>Practice, Math &amp; Production</h3>
+            <ol start="5">
+              <li><a href="#sec-worked-example">Step 4: Worked Example (Order Fraud Triage)</a></li>
+              <li><a href="#sec-importance">Measuring Importance &amp; Interactions (H-Statistic)</a></li>
+              <li><a href="#sec-caveats">Three Honest Limitations to Watch Out For</a></li>
+              <li><a href="#sec-gemma-decision">How gemma-decision Compiles RuleFit to CEL</a></li>
+            </ol>
+          </div>
+        </div>
+      </details>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 1                                                        -->
+      <!-- ================================================================ -->
+      <section id="sec-blueprint" class="blog-section">
+        <h2>1. The One-Equation Blueprint</h2>
+        <p>
+          RuleFit predicts a target (a continuous number for regression, or a log-odds score for classification) with one clean additive formula:
+        </p>
+
+        <div class="formula-card">
+          <p class="formula-card-title">The RuleFit Model (Friedman &amp; Popescu, 2008)</p>
+          \[
+            F(\mathbf{x}) \;=\; \hat{a}_0 \;+\; \underbrace{\sum_{j=1}^{p} \hat{b}_j\,\tilde{l}_j(x_j)}_{\text{Smooth linear trends}} \;+\; \underbrace{\sum_{k=1}^{K} \hat{a}_k\,r_k(\mathbf{x})}_{\text{Sparse } \texttt{IF ... AND ...} \text{ rules}}
+          \]
+        </div>
+
+        <p>
+          Look at the two halves working together. That split is the whole reason RuleFit outperforms plain decision lists:
+        </p>
+        <ul>
+          <li>
+            <strong>Linear terms \(\tilde{l}_j(x_j)\):</strong> Handle smooth, straight-line trends (like <em>&ldquo;higher order amounts raise risk smoothly&rdquo;</em>). Trees need dozens of staircase steps to fake a straight line. A single linear term does it in one number.
+          </li>
+          <li>
+            <strong>Binary rule terms \(r_k(\mathbf{x}) \in \{0, 1\}\):</strong> Handle sharp multi-feature interactions (like <em>&ldquo;account is under 7 days old AND order is over $400&rdquo;</em>). Each rule outputs <code>1</code> when all its clauses hold and <code>0</code> otherwise.
+          </li>
+        </ul>
+
+        <pre aria-label="End-to-end RuleFit pipeline diagram"><code>  Raw Features X [N x p]
+         |
+         +-----------------------------+-----------------------------+
+         |                             |                             |
+         v                             v                             |
+  [ Step 1: Grow M Shallow Trees ]  [ Step 2: Winsorize &amp; Scale ]    |
+  (GBDT / Random Forest, depth 2-4) (clip 2.5%/97.5%, std -&gt; 0.4)   |
+         |                             |                             |
+         v                             v                             |
+  Extract K binary rules R [N x K]  Scaled linear matrix L [N x p]  |
+  (every node -&gt; {0,1} AND-box)                                      |
+         |                             |                             |
+         +--------------+--------------+                             |
+                        |                                            |
+                        v                                            |
+             Stack Z = [ L | R ]   (shape: N x (p + K))              |
+                        |                                            |
+                        v                                            |
+          [ Step 3: Fit L1-Penalized Linear Model (Lasso) ]          |
+          (shrinks 90-99% of weights in [b, a] to EXACT 0.0)         |
+                        |                                            |
+                        v                                            |
+          Compact, Human-Readable Policy: a0 + few linear + few rules</code></pre>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 2                                                        -->
+      <!-- ================================================================ -->
+      <section id="sec-harvest" class="blog-section">
+        <h2>2. Step 1: Harvest Binary Rules From Shallow Trees</h2>
+        <p>
+          First, RuleFit fits an ordinary ensemble of shallow trees &mdash; typically gradient-boosted decision trees or a random forest &mdash; on your training data. Friedman &amp; Popescu vary tree size randomly around a small mean (typically <strong>4 terminal nodes</strong>, roughly depth 2&ndash;3) so the ensemble generates a healthy mix of 1-clause, 2-clause, and 3-clause rules.
+        </p>
+        <p>
+          Next comes a clever twist: <strong>RuleFit throws away the tree leaf values completely</strong>. It keeps only the split conditions. Every non-root node in every tree becomes a candidate binary rule \(r_k(\mathbf{x}) \in \{0, 1\}\):
+        </p>
+        <p>
+          \[r_k(\mathbf{x}) = \prod_{j \in \text{path}(k)} \mathbb{I}\!\left(x_j \in s_{jk}\right)\]
+        </p>
+
+        <pre aria-label="Diagram showing how one depth-2 decision tree unfolds into six candidate binary rules"><code>One Depth-2 Tree:                       6 Harvested Binary Rules (0 or 1):
+                                        --------------------------------------
+        [ Age &lt; 7 days? ]               R1: (Age &lt; 7)
+          /           \                 R2: (Age &gt;= 7)
+       YES             NO               R3: (Age &lt; 7  &amp;&amp; Amount &gt;= $400)
+       /                 \              R4: (Age &lt; 7  &amp;&amp; Amount &lt;  $400)
+ [ Amt &gt;= $400? ]   [ Mismatch == 1? ]  R5: (Age &gt;= 7 &amp;&amp; Mismatch == 1)
+   /       \          /          \      R6: (Age &gt;= 7 &amp;&amp; Mismatch == 0)
+  (R3)     (R4)     (R5)        (R6)
+                                        (Leaf predictions are discarded!)</code></pre>
+
+        <p>
+          Notice that RuleFit harvests <em>interior</em> nodes (<code>R1</code>, <code>R2</code>) as well as <em>terminal leaves</em> (<code>R3&ndash;R6</code>). That gives the downstream Lasso solver a choice: pick a broad 1-clause rule when that is enough, or pick a surgical 2- or 3-clause rule when an interaction truly matters.
+        </p>
+        <p>
+          If you grow 200 small trees with 6 non-root nodes each, you get roughly <strong>1,200 candidate rules</strong>. Deduplicating identical rules shrinks that pool to a few hundred unique <code>AND</code>-boxes. You have essentially hired 200 trees as unpaid interns to brainstorm candidate rules, and now you are about to reject 95% of their slides.
+        </p>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 3                                                        -->
+      <!-- ================================================================ -->
+      <section id="sec-winsorize" class="blog-section">
+        <h2>3. Step 2: Winsorize &amp; Scale Linear Terms (Why <code>0.4</code>?)</h2>
+        <p>
+          If you throw raw numeric columns next to <code>{0, 1}</code> binary rules inside a Lasso regression, two subtle bugs strike immediately. Friedman &amp; Popescu fixed both with two clean lines of preprocessing.
+        </p>
+
+        <h3>Guard A: Winsorize Extreme Outliers</h3>
+        <p>
+          A binary rule \(r_k(\mathbf{x})\) can never exceed <code>1.0</code>. A raw linear column like <code>Order_Amount</code> has no ceiling. One billionaire buying an $18,000 watch can blow a linear logit straight to infinity.
+        </p>
+        <p>
+          RuleFit clips each numeric feature \(x_j\) at its lower and upper quantiles \(\delta_j^-\) and \(\delta_j^+\) (default: <strong>2.5th and 97.5th percentiles</strong> of the training set):
+        </p>
+        <p>
+          \[l_j(x_j) = \min\!\Bigl(\delta_j^+,\; \max\bigl(\delta_j^-,\; x_j\bigr)\Bigr)\]
+        </p>
+        <p>
+          Normal orders pass through untouched. Extreme outliers stop hijacking your decision boundary.
+        </p>
+
+        <h3>Guard B: Scale Linear Standard Deviation to <code>0.4</code></h3>
+        <p>
+          Lasso penalizes the sum of absolute weights \(\lambda\bigl(\sum_j |b_j| + \sum_k |a_k|\bigr)\). That penalty is only fair if linear features and binary rules have <strong>similar standard deviations</strong>.
+        </p>
+        <p>
+          What is the typical standard deviation of a binary rule \(r_k \in \{0, 1\}\) with support \(s_k\) (the fraction of training rows where the rule fires)? For a Bernoulli indicator, \(\operatorname{std}(r_k) = \sqrt{s_k(1 - s_k)}\). Average that over a uniform distribution of rule supports \(s_k \in [0, 1]\):
+        </p>
+        <p>
+          \[\mathbb{E}_{s \sim U(0,1)}\!\left[\sqrt{s(1 - s)}\right] = \int_0^1 \sqrt{s(1 - s)}\,ds = \frac{\pi}{8} \approx 0.3927 \approx \mathbf{0.4}\]
+        </p>
+        <p>
+          So Friedman &amp; Popescu scale every winsorized linear feature to have standard deviation <strong>0.4</strong>:
+        </p>
+        <p>
+          \[\tilde{l}_j(x_j) = 0.4 \cdot \frac{l_j(x_j) - \mu_j}{\operatorname{std}(l_j)}\]
+        </p>
+        <p>
+          If you skipped the <code>0.4</code> factor and standardized linear terms to <code>std = 1.0</code>, every linear feature would be <strong>2.5&times; wider</strong> than the average rule &mdash; letting linear terms dodge the L1 penalty at a 60% discount. Scaling to <code>0.4</code> puts linear trends and binary rules in the same tax bracket.
+        </p>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 4                                                        -->
+      <!-- ================================================================ -->
+      <section id="sec-lasso" class="blog-section">
+        <h2>4. Step 3: Let L1 Lasso Prune the Crowd</h2>
+        <p>
+          Now stack the scaled linear features \(\tilde{\mathbf{L}}\) and the binary rule indicators \(\mathbf{R}\) side by side into one wide table \(\mathbf{Z} = [\tilde{\mathbf{L}} \mid \mathbf{R}]\). Then fit a standard <strong>L1-penalized (Lasso) linear or logistic model</strong>:
+        </p>
+
+        <div class="formula-card">
+          <p class="formula-card-title">L1 Sparse RuleFit Objective</p>
+          \[
+            \min_{a_0, \mathbf{b}, \mathbf{a}} \; \frac{1}{N}\sum_{i=1}^{N} L\!\left(y_i,\; a_0 + \sum_{j=1}^{p} b_j \tilde{l}_j(x_{ij}) + \sum_{k=1}^{K} a_k r_k(\mathbf{x}_i)\right) \;+\; \lambda \left(\sum_{j=1}^{p} |b_j| + \sum_{k=1}^{K} |a_k|\right)
+          \]
+        </div>
+
+        <p>
+          Here \(L(y, \hat{y})\) is squared error (or Huber loss) for regression, or logistic log-loss for binary classification. The hyperparameter \(\lambda &gt; 0\) controls how strict the sparsity diet is.
+        </p>
+        <p>
+          Why L1 (<code>|w|</code>) instead of L2 Ridge (<code>w&sup2;</code>)? Geometrically, an L2 budget is a smooth circle, so contours touch it almost anywhere and leave every single weight non-zero. An L1 budget is a sharp diamond whose corners sit directly on the coordinate axes:
+        </p>
+
+        <pre aria-label="ASCII geometric comparison of L2 Ridge circle versus L1 Lasso diamond hitting exact zero"><code>   L2 Ridge (w1^2 + w2^2 &lt;= C)          L1 Lasso (|w1| + |w2| &lt;= C)
+   Smooth circle -&gt; keeps both          Sharp diamond -&gt; hits axis!
+
+              w2                                   w2
+              |                                    |
+          .-''''-.                                 /\  &lt;-- contour hits corner
+        .'        '.                              /  \     (w1 = 0 EXACTLY!)
+       /            \     o loss                 /    \    o loss
+   ---+--------------+---+--- w1            ----+------+----+--- w1
+       \            /                            \    /
+        '.        .'                              \  /
+          '-....-'                                 \/
+    Result: w1=0.04, w2=0.81              Result: w1=0.00 (DROPPED!), w2=0.85</code></pre>
+
+        <p>
+          Every rule whose weight hits <strong>exact zero</strong> disappears from your final policy. In practice, a pool of 400 candidate rules routinely shrinks down to <strong>5&ndash;15 surviving rules</strong> with almost zero loss in accuracy &mdash; and occasionally a <em>gain</em> in test F1 because noisy high-variance splits get deleted.
+        </p>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 5                                                        -->
+      <!-- ================================================================ -->
+      <section id="sec-worked-example" class="blog-section">
+        <h2>5. Step 4: Worked Example &mdash; Online Order Fraud Triage</h2>
+        <p>
+          Let us check every single number by hand on a toy e-commerce fraud model with three inputs: <code>Order_Amount ($)</code>, <code>Account_Age (days)</code>, and <code>Address_Mismatch (0 or 1)</code>.
+        </p>
+        <p>
+          Suppose training orders have <code>Order_Amount</code> clipped at quantiles <code>[$15, $1,200]</code> with mean <code>$200</code> and std <code>$250</code>. That gives one scaled linear term:
+        </p>
+        <p>
+          \[\tilde{l}_{\text{amt}}(x) = 0.4 \cdot \frac{\min(1200,\; \max(15,\; x)) - 200}{250}\]
+        </p>
+        <p>
+          After tree harvesting and L1 Lasso pruning, only <strong>1 linear term</strong> and <strong>3 rules</strong> survive (with intercept \(a_0 = -2.10\)):
+        </p>
+        <ul>
+          <li><strong>Linear term (<code>+0.75</code>):</strong> \(\tilde{l}_{\text{amt}}(\text{Order\_Amount})\) &mdash; gentle upward risk slope as order price rises.</li>
+          <li><strong>Rule R1 (<span class="neg-val">+2.60</span>):</strong> <code>Account_Age &lt; 7 &amp;&amp; Order_Amount &gt;= 400</code> &mdash; brand-new account placing a large order.</li>
+          <li><strong>Rule R2 (<span class="neg-val">+1.80</span>):</strong> <code>Address_Mismatch == 1 &amp;&amp; Account_Age &lt; 30</code> &mdash; billing/shipping mismatch on a young account.</li>
+          <li><strong>Rule R3 (<span class="pos-val">&minus;1.90</span>):</strong> <code>Account_Age &gt;= 180 &amp;&amp; Address_Mismatch == 0</code> &mdash; established customer shipping to their verified address.</li>
+        </ul>
+
+        <p>
+          Now score two contrasting real-world orders side by side:
+        </p>
+        <ul>
+          <li><strong>Order A (Suspicious New Account):</strong> <code>$650</code> order, <code>2-day</code> account, address mismatch = <code>1</code>. Here \(\tilde{l}_{\text{amt}}(650) = 0.4 \times 450 / 250 = +0.72\).</li>
+          <li><strong>Order B (Loyal Whale):</strong> <code>$18,000</code> watch, <code>400-day</code> account, address mismatch = <code>0</code>. Winsorization clamps <code>$18,000 &rarr; $1,200</code>, so \(\tilde{l}_{\text{amt}}(18000) = 0.4 \times 1000 / 250 = +1.60\).</li>
+        </ul>
+
+        <div class="table-wrapper stackable" tabindex="0" role="region" aria-labelledby="cap-fraud-trace">
+          <table>
+            <caption id="cap-fraud-trace"><strong>Table 1 (Worked Trace):</strong> Exact RuleFit log-odds arithmetic on Order A (Fraudster) and Order B (Loyal Whale), plus what breaks if you forget winsorization.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Model Term</th>
+                <th scope="col">Order A ($650, 2d, Mismatch)</th>
+                <th scope="col">Order B ($18k, 400d, Match)</th>
+                <th scope="col">Order B (No Winsorize!)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Intercept \(a_0\)</th>
+                <td data-label="Order A"><code>&minus;2.10</code></td>
+                <td data-label="Order B"><code>&minus;2.10</code></td>
+                <td data-label="No Winsorize"><code>&minus;2.10</code></td>
+              </tr>
+              <tr>
+                <th scope="row">Linear \(+0.75 \cdot \tilde{l}_{\text{amt}}\)</th>
+                <td data-label="Order A"><code>+0.54</code> <span class="ci">(l=0.72)</span></td>
+                <td data-label="Order B"><code>+1.20</code> <span class="ci">(clamped $1.2k)</span></td>
+                <td data-label="No Winsorize"><span class="neg-val">+21.36</span> <span class="ci">(raw $18k!)</span></td>
+              </tr>
+              <tr>
+                <th scope="row">R1: <code>Age&lt;7 &amp;&amp; Amt&gt;=400</code></th>
+                <td data-label="Order A"><span class="neg-val">+2.60</span> (fires)</td>
+                <td data-label="Order B"><code>0.00</code></td>
+                <td data-label="No Winsorize"><code>0.00</code></td>
+              </tr>
+              <tr>
+                <th scope="row">R2: <code>Mismatch &amp;&amp; Age&lt;30</code></th>
+                <td data-label="Order A"><span class="neg-val">+1.80</span> (fires)</td>
+                <td data-label="Order B"><code>0.00</code></td>
+                <td data-label="No Winsorize"><code>0.00</code></td>
+              </tr>
+              <tr>
+                <th scope="row">R3: <code>Age&gt;=180 &amp;&amp; !Mismatch</code></th>
+                <td data-label="Order A"><code>0.00</code></td>
+                <td data-label="Order B"><span class="pos-val">&minus;1.90</span> (fires)</td>
+                <td data-label="No Winsorize"><span class="pos-val">&minus;1.90</span> (fires)</td>
+              </tr>
+              <tr class="highlight-row">
+                <th scope="row">Final Logit &rarr; Prob</th>
+                <td data-label="Order A"><code>+2.84</code> &rarr; <span class="neg-val">94.5% Fraud</span></td>
+                <td data-label="Order B"><code>&minus;2.80</code> &rarr; <span class="pos-val">5.7% Safe</span></td>
+                <td data-label="No Winsorize"><code>+17.36</code> &rarr; <span class="neg-val">100.0% Blocked!</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          Look at the right-most column. Without winsorization, one loyal customer buying an $18,000 watch hits a linear contribution of <code>+21.36</code> and gets auto-blocked at <code>100.00%</code> fraud confidence. With winsorization, the linear nudge caps cleanly at <code>+1.20</code>, Rule R3 vouches for their 400-day account history, and the order glides through at <strong>5.7%</strong>.
+        </p>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 6                                                        -->
+      <!-- ================================================================ -->
+      <section id="sec-importance" class="blog-section">
+        <h2>6. Measuring Importance &amp; Interactions</h2>
+        <p>
+          Once Lasso finishes, do not rank rules by raw weight \(|\hat{a}_k|\) alone. A rule with weight <code>+2.80</code> that fires on 1% of traffic barely moves the average prediction, while a rule with weight <code>&minus;1.90</code> that fires on 45% of orders shapes almost half your business.
+        </p>
+
+        <div class="formula-card">
+          <p class="formula-card-title">Support-Adjusted Importance &amp; Input Feature Roll-Up</p>
+          \[
+            I_k = |\hat{a}_k| \cdot \sqrt{s_k(1 - s_k)}, \qquad
+            I_j = |\hat{b}_j| \cdot \operatorname{std}\!\bigl(\tilde{l}_j\bigr) = 0.4\,|\hat{b}_j|, \qquad
+            J_j = I_j + \sum_{x_j \in r_k} \frac{I_k}{m_k}
+          \]
+        </div>
+
+        <p>
+          Here \(s_k \in (0, 1)\) is the fraction of training samples where rule \(r_k\) fires, and \(m_k\) is the number of distinct features inside rule \(r_k\). Every term&rsquo;s importance is simply the standard deviation of its contribution across your dataset.
+        </p>
+
+        <div class="table-wrapper stackable" tabindex="0" role="region" aria-labelledby="cap-importance">
+          <table>
+            <caption id="cap-importance"><strong>Table 2:</strong> Support-adjusted importance \(I_k\) on our fraud policy. Notice how a rare high-weight rule (<code>R_rare</code>, weight +2.80) drops to last place once support \(s_k = 0.01\) is factored in.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Rank</th>
+                <th scope="col">Term</th>
+                <th scope="col">Raw \(|w|\)</th>
+                <th scope="col">Support \(s_k\)</th>
+                <th scope="col">Term Std</th>
+                <th scope="col">Importance \(I\)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="highlight-row">
+                <th scope="row">#1</th>
+                <td data-label="Term">R3 (<code>Loyal + Match</code>)</td>
+                <td data-label="Raw |w|">1.90</td>
+                <td data-label="Support">0.45</td>
+                <td data-label="Std">0.497</td>
+                <td data-label="Importance"><strong>0.945</strong></td>
+              </tr>
+              <tr>
+                <th scope="row">#2</th>
+                <td data-label="Term">R1 (<code>New + High$</code>)</td>
+                <td data-label="Raw |w|">2.60</td>
+                <td data-label="Support">0.08</td>
+                <td data-label="Std">0.271</td>
+                <td data-label="Importance">0.705</td>
+              </tr>
+              <tr>
+                <th scope="row">#3</th>
+                <td data-label="Term">R2 (<code>Mismatch + New</code>)</td>
+                <td data-label="Raw |w|">1.80</td>
+                <td data-label="Support">0.05</td>
+                <td data-label="Std">0.218</td>
+                <td data-label="Importance">0.392</td>
+              </tr>
+              <tr>
+                <th scope="row">#4</th>
+                <td data-label="Term">Linear \(\tilde{l}_{\text{amt}}\)</td>
+                <td data-label="Raw |w|">0.75</td>
+                <td data-label="Support">&mdash;</td>
+                <td data-label="Std">0.400</td>
+                <td data-label="Importance">0.300</td>
+              </tr>
+              <tr>
+                <th scope="row">#5</th>
+                <td data-label="Term"><code>R_rare</code> (hypothetical 1% edge case)</td>
+                <td data-label="Raw |w|"><strong>2.80</strong></td>
+                <td data-label="Support">0.01</td>
+                <td data-label="Std">0.099</td>
+                <td data-label="Importance">0.279</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Bonus Gift From the Same Paper: Friedman&rsquo;s \(H\)-Statistic</h3>
+        <p>
+          In the second half of their 2008 paper, Friedman &amp; Popescu introduced the <strong>\(H\)-statistic</strong> to measure whether two features \(x_j, x_k\) genuinely interact inside a fitted model. It compares the joint partial dependence \(PD_{jk}(x_j, x_k)\) against the sum of the two individual partial dependences \(PD_j(x_j) + PD_k(x_k)\):
+        </p>
+        <p>
+          \[H^2_{jk} = \frac{\sum_{i=1}^N \bigl[PD_{jk}(x_{ij}, x_{ik}) - PD_j(x_{ij}) - PD_k(x_{ik})\bigr]^2}{\sum_{i=1}^N PD_{jk}^2(x_{ij}, x_{ik})} \in [0, 1]\]
+        </p>
+        <p>
+          When \(H_{jk} = 0\), the features act purely additively (linear terms suffice). When \(H_{jk}\) approaches <code>1</code>, almost all of the variation comes from their interaction &mdash; telling you immediately <em>why</em> a multi-clause rule survived Lasso.
+        </p>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 7                                                        -->
+      <!-- ================================================================ -->
+      <section id="sec-caveats" class="blog-section">
+        <h2>7. Three Honest Limitations to Watch Out For</h2>
+        <p>
+          RuleFit is remarkably strong on tabular and semantic-feature tasks, yet it has three known sharp edges. Know them before you ship it:
+        </p>
+        <ol>
+          <li>
+            <strong>Collinear twin rules (Lasso instability).</strong>
+            Trees often generate near-duplicate rules like <code>Age &lt; 7 &amp;&amp; Amt &gt;= 400</code> and <code>Age &lt; 8 &amp;&amp; Amt &gt;= 395</code>. Pure L1 Lasso picks one arbitrarily and zeroes the other, so re-running with a different random seed can swap twin rules while keeping identical predictions. <em>Fix:</em> deduplicate identical/highly-correlated rules before Lasso, or add a small L2 ridge term (ElasticNet, <code>l1_ratio = 0.85&ndash;0.95</code>).
+          </li>
+          <li>
+            <strong>Axis-aligned staircase cliffs.</strong>
+            Binary rules cut space along hard vertical and horizontal thresholds. If the true boundary is a diagonal line (\(x_1 + x_2 &gt; 1\)), binary rules alone need ugly stair-steps. <em>Fix:</em> never drop the linear terms \(\tilde{l}_j\)! Smooth diagonal boundaries belong in \(\tilde{\mathbf{L}}\), and local exceptions belong in \(\mathbf{R}\).
+          </li>
+          <li>
+            <strong>Rule length vs. human readability.</strong>
+            If you feed depth-6 trees into RuleFit, you harvest 6-clause rules that read like a software license agreement. Keep teacher depth at <strong>3 or 4</strong> and cap active rules explicitly (e.g. <code>&lt;= 15</code> rules) by sweeping the L1 regularization path.
+          </li>
+        </ol>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 8                                                        -->
+      <!-- ================================================================ -->
+      <section id="sec-gemma-decision" class="blog-section">
+        <h2>8. How <code>gemma-decision</code> Compiles RuleFit Straight into CEL</h2>
+        <p>
+          RuleFit shines brightest when the input features themselves are already human-readable. That is the exact setup of <code>gemma-decision</code>: Stage-1 projects cached embeddings onto <strong>8 to 31 named plain-English policy questions</strong>.
+        </p>
+        <p>
+          In <code>scripts/bench_distill_xgb_questions.py</code>, our Stage-2 RuleFit pipeline takes just three functions:
+        </p>
+        <ol>
+          <li><code>extract_teacher_rules(teacher, feat_names)</code> walks up to 80 teacher XGBoost trees, deduplicates root-to-leaf paths (up to 400 unique candidates), and formats each path directly as a valid Common Expression Language (CEL) predicate (<code>feat_a &gt;= 0.41 &amp;&amp; feat_b &lt; 0.70</code>).</li>
+          <li><code>eval_rules_matrix(X, rules)</code> evaluates all candidate rules into a flat <code>float32</code> indicator matrix <code>[N, R]</code> (verified 100% bit-exact by Hypothesis property-based tests in <code>scripts/test_distill_xgb_questions_pbt.py</code>).</li>
+          <li><code>fit_rulefit_cel(...)</code> stacks standardized base questions with <code>eval_rules_matrix</code>, sweeps L1 Logistic Regression across <code>alphas = (250, 100, 40, 16, 6, 2)</code>, and picks the lowest validation log-loss model with <strong>at most 15 active CEL rules</strong>.</li>
+        </ol>
+
+        <blockquote class="blog-pullquote">
+          <p>
+            Across all 10 locked <code>20&times;20</code> datasets, <code>fit_rulefit_cel</code> selected an average of just <strong>6.9 CEL rules</strong>, achieved <strong>0.7689 Mean F1</strong> (beating opaque <code>XGB-Embeddings</code> at <code>0.7540</code> and <code>APO</code> at <code>0.7536</code>), jumped <code>shopify_product_catalogue</code> from <code>0.5000 &rarr; 0.5616</code> F1 with 11 rules, and automatically picked <strong>0 rules</strong> on <code>mmsd2</code> when linear weights alone matched the teacher.
+          </p>
+        </blockquote>
+
+        <p>
+          Because every surviving RuleFit term is either a linear float weight or a boolean <code>&amp;&amp;</code> guard, the entire policy drops straight into our existing C99 CEL compiler &mdash; running at tens of millions of cached documents per second while remaining readable on a single page.
+        </p>
+
+        <div class="tldr-box">
+          <h2>Explore Further &amp; Reproduce</h2>
+          <p>
+            Want to see every dataset&rsquo;s numbers, fidelity scores, and real extracted Shopify &amp; GoEmotions CEL rules? Read the companion benchmark post: <a href="distill-and-rulefit.html"><strong>Two Hundred Trees Walk Into a Policy &rarr;</strong></a>
+          </p>
+          <pre><code># Run Hypothesis PBT + 10-dataset RuleFit CEL benchmark locally
+uv run --project gemma_decision --with pytest --with hypothesis \
+  --with scikit-learn --with cytoolz --with cel-python --with xgboost \
+  pytest scripts/test_distill_xgb_questions_pbt.py -q</code></pre>
+        </div>
+
+        <h2>References</h2>
+        <ol class="references">
+          <li>
+            Jerome H. Friedman &amp; Bogdan E. Popescu (2008). <em>Predictive Learning via Rule Ensembles.</em> The Annals of Applied Statistics, 2(3), 916&ndash;954. <a href="https://arxiv.org/abs/0811.1679" rel="noopener">arXiv:0811.1679</a>.
+          </li>
+          <li>
+            Christoph Molnar (2025). <em>Interpretable Machine Learning &mdash; Chapter on RuleFit.</em> <a href="https://christophm.github.io/interpretable-ml-book/rulefit.html" rel="noopener">christophm.github.io/interpretable-ml-book/rulefit.html</a>.
+          </li>
+          <li>
+            <code>gemma-decision</code> RuleFit CEL benchmark &amp; Hypothesis PBT: <a href="https://github.com/davidpham87/gemma-decision/blob/main/scripts/bench_distill_xgb_questions.py" rel="noopener"><code>scripts/bench_distill_xgb_questions.py</code></a> and <a href="https://github.com/davidpham87/gemma-decision/blob/main/scripts/test_distill_xgb_questions_pbt.py" rel="noopener"><code>scripts/test_distill_xgb_questions_pbt.py</code></a>.
+          </li>
+        </ol>
+      </section>
+    </article>
+  </main>
+
+  <footer class="paper-footer">
+    Typeset with <a href="https://latex.vercel.app/" rel="noopener">LaTeX.css</a> &amp; <a href="https://katex.org/" rel="noopener">KaTeX</a> &middot; <a href="blog.html">All Posts</a> &middot; <a href="distill-and-rulefit.html">Distill &amp; RuleFit Benchmark</a> &middot; <a href="index.html">Main Essay</a> &middot; Published from <a href="https://github.com/davidpham87/gemma-decision" rel="noopener">davidpham87/gemma-decision</a>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: '\\[', right: '\\]', display: true },
+            { left: '\\(', right: '\\)', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    });
+  </script>
+</body>
+</html>

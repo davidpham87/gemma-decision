@@ -255,24 +255,42 @@
     <div class="blog-byline">
       <span>By <strong>David Pham</strong></span>
       <span>&middot;</span>
-      <span>8 published pages + 4 technical specifications</span>
+      <span>9 published pages + 4 technical specifications</span>
     </div>
   </header>
 
   <main id="content">
     <div class="filter-bar no-print" role="group" aria-label="Filter publications by category">
-      <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All (8)</button>
-      <button type="button" class="filter-btn" data-filter="blog" aria-pressed="false">Engineering Blogs (4)</button>
+      <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All (9)</button>
+      <button type="button" class="filter-btn" data-filter="blog" aria-pressed="false">Engineering Blogs (5)</button>
       <button type="button" class="filter-btn" data-filter="report" aria-pressed="false">APO &amp; Reports (2)</button>
       <button type="button" class="filter-btn" data-filter="tool" aria-pressed="false">Interactive &amp; Video (2)</button>
-      <span id="filter-status" class="filter-status" aria-live="polite">Showing 8 of 8 publications</span>
+      <span id="filter-status" class="filter-status" aria-live="polite">Showing 9 of 9 publications</span>
     </div>
 
     <ul class="post-list" id="post-list">
-      <!-- 1. NEW: Distill & RuleFit -->
+      <!-- 1. NEW: How RuleFit Works -->
       <li class="post-card is-featured" data-category="blog">
         <div class="post-meta">
           <span class="post-tag post-tag-new">New</span>
+          <span class="post-tag">Algorithm Deep Dive</span>
+          <span>Dec 30, 2026</span>
+          <span>&middot;</span>
+          <span>9 min read</span>
+        </div>
+        <h2><a href="rulefit-explained.html">How RuleFit Works: Turning a Forest of Trees into a Short List of Rules</a></h2>
+        <p class="post-summary">
+          First-principles guide to Friedman &amp; Popescu&rsquo;s (2008) RuleFit algorithm: harvesting binary rules from shallow trees, winsorizing &amp; scaling linear terms to <code>std = 0.4</code>, L1 Lasso pruning, support-adjusted importance, Friedman&rsquo;s <em>H</em>-statistic, and a hand-checkable order-fraud trace.
+        </p>
+        <div class="post-footer">
+          <span class="post-stats">Friedman &amp; Popescu (2008) &middot; 0.4 scale &middot; L1 Lasso &middot; CEL export</span>
+          <a href="rulefit-explained.html" class="post-read-link">Read post &rarr;</a>
+        </div>
+      </li>
+
+      <!-- 2. Distill & RuleFit Benchmark -->
+      <li class="post-card" data-category="blog">
+        <div class="post-meta">
           <span class="post-tag">Engineering Blog</span>
           <span>Dec 28, 2026</span>
           <span>&middot;</span>
@@ -449,7 +467,7 @@
   </main>
 
   <footer class="paper-footer">
-    Typeset with <a href="https://latex.vercel.app/" rel="noopener">LaTeX.css</a> &middot; <a href="index.html">Main Essay</a> &middot; <a href="distill-and-rulefit.html">Latest Post</a> &middot; <a href="webapp/#diag">CLJS Studio</a> &middot; Published from <a href="https://github.com/davidpham87/gemma-decision" rel="noopener">davidpham87/gemma-decision</a>
+    Typeset with <a href="https://latex.vercel.app/" rel="noopener">LaTeX.css</a> &middot; <a href="index.html">Main Essay</a> &middot; <a href="rulefit-explained.html">Latest Post</a> &middot; <a href="webapp/#diag">CLJS Studio</a> &middot; Published from <a href="https://github.com/davidpham87/gemma-decision" rel="noopener">davidpham87/gemma-decision</a>
   </footer>
 
   <script>
